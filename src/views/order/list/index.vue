@@ -1,11 +1,11 @@
 <template>
   <div class="order-list p-5">
     <a-card title="订单列表" class="mb-4">
-      <a-form :model="searchForm">
+      <a-form>
         <a-row gutter="16">
           <a-col span="6">
             <a-form-item label="所属商户">
-              <a-select v-model:value="searchForm.merchantId" placeholder="请选择" style="width: 100%;">
+              <a-select placeholder="请选择">
                 <a-select-option value="1001">TradeCode21</a-select-option>
                 <a-select-option value="1002">Other Merchant</a-select-option>
               </a-select>
@@ -13,7 +13,7 @@
           </a-col>
           <a-col span="6">
             <a-form-item label="所属应用">
-              <a-select v-model:value="searchForm.appId" placeholder="请选择" style="width: 100%;">
+              <a-select placeholder="请选择">
                 <a-select-option value="APP001">TradeCode21</a-select-option>
                 <a-select-option value="APP002">Other App</a-select-option>
               </a-select>
@@ -21,24 +21,24 @@
           </a-col>
           <a-col span="6">
             <a-form-item label="平台订单号">
-              <a-input v-model:value="searchForm.orderNo" placeholder="请输入" style="width: 100%;" />
+              <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col span="6">
             <a-form-item label="应用订单号">
-              <a-input v-model:value="searchForm.businessOrderNo" placeholder="请输入" style="width: 100%;" />
+              <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
         </a-row>
         <a-row gutter="16">
           <a-col span="6">
             <a-form-item label="渠道订单号">
-              <a-input v-model:value="searchForm.channelOrderNo" placeholder="请输入" style="width: 100%;" />
+              <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col span="6">
-            <a-form-item label="币种">
-              <a-select v-model:value="searchForm.currencyId" placeholder="请选择" style="width: 100%;">
+            <a-form-item label="货币">
+              <a-select placeholder="请选择">
                 <a-select-option value="CNY">人民币-CNY</a-select-option>
                 <a-select-option value="THB">泰铢-THB</a-select-option>
               </a-select>
@@ -46,7 +46,7 @@
           </a-col>
           <a-col span="6">
             <a-form-item label="支付方式">
-              <a-select v-model:value="searchForm.payType" placeholder="请选择" style="width: 100%;">
+              <a-select placeholder="请选择">
                 <a-select-option value="wechat">微信支付</a-select-option>
                 <a-select-option value="alipay">支付宝</a-select-option>
                 <a-select-option value="credit_card">信用卡</a-select-option>
@@ -55,7 +55,7 @@
           </a-col>
           <a-col span="6">
             <a-form-item label="订单状态">
-              <a-select v-model:value="searchForm.status" placeholder="请选择" style="width: 100%;">
+              <a-select placeholder="请选择">
                 <a-select-option value="CREATE">已创建</a-select-option>
                 <a-select-option value="WAIT_PAY">待支付</a-select-option>
                 <a-select-option value="SUCCESS">支付成功</a-select-option>
@@ -102,21 +102,9 @@
 
 <script setup>
 import { ref, reactive } from 'vue';
-import { message } from 'ant-design-vue';
+import { message, Modal } from 'ant-design-vue';
 import DetailModal from './components/DetailModal.vue';
 import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getStatusText } from './utils';
-
-// 搜索表单
-const searchForm = reactive({
-  orderNo: '',
-  businessOrderNo: '',
-  merchantId: '',
-  appId: '',
-  channelOrderNo: '',
-  currencyId: '',
-  payType: '',
-  status: '',
-});
 
 // 表格数据
 const orderList = ref([
@@ -138,6 +126,10 @@ const orderList = ref([
     createTime: '2023-08-01 12:00:00',
     payTime: '2023-08-01 12:05:00',
     closeTime: '2023-08-01 12:05:00',
+    client_ip: '192.168.1.1',
+    notify_url: 'https://example.com/notify',
+    notify_status: 'SUCCESS',
+    notify_times: 1
   },
   {
     id: 2,
@@ -157,6 +149,10 @@ const orderList = ref([
     createTime: '2023-08-02 12:00:00',
     payTime: null,
     closeTime: null,
+    client_ip: '192.168.1.2',
+    notify_url: 'https://example.com/notify',
+    notify_status: 'INIT',
+    notify_times: 0
   },
   {
     id: 3,
@@ -176,6 +172,10 @@ const orderList = ref([
     createTime: '2023-08-03 12:00:00',
     payTime: '2023-08-03 12:05:00',
     closeTime: null,
+    client_ip: '192.168.1.3',
+    notify_url: 'https://example.com/notify',
+    notify_status: 'SUCCESS',
+    notify_times: 1
   },
   {
     id: 4,
@@ -196,6 +196,10 @@ const orderList = ref([
     createTime: '2023-08-04 12:00:00',
     payTime: null,
     closeTime: null,
+    client_ip: '192.168.1.4',
+    notify_url: 'https://example.com/notify',
+    notify_status: 'FAIL',
+    notify_times: 3
   },
   {
     id: 5,
@@ -215,6 +219,10 @@ const orderList = ref([
     createTime: '2023-08-05 12:00:00',
     payTime: null,
     closeTime: '2023-08-05 12:30:00',
+    client_ip: '192.168.1.5',
+    notify_url: 'https://example.com/notify',
+    notify_status: 'SUCCESS',
+    notify_times: 1
   },
 ]);
 
@@ -226,6 +234,8 @@ const pagination = reactive({
   current: 1,
   pageSize: 10,
   total: 5,
+  position: ["bottomCenter"],
+  showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
@@ -274,7 +284,7 @@ const columns = [
     width: 120,
   },
   {
-    title: '币种',
+    title: '货币',
     dataIndex: 'currencyId',
     key: 'currencyId',
     width: 100,
@@ -337,12 +347,28 @@ const handleViewDetail = (record) => {
 
 // 关闭订单
 const handleCloseOrder = (record) => {
-  message.info(`关闭订单 ${record.orderNo}`);
+  Modal.confirm({
+    title: '关闭订单',
+    content: `确定要关闭订单 ${record.orderNo} 吗？`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      message.success(`订单 ${record.orderNo} 已关闭`);
+    }
+  });
 };
 
 // 重发回调
 const handleResendCallback = (record) => {
-  message.info(`重发回调 ${record.orderNo}`);
+  Modal.confirm({
+    title: '重发回调',
+    content: `确定要为重订单 ${record.orderNo} 重发回调吗？`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      message.success(`订单 ${record.orderNo} 回调已重发`);
+    }
+  });
 };
 </script>
 

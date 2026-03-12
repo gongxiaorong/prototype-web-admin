@@ -1,5 +1,5 @@
 <template>
-  <a-modal :visible="modelValue" title="订单详情" width="1300px" @cancel="handleCancel">
+  <a-modal :visible="modelValue" title="订单详情" width="1500px" @cancel="handleCancel">
     <a-space direction="vertical">
       <div>
         <a-descriptions :title="orderDetail?.orderNo">
@@ -8,21 +8,26 @@
           <a-descriptions-item label="应用订单号">{{ orderDetail?.businessOrderNo }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions>
-          <a-descriptions-item label="支付渠道">{{ orderDetail?.channelId || '2C2P' }} / -</a-descriptions-item>
-          <a-descriptions-item label="渠道订单号">{{ orderDetail?.channelOrderNo }} / -</a-descriptions-item>
+          <a-descriptions-item label="支付渠道">{{ orderDetail?.channelId || '2C2P' }}</a-descriptions-item>
+          <a-descriptions-item label="渠道订单号">{{ orderDetail?.channelOrderNo }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions>
-          <a-descriptions-item label="币种">{{ getCurrencyText(orderDetail?.currencyId) }}</a-descriptions-item>
+          <a-descriptions-item label="货币">{{ getCurrencyText(orderDetail?.currencyId) }}</a-descriptions-item>
           <a-descriptions-item label="订单金额">{{ getAmountText(orderDetail?.amount, orderDetail?.currencyId)
-          }}</a-descriptions-item>
+            }}</a-descriptions-item>
           <a-descriptions-item label="订单状态">
-            <a-tag :color="getStatusColor(orderDetail?.status)">{{ getStatusText(orderDetail?.status) }}</a-tag>
+            <a-space>
+              <a-tag v-for="(text, status) in statusTextMap" :key="status" :color="getStatusColor(status)"
+                :class="{ 'bg-opacity-100': orderDetail?.status === status, 'bg-opacity-50': orderDetail?.status !== status }">
+                {{ text }}
+              </a-tag>
+            </a-space>
           </a-descriptions-item>
         </a-descriptions>
         <a-descriptions>
           <a-descriptions-item label="支付方式">{{ getPayTypeText(orderDetail?.payType) }}</a-descriptions-item>
           <a-descriptions-item label="支付金额">{{ getAmountText(orderDetail?.payAmount, orderDetail?.currencyId)
-            }}</a-descriptions-item>
+          }}</a-descriptions-item>
           <a-descriptions-item label="支付失败原因">{{ orderDetail?.failReason || '错误信息' }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions>
@@ -30,12 +35,24 @@
           <a-descriptions-item label="支付时间">{{ orderDetail?.payTime }}</a-descriptions-item>
           <a-descriptions-item label="关闭时间">{{ orderDetail?.closeTime }}</a-descriptions-item>
         </a-descriptions>
+        <a-descriptions v-if="orderDetail?.status === 'SUCCESS'" title="通知信息">
+          <a-descriptions-item label="客户端IP">{{ orderDetail?.client_ip || '' }}</a-descriptions-item>
+          <a-descriptions-item label="异步通知地址">{{ orderDetail?.notify_url || '' }}</a-descriptions-item>
+          <a-descriptions-item label="通知状态">
+            <a-space>
+              <a-tag v-for="(text, status) in notifyStatusMap" :key="status" :color="getNotifyStatusColor(status)"
+                :class="{ 'bg-opacity-100': orderDetail?.notify_status === status, 'bg-opacity-50': orderDetail?.notify_status !== status }">
+                {{ text }}
+              </a-tag>
+            </a-space>
+          </a-descriptions-item>
+          <a-descriptions-item label="通知重试次数">{{ orderDetail?.notify_times || 0 }}</a-descriptions-item>
+        </a-descriptions>
       </div>
       <a-table :columns="columns" :dataSource="refundList" />
     </a-space>
     <template #footer>
-      <a-button v-if="orderDetail?.status === 'CREATE' || orderDetail?.status === 'WAIT_PAY'" type="danger"
-        @click="handleCloseOrder">关闭订单</a-button>
+      <a-button type="danger" @click="handleCloseOrder">关闭订单</a-button>
       <a-button v-if="orderDetail?.status === 'SUCCESS'" type="primary" @click="handleResendCallback">重发回调</a-button>
     </template>
   </a-modal>
@@ -43,7 +60,7 @@
 
 <script setup>
 import { ref, defineProps, defineEmits } from 'vue'
-import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getStatusText } from '../utils'
+import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getNotifyStatusColor, notifyStatusMap, statusTextMap } from '../utils'
 
 const props = defineProps({
   modelValue: {
