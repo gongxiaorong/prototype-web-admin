@@ -14,4 +14,7 @@ export default defineConfig({
   server: {
     host: "0.0.0.0",
   },
+  optimizeDeps: {
+    include: ["@ant-design/icons-vue", "ant-design-vue"],
+  },
 });
