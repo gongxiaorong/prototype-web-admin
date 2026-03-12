@@ -19,7 +19,6 @@ import { getMenuData, clearMenuItem } from '@ant-design-vue/pro-layout'
 import RightContent from './RightContent.vue'
 
 const router = useRouter()
-
 const { menuData } = getMenuData(clearMenuItem(router.getRoutes()))
 
 const layoutConf = ref({

@@ -22,13 +22,13 @@ const router = createRouter({
           name: "order",
           meta: { title: "订单管理", icon: "icon-tuijian", flat: true },
           component: BlankLayout,
-          redirect: () => ({ name: "order-details" }),
+          redirect: () => ({ name: "order-list" }),
           children: [
             {
-              path: "/order/details",
-              name: "order-details",
-              meta: { title: "订单详情" },
-              component: () => import("@/views/order/detail/index.vue"),
+              path: "/order/list",
+              name: "order-list",
+              meta: { title: "订单列表" },
+              component: () => import("@/views/order/list/index.vue"),
             },
           ],
         },
