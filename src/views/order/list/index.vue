@@ -1,76 +1,94 @@
 <template>
   <div class="order-list p-5">
     <a-card title="订单列表" class="mb-4">
-      <a-form :model="searchForm" @submit.prevent="handleSearch">
-        <div class="form-row">
-          <a-form-item label="所属商户" class="form-item">
-            <a-select v-model:value="searchForm.merchantId" placeholder="请选择" class="form-control">
-              <a-select-option value="1001">TradeCode21</a-select-option>
-              <a-select-option value="1002">Other Merchant</a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item label="所属应用" class="form-item">
-            <a-select v-model:value="searchForm.appId" placeholder="请选择" class="form-control">
-              <a-select-option value="APP001">TradeCode21</a-select-option>
-              <a-select-option value="APP002">Other App</a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item label="平台订单号" class="form-item">
-            <a-input v-model:value="searchForm.orderNo" placeholder="请输入" class="form-control" />
-          </a-form-item>
-          <a-form-item label="应用订单号" class="form-item">
-            <a-input v-model:value="searchForm.businessOrderNo" placeholder="请输入" class="form-control" />
-          </a-form-item>
-        </div>
-        <div class="form-row">
-          <a-form-item label="渠道订单号" class="form-item">
-            <a-input v-model:value="searchForm.channelOrderNo" placeholder="请输入" class="form-control" />
-          </a-form-item>
-          <a-form-item label="币种" class="form-item">
-            <a-select v-model:value="searchForm.currencyId" placeholder="请选择" class="form-control">
-              <a-select-option value="CNY">人民币-CNY</a-select-option>
-              <a-select-option value="THB">泰铢-THB</a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item label="支付方式" class="form-item">
-            <a-select v-model:value="searchForm.payType" placeholder="请选择" class="form-control">
-              <a-select-option value="wechat">微信支付</a-select-option>
-              <a-select-option value="alipay">支付宝</a-select-option>
-              <a-select-option value="credit_card">信用卡</a-select-option>
-            </a-select>
-          </a-form-item>
-          <a-form-item label="订单状态" class="form-item">
-            <a-select v-model:value="searchForm.status" placeholder="请选择" class="form-control">
-              <a-select-option value="CREATE">已创建</a-select-option>
-              <a-select-option value="WAIT_PAY">待支付</a-select-option>
-              <a-select-option value="SUCCESS">支付成功</a-select-option>
-              <a-select-option value="FAIL">支付失败</a-select-option>
-              <a-select-option value="CLOSED">已关闭</a-select-option>
-            </a-select>
-          </a-form-item>
-        </div>
-        <div class="form-row button-row">
-          <a-form-item>
-            <a-button type="primary" html-type="submit">搜索</a-button>
-            <a-button class="ml-2" @click="resetForm">重置</a-button>
-          </a-form-item>
-        </div>
+      <a-form :model="searchForm">
+        <a-row gutter="16">
+          <a-col span="6">
+            <a-form-item label="所属商户">
+              <a-select v-model:value="searchForm.merchantId" placeholder="请选择" style="width: 100%;">
+                <a-select-option value="1001">TradeCode21</a-select-option>
+                <a-select-option value="1002">Other Merchant</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col span="6">
+            <a-form-item label="所属应用">
+              <a-select v-model:value="searchForm.appId" placeholder="请选择" style="width: 100%;">
+                <a-select-option value="APP001">TradeCode21</a-select-option>
+                <a-select-option value="APP002">Other App</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col span="6">
+            <a-form-item label="平台订单号">
+              <a-input v-model:value="searchForm.orderNo" placeholder="请输入" style="width: 100%;" />
+            </a-form-item>
+          </a-col>
+          <a-col span="6">
+            <a-form-item label="应用订单号">
+              <a-input v-model:value="searchForm.businessOrderNo" placeholder="请输入" style="width: 100%;" />
+            </a-form-item>
+          </a-col>
+        </a-row>
+        <a-row gutter="16">
+          <a-col span="6">
+            <a-form-item label="渠道订单号">
+              <a-input v-model:value="searchForm.channelOrderNo" placeholder="请输入" style="width: 100%;" />
+            </a-form-item>
+          </a-col>
+          <a-col span="6">
+            <a-form-item label="币种">
+              <a-select v-model:value="searchForm.currencyId" placeholder="请选择" style="width: 100%;">
+                <a-select-option value="CNY">人民币-CNY</a-select-option>
+                <a-select-option value="THB">泰铢-THB</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col span="6">
+            <a-form-item label="支付方式">
+              <a-select v-model:value="searchForm.payType" placeholder="请选择" style="width: 100%;">
+                <a-select-option value="wechat">微信支付</a-select-option>
+                <a-select-option value="alipay">支付宝</a-select-option>
+                <a-select-option value="credit_card">信用卡</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col span="6">
+            <a-form-item label="订单状态">
+              <a-select v-model:value="searchForm.status" placeholder="请选择" style="width: 100%;">
+                <a-select-option value="CREATE">已创建</a-select-option>
+                <a-select-option value="WAIT_PAY">待支付</a-select-option>
+                <a-select-option value="SUCCESS">支付成功</a-select-option>
+                <a-select-option value="FAIL">支付失败</a-select-option>
+                <a-select-option value="CLOSED">已关闭</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+        </a-row>
+        <a-row justify="end">
+          <a-col>
+            <a-space>
+              <a-button type="primary">搜索</a-button>
+              <a-button>重置</a-button>
+            </a-space>
+          </a-col>
+        </a-row>
       </a-form>
     </a-card>
 
     <a-card>
-      <a-table :columns="columns" :data-source="orderList" :loading="loading" :pagination="pagination"
-        @change="handleTableChange">
+      <a-table :columns="columns" :data-source="orderList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
             <a-tag :color="getStatusColor(record.status)">{{ getStatusText(record.status) }}</a-tag>
           </template>
           <template v-else-if="column.key === 'action'">
-            <a-button type="link" @click="handleViewDetail(record)">详情</a-button>
-            <a-button v-if="record.status === 'CREATE' || record.status === 'WAIT_PAY'" type="link" style="color: red"
-              @click="handleCloseOrder(record)">关闭订单</a-button>
-            <a-button v-if="record.status === 'SUCCESS'" type="link" style="color: red"
-              @click="handleResendCallback(record)">重发回调</a-button>
+            <a-space>
+              <a @click="handleViewDetail(record)">详情</a>
+              <a v-if="record.status === 'CREATE' || record.status === 'WAIT_PAY'"
+                @click="handleCloseOrder(record)">关闭订单</a>
+              <a v-if="record.status === 'SUCCESS'" @click="handleResendCallback(record)">重发回调</a>
+            </a-space>
           </template>
         </template>
       </a-table>
@@ -311,34 +329,6 @@ const columns = [
   },
 ];
 
-// 获取状态颜色和文本函数已从工具类导入
-
-// 处理搜索
-const handleSearch = () => {
-  loading.value = true;
-  // 模拟API请求
-  setTimeout(() => {
-    loading.value = false;
-  }, 500);
-};
-
-// 重置表单
-const resetForm = () => {
-  Object.keys(searchForm).forEach(key => {
-    searchForm[key] = '';
-  });
-};
-
-// 处理表格分页和排序
-const handleTableChange = (pagination) => {
-  Object.assign(pagination, pagination);
-  loading.value = true;
-  // 模拟API请求
-  setTimeout(() => {
-    loading.value = false;
-  }, 500);
-};
-
 // 查看详情
 const handleViewDetail = (record) => {
   selectedOrder.value = record;
@@ -356,25 +346,4 @@ const handleResendCallback = (record) => {
 };
 </script>
 
-<style scoped>
-.form-row {
-  display: flex;
-  flex-wrap: wrap;
-  margin-bottom: 16px;
-}
-
-.button-row {
-  justify-content: flex-end;
-}
-
-.form-item {
-  flex: 0 0 25%;
-  max-width: 25%;
-  padding: 0 8px;
-  box-sizing: border-box;
-}
-
-.form-control {
-  width: 100%;
-}
-</style>
+<style scoped></style>
