@@ -1,6 +1,5 @@
 <template>
-  <view></view>
-  <!-- <a-modal :visible="true" title="订单详情" width="1300px">
+  <a-modal v-model:visible="visible" title="订单详情" width="1300px" @cancel="handleCancel">
     <a-space direction="vertical">
       <div>
         <a-descriptions title="11111111111111">
@@ -40,10 +39,16 @@
       <a-button type="danger">关闭订单</a-button>
       <a-button type="primary">重发回调</a-button>
     </template>
-</a-modal> -->
+  </a-modal>
 </template>
 <script setup>
 import { ref } from 'vue'
+
+const visible = ref(true)
+
+const handleCancel = () => {
+  visible.value = false
+}
 
 const columns = ref([
   {
@@ -87,5 +92,8 @@ const columns = ref([
     key: 'refundFailReason',
   },
 ])
+
+const dataSource = ref([])
 </script>
+
 <style scoped></style>

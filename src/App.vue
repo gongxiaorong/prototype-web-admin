@@ -1,12 +1,11 @@
 <template>
   <a-config-provider>
-    <base-layout />
+    <router-view />
   </a-config-provider>
 </template>
 
 <script setup>
-import BaseLayout from '@/layouts/BaseLayout.vue'
-
+import { RouterView } from 'vue-router'
 </script>
 
 <style scoped></style>
