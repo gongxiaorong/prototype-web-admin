@@ -76,6 +76,24 @@ export const notifyStatusColorMap = {
   RETRY: "orange",
 };
 
+// 退款状态文本映射
+export const refundStatusMap = {
+  INIT: "已创建",
+  PROCESSING: "处理中",
+  SUCCESS: "退款成功",
+  FAIL: "退款失败",
+  CLOSED: "已关闭",
+};
+
+// 退款状态颜色映射
+export const refundStatusColorMap = {
+  INIT: "blue",
+  PROCESSING: "orange",
+  SUCCESS: "green",
+  FAIL: "red",
+  CLOSED: "default",
+};
+
 // 获取通知状态文本
 export const getNotifyStatusText = (notifyStatus) => {
   return notifyStatusMap[notifyStatus] || notifyStatus;
@@ -84,4 +102,14 @@ export const getNotifyStatusText = (notifyStatus) => {
 // 获取通知状态颜色
 export const getNotifyStatusColor = (notifyStatus) => {
   return notifyStatusColorMap[notifyStatus] || "default";
+};
+
+// 获取退款状态文本
+export const getRefundStatusText = (refundStatus) => {
+  return refundStatusMap[refundStatus] || refundStatus;
+};
+
+// 获取退款状态颜色
+export const getRefundStatusColor = (refundStatus) => {
+  return refundStatusColorMap[refundStatus] || "default";
 };

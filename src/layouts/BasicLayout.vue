@@ -31,8 +31,8 @@ const layoutConf = ref({
 
 const state = ref({
   collapsed: false,
-  openKeys: ['/order'],
-  selectedKeys: ['/order'],
+  openKeys: [],
+  selectedKeys: [],
 })
 
 const currentUser = ref({

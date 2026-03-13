@@ -1,9 +1,9 @@
 <template>
   <div class="order-list p-5">
-    <a-card title="订单列表" class="mb-4">
+    <a-card title="支付订单列表" class="mb-4">
       <a-form>
-        <a-row gutter="16">
-          <a-col span="6">
+        <a-row :gutter="16">
+          <a-col :span="6">
             <a-form-item label="所属商户">
               <a-select placeholder="请选择">
                 <a-select-option value="1001">TradeCode21</a-select-option>
@@ -11,7 +11,7 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col span="6">
+          <a-col :span="6">
             <a-form-item label="所属应用">
               <a-select placeholder="请选择">
                 <a-select-option value="APP001">TradeCode21</a-select-option>
@@ -19,32 +19,30 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col span="6">
-            <a-form-item label="平台订单号">
+          <a-col :span="6">
+            <a-form-item label="平台支付订单号">
               <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
-          <a-col span="6">
-            <a-form-item label="应用订单号">
+          <a-col :span="6">
+            <a-form-item label="应用支付订单号">
               <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
-        </a-row>
-        <a-row gutter="16">
-          <a-col span="6">
-            <a-form-item label="渠道订单号">
-              <a-input placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-          <a-col span="6">
-            <a-form-item label="货币">
+          <a-col :span="6">
+            <a-form-item label="交易渠道">
               <a-select placeholder="请选择">
-                <a-select-option value="CNY">人民币-CNY</a-select-option>
-                <a-select-option value="THB">泰铢-THB</a-select-option>
+                <a-select-option value="2c2p">2C2P</a-select-option>
+                <a-select-option value="tonglian">通联支付</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col span="6">
+          <a-col :span="6">
+            <a-form-item label="渠道支付订单号">
+              <a-input placeholder="请输入" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="支付方式">
               <a-select placeholder="请选择">
                 <a-select-option value="wechat">微信支付</a-select-option>
@@ -53,7 +51,7 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col span="6">
+          <a-col :span="6">
             <a-form-item label="订单状态">
               <a-select placeholder="请选择">
                 <a-select-option value="CREATE">已创建</a-select-option>
@@ -62,6 +60,16 @@
                 <a-select-option value="FAIL">支付失败</a-select-option>
                 <a-select-option value="CLOSED">已关闭</a-select-option>
               </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="创建时间">
+              <a-range-picker style="width: 100%" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="支付时间">
+              <a-range-picker style="width: 100%" />
             </a-form-item>
           </a-col>
         </a-row>
@@ -95,13 +103,13 @@
     </a-card>
 
     <!-- 订单详情模态框 -->
-    <detail-modal v-model:visible="detailModalVisible" :order-detail="selectedOrder" @close-order="handleCloseOrder"
+    <detail-modal v-model="detailModalVisible" :order-detail="selectedOrder" @close-order="handleCloseOrder"
       @resend-callback="handleResendCallback" />
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue';
+import { ref } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import DetailModal from './components/DetailModal.vue';
 import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getStatusText } from './utils';
@@ -110,7 +118,7 @@ import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getStat
 const orderList = ref([
   {
     id: 1,
-    orderNo: '1',
+    orderNo: 'Pay20260301002',
     businessOrderNo: '1',
     merchantId: '1001',
     merchantName: 'TradeCode21',
@@ -156,7 +164,7 @@ const orderList = ref([
   },
   {
     id: 3,
-    orderNo: '3',
+    orderNo: 'Pay20260301003',
     businessOrderNo: '3',
     merchantId: '1001',
     merchantName: 'TradeCode21',
@@ -230,7 +238,7 @@ const orderList = ref([
 const loading = ref(false);
 
 // 分页配置
-const pagination = reactive({
+const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
@@ -248,12 +256,6 @@ const selectedOrder = ref(null);
 // 表格列配置
 const columns = [
   {
-    title: '平台订单号',
-    dataIndex: 'orderNo',
-    key: 'orderNo',
-    width: 120,
-  },
-  {
     title: '所属商户',
     dataIndex: 'merchantName',
     key: 'merchantName',
@@ -266,19 +268,25 @@ const columns = [
     width: 120,
   },
   {
-    title: '支付渠道',
-    dataIndex: 'channelId',
-    key: 'channelId',
+    title: '平台支付订单号',
+    dataIndex: 'orderNo',
+    key: 'orderNo',
     width: 120,
   },
   {
-    title: '应用订单号',
+    title: '应用支付订单号',
     dataIndex: 'businessOrderNo',
     key: 'businessOrderNo',
     width: 120,
   },
   {
-    title: '渠道订单号',
+    title: '交易渠道',
+    dataIndex: 'channelId',
+    key: 'channelId',
+    width: 120,
+  },
+  {
+    title: '渠道支付订单号',
     dataIndex: 'channelOrderNo',
     key: 'channelOrderNo',
     width: 120,
@@ -329,6 +337,12 @@ const columns = [
     title: '创建时间',
     dataIndex: 'createTime',
     key: 'createTime',
+    width: 180,
+  },
+  {
+    title: '支付时间',
+    dataIndex: 'payTime',
+    key: 'payTime',
     width: 180,
   },
   {

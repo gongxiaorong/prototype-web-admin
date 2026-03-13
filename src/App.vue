@@ -1,6 +1,8 @@
 <template>
   <a-config-provider :locale="zhCN">
-    <router-view />
+    <div>
+      <router-view />
+    </div>
   </a-config-provider>
 </template>
 
