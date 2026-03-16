@@ -9,14 +9,14 @@ const router = createRouter({
       name: "index",
       meta: { title: "Home" },
       component: () => import("@/layouts/BasicLayout.vue"),
-      redirect: () => ({ name: "order-list" }),
+      redirect: () => ({ name: "merchant-list" }),
       children: [
         {
           path: "/application",
           name: "application",
           meta: { title: "应用管理", icon: "icon-tuijian", flat: true },
           component: BlankLayout,
-          redirect: () => ({ name: "order-list" }),
+          redirect: () => ({ name: "merchant-list" }),
           children: [
             {
               path: "/merchant/list",
@@ -37,7 +37,7 @@ const router = createRouter({
           name: "transaction",
           meta: { title: "交易管理", icon: "icon-tuijian", flat: true },
           component: BlankLayout,
-          redirect: () => ({ name: "order-list" }),
+          redirect: () => ({ name: "order-pay" }),
           children: [
             {
               path: "/order/pay",

@@ -87,12 +87,6 @@ const columns = [
     width: 120,
   },
   {
-    title: '渠道名称',
-    dataIndex: 'name',
-    key: 'name',
-    width: 120,
-  },
-  {
     title: '接口地址',
     dataIndex: 'api',
     key: 'api',
