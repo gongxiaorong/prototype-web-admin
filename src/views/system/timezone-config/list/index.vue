@@ -182,7 +182,7 @@ const columns = [
     width: 100,
   },
   {
-    title: '默认日切小时',
+    title: '日切小时',
     dataIndex: 'defaultDateCutHour',
     key: 'defaultDateCutHour',
     width: 120,
