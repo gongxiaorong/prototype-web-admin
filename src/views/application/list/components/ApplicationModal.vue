@@ -11,6 +11,16 @@
         <a-select placeholder="请选择">
         </a-select>
       </a-form-item>
+      <a-form-item label="时区" required>
+        <a-select placeholder="请选择" :default-value="'Asia/Shanghai'">
+          <a-select-option value="Asia/Shanghai">中国标准时间 (北京) UTC+8</a-select-option>
+          <a-select-option value="Asia/Bangkok">泰国标准时间 (曼谷) UTC+7</a-select-option>
+          <a-select-option value="Asia/Singapore">新加坡标准时间 UTC+8</a-select-option>
+          <a-select-option value="Asia/Tokyo">日本标准时间 (东京) UTC+9</a-select-option>
+          <a-select-option value="America/New_York">美国东部时间 (纽约) UTC-5</a-select-option>
+          <a-select-option value="Europe/London">格林威治标准时间 (伦敦) UTC+0</a-select-option>
+        </a-select>
+      </a-form-item>
       <a-form-item label="备注" name="remark">
         <a-input placeholder="请输入" />
       </a-form-item>
