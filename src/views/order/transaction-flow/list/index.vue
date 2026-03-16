@@ -102,12 +102,12 @@
           </template>
           <template v-else-if="column.key === 'channelStatus'">
             <a-tag :color="getChannelStatusColor(record.channel_status)">{{ getChannelStatusText(record.channel_status)
-            }}</a-tag>
+              }}</a-tag>
           </template>
           <template v-else-if="column.key === 'reconcileStatus'">
             <a-tag :color="getReconcileStatusColor(record.reconcile_status)">{{
               getReconcileStatusText(record.reconcile_status)
-            }}</a-tag>
+              }}</a-tag>
           </template>
           <template v-else-if="column.key === 'channelId'">
             {{ getChannelText(record.channel_id) }}
@@ -120,7 +120,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { getCurrencyText, getAmountText } from '../pay/utils';
+import { getCurrencyText, getAmountText } from '../../pay/list/utils';
 
 // 表格数据
 const transactionFlowList = ref([

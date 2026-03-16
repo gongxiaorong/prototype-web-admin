@@ -102,7 +102,7 @@
 import { ref } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import RefundDetailModal from './components/RefundDetailModal.vue';
-import { getCurrencyText, getAmountText, getRefundStatusColor, getRefundStatusText, } from '../pay/utils';
+import { getCurrencyText, getAmountText, getRefundStatusColor, getRefundStatusText, } from '../../pay/list/utils';
 
 // 表格数据
 const refundList = ref([

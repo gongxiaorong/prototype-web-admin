@@ -59,7 +59,7 @@
 </template>
 
 <script setup>
-import { getCurrencyText, getAmountText, getRefundStatusColor, getNotifyStatusColor, refundStatusMap, notifyStatusMap } from '../../pay/utils';
+import { getCurrencyText, getAmountText, getRefundStatusColor, getNotifyStatusColor, refundStatusMap, notifyStatusMap } from '../../../pay/list/utils';
 
 defineProps({
   modelValue: {
