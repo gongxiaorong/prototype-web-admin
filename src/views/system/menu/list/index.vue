@@ -233,7 +233,7 @@ const rawMenuList = [
   {
     id: 10,
     parentId: 9,
-    name: '渠道列表',
+    name: '渠道配置',
     code: '',
     type: 2,
     path: '/system/channel',

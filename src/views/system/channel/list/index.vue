@@ -1,6 +1,6 @@
 <template>
   <div class="channel-list p-5">
-    <a-card title="渠道列表" class="mb-4">
+    <a-card title="渠道配置" class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">

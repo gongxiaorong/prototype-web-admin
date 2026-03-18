@@ -96,7 +96,7 @@ const router = createRouter({
             {
               path: "/system/channel",
               name: "system-channel-list",
-              meta: { title: "渠道列表" },
+              meta: { title: "渠道配置" },
               component: () => import("@/views/system/channel/list/index.vue"),
             },
             {
