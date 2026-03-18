@@ -1,0 +1,72 @@
+<template>
+  <a-modal :visible="modelValue" title="2C2P配置" width="600px" @cancel="handleCancel">
+    <a-form :label-col="{ span: 6 }">
+      <a-form-item label="应用名称">
+        <a-input :value="application?.appName" disabled />
+      </a-form-item>
+      <a-form-item label="appId">
+        <a-input :value="application?.appId" disabled />
+      </a-form-item>
+      <a-form-item label="Merchant ID" name="merchantId2c2p" required>
+        <a-input placeholder="请输入2C2P Merchant ID" />
+      </a-form-item>
+      <a-form-item label="Store ID" name="storeId">
+        <a-input placeholder="请输入2C2P Store ID" />
+      </a-form-item>
+      <a-form-item label="Terminal ID" name="terminalId" required>
+        <a-input placeholder="请输入2C2P Terminal ID" />
+      </a-form-item>
+      <a-form-item label="API Key" name="apiKey" required>
+        <a-input type="password" placeholder="请输入2C2P API Key" />
+      </a-form-item>
+      <a-form-item label="API Secret" name="apiSecret" required>
+        <a-input type="password" placeholder="请输入2C2P API Secret" />
+      </a-form-item>
+      <a-form-item label="JWT Secret" name="jwtSecret">
+        <a-input type="password" placeholder="请输入2C2P JWT Secret" />
+      </a-form-item>
+      <a-form-item label="加密公钥路径" name="encryptPublicKeyPath" required>
+        <a-input placeholder="请输入2C2P加密公钥证书路径" />
+      </a-form-item>
+      <a-form-item label="验签公钥路径" name="verifyPublicKeyPath" required>
+        <a-input placeholder="请输入2C2P验签公钥证书路径" />
+      </a-form-item>
+    </a-form>
+    <template #footer>
+      <a-button @click="handleCancel">取消</a-button>
+      <a-button type="primary" @click="handleSave">确定</a-button>
+    </template>
+  </a-modal>
+</template>
+
+<script setup>
+import { message } from 'ant-design-vue';
+
+const props = defineProps({
+  modelValue: {
+    type: Boolean,
+    default: false
+  },
+  application: {
+    type: Object,
+    default: null
+  }
+});
+
+const emit = defineEmits(['update:modelValue', 'save']);
+
+// 取消
+const handleCancel = () => {
+  emit('update:modelValue', false);
+};
+
+// 保存
+const handleSave = () => {
+  // 这里可以添加表单验证逻辑
+  emit('save', props.application);
+  emit('update:modelValue', false);
+  message.success('2C2P支付配置已保存');
+};
+</script>
+
+<style scoped></style>

@@ -96,7 +96,7 @@ const router = createRouter({
             {
               path: "/transaction-rules/channel",
               name: "transaction-rules-channel-list",
-              meta: { title: "支付渠道配置" },
+              meta: { title: "交易渠道配置" },
               component: () => import("@/views/transaction-rules/channel/list/index.vue"),
             },
             {

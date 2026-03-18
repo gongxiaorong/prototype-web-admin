@@ -11,10 +11,10 @@
         <a-input placeholder="请输入UTC偏移量，如+08:00、+07:00" />
       </a-form-item>
       <a-form-item label="日切小时" required>
-        <a-input-number :min="0" :max="23" placeholder="请输入0-23之间的数字" />
+        <a-input :min="0" :max="23" placeholder="请输入0-23之间的数字" />
       </a-form-item>
       <a-form-item label="排序" required>
-        <a-input-number :min="1" placeholder="请输入排序数字，越小越靠前" />
+        <a-input :min="1" placeholder="请输入排序数字，越小越靠前" />
       </a-form-item>
       <a-form-item label="备注" name="remark">
         <a-input placeholder="请输入备注信息" />

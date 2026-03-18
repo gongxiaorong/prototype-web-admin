@@ -30,7 +30,7 @@
         <a-input placeholder="请输入菜单图标" />
       </a-form-item>
       <a-form-item label="排序" required>
-        <a-input-number :min="0" placeholder="请输入排序号" />
+        <a-input :min="0" placeholder="请输入排序号" />
       </a-form-item>
       <a-form-item label="是否隐藏" required>
         <a-radio-group value="0" placeholder="请选择">
