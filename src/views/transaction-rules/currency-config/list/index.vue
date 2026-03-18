@@ -1,6 +1,6 @@
 <template>
   <div class="currency-config-list p-5">
-    <a-card title="货币配置" class="mb-4">
+    <a-card title="货币规则配置" class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">

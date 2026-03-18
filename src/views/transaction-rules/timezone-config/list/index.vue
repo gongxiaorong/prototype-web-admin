@@ -1,6 +1,6 @@
 <template>
   <div class="timezone-config p-5">
-    <a-card title="时区配置" class="mb-4">
+    <a-card title="时区规则配置" class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
