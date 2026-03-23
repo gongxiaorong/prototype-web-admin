@@ -21,7 +21,7 @@ const router = createRouter({
             {
               path: "/merchant/list",
               name: "merchant-list",
-              meta: { title: "商户管理" },
+              meta: { title: "项目管理" },
               component: () => import("@/views/merchant/list/index.vue"),
             },
             {

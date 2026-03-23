@@ -4,7 +4,7 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="所属商户">
+            <a-form-item label="所属项目">
               <a-select placeholder="请选择">
                 <a-select-option value="1001">TradeCode21</a-select-option>
                 <a-select-option value="1002">Other Merchant</a-select-option>
@@ -61,7 +61,7 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="6">
+          <!-- <a-col :span="6">
             <a-form-item label="处理状态">
               <a-select placeholder="请选择">
                 <a-select-option value="UNHANDLED">未处理</a-select-option>
@@ -70,7 +70,7 @@
                 <a-select-option value="REJECTED">已驳回</a-select-option>
               </a-select>
             </a-form-item>
-          </a-col>
+          </a-col> -->
         </a-row>
         <a-row justify="end">
           <a-col>
@@ -345,7 +345,7 @@ const columns = [
     width: 120,
   },
   {
-    title: '所属商户',
+    title: '所属项目',
     dataIndex: 'merchant_id',
     key: 'merchant_id',
     width: 120,
@@ -386,12 +386,12 @@ const columns = [
     key: 'diffType',
     width: 150,
   },
-  {
-    title: '处理状态',
-    dataIndex: 'handle_status',
-    key: 'handleStatus',
-    width: 120,
-  },
+  // {
+  //   title: '处理状态',
+  //   dataIndex: 'handle_status',
+  //   key: 'handleStatus',
+  //   width: 120,
+  // },
   {
     title: '操作',
     key: 'action',

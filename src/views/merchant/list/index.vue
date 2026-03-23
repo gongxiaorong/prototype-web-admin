@@ -1,10 +1,10 @@
 <template>
   <div class="merchant-list p-5">
-    <a-card title="商户管理" class="mb-4">
+    <a-card title="项目管理" class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="商户名称">
+            <a-form-item label="项目名称">
               <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
@@ -51,7 +51,7 @@
       </a-table>
     </a-card>
 
-    <!-- 商户配置弹窗 -->
+    <!-- 项目配置弹窗 -->
     <merchant-modal v-model:visible="modalVisible" :merchant="currentMerchant" />
   </div>
 </template>
@@ -66,7 +66,7 @@ const merchantList = ref([
   {
     name: 'TradeCode21',
     apps: 2,
-    remark: '测试商户',
+    remark: '测试项目',
     status: 1,
     createTime: '2026-03-01 10:00:00',
     updateTime: '2026-03-01 10:00:00',
@@ -74,7 +74,7 @@ const merchantList = ref([
   {
     name: 'Other Merchant',
     apps: 3,
-    remark: '其他商户',
+    remark: '其他项目',
     status: 0,
     createTime: '2026-03-02 11:00:00',
     updateTime: '2026-03-02 11:00:00',
@@ -103,7 +103,7 @@ const currentMerchant = ref(null);
 // 表格列配置
 const columns = [
   {
-    title: '商户名称',
+    title: '项目名称',
     dataIndex: 'name',
     key: 'name',
     width: 150,
@@ -146,13 +146,13 @@ const columns = [
   },
 ];
 
-// 新增商户
+// 新增项目
 const handleAdd = () => {
   currentMerchant.value = null;
   modalVisible.value = true;
 };
 
-// 编辑商户
+// 编辑项目
 const handleEdit = (record) => {
   currentMerchant.value = record;
   modalVisible.value = true;
@@ -162,8 +162,8 @@ const handleEdit = (record) => {
 const handleToggleStatus = (record) => {
   const newStatus = record.status === 1 ? 0 : 1;
   Modal.confirm({
-    title: `${newStatus === 1 ? '启用' : '禁用'}商户`,
-    content: `确定要${newStatus === 1 ? '启用' : '禁用'}商户 ${record.name} `,
+    title: `${newStatus === 1 ? '启用' : '禁用'}项目`,
+    content: `确定要${newStatus === 1 ? '启用' : '禁用'}项目 ${record.name} `,
     okText: '确定',
     cancelText: '取消',
     onOk() {
@@ -171,7 +171,7 @@ const handleToggleStatus = (record) => {
       if (index !== -1) {
         merchantList.value[index].status = newStatus;
         merchantList.value[index].updateTime = new Date().toLocaleString('zh-CN');
-        message.success(`商户 ${record.name} 已${newStatus === 1 ? '启用' : '禁用'}`);
+        message.success(`项目 ${record.name} 已${newStatus === 1 ? '启用' : '禁用'}`);
       }
     }
   });

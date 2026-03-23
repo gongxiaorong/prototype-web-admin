@@ -5,8 +5,8 @@
         <a-descriptions title="基本信息">
           <a-descriptions-item label="对账批次号">{{ diff?.reconciliation_batch_no }}</a-descriptions-item>
           <a-descriptions-item label="对账日期">{{ diff?.reconciliation_date }}</a-descriptions-item>
-          <a-descriptions-item label="所属商户">{{ diff?.merchant_id === 1001 ? 'TradeCode21' : 'Other Merchant'
-            }}</a-descriptions-item>
+          <a-descriptions-item label="所属项目">{{ diff?.merchant_id === 1001 ? 'TradeCode21' : 'Other Merchant'
+          }}</a-descriptions-item>
           <a-descriptions-item label="所属应用">{{ diff?.app_id }}</a-descriptions-item>
           <a-descriptions-item label="交易渠道">{{ getChannelText(diff?.channel_id) }}</a-descriptions-item>
           <a-descriptions-item label="订单类型">{{ getOrderTypeText(diff?.order_type) }}</a-descriptions-item>
@@ -19,12 +19,12 @@
           <a-descriptions-item label="渠道金额">{{ diff?.channel_amount }}</a-descriptions-item>
           <a-descriptions-item label="平台状态">
             <a-tag v-if="diff?.platform_status" :color="getStatusColor(diff?.platform_status)">{{ diff?.platform_status
-              }}</a-tag>
+            }}</a-tag>
             <span v-else>-</span>
           </a-descriptions-item>
           <a-descriptions-item label="渠道状态">
             <a-tag v-if="diff?.channel_status" :color="getStatusColor(diff?.channel_status)">{{ diff?.channel_status
-              }}</a-tag>
+            }}</a-tag>
             <span v-else>-</span>
           </a-descriptions-item>
         </a-descriptions>
@@ -32,14 +32,14 @@
           <a-descriptions-item label="差异类型">
             <a-tag :color="getDiffTypeColor(diff?.diff_type)">{{ getDiffTypeText(diff?.diff_type) }}</a-tag>
           </a-descriptions-item>
-          <a-descriptions-item label="处理状态">
+          <!-- <a-descriptions-item label="处理状态">
             <a-tag :color="getHandleStatusColor(diff?.handle_status)">{{ getHandleStatusText(diff?.handle_status)
-              }}</a-tag>
+            }}</a-tag>
           </a-descriptions-item>
           <a-descriptions-item label="处理人">{{ diff?.handle_user || '-' }}</a-descriptions-item>
           <a-descriptions-item label="处理时间">{{ diff?.handle_time || '-' }}</a-descriptions-item>
           <a-descriptions-item label="处理备注">{{ diff?.handle_note || '-' }}</a-descriptions-item>
-          <a-descriptions-item label="扩展参数">{{ diff?.ext_params || '-' }}</a-descriptions-item>
+          <a-descriptions-item label="扩展参数">{{ diff?.ext_params || '-' }}</a-descriptions-item> -->
         </a-descriptions>
         <a-descriptions title="时间信息">
           <a-descriptions-item label="创建时间">{{ diff?.create_time }}</a-descriptions-item>
@@ -85,26 +85,26 @@ const getDiffTypeColor = (type) => {
 };
 
 // 处理状态映射
-const getHandleStatusText = (status) => {
-  const statusMap = {
-    'UNHANDLED': '未处理',
-    'HANDLING': '处理中',
-    'HANDLED': '已处理',
-    'REJECTED': '已驳回'
-  };
-  return statusMap[status] || status;
-};
+// const getHandleStatusText = (status) => {
+//   const statusMap = {
+//     'UNHANDLED': '未处理',
+//     'HANDLING': '处理中',
+//     'HANDLED': '已处理',
+//     'REJECTED': '已驳回'
+//   };
+//   return statusMap[status] || status;
+// };
 
 // 处理状态颜色
-const getHandleStatusColor = (status) => {
-  const colorMap = {
-    'UNHANDLED': 'blue',
-    'HANDLING': 'orange',
-    'HANDLED': 'green',
-    'REJECTED': 'red'
-  };
-  return colorMap[status] || 'default';
-};
+// const getHandleStatusColor = (status) => {
+//   const colorMap = {
+//     'UNHANDLED': 'blue',
+//     'HANDLING': 'orange',
+//     'HANDLED': 'green',
+//     'REJECTED': 'red'
+//   };
+//   return colorMap[status] || 'default';
+// };
 
 // 渠道映射
 const getChannelText = (channelId) => {

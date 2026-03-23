@@ -4,7 +4,7 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="所属商户">
+            <a-form-item label="所属项目">
               <a-select placeholder="请选择">
                 <a-select-option value="1001">TradeCode21</a-select-option>
                 <a-select-option value="1002">Other Merchant</a-select-option>
@@ -256,7 +256,7 @@ const selectedOrder = ref(null);
 // 表格列配置
 const columns = [
   {
-    title: '所属商户',
+    title: '所属项目',
     dataIndex: 'merchantName',
     key: 'merchantName',
     width: 120,

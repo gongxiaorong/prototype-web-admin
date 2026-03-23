@@ -4,7 +4,7 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="所属商户">
+            <a-form-item label="所属项目">
               <a-select placeholder="请选择">
                 <a-select-option value="1001">TradeCode21</a-select-option>
                 <a-select-option value="1002">Other Merchant</a-select-option>
@@ -102,12 +102,12 @@
           </template>
           <template v-else-if="column.key === 'channelStatus'">
             <a-tag :color="getChannelStatusColor(record.channel_status)">{{ getChannelStatusText(record.channel_status)
-              }}</a-tag>
+            }}</a-tag>
           </template>
           <template v-else-if="column.key === 'reconcileStatus'">
             <a-tag :color="getReconcileStatusColor(record.reconcile_status)">{{
               getReconcileStatusText(record.reconcile_status)
-              }}</a-tag>
+            }}</a-tag>
           </template>
           <template v-else-if="column.key === 'channelId'">
             {{ getChannelText(record.channel_id) }}
@@ -320,7 +320,7 @@ const getChannelText = (channelId) => {
 // 表格列配置
 const columns = [
   {
-    title: '所属商户',
+    title: '所属项目',
     dataIndex: 'merchant_id',
     key: 'merchant_id',
     width: 120,

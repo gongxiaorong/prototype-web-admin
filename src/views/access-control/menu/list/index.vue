@@ -41,16 +41,8 @@
       <div class=" flex justify-end mb-4">
         <a-button type="primary" @click="handleAdd">新增</a-button>
       </div>
-      <a-table
-        :columns="columns"
-        :data-source="menuList"
-        :loading="loading"
-        :pagination="pagination"
-        row-key="id"
-        :tree-data="menuList"
-        :tree-default-expand-all="true"
-        :tree-indent="20"
-      >
+      <a-table :columns="columns" :data-source="menuList" :loading="loading" :pagination="pagination" row-key="id"
+        :tree-data="menuList" :tree-default-expand-all="true" :tree-indent="20">
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'type'">
             {{ getTypeText(record.type) }}
@@ -76,7 +68,7 @@
               <a @click="handleToggleStatus(record)">
                 {{ record.status === 1 ? '禁用' : '启用' }}
               </a>
-              <a v-if="record.isSystem !== 1" @click="handleDelete(record)" >删除</a>
+              <a v-if="record.isSystem !== 1" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
         </template>
@@ -113,7 +105,7 @@ const rawMenuList = [
   {
     id: 2,
     parentId: 1,
-    name: '商户管理',
+    name: '项目管理',
     code: '',
     type: 2,
     path: '/merchant/list',

@@ -1,7 +1,7 @@
 <template>
   <a-modal :visible="modelValue" :title="application ? '编辑应用' : '新增应用'" width="600px" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
-      <a-form-item label="所属商户" required>
+      <a-form-item label="所属项目" required>
         <a-select placeholder="请选择" />
       </a-form-item>
       <a-form-item label="应用名称" required>
@@ -23,21 +23,6 @@
       </a-form-item>
       <a-form-item label="备注" name="remark">
         <a-input placeholder="请输入" />
-      </a-form-item>
-      <a-form-item label="支付超时时间" name="payTimeoutMinutes">
-        <a-input :min="1" placeholder="请输入支付超时时间（分钟）" />
-      </a-form-item>
-      <a-form-item label="通知重试次数" name="notifyRetryTimes">
-        <a-input :min="0" placeholder="请输入异步通知重试次数" />
-      </a-form-item>
-      <a-form-item label="通知重试间隔" name="notifyRetryInterval">
-        <a-input :min="1" placeholder="请输入通知重试间隔（分钟）" />
-      </a-form-item>
-      <a-form-item label="支付通知地址" name="payNotifyUrl">
-        <a-input placeholder="请输入支付结果通知地址（为空则用应用默认）" />
-      </a-form-item>
-      <a-form-item label="退款通知地址" name="refundNotifyUrl">
-        <a-input placeholder="请输入退款结果通知地址（为空则用应用默认）" />
       </a-form-item>
       <a-form-item label="状态" name="status" required>
         <a-radio-group value="1" placeholder="请选择">

@@ -1,7 +1,7 @@
 <template>
-  <a-modal :visible="modelValue" :title="merchant ? '编辑商户' : '新增商户'" width="600px" @cancel="handleCancel">
+  <a-modal :visible="modelValue" :title="merchant ? '编辑项目' : '新增项目'" width="600px" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
-      <a-form-item label="商户名称" name="name" required>
+      <a-form-item label="项目名称" name="name" required>
         <a-input placeholder="请输入" />
       </a-form-item>
       <a-form-item label="备注" name="remark">

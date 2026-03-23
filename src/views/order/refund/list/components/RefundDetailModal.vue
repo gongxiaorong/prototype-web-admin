@@ -24,7 +24,7 @@
           <a-descriptions-item label="关闭时间">{{ refundOrder?.closeTime || '-' }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions title="应用信息">
-          <a-descriptions-item label="所属商户">{{ refundOrder?.merchantName || '测试商户' }}</a-descriptions-item>
+          <a-descriptions-item label="所属项目">{{ refundOrder?.merchantName || '测试项目' }}</a-descriptions-item>
           <a-descriptions-item label="所属应用">{{ refundOrder?.appName || '测试应用' }}</a-descriptions-item>
           <a-descriptions-item label="应用支付订单号">{{ refundOrder?.businessOrderNo }}</a-descriptions-item>
           <a-descriptions-item label="应用退款订单号">{{ refundOrder?.businessRefundNo }}</a-descriptions-item>
