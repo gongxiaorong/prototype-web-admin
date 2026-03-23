@@ -25,11 +25,19 @@
       <a-form-item label="行业名称" name="industryName">
         <a-input placeholder="请输入行业名称" />
       </a-form-item>
-      <a-form-item label="私钥证书路径" name="privateKeyPath" required>
-        <a-input placeholder="请输入应用私钥证书路径" />
+      <a-form-item label="私钥证书" name="privateKeyPath" required>
+        <a-upload :multiple="false" :show-upload-list="true">
+          <a-button>
+            <upload-outlined /> 选择文件
+          </a-button>
+        </a-upload>
       </a-form-item>
-      <a-form-item label="公钥证书路径" name="publicKeyPath" required>
-        <a-input placeholder="请输入通联公钥证书路径" />
+      <a-form-item label="公钥证书" name="publicKeyPath" required>
+        <a-upload :multiple="false" :show-upload-list="true">
+          <a-button>
+            <upload-outlined /> 选择文件
+          </a-button>
+        </a-upload>
       </a-form-item>
     </a-form>
     <template #footer>
@@ -41,6 +49,7 @@
 
 <script setup>
 import { message } from 'ant-design-vue';
+import { UploadOutlined } from '@ant-design/icons-vue';
 
 const props = defineProps({
   modelValue: {

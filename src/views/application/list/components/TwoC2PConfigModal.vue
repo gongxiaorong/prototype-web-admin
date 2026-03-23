@@ -10,27 +10,35 @@
       <a-form-item label="Merchant ID" name="merchantId2c2p" required>
         <a-input placeholder="请输入2C2P Merchant ID" />
       </a-form-item>
-      <a-form-item label="Store ID" name="storeId">
+      <!-- <a-form-item label="Store ID" name="storeId">
         <a-input placeholder="请输入2C2P Store ID" />
       </a-form-item>
       <a-form-item label="Terminal ID" name="terminalId" required>
         <a-input placeholder="请输入2C2P Terminal ID" />
-      </a-form-item>
-      <a-form-item label="API Key" name="apiKey" required>
+      </a-form-item> -->
+      <!-- <a-form-item label="API Key" name="apiKey" required>
         <a-input type="password" placeholder="请输入2C2P API Key" />
-      </a-form-item>
+      </a-form-item> -->
       <a-form-item label="API Secret" name="apiSecret" required>
         <a-input type="password" placeholder="请输入2C2P API Secret" />
       </a-form-item>
-      <a-form-item label="JWT Secret" name="jwtSecret">
+      <!-- <a-form-item label="JWT Secret" name="jwtSecret">
         <a-input type="password" placeholder="请输入2C2P JWT Secret" />
+      </a-form-item> -->
+      <!-- <a-form-item label="加密公钥" name="encryptPublicKeyPath" required>
+        <a-upload :multiple="false" :show-upload-list="true">
+          <a-button>
+            <upload-outlined /> 选择文件
+          </a-button>
+        </a-upload>
       </a-form-item>
-      <a-form-item label="加密公钥路径" name="encryptPublicKeyPath" required>
-        <a-input placeholder="请输入2C2P加密公钥证书路径" />
-      </a-form-item>
-      <a-form-item label="验签公钥路径" name="verifyPublicKeyPath" required>
-        <a-input placeholder="请输入2C2P验签公钥证书路径" />
-      </a-form-item>
+      <a-form-item label="验签公钥" name="verifyPublicKeyPath" required>
+        <a-upload :multiple="false" :show-upload-list="true">
+          <a-button>
+            <upload-outlined /> 选择文件
+          </a-button>
+        </a-upload>
+      </a-form-item> -->
     </a-form>
     <template #footer>
       <a-button @click="handleCancel">取消</a-button>
@@ -41,6 +49,7 @@
 
 <script setup>
 import { message } from 'ant-design-vue';
+// import { UploadOutlined } from '@ant-design/icons-vue';
 
 const props = defineProps({
   modelValue: {
