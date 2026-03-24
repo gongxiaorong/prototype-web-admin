@@ -12,17 +12,17 @@ const router = createRouter({
       redirect: () => ({ name: "merchant-list" }),
       children: [
         {
-          path: "/application",
-          name: "application",
+          path: "/project",
+          name: "project",
           meta: { title: "应用管理", icon: "icon-tuijian", flat: true },
           component: BlankLayout,
-          redirect: () => ({ name: "merchant-list" }),
+          redirect: () => ({ name: "project-list" }),
           children: [
             {
-              path: "/merchant/list",
-              name: "merchant-list",
+              path: "/project/list",
+              name: "project-list",
               meta: { title: "项目管理" },
-              component: () => import("@/views/merchant/list/index.vue"),
+              component: () => import("@/views/project/list/index.vue"),
             },
             {
               path: "/application/list",
