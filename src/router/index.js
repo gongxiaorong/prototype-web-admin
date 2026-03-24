@@ -9,7 +9,7 @@ const router = createRouter({
       name: "index",
       meta: { title: "Home" },
       component: () => import("@/layouts/BasicLayout.vue"),
-      redirect: () => ({ name: "merchant-list" }),
+      redirect: () => ({ name: "project-list" }),
       children: [
         {
           path: "/project",
@@ -22,13 +22,13 @@ const router = createRouter({
               path: "/project/list",
               name: "project-list",
               meta: { title: "项目管理" },
-              component: () => import("@/views/project/list/index.vue"),
+              component: () => import("@/views/application/project/list/index.vue"),
             },
             {
               path: "/application/list",
               name: "application-list",
               meta: { title: "应用管理" },
-              component: () => import("@/views/application/list/index.vue"),
+              component: () => import("@/views/application/application/list/index.vue"),
             },
           ],
         },
@@ -98,6 +98,12 @@ const router = createRouter({
               name: "transaction-rules-channel-list",
               meta: { title: "交易渠道配置" },
               component: () => import("@/views/transaction-rules/channel/list/index.vue"),
+            },
+            {
+              path: "/transaction-rules/merchant",
+              name: "transaction-rules-merchant-list",
+              meta: { title: "渠道商户配置" },
+              component: () => import("@/views/transaction-rules/merchant/list/index.vue"),
             },
             {
               path: "/transaction-rules/currency-config",
