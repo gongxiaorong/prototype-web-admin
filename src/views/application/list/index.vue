@@ -55,8 +55,8 @@
               {{ record.status === 1 ? '启用' : '禁用' }}
             </a-tag>
           </template>
-          <template v-else-if="column.key === 'appKey'">
-            {{ record.appKey.substring(0, 8) }}****{{ record.appKey.substring(record.appKey.length - 8) }}
+          <template v-else-if="column.key === 'appSecret'">
+            {{ record.appSecret.substring(0, 8) }}****{{ record.appSecret.substring(record.appSecret.length - 8) }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -103,7 +103,7 @@ const applicationList = ref([
     appId: 'APP001',
     appName: 'TradeCode21',
     channelId: '2C2P',
-    appKey: '1234567890abcdef1234567890abcdef',
+    appSecret: '1234567890abcdef1234567890abcdef',
     timezoneCode: 'Asia/Shanghai',
     timezoneName: '中国标准时间 (北京) UTC+8',
     appConfig: 1,
@@ -119,7 +119,7 @@ const applicationList = ref([
     appId: 'APP002',
     appName: 'Other App',
     channelId: 'allinpay',
-    appKey: '0987654321fedcba0987654321fedcba',
+    appSecret: '0987654321fedcba0987654321fedcba',
     timezoneCode: 'Asia/Bangkok',
     timezoneName: '泰国标准时间 (曼谷) UTC+7',
     appConfig: 1,
@@ -180,9 +180,9 @@ const columns = [
     width: 100,
   },
   {
-    title: 'appKey',
-    dataIndex: 'appKey',
-    key: 'appKey',
+    title: 'appSecret',
+    dataIndex: 'appSecret',
+    key: 'appSecret',
     width: 100,
   },
   {
