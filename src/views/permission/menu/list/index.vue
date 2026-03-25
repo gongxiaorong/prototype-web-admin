@@ -521,7 +521,7 @@ const rawMenuList = [
     visible: 1,
     cache: 0,
     status: 1,
-    isSystem: 1,
+    isSystem: 0,
     createTime: '2026-03-25 10:00:00',
   },
   // 支付订单列表按钮
@@ -1179,15 +1179,16 @@ const buildTree = (data) => {
 
   // 构建ID到节点的映射
   data.forEach(item => {
-    map[item.id] = { ...item, children: [] };
+    // 按钮级别菜单不需要children
+    map[item.id] = { ...item, children: item.type !== 3 ? [] : undefined };
   });
 
   // 构建树
   data.forEach(item => {
     const parent = map[item.parentId];
-    if (parent) {
+    if (parent && parent.type !== 3) {
       parent.children.push(map[item.id]);
-    } else {
+    } else if (!parent) {
       tree.push(map[item.id]);
     }
   });
