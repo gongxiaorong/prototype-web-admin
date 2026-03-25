@@ -38,10 +38,10 @@
           <a-radio value="1">隐藏</a-radio>
         </a-radio-group>
       </a-form-item>
-      <a-form-item label="是否缓存" required>
+      <a-form-item label="缓存" required>
         <a-radio-group value="1" placeholder="请选择">
-          <a-radio value="1">是</a-radio>
-          <a-radio value="0">否</a-radio>
+          <a-radio value="1">开启</a-radio>
+          <a-radio value="0">关闭</a-radio>
         </a-radio-group>
       </a-form-item>
       <a-form-item label="状态" required>
