@@ -1151,6 +1151,7 @@ const rawMenuList = [
     status: 1,
     isSystem: 1,
     createTime: '2026-03-25 10:00:00',
+    updateTime: '2026-03-25 10:00:00',
   },
   {
     id: 71,
@@ -1166,6 +1167,7 @@ const rawMenuList = [
     status: 1,
     isSystem: 1,
     createTime: '2026-03-25 10:00:00',
+    updateTime: '2026-03-25 10:00:00',
   },
 ];
 
@@ -1296,6 +1298,12 @@ const columns = [
     title: '创建时间',
     dataIndex: 'createTime',
     key: 'createTime',
+    width: 180,
+  },
+  {
+    title: '更新时间',
+    dataIndex: 'updateTime',
+    key: 'updateTime',
     width: 180,
   },
   {

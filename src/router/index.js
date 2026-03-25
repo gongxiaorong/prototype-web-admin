@@ -126,18 +126,18 @@ const router = createRouter({
           component: BlankLayout,
           redirect: () => ({ name: "access-menu" }),
           children: [
-            // {
-            //   path: "/access/account",
-            //   name: "access-account",
-            //   meta: { title: "账号管理" },
-            //   component: () => import("@/views/access/account/list/index.vue"),
-            // },
-            // {
-            //   path: "/access/role",
-            //   name: "access-role",
-            //   meta: { title: "角色管理" },
-            //   component: () => import("@/views/access/role/list/index.vue"),
-            // },
+            {
+              path: "/permission/account",
+              name: "permission-account",
+              meta: { title: "账号管理" },
+              component: () => import("@/views/permission/account/list/index.vue"),
+            },
+            {
+              path: "/permission/role",
+              name: "permission-role",
+              meta: { title: "角色管理" },
+              component: () => import("@/views/permission/role/list/index.vue"),
+            },
             {
               path: "/permission/menu",
               name: "permission-menu",
