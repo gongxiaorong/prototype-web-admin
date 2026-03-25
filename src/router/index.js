@@ -12,8 +12,8 @@ const router = createRouter({
       redirect: () => ({ name: "project-list" }),
       children: [
         {
-          path: "/project",
-          name: "project",
+          path: "/application",
+          name: "application",
           meta: { title: "应用管理", icon: "icon-tuijian", flat: true },
           component: BlankLayout,
           redirect: () => ({ name: "project-list" }),
