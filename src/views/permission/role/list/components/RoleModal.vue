@@ -11,12 +11,7 @@
         <a-switch checked-children="启用" un-checked-children="禁用" />
       </a-form-item>
       <a-form-item label="菜单权限">
-        <a-tree
-          v-model:checkedKeys="checkedKeys"
-          :tree-data="treeData"
-          checkable
-          default-expand-all
-        />
+        <a-tree v-model:checkedKeys="checkedKeys" :tree-data="treeData" checkable default-expand-all />
       </a-form-item>
     </a-form>
     <template #footer>
@@ -29,7 +24,7 @@
 <script setup>
 import { ref } from 'vue';
 
-const props = defineProps({
+defineProps({
   modelValue: {
     type: Boolean,
     default: false
