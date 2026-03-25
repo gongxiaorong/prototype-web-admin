@@ -1,6 +1,9 @@
 <template>
   <a-modal :visible="modelValue" :title="isEdit ? '编辑2C2P商户配置' : '新增2C2P商户配置'" width="600px" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
+      <!-- <a-form-item label="主商户名称" name="merchantName">
+        <a-input placeholder="请输入商户名称" disabled />
+      </a-form-item> -->
       <a-form-item label="商户名称" name="merchantName" required>
         <a-input placeholder="请输入商户名称" />
       </a-form-item>
@@ -46,7 +49,7 @@
 
 <script setup>
 import { message } from 'ant-design-vue';
-import { UploadOutlined } from '@ant-design/icons-vue';
+// import { UploadOutlined } from '@ant-design/icons-vue';
 
 const props = defineProps({
   modelValue: {

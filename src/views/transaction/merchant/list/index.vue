@@ -60,7 +60,7 @@
             <template v-if="column.key === 'action'">
               <a-space>
                 <a @click="handleEdit2c2p(record)">编辑</a>
-                <!-- <a @click="handleDelete(record)">删除</a> -->
+                <a @click="handleAddMerchant2c2p(record)">子商户</a>
               </a-space>
             </template>
           </template>
@@ -90,14 +90,17 @@
     <!-- 通联支付配置弹窗 -->
     <tonglian-merchant-config-modal v-model="tonglianModalVisible" :is-edit="isEditTonglian"
       :record="currentTonglianRecord" @save="handleSaveTonglian" />
+
+    <!-- 子商户列表弹窗 -->
+    <sub-merchant-modal v-model="subMerchantModalVisible" :parent-record="currentParentRecord" />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
 import TwoC2PMerchantConfigModal from './components/TwoC2PMerchantConfigModal.vue';
 import TonglianMerchantConfigModal from './components/TonglianMerchantConfigModal.vue';
+import SubMerchantModal from './components/SubMerchantModal.vue';
 
 // 当前激活的Tab
 const activeTab = ref('2c2p');
@@ -129,6 +132,10 @@ const tonglianModalVisible = ref(false);
 const isEditTonglian = ref(false);
 const currentTonglianRecord = ref(null);
 
+// 子商户弹窗状态
+const subMerchantModalVisible = ref(false);
+const currentParentRecord = ref(null);
+
 // 新增2C2P配置
 const handleAdd2c2p = () => {
   isEdit2c2p.value = false;
@@ -141,6 +148,12 @@ const handleEdit2c2p = (record) => {
   isEdit2c2p.value = true;
   current2c2pRecord.value = { ...record };
   twoC2PModalVisible.value = true;
+};
+
+// 打开子商户列表
+const handleAddMerchant2c2p = (record) => {
+  currentParentRecord.value = { ...record };
+  subMerchantModalVisible.value = true;
 };
 
 // 新增通联支付配置
@@ -198,29 +211,29 @@ const handleSaveTonglian = (record) => {
 };
 
 // 删除配置
-const handleDelete = (record) => {
-  Modal.confirm({
-    title: '删除配置',
-    content: `确定要删除 ${record.channelId} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      if (activeTab.value === '2c2p') {
-        const index = list2c2p.value.findIndex(item => item.id === record.id);
-        if (index !== -1) {
-          list2c2p.value.splice(index, 1);
-          message.success('配置已删除');
-        }
-      } else {
-        const index = listTonglian.value.findIndex(item => item.id === record.id);
-        if (index !== -1) {
-          listTonglian.value.splice(index, 1);
-          message.success('配置已删除');
-        }
-      }
-    }
-  });
-};
+// const handleDelete = (record) => {
+//   Modal.confirm({
+//     title: '删除配置',
+//     content: `确定要删除 ${record.channelId} 吗？`,
+//     okText: '确定',
+//     cancelText: '取消',
+//     onOk() {
+//       if (activeTab.value === '2c2p') {
+//         const index = list2c2p.value.findIndex(item => item.id === record.id);
+//         if (index !== -1) {
+//           list2c2p.value.splice(index, 1);
+//           message.success('配置已删除');
+//         }
+//       } else {
+//         const index = listTonglian.value.findIndex(item => item.id === record.id);
+//         if (index !== -1) {
+//           listTonglian.value.splice(index, 1);
+//           message.success('配置已删除');
+//         }
+//       }
+//     }
+//   });
+// };
 
 // 2C2P商户数据
 const list2c2p = ref([
