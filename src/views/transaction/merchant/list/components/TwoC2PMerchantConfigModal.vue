@@ -1,19 +1,16 @@
 <template>
-  <a-modal :visible="modelValue" title="2C2P配置" width="600px" @cancel="handleCancel">
+  <a-modal :visible="modelValue" :title="isEdit ? '编辑2C2P商户配置' : '新增2C2P商户配置'" width="600px" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
-      <a-form-item label="应用名称">
-        <a-input :value="application?.appName" disabled />
-      </a-form-item>
-      <a-form-item label="appId">
-        <a-input :value="application?.appId" disabled />
+      <a-form-item label="商户名称" name="merchantName" required>
+        <a-input placeholder="请输入商户名称" />
       </a-form-item>
       <a-form-item label="Merchant ID" name="merchantId2c2p" required>
         <a-input placeholder="请输入2C2P Merchant ID" />
       </a-form-item>
       <!-- <a-form-item label="Store ID" name="storeId">
         <a-input placeholder="请输入2C2P Store ID" />
-      </a-form-item>
-      <a-form-item label="Terminal ID" name="terminalId" required>
+      </a-form-item> -->
+      <!-- <a-form-item label="Terminal ID" name="terminalId" required>
         <a-input placeholder="请输入2C2P Terminal ID" />
       </a-form-item> -->
       <!-- <a-form-item label="API Key" name="apiKey" required>
@@ -31,8 +28,8 @@
             <upload-outlined /> 选择文件
           </a-button>
         </a-upload>
-      </a-form-item>
-      <a-form-item label="验签公钥" name="verifyPublicKeyPath" required>
+      </a-form-item> -->
+      <!-- <a-form-item label="验签公钥" name="verifyPublicKeyPath" required>
         <a-upload :multiple="false" :show-upload-list="true">
           <a-button>
             <upload-outlined /> 选择文件
@@ -49,14 +46,18 @@
 
 <script setup>
 import { message } from 'ant-design-vue';
-// import { UploadOutlined } from '@ant-design/icons-vue';
+import { UploadOutlined } from '@ant-design/icons-vue';
 
 const props = defineProps({
   modelValue: {
     type: Boolean,
     default: false
   },
-  application: {
+  isEdit: {
+    type: Boolean,
+    default: false
+  },
+  record: {
     type: Object,
     default: null
   }
@@ -72,9 +73,9 @@ const handleCancel = () => {
 // 保存
 const handleSave = () => {
   // 这里可以添加表单验证逻辑
-  emit('save', props.application);
+  emit('save', props.record);
   emit('update:modelValue', false);
-  message.success('2C2P支付配置已保存');
+  message.success(props.isEdit ? '2C2P配置已更新' : '2C2P配置已新增');
 };
 </script>
 

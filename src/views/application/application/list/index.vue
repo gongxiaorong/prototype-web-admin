@@ -45,11 +45,6 @@
               {{ record.appConfig === 1 ? '已配置' : '未配置' }}
             </a-tag>
           </template>
-          <template v-if="column.key === 'channelConfig'">
-            <a-tag :color="record.channelConfig === 1 ? 'green' : 'red'">
-              {{ record.channelConfig === 1 ? '已配置' : '未配置' }}
-            </a-tag>
-          </template>
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 1 ? 'green' : 'red'">
               {{ record.status === 1 ? '启用' : '禁用' }}
@@ -65,7 +60,6 @@
                 {{ record.status === 1 ? '禁用' : '启用' }}
               </a>
               <a @click="handleConfig(record)">应用配置</a>
-              <a @click="handleChannelConfig(record)">渠道配置</a>
             </a-space>
           </template>
         </template>
@@ -76,14 +70,6 @@
     <!-- 应用通用配置弹窗 -->
     <application-config-modal v-model:visible="configModalVisible" :application="currentConfigApplication"
       @save="handleSaveConfig" />
-
-    <!-- 通联支付配置弹窗 -->
-    <tonglian-config-modal v-model:visible="tonglianModalVisible" :application="currentChannelApplication"
-      @save="handleSaveTonglianConfig" />
-
-    <!-- 2C2P支付配置弹窗 -->
-    <two-c2-p-config-modal v-model:visible="twoC2PModalVisible" :application="currentChannelApplication"
-      @save="handleSaveTwoC2PConfig" />
   </div>
 </template>
 
@@ -92,8 +78,6 @@ import { ref } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import ApplicationModal from './components/ApplicationModal.vue';
 import ApplicationConfigModal from './components/ApplicationConfigModal.vue';
-import TonglianConfigModal from './components/TonglianConfigModal.vue';
-import TwoC2PConfigModal from './components/TwoC2PConfigModal.vue';
 
 // 表格数据
 const applicationList = ref([
@@ -103,6 +87,7 @@ const applicationList = ref([
     appId: 'APP001',
     appName: 'TradeCode21',
     channelId: '2C2P',
+    channelMerchantId: 'MERCHANT001',
     appSecret: '1234567890abcdef1234567890abcdef',
     timezoneCode: 'Asia/Shanghai',
     timezoneName: '中国标准时间 (北京) UTC+8',
@@ -119,6 +104,7 @@ const applicationList = ref([
     appId: 'APP002',
     appName: 'Other App',
     channelId: 'allinpay',
+    channelMerchantId: 'MERCHANT002',
     appSecret: '0987654321fedcba0987654321fedcba',
     timezoneCode: 'Asia/Bangkok',
     timezoneName: '泰国标准时间 (曼谷) UTC+7',
@@ -154,10 +140,6 @@ const currentApplication = ref(null);
 const configModalVisible = ref(false);
 const currentConfigApplication = ref(null);
 
-// 渠道配置弹窗状态
-const tonglianModalVisible = ref(false);
-const twoC2PModalVisible = ref(false);
-const currentChannelApplication = ref(null);
 
 // 表格列配置
 const columns = [
@@ -192,27 +174,21 @@ const columns = [
     width: 100,
   },
   {
-    title: '时区编码',
-    dataIndex: 'timezoneCode',
-    key: 'timezoneCode',
+    title: '渠道商户',
+    dataIndex: 'channelMerchantId',
+    key: 'channelMerchantId',
     width: 100,
   },
   {
-    title: '时区名称',
+    title: '时区',
     dataIndex: 'timezoneName',
     key: 'timezoneName',
-    width: 150,
+    width: 200,
   },
   {
     title: '应用配置',
     dataIndex: 'appConfig',
     key: 'appConfig',
-    width: 80,
-  },
-  {
-    title: '渠道配置',
-    dataIndex: 'channelConfig',
-    key: 'channelConfig',
     width: 80,
   },
   {
@@ -288,30 +264,6 @@ const handleConfig = (record) => {
 const handleSaveConfig = (application) => {
   // 这里可以添加保存配置的逻辑
   message.success(`应用 ${application.appName} 的配置已保存`);
-};
-
-// 打开渠道配置
-const handleChannelConfig = (record) => {
-  currentChannelApplication.value = record;
-  if (record.channelId === 'allinpay') {
-    tonglianModalVisible.value = true;
-  } else if (record.channelId === '2C2P') {
-    twoC2PModalVisible.value = true;
-  } else {
-    message.warning('当前渠道暂不支持配置');
-  }
-};
-
-// 保存通联支付配置
-const handleSaveTonglianConfig = (application) => {
-  // 这里可以添加保存配置的逻辑
-  message.success(`应用 ${application.appName} 的通联支付配置已保存`);
-};
-
-// 保存2C2P配置
-const handleSaveTwoC2PConfig = (application) => {
-  // 这里可以添加保存配置的逻辑
-  message.success(`应用 ${application.appName} 的2C2P配置已保存`);
 };
 </script>
 

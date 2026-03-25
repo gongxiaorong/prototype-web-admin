@@ -1,11 +1,8 @@
 <template>
-  <a-modal :visible="modelValue" title="通联支付配置" width="600px" @cancel="handleCancel">
+  <a-modal :visible="modelValue" :title="isEdit ? '编辑通联支付商户配置' : '新增通联支付商户配置'" width="600px" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
-      <a-form-item label="应用名称">
-        <a-input :value="application?.appName" disabled />
-      </a-form-item>
-      <a-form-item label="appId">
-        <a-input :value="application?.appId" disabled />
+      <a-form-item label="商户名称" name="merchantName" required>
+        <a-input placeholder="请输入商户名称" />
       </a-form-item>
       <a-form-item label="通联AppID" name="appIdTonglian" required>
         <a-input placeholder="请输入通联AppID" />
@@ -56,7 +53,11 @@ const props = defineProps({
     type: Boolean,
     default: false
   },
-  application: {
+  isEdit: {
+    type: Boolean,
+    default: false
+  },
+  record: {
     type: Object,
     default: null
   }
@@ -72,9 +73,9 @@ const handleCancel = () => {
 // 保存
 const handleSave = () => {
   // 这里可以添加表单验证逻辑
-  emit('save', props.application);
+  emit('save', props.record);
   emit('update:modelValue', false);
-  message.success('通联支付配置已保存');
+  message.success(props.isEdit ? '通联支付配置已更新' : '通联支付配置已新增');
 };
 </script>
 
