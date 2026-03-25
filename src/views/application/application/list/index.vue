@@ -40,18 +40,13 @@
       </div>
       <a-table :columns="columns" :data-source="applicationList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">
-          <template v-if="column.key === 'appConfig'">
-            <a-tag :color="record.appConfig === 1 ? 'green' : 'red'">
-              {{ record.appConfig === 1 ? '已配置' : '未配置' }}
-            </a-tag>
-          </template>
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 1 ? 'green' : 'red'">
               {{ record.status === 1 ? '启用' : '禁用' }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'appSecret'">
-            {{ record.appSecret.substring(0, 8) }}****{{ record.appSecret.substring(record.appSecret.length - 8) }}
+            {{ record.appSecret.substring(0, 8) }}{{ record.appSecret.substring(record.appSecret.length - 8) }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -184,12 +179,6 @@ const columns = [
     dataIndex: 'timezoneName',
     key: 'timezoneName',
     width: 200,
-  },
-  {
-    title: '应用配置',
-    dataIndex: 'appConfig',
-    key: 'appConfig',
-    width: 80,
   },
   {
     title: '状态',
