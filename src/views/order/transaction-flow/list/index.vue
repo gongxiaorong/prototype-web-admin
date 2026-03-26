@@ -85,11 +85,7 @@
             <a-tag :color="getChannelStatusColor(record.channel_status)">{{ getChannelStatusText(record.channel_status)
               }}</a-tag>
           </template>
-          <template v-else-if="column.key === 'reconciliationStatus'">
-            <a-tag :color="getReconcileStatusColor(record.reconciliation_status)">{{
-              getReconcileStatusText(record.reconciliation_status)
-              }}</a-tag>
-          </template>
+
           <template v-else-if="column.key === 'channelId'">
             {{ getChannelText(record.channel_id) }}
           </template>
@@ -109,7 +105,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getReconcileStatusText, getReconcileStatusColor, getChannelText } from '../../../../utils/utils';
+import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getChannelText } from '../../../../utils/utils';
 import TransactionFlowDetailModal from './components/TransactionFlowDetailModal.vue';
 
 // 表格数据
@@ -136,8 +132,6 @@ const transactionFlowList = ref([
     channel_code: '0000',
     channel_msg: '交易成功',
     transaction_time: '2026-03-01 10:00:00',
-    reconciliation_status: 'SUCCESS',
-    reconcile_time: '2026-03-01 11:00:00',
     create_time: '2026-03-01 10:00:00',
     update_time: '2026-03-01 11:00:00'
   },
@@ -163,8 +157,6 @@ const transactionFlowList = ref([
     channel_code: '00',
     channel_msg: 'Success',
     transaction_time: '2026-03-01 10:30:00',
-    reconciliation_status: 'SUCCESS',
-    reconcile_time: '2026-03-01 11:30:00',
     create_time: '2026-03-01 10:30:00',
     update_time: '2026-03-01 11:30:00'
   },
@@ -190,8 +182,6 @@ const transactionFlowList = ref([
     channel_code: '0000',
     channel_msg: '退款成功',
     transaction_time: '2026-03-01 12:00:00',
-    reconciliation_status: 'SUCCESS',
-    reconcile_time: '2026-03-01 13:00:00',
     create_time: '2026-03-01 12:00:00',
     update_time: '2026-03-01 13:00:00'
   },
@@ -217,8 +207,6 @@ const transactionFlowList = ref([
     channel_code: '9999',
     channel_msg: '交易失败',
     transaction_time: '2026-03-01 14:00:00',
-    reconciliation_status: 'UNDO',
-    reconcile_time: null,
     create_time: '2026-03-01 14:00:00',
     update_time: '2026-03-01 14:00:00'
   },
@@ -244,8 +232,6 @@ const transactionFlowList = ref([
     channel_code: '0000',
     channel_msg: '交易成功',
     transaction_time: '2026-03-01 15:00:00',
-    reconciliation_status: 'FAIL',
-    reconcile_time: '2026-03-01 16:00:00',
     create_time: '2026-03-01 15:00:00',
     update_time: '2026-03-01 16:00:00'
   }

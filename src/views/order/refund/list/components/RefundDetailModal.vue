@@ -60,13 +60,6 @@
           <a-descriptions-item label="最后一次通知时间">{{ refundOrder?.lastNotifyTime || '-' }}</a-descriptions-item>
           <a-descriptions-item label="下次通知时间">{{ refundOrder?.nextNotifyTime || '-' }}</a-descriptions-item>
         </a-descriptions>
-        <a-descriptions title="对账信息">
-          <a-descriptions-item label="对账状态">
-            <a-tag :color="getReconcileStatusColor(refundOrder?.reconciliation_status)">{{
-              getReconcileStatusText(refundOrder?.reconciliation_status) }}</a-tag>
-          </a-descriptions-item>
-          <a-descriptions-item label="对账时间">{{ refundOrder?.reconcile_time || '-' }}</a-descriptions-item>
-        </a-descriptions>
       </div>
     </a-space>
     <template #footer>
@@ -78,7 +71,7 @@
 </template>
 
 <script setup>
-import { getCurrencyText, getAmountText, getRefundStatusColor, getNotifyStatusColor, getReconcileStatusText, getReconcileStatusColor, refundStatusMap, notifyStatusMap } from '../../../../../utils/utils';
+import { getCurrencyText, getAmountText, getRefundStatusColor, getNotifyStatusColor, refundStatusMap, notifyStatusMap } from '../../../../../utils/utils';
 
 defineProps({
   modelValue: {

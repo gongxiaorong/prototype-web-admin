@@ -59,13 +59,6 @@
           <a-descriptions-item label="最后一次通知时间">{{ orderDetail?.lastNotifyTime || '-' }}</a-descriptions-item>
           <a-descriptions-item label="下次通知时间">{{ orderDetail?.nextNotifyTime || '-' }}</a-descriptions-item>
         </a-descriptions>
-        <a-descriptions title="对账信息">
-          <a-descriptions-item label="对账状态">
-            <a-tag :color="getReconcileStatusColor(orderDetail?.reconciliation_status)">{{
-              getReconcileStatusText(orderDetail?.reconciliation_status) }}</a-tag>
-          </a-descriptions-item>
-          <a-descriptions-item label="对账时间">{{ orderDetail?.reconcile_time || '-' }}</a-descriptions-item>
-        </a-descriptions>
       </div>
       <a-table :columns="columns" :dataSource="refundList" />
     </a-space>
@@ -78,7 +71,7 @@
 
 <script setup>
 import { ref, defineProps, defineEmits } from 'vue'
-import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getNotifyStatusColor, getReconcileStatusText, getReconcileStatusColor, notifyStatusMap, statusTextMap } from '../../../../../utils/utils'
+import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getNotifyStatusColor, notifyStatusMap, statusTextMap } from '../../../../../utils/utils'
 
 const props = defineProps({
   modelValue: {

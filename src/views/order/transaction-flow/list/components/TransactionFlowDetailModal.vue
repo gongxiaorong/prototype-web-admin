@@ -37,13 +37,6 @@
             }}</a-descriptions-item>
           <a-descriptions-item label="所属应用">{{ transactionFlow?.app_id }}</a-descriptions-item>
         </a-descriptions>
-        <a-descriptions title="对账信息">
-          <a-descriptions-item label="对账状态">
-            <a-tag :color="getReconcileStatusColor(transactionFlow?.reconciliation_status)">{{
-              getReconcileStatusText(transactionFlow?.reconciliation_status) }}</a-tag>
-          </a-descriptions-item>
-          <a-descriptions-item label="对账时间">{{ transactionFlow?.reconcile_time || '-' }}</a-descriptions-item>
-        </a-descriptions>
       </div>
     </a-space>
     <template #footer>
@@ -53,7 +46,7 @@
 </template>
 
 <script setup>
-import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getReconcileStatusText, getReconcileStatusColor, getChannelText } from '../../../../../utils/utils';
+import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getChannelText } from '../../../../../utils/utils';
 
 defineProps({
   modelValue: {
