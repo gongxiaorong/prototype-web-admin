@@ -141,6 +141,8 @@ const refundList = ref([
     closeTime: null,
     createTime: '2026-03-02 11:00:00',
     updateTime: '2026-03-02 11:00:00',
+    reconciliation_status: 'SUCCESS',
+    reconcile_time: '2026-03-01 11:00:00',
   },
   {
     id: 3,
@@ -177,6 +179,8 @@ const refundList = ref([
     closeTime: null,
     createTime: '2026-03-03 14:00:00',
     updateTime: '2026-03-03 14:30:00',
+    reconciliation_status: 'SUCCESS',
+    reconcile_time: '2026-03-01 11:00:00',
   },
   {
     id: 1,
@@ -213,6 +217,8 @@ const refundList = ref([
     closeTime: null,
     createTime: '2026-03-01 10:00:00',
     updateTime: '2026-03-01 10:45:00',
+    reconciliation_status: 'SUCCESS',
+    reconcile_time: '2026-03-01 11:00:00',
   },
   {
     id: 4,
@@ -249,6 +255,8 @@ const refundList = ref([
     closeTime: null,
     createTime: '2026-03-04 09:00:00',
     updateTime: '2026-03-04 10:00:00',
+    reconciliation_status: 'SUCCESS',
+    reconcile_time: '2026-03-01 11:00:00',
   },
   {
     id: 5,
@@ -285,6 +293,8 @@ const refundList = ref([
     closeTime: '2026-03-05 16:30:00',
     createTime: '2026-03-05 16:00:00',
     updateTime: '2026-03-05 16:35:00',
+    reconciliation_status: 'SUCCESS',
+    reconcile_time: '2026-03-01 11:00:00',
   },
 ]);
 

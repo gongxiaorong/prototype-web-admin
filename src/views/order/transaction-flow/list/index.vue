@@ -41,14 +41,6 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="渠道交易状态">
-              <a-select placeholder="请选择">
-                <a-select-option value="SUCCESS">成功</a-select-option>
-                <a-select-option value="FAIL">失败</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="平台订单号">
               <a-input placeholder="请输入" />
             </a-form-item>
@@ -59,17 +51,16 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="交易时间">
-              <a-range-picker style="width: 100%" />
+            <a-form-item label="渠道交易状态">
+              <a-select placeholder="请选择">
+                <a-select-option value="SUCCESS">成功</a-select-option>
+                <a-select-option value="FAIL">失败</a-select-option>
+              </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="对账状态">
-              <a-select placeholder="请选择">
-                <a-select-option value="UNDO">未对账</a-select-option>
-                <a-select-option value="SUCCESS">对账成功</a-select-option>
-                <a-select-option value="FAIL">对账失败</a-select-option>
-              </a-select>
+            <a-form-item label="交易时间">
+              <a-range-picker style="width: 100%" />
             </a-form-item>
           </a-col>
         </a-row>
@@ -94,143 +85,167 @@
             <a-tag :color="getChannelStatusColor(record.channel_status)">{{ getChannelStatusText(record.channel_status)
             }}</a-tag>
           </template>
-          <template v-else-if="column.key === 'reconcileStatus'">
-            <a-tag :color="getReconcileStatusColor(record.reconcile_status)">{{
-              getReconcileStatusText(record.reconcile_status)
+          <template v-else-if="column.key === 'reconciliationStatus'">
+            <a-tag :color="getReconcileStatusColor(record.reconciliation_status)">{{
+              getReconcileStatusText(record.reconciliation_status)
             }}</a-tag>
           </template>
           <template v-else-if="column.key === 'channelId'">
             {{ getChannelText(record.channel_id) }}
           </template>
+          <template v-else-if="column.key === 'action'">
+            <a-space>
+              <a @click="handleViewDetail(record)">详情</a>
+            </a-space>
+          </template>
         </template>
       </a-table>
     </a-card>
+
+    <!-- 交易流水详情模态框 -->
+    <transaction-flow-detail-modal v-model:visible="detailModalVisible" :transaction-flow="selectedTransactionFlow" />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { getCurrencyText, getAmountText } from '../../pay/list/utils';
+import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getReconcileStatusText, getReconcileStatusColor, getChannelText } from '../../pay/list/utils';
+import TransactionFlowDetailModal from './components/TransactionFlowDetailModal.vue';
 
 // 表格数据
 const transactionFlowList = ref([
   {
     id: 1,
-    merchant_id: 1001,
+    project_id: 1001,
     app_id: 'APP001',
     channel_id: 'TL_PAY',
+    transaction_type: 'PAY',
     channel_flow_no: 'TL20260301001',
     order_no: 'ORDER20260301001',
-    refund_no: '',
     business_order_no: 'BUSINESS001',
-    transaction_type: 'PAY',
-    transaction_amount: 100.00,
-    currency_id: 'CNY',
-    channel_fee: 1.00,
-    settle_amount: 99.00,
+    original_currency_id: 'CNY',
+    original_transaction_amount: 100.0000,
+    settle_currency_id: 'CNY',
+    transaction_amount: 100.0000,
+    exchange_rate: 1.00000000,
+    reverse_exchange_rate: 1.00000000,
+    exchange_time: '2026-03-01 10:00:00',
+    channel_fee: 1.0000,
+    settle_amount: 99.0000,
     channel_status: 'SUCCESS',
     channel_code: '0000',
     channel_msg: '交易成功',
     transaction_time: '2026-03-01 10:00:00',
-    reconcile_status: 'SUCCESS',
+    reconciliation_status: 'SUCCESS',
     reconcile_time: '2026-03-01 11:00:00',
-    ext_params: '{"param1": "value1", "param2": "value2"}',
     create_time: '2026-03-01 10:00:00',
     update_time: '2026-03-01 11:00:00'
   },
   {
     id: 2,
-    merchant_id: 1001,
+    project_id: 1001,
     app_id: 'APP001',
     channel_id: '2C2P',
+    transaction_type: 'PAY',
     channel_flow_no: '2C2P20260301002',
     order_no: 'ORDER20260301002',
-    refund_no: '',
     business_order_no: 'BUSINESS002',
-    transaction_type: 'PAY',
-    transaction_amount: 200.00,
-    currency_id: 'THB',
-    channel_fee: 2.00,
-    settle_amount: 198.00,
+    original_currency_id: 'THB',
+    original_transaction_amount: 10000.0000,
+    settle_currency_id: 'CNY',
+    transaction_amount: 200.0000,
+    exchange_rate: 0.02000000,
+    reverse_exchange_rate: 50.00000000,
+    exchange_time: '2026-03-01 10:30:00',
+    channel_fee: 2.0000,
+    settle_amount: 198.0000,
     channel_status: 'SUCCESS',
     channel_code: '00',
     channel_msg: 'Success',
     transaction_time: '2026-03-01 10:30:00',
-    reconcile_status: 'SUCCESS',
+    reconciliation_status: 'SUCCESS',
     reconcile_time: '2026-03-01 11:30:00',
-    ext_params: '{"param1": "value1", "param2": "value2"}',
     create_time: '2026-03-01 10:30:00',
     update_time: '2026-03-01 11:30:00'
   },
   {
     id: 3,
-    merchant_id: 1001,
+    project_id: 1001,
     app_id: 'APP001',
     channel_id: 'TL_PAY',
+    transaction_type: 'REFUND',
     channel_flow_no: 'TL20260301003',
     order_no: 'ORDER20260301001',
-    refund_no: 'REF20260301001',
     business_order_no: 'BUSINESS001',
-    transaction_type: 'REFUND',
-    transaction_amount: 50.00,
-    currency_id: 'CNY',
-    channel_fee: 0.50,
-    settle_amount: -49.50,
+    original_currency_id: 'CNY',
+    original_transaction_amount: 50.0000,
+    settle_currency_id: 'CNY',
+    transaction_amount: 50.0000,
+    exchange_rate: 1.00000000,
+    reverse_exchange_rate: 1.00000000,
+    exchange_time: '2026-03-01 12:00:00',
+    channel_fee: 0.5000,
+    settle_amount: 49.5000,
     channel_status: 'SUCCESS',
     channel_code: '0000',
     channel_msg: '退款成功',
     transaction_time: '2026-03-01 12:00:00',
-    reconcile_status: 'SUCCESS',
+    reconciliation_status: 'SUCCESS',
     reconcile_time: '2026-03-01 13:00:00',
-    ext_params: '{"param1": "value1", "param2": "value2"}',
     create_time: '2026-03-01 12:00:00',
     update_time: '2026-03-01 13:00:00'
   },
   {
     id: 4,
-    merchant_id: 1002,
+    project_id: 1002,
     app_id: 'APP002',
     channel_id: '2C2P',
+    transaction_type: 'PAY',
     channel_flow_no: '2C2P20260301004',
     order_no: 'ORDER20260301003',
-    refund_no: '',
     business_order_no: 'BUSINESS003',
-    transaction_type: 'PAY',
-    transaction_amount: 300.00,
-    currency_id: 'CNY',
-    channel_fee: 3.00,
-    settle_amount: 297.00,
+    original_currency_id: 'CNY',
+    original_transaction_amount: 300.0000,
+    settle_currency_id: 'CNY',
+    transaction_amount: 300.0000,
+    exchange_rate: 1.00000000,
+    reverse_exchange_rate: 1.00000000,
+    exchange_time: '2026-03-01 14:00:00',
+    channel_fee: 3.0000,
+    settle_amount: 297.0000,
     channel_status: 'FAIL',
     channel_code: '9999',
     channel_msg: '交易失败',
     transaction_time: '2026-03-01 14:00:00',
-    reconcile_status: 'UNDO',
+    reconciliation_status: 'UNDO',
     reconcile_time: null,
-    ext_params: '{"param1": "value1", "param2": "value2"}',
     create_time: '2026-03-01 14:00:00',
     update_time: '2026-03-01 14:00:00'
   },
   {
     id: 5,
-    merchant_id: 1002,
+    project_id: 1002,
     app_id: 'APP002',
     channel_id: 'TL_PAY',
+    transaction_type: 'PAY',
     channel_flow_no: 'TL20260301005',
     order_no: 'ORDER20260301004',
-    refund_no: '',
     business_order_no: 'BUSINESS004',
-    transaction_type: 'PAY',
-    transaction_amount: 150.00,
-    currency_id: 'CNY',
-    channel_fee: 1.50,
-    settle_amount: 148.50,
+    original_currency_id: 'CNY',
+    original_transaction_amount: 150.0000,
+    settle_currency_id: 'CNY',
+    transaction_amount: 150.0000,
+    exchange_rate: 1.00000000,
+    reverse_exchange_rate: 1.00000000,
+    exchange_time: '2026-03-01 15:00:00',
+    channel_fee: 1.5000,
+    settle_amount: 148.5000,
     channel_status: 'SUCCESS',
     channel_code: '0000',
     channel_msg: '交易成功',
     transaction_time: '2026-03-01 15:00:00',
-    reconcile_status: 'FAIL',
+    reconciliation_status: 'FAIL',
     reconcile_time: '2026-03-01 16:00:00',
-    ext_params: '{"param1": "value1", "param2": "value2"}',
     create_time: '2026-03-01 15:00:00',
     update_time: '2026-03-01 16:00:00'
   }
@@ -251,68 +266,24 @@ const pagination = ref({
   showTotal: (total) => `共 ${total} 条`,
 });
 
-// 交易类型映射
-const getTransactionTypeText = (type) => {
-  const typeMap = {
-    'PAY': '支付',
-    'REFUND': '退款'
-  };
-  return typeMap[type] || type;
+// 详情弹窗状态
+const detailModalVisible = ref(false);
+const selectedTransactionFlow = ref(null);
+
+// 查看详情
+const handleViewDetail = (record) => {
+  selectedTransactionFlow.value = record;
+  detailModalVisible.value = true;
 };
 
-// 渠道状态映射
-const getChannelStatusText = (status) => {
-  const statusMap = {
-    'SUCCESS': '成功',
-    'FAIL': '失败'
-  };
-  return statusMap[status] || status;
-};
 
-// 渠道状态颜色
-const getChannelStatusColor = (status) => {
-  const colorMap = {
-    'SUCCESS': 'green',
-    'FAIL': 'red'
-  };
-  return colorMap[status] || 'default';
-};
-
-// 对账状态映射
-const getReconcileStatusText = (status) => {
-  const statusMap = {
-    'UNDO': '未对账',
-    'SUCCESS': '对账成功',
-    'FAIL': '对账失败'
-  };
-  return statusMap[status] || status;
-};
-
-// 对账状态颜色
-const getReconcileStatusColor = (status) => {
-  const colorMap = {
-    'UNDO': 'blue',
-    'SUCCESS': 'green',
-    'FAIL': 'red'
-  };
-  return colorMap[status] || 'default';
-};
-
-// 渠道映射
-const getChannelText = (channelId) => {
-  const channelMap = {
-    'TL_PAY': '通联支付',
-    '2C2P': '2C2P'
-  };
-  return channelMap[channelId] || channelId;
-};
 
 // 表格列配置
 const columns = [
   {
     title: '所属项目',
-    dataIndex: 'merchant_id',
-    key: 'merchant_id',
+    dataIndex: 'project_id',
+    key: 'project_id',
     width: 120,
     customRender: ({ text }) => {
       return text === 1001 ? 'TradeCode21' : 'Other Merchant';
@@ -355,9 +326,27 @@ const columns = [
     width: 180,
   },
   {
-    title: '货币',
-    dataIndex: 'currency_id',
-    key: 'currency_id',
+    title: '原始货币',
+    dataIndex: 'original_currency_id',
+    key: 'original_currency_id',
+    width: 100,
+    customRender: ({ text }) => {
+      return getCurrencyText(text);
+    },
+  },
+  {
+    title: '原始交易金额',
+    dataIndex: 'original_transaction_amount',
+    key: 'original_transaction_amount',
+    width: 120,
+    customRender: ({ text, record }) => {
+      return getAmountText(text, record.original_currency_id);
+    },
+  },
+  {
+    title: '结算货币',
+    dataIndex: 'settle_currency_id',
+    key: 'settle_currency_id',
     width: 100,
     customRender: ({ text }) => {
       return getCurrencyText(text);
@@ -369,7 +358,7 @@ const columns = [
     key: 'transaction_amount',
     width: 120,
     customRender: ({ text, record }) => {
-      return getAmountText(text, record.currency_id);
+      return getAmountText(text, record.settle_currency_id);
     },
   },
   {
@@ -378,16 +367,16 @@ const columns = [
     key: 'channel_fee',
     width: 120,
     customRender: ({ text, record }) => {
-      return getAmountText(text, record.currency_id);
+      return getAmountText(text, record.settle_currency_id);
     },
   },
   {
-    title: '结算金额',
+    title: '实际结算金额',
     dataIndex: 'settle_amount',
     key: 'settle_amount',
     width: 120,
     customRender: ({ text, record }) => {
-      return getAmountText(text, record.currency_id);
+      return getAmountText(text, record.settle_currency_id);
     },
   },
   {
@@ -403,16 +392,10 @@ const columns = [
     width: 180,
   },
   {
-    title: '对账状态',
-    dataIndex: 'reconcile_status',
-    key: 'reconcileStatus',
-    width: 120,
-  },
-  {
-    title: '对账时间',
-    dataIndex: 'reconcile_time',
-    key: 'reconcile_time',
-    width: 180,
+    title: '操作',
+    key: 'action',
+    width: 100,
+    fixed: 'right',
   },
 ];
 </script>

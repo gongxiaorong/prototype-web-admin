@@ -20,7 +20,7 @@
         </a-descriptions>
         <a-descriptions title="金额信息">
           <a-descriptions-item label="原始货币">{{ getCurrencyText(orderDetail?.originalCurrencyId) }}</a-descriptions-item>
-          <a-descriptions-item label="原始金额">{{ getAmountText(orderDetail?.originalAmount,
+          <a-descriptions-item label="原始订单金额">{{ getAmountText(orderDetail?.originalAmount,
             orderDetail?.originalCurrencyId)
           }}</a-descriptions-item>
           <a-descriptions-item label="结算货币">{{ getCurrencyText(orderDetail?.settleCurrencyId) }}</a-descriptions-item>
@@ -59,6 +59,13 @@
           <a-descriptions-item label="最后一次通知时间">{{ orderDetail?.lastNotifyTime || '-' }}</a-descriptions-item>
           <a-descriptions-item label="下次通知时间">{{ orderDetail?.nextNotifyTime || '-' }}</a-descriptions-item>
         </a-descriptions>
+        <a-descriptions title="对账信息">
+          <a-descriptions-item label="对账状态">
+            <a-tag :color="getReconcileStatusColor(orderDetail?.reconciliation_status)">{{
+              getReconcileStatusText(orderDetail?.reconciliation_status) }}</a-tag>
+          </a-descriptions-item>
+          <a-descriptions-item label="对账时间">{{ orderDetail?.reconcile_time || '-' }}</a-descriptions-item>
+        </a-descriptions>
       </div>
       <a-table :columns="columns" :dataSource="refundList" />
     </a-space>
@@ -71,7 +78,7 @@
 
 <script setup>
 import { ref, defineProps, defineEmits } from 'vue'
-import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getNotifyStatusColor, notifyStatusMap, statusTextMap } from '../utils'
+import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getNotifyStatusColor, getReconcileStatusText, getReconcileStatusColor, notifyStatusMap, statusTextMap } from '../utils'
 
 const props = defineProps({
   modelValue: {
@@ -137,8 +144,6 @@ const handleCloseOrder = () => {
 const handleResendCallback = () => {
   emit('resend-callback', props.orderDetail)
 }
-
-// 所有工具函数已从工具类导入
 </script>
 
 <style scoped></style>
