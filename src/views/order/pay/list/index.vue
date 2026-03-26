@@ -87,15 +87,15 @@
     <a-card>
       <a-table :columns="columns" :data-source="orderList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">
-          <template v-if="column.key === 'status'">
-            <a-tag :color="getStatusColor(record.status)">{{ getStatusText(record.status) }}</a-tag>
+          <template v-if="column.key === 'payStatus'">
+            <a-tag :color="getStatusColor(record.payStatus)">{{ getStatusText(record.payStatus) }}</a-tag>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a v-if="record.status === 'CREATE' || record.status === 'WAIT_PAY'"
+              <a v-if="record.payStatus === 'CREATE' || record.payStatus === 'WAIT_PAY'"
                 @click="handleCloseOrder(record)">关闭订单</a>
-              <a v-if="record.status === 'SUCCESS'" @click="handleResendCallback(record)">重发回调</a>
+              <a v-if="record.payStatus === 'SUCCESS'" @click="handleResendCallback(record)">重发回调</a>
             </a-space>
           </template>
         </template>
@@ -120,117 +120,171 @@ const orderList = ref([
     id: 1,
     orderNo: 'Pay20260301002',
     businessOrderNo: '1',
-    merchantId: '1001',
-    merchantName: 'TradeCode21',
+    projectId: '1001',
+    projectName: 'TradeCode21',
     appId: 'APP001',
     appName: 'TradeCode21',
-    currencyId: 'CNY',
-    amount: 100.00,
-    payAmount: 100.00,
+    originalCurrencyId: 'CNY',
+    originalAmount: 100.0000,
+    settleCurrencyId: 'CNY',
+    amount: 100.0000,
+    payAmount: 100.0000,
+    settleAmount: 99.5000,
+    exchangeRate: 1.00000000,
+    reverseExchangeRate: 1.00000000,
+    exchangeTime: '2023-08-01 12:00:00',
     channelId: '通联支付',
     channelOrderNo: '1',
+    channelFee: 0.5000,
     payType: 'wechat',
-    status: 'CREATE',
+    payStatus: 'CREATE',
+    failReason: '',
+    reconciliationStatus: 'UNDO',
     createTime: '2023-08-01 12:00:00',
     payTime: '2023-08-01 12:05:00',
     closeTime: '2023-08-01 12:05:00',
     client_ip: '192.168.1.1',
-    notify_url: 'https://example.com/notify',
-    notify_status: 'SUCCESS',
-    notify_times: 1
+    notifyUrl: 'https://example.com/notify',
+    notifyStatus: 'SUCCESS',
+    notifyTimes: 1,
+    lastNotifyTime: '2023-08-01 12:06:00',
+    nextNotifyTime: null
   },
   {
     id: 2,
     orderNo: '2',
     businessOrderNo: '2',
-    merchantId: '1001',
-    merchantName: 'TradeCode21',
+    projectId: '1001',
+    projectName: 'TradeCode21',
     appId: 'APP001',
     appName: 'TradeCode21',
-    currencyId: 'THB',
-    amount: 100.00,
-    payAmount: 100.00,
+    originalCurrencyId: 'THB',
+    originalAmount: 3000.0000,
+    settleCurrencyId: 'CNY',
+    amount: 60.0000,
+    payAmount: 60.0000,
+    settleAmount: 59.7000,
+    exchangeRate: 0.02000000,
+    reverseExchangeRate: 50.00000000,
+    exchangeTime: '2023-08-02 12:00:00',
     channelId: '2C2P',
     channelOrderNo: '2',
+    channelFee: 0.3000,
     payType: 'alipay',
-    status: 'WAIT_PAY',
+    payStatus: 'WAIT_PAY',
+    failReason: '',
+    reconciliationStatus: 'UNDO',
     createTime: '2023-08-02 12:00:00',
     payTime: null,
     closeTime: null,
     client_ip: '192.168.1.2',
-    notify_url: 'https://example.com/notify',
-    notify_status: 'INIT',
-    notify_times: 0
+    notifyUrl: 'https://example.com/notify',
+    notifyStatus: 'INIT',
+    notifyTimes: 0,
+    lastNotifyTime: null,
+    nextNotifyTime: null
   },
   {
     id: 3,
     orderNo: 'Pay20260301003',
     businessOrderNo: '3',
-    merchantId: '1001',
-    merchantName: 'TradeCode21',
+    projectId: '1001',
+    projectName: 'TradeCode21',
     appId: 'APP001',
     appName: 'TradeCode21',
-    currencyId: 'CNY',
-    amount: 100.00,
-    payAmount: 100.00,
+    originalCurrencyId: 'CNY',
+    originalAmount: 100.0000,
+    settleCurrencyId: 'CNY',
+    amount: 100.0000,
+    payAmount: 100.0000,
+    settleAmount: 99.5000,
+    exchangeRate: 1.00000000,
+    reverseExchangeRate: 1.00000000,
+    exchangeTime: '2023-08-03 12:00:00',
     channelId: '通联支付',
     channelOrderNo: '3',
+    channelFee: 0.5000,
     payType: 'wechat',
-    status: 'SUCCESS',
+    payStatus: 'SUCCESS',
+    failReason: '',
+    reconciliationStatus: 'SUCCESS',
     createTime: '2023-08-03 12:00:00',
     payTime: '2023-08-03 12:05:00',
     closeTime: null,
     client_ip: '192.168.1.3',
-    notify_url: 'https://example.com/notify',
-    notify_status: 'SUCCESS',
-    notify_times: 1
+    notifyUrl: 'https://example.com/notify',
+    notifyStatus: 'SUCCESS',
+    notifyTimes: 1,
+    lastNotifyTime: '2023-08-03 12:06:00',
+    nextNotifyTime: null
   },
   {
     id: 4,
     orderNo: '4',
     businessOrderNo: '4',
-    merchantId: '1001',
-    merchantName: 'TradeCode21',
+    projectId: '1001',
+    projectName: 'TradeCode21',
     appId: 'APP001',
     appName: 'TradeCode21',
-    currencyId: 'CNY',
-    amount: 100.00,
-    payAmount: 0.00,
+    originalCurrencyId: 'CNY',
+    originalAmount: 100.0000,
+    settleCurrencyId: 'CNY',
+    amount: 100.0000,
+    payAmount: 0.0000,
+    settleAmount: 0.0000,
+    exchangeRate: 1.00000000,
+    reverseExchangeRate: 1.00000000,
+    exchangeTime: '2023-08-04 12:00:00',
     channelId: '通联支付',
     channelOrderNo: '4',
+    channelFee: 0.0000,
     payType: 'wechat',
-    status: 'FAIL',
+    payStatus: 'FAIL',
     failReason: '支付超时',
+    reconciliationStatus: 'UNDO',
     createTime: '2023-08-04 12:00:00',
     payTime: null,
     closeTime: null,
     client_ip: '192.168.1.4',
-    notify_url: 'https://example.com/notify',
-    notify_status: 'FAIL',
-    notify_times: 3
+    notifyUrl: 'https://example.com/notify',
+    notifyStatus: 'FAIL',
+    notifyTimes: 3,
+    lastNotifyTime: '2023-08-04 12:30:00',
+    nextNotifyTime: '2023-08-04 13:00:00'
   },
   {
     id: 5,
     orderNo: '5',
     businessOrderNo: '5',
-    merchantId: '1001',
-    merchantName: 'TradeCode21',
+    projectId: '1001',
+    projectName: 'TradeCode21',
     appId: 'APP001',
     appName: 'TradeCode21',
-    currencyId: 'CNY',
-    amount: 100.00,
-    payAmount: 0.00,
+    originalCurrencyId: 'CNY',
+    originalAmount: 100.0000,
+    settleCurrencyId: 'CNY',
+    amount: 100.0000,
+    payAmount: 0.0000,
+    settleAmount: 0.0000,
+    exchangeRate: 1.00000000,
+    reverseExchangeRate: 1.00000000,
+    exchangeTime: '2023-08-05 12:00:00',
     channelId: '通联支付',
     channelOrderNo: '5',
+    channelFee: 0.0000,
     payType: 'wechat',
-    status: 'CLOSED',
+    payStatus: 'CLOSED',
+    failReason: '',
+    reconciliationStatus: 'UNDO',
     createTime: '2023-08-05 12:00:00',
     payTime: null,
     closeTime: '2023-08-05 12:30:00',
     client_ip: '192.168.1.5',
-    notify_url: 'https://example.com/notify',
-    notify_status: 'SUCCESS',
-    notify_times: 1
+    notifyUrl: 'https://example.com/notify',
+    notifyStatus: 'SUCCESS',
+    notifyTimes: 1,
+    lastNotifyTime: '2023-08-05 12:31:00',
+    nextNotifyTime: null
   },
 ]);
 
@@ -257,8 +311,8 @@ const selectedOrder = ref(null);
 const columns = [
   {
     title: '所属项目',
-    dataIndex: 'merchantName',
-    key: 'merchantName',
+    dataIndex: 'projectName',
+    key: 'projectName',
     width: 120,
   },
   {
@@ -292,9 +346,27 @@ const columns = [
     width: 120,
   },
   {
-    title: '货币',
-    dataIndex: 'currencyId',
-    key: 'currencyId',
+    title: '原始货币',
+    dataIndex: 'originalCurrencyId',
+    key: 'originalCurrencyId',
+    width: 100,
+    customRender: ({ text }) => {
+      return getCurrencyText(text);
+    },
+  },
+  {
+    title: '原始金额',
+    dataIndex: 'originalAmount',
+    key: 'originalAmount',
+    width: 100,
+    customRender: ({ text, record }) => {
+      return getAmountText(text, record.originalCurrencyId);
+    },
+  },
+  {
+    title: '结算货币',
+    dataIndex: 'settleCurrencyId',
+    key: 'settleCurrencyId',
     width: 100,
     customRender: ({ text }) => {
       return getCurrencyText(text);
@@ -306,7 +378,7 @@ const columns = [
     key: 'amount',
     width: 100,
     customRender: ({ text, record }) => {
-      return getAmountText(text, record.currencyId);
+      return getAmountText(text, record.settleCurrencyId);
     },
   },
   {
@@ -315,7 +387,25 @@ const columns = [
     key: 'payAmount',
     width: 100,
     customRender: ({ text, record }) => {
-      return getAmountText(text, record.currencyId);
+      return getAmountText(text, record.settleCurrencyId);
+    },
+  },
+  {
+    title: '渠道手续费',
+    dataIndex: 'channelFee',
+    key: 'channelFee',
+    width: 100,
+    customRender: ({ text, record }) => {
+      return getAmountText(text, record.settleCurrencyId);
+    },
+  },
+  {
+    title: '实际结算金额',
+    dataIndex: 'settleAmount',
+    key: 'settleAmount',
+    width: 100,
+    customRender: ({ text, record }) => {
+      return getAmountText(text, record.settleCurrencyId);
     },
   },
   {
@@ -329,10 +419,16 @@ const columns = [
   },
   {
     title: '订单状态',
-    dataIndex: 'status',
-    key: 'status',
+    dataIndex: 'payStatus',
+    key: 'payStatus',
     width: 100,
   },
+  // {
+  //   title: '对账状态',
+  //   dataIndex: 'reconciliationStatus',
+  //   key: 'reconciliationStatus',
+  //   width: 100,
+  // },
   {
     title: '创建时间',
     dataIndex: 'createTime',
