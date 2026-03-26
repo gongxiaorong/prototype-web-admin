@@ -112,7 +112,7 @@
 import { ref } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import DetailModal from './components/DetailModal.vue';
-import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getStatusText } from '../../../../utils/utils';
+import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getStatusText } from '@/utils/utils';
 
 // 表格数据
 const orderList = ref([

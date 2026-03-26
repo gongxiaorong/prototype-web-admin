@@ -83,7 +83,7 @@
           </template>
           <template v-else-if="column.key === 'channelStatus'">
             <a-tag :color="getChannelStatusColor(record.channel_status)">{{ getChannelStatusText(record.channel_status)
-              }}</a-tag>
+            }}</a-tag>
           </template>
 
           <template v-else-if="column.key === 'channelId'">
@@ -105,7 +105,7 @@
 
 <script setup>
 import { ref } from 'vue';
-import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getChannelText } from '../../../../utils/utils';
+import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getChannelText } from '@/utils/utils';
 import TransactionFlowDetailModal from './components/TransactionFlowDetailModal.vue';
 
 // 表格数据

@@ -5,7 +5,7 @@
         <a-descriptions title="交易信息">
           <a-descriptions-item label="渠道流水号">{{ transactionFlow?.channel_flow_no }}</a-descriptions-item>
           <a-descriptions-item label="交易类型">{{ getTransactionTypeText(transactionFlow?.transaction_type)
-            }}</a-descriptions-item>
+          }}</a-descriptions-item>
           <a-descriptions-item label="交易渠道">{{ getChannelText(transactionFlow?.channel_id) }}</a-descriptions-item>
           <a-descriptions-item label="平台订单号">{{ transactionFlow?.order_no || '-' }}</a-descriptions-item>
           <a-descriptions-item label="应用订单号">{{ transactionFlow?.business_order_no || '-' }}</a-descriptions-item>
@@ -17,11 +17,11 @@
         </a-descriptions>
         <a-descriptions title="金额信息">
           <a-descriptions-item label="原始货币">{{ getCurrencyText(transactionFlow?.original_currency_id)
-            }}</a-descriptions-item>
+          }}</a-descriptions-item>
           <a-descriptions-item label="原始交易金额">{{ getAmountText(transactionFlow?.original_transaction_amount,
             transactionFlow?.original_currency_id) }}</a-descriptions-item>
           <a-descriptions-item label="结算货币">{{ getCurrencyText(transactionFlow?.settle_currency_id)
-            }}</a-descriptions-item>
+          }}</a-descriptions-item>
           <a-descriptions-item label="交易金额">{{ getAmountText(transactionFlow?.transaction_amount,
             transactionFlow?.settle_currency_id) }}</a-descriptions-item>
           <a-descriptions-item label="渠道手续费">{{ getAmountText(transactionFlow?.channel_fee,
@@ -34,7 +34,7 @@
         </a-descriptions>
         <a-descriptions title="应用信息">
           <a-descriptions-item label="所属项目">{{ transactionFlow?.project_id === 1001 ? 'TradeCode21' : 'Other Merchant'
-            }}</a-descriptions-item>
+          }}</a-descriptions-item>
           <a-descriptions-item label="所属应用">{{ transactionFlow?.app_id }}</a-descriptions-item>
         </a-descriptions>
       </div>
@@ -46,7 +46,7 @@
 </template>
 
 <script setup>
-import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getChannelText } from '../../../../../utils/utils';
+import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getChannelText } from '@/utils/utils';
 
 defineProps({
   modelValue: {

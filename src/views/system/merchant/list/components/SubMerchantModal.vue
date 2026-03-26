@@ -28,6 +28,7 @@
         <template v-if="column.key === 'action'">
           <a-space>
             <a>编辑</a>
+            <a>钱包</a>
           </a-space>
         </template>
       </template>

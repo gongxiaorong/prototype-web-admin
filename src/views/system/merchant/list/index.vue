@@ -60,7 +60,9 @@
             <template v-if="column.key === 'action'">
               <a-space>
                 <a @click="handleEdit2c2p(record)">编辑</a>
+                <a @click="handleOpenWallet(record)">钱包</a>
                 <a @click="handleAddMerchant2c2p(record)">子商户</a>
+                <a @click="handleOpenCurrencyConfig(record)">货币配置</a>
               </a-space>
             </template>
           </template>
@@ -76,6 +78,7 @@
               <a-space>
                 <a @click="handleEditTonglian(record)">编辑</a>
                 <!-- <a @click="handleDelete(record)">删除</a> -->
+                <a @click="handleOpenCurrencyConfig(record)">货币配置</a>
               </a-space>
             </template>
           </template>
@@ -93,6 +96,13 @@
 
     <!-- 子商户列表弹窗 -->
     <sub-merchant-modal v-model="subMerchantModalVisible" :parent-record="currentParentRecord" />
+
+    <!-- 货币配置弹窗 -->
+    <currency-config-modal v-model="currencyConfigModalVisible" :record="currentCurrencyRecord"
+      :channel-id="currentChannelId" @save="handleSaveCurrencyConfig" />
+
+    <!-- 钱包管理弹窗 -->
+    <wallet-modal v-model="walletModalVisible" :record="currentWalletRecord" :channel-id="currentChannelId" />
   </div>
 </template>
 
@@ -101,6 +111,8 @@ import { ref } from 'vue';
 import TwoC2PMerchantConfigModal from './components/TwoC2PMerchantConfigModal.vue';
 import TonglianMerchantConfigModal from './components/TonglianMerchantConfigModal.vue';
 import SubMerchantModal from './components/SubMerchantModal.vue';
+import CurrencyConfigModal from './components/CurrencyConfigModal.vue';
+import WalletModal from './components/WalletModal.vue';
 
 // 当前激活的Tab
 const activeTab = ref('2c2p');
@@ -136,6 +148,15 @@ const currentTonglianRecord = ref(null);
 const subMerchantModalVisible = ref(false);
 const currentParentRecord = ref(null);
 
+// 货币配置弹窗状态
+const currencyConfigModalVisible = ref(false);
+const currentCurrencyRecord = ref(null);
+const currentChannelId = ref('');
+
+// 钱包弹窗状态
+const walletModalVisible = ref(false);
+const currentWalletRecord = ref(null);
+
 // 新增2C2P配置
 const handleAdd2c2p = () => {
   isEdit2c2p.value = false;
@@ -168,6 +189,28 @@ const handleEditTonglian = (record) => {
   isEditTonglian.value = true;
   currentTonglianRecord.value = { ...record };
   tonglianModalVisible.value = true;
+};
+
+// 打开货币配置弹窗
+const handleOpenCurrencyConfig = (record) => {
+  currentCurrencyRecord.value = { ...record };
+  currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY';
+  currencyConfigModalVisible.value = true;
+};
+
+// 打开钱包弹窗
+const handleOpenWallet = (record) => {
+  currentWalletRecord.value = { ...record };
+  currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY';
+  walletModalVisible.value = true;
+};
+
+// 保存货币配置
+const handleSaveCurrencyConfig = (data) => {
+  // 这里应该调用API保存货币配置
+  console.log('保存货币配置:', data);
+  // 模拟保存成功
+  alert('货币配置保存成功');
 };
 
 // 保存2C2P配置
@@ -433,7 +476,7 @@ const columnsTonglian = [
   {
     title: '操作',
     key: 'action',
-    width: 100,
+    width: 200,
     fixed: 'right',
   },
 ];

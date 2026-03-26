@@ -22,16 +22,16 @@
           <a-descriptions-item label="原始货币">{{ getCurrencyText(orderDetail?.originalCurrencyId) }}</a-descriptions-item>
           <a-descriptions-item label="原始订单金额">{{ getAmountText(orderDetail?.originalAmount,
             orderDetail?.originalCurrencyId)
-            }}</a-descriptions-item>
+          }}</a-descriptions-item>
           <a-descriptions-item label="结算货币">{{ getCurrencyText(orderDetail?.settleCurrencyId) }}</a-descriptions-item>
           <a-descriptions-item label="订单金额">{{ getAmountText(orderDetail?.amount, orderDetail?.settleCurrencyId)
-          }}</a-descriptions-item>
+            }}</a-descriptions-item>
           <a-descriptions-item label="支付金额">{{ getAmountText(orderDetail?.payAmount, orderDetail?.settleCurrencyId)
-          }}</a-descriptions-item>
+            }}</a-descriptions-item>
           <a-descriptions-item label="渠道手续费">{{ getAmountText(orderDetail?.channelFee, orderDetail?.settleCurrencyId)
-          }}</a-descriptions-item>
+            }}</a-descriptions-item>
           <a-descriptions-item label="实际结算金额">{{ getAmountText(orderDetail?.settleAmount, orderDetail?.settleCurrencyId)
-          }}</a-descriptions-item>
+            }}</a-descriptions-item>
           <a-descriptions-item label="正向汇率">{{ orderDetail?.exchangeRate }}</a-descriptions-item>
           <a-descriptions-item label="反向汇率">{{ orderDetail?.reverseExchangeRate }}</a-descriptions-item>
           <a-descriptions-item label="汇率生效时间">{{ orderDetail?.exchangeTime }}</a-descriptions-item>
@@ -71,7 +71,7 @@
 
 <script setup>
 import { ref, defineProps, defineEmits } from 'vue'
-import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getNotifyStatusColor, notifyStatusMap, statusTextMap } from '../../../../../utils/utils'
+import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getNotifyStatusColor, notifyStatusMap, statusTextMap } from '@/utils/utils'
 
 const props = defineProps({
   modelValue: {
