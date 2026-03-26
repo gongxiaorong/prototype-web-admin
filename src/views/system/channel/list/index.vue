@@ -131,12 +131,6 @@ const columns = [
     width: 120,
   },
   {
-    title: '接口地址',
-    dataIndex: 'api',
-    key: 'api',
-    width: 300,
-  },
-  {
     title: '状态',
     dataIndex: 'status',
     key: 'status',
