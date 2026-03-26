@@ -23,14 +23,14 @@
           <a-descriptions-item label="原始货币">{{ getCurrencyText(refundOrder?.originalCurrencyId) }}</a-descriptions-item>
           <a-descriptions-item label="原始退款金额">{{ getAmountText(refundOrder?.originalRefundAmount,
             refundOrder?.originalCurrencyId)
-          }}</a-descriptions-item>
+            }}</a-descriptions-item>
           <a-descriptions-item label="结算货币">{{ getCurrencyText(refundOrder?.settleCurrencyId) }}</a-descriptions-item>
           <a-descriptions-item label="退款金额">{{ getAmountText(refundOrder?.refundAmount, refundOrder?.settleCurrencyId)
-          }}</a-descriptions-item>
+            }}</a-descriptions-item>
           <a-descriptions-item label="渠道手续费">{{ getAmountText(refundOrder?.channelFee, refundOrder?.settleCurrencyId)
-          }}</a-descriptions-item>
+            }}</a-descriptions-item>
           <a-descriptions-item label="实际结算金额">{{ getAmountText(refundOrder?.settleAmount, refundOrder?.settleCurrencyId)
-          }}</a-descriptions-item>
+            }}</a-descriptions-item>
           <a-descriptions-item label="正向汇率">{{ refundOrder?.exchangeRate }}</a-descriptions-item>
           <a-descriptions-item label="反向汇率">{{ refundOrder?.reverseExchangeRate }}</a-descriptions-item>
           <a-descriptions-item label="汇率生效时间">{{ refundOrder?.exchangeTime }}</a-descriptions-item>
@@ -78,7 +78,7 @@
 </template>
 
 <script setup>
-import { getCurrencyText, getAmountText, getRefundStatusColor, getNotifyStatusColor, getReconcileStatusText, getReconcileStatusColor, refundStatusMap, notifyStatusMap } from '../../../pay/list/utils';
+import { getCurrencyText, getAmountText, getRefundStatusColor, getNotifyStatusColor, getReconcileStatusText, getReconcileStatusColor, refundStatusMap, notifyStatusMap } from '../../../../../utils/utils';
 
 defineProps({
   modelValue: {
