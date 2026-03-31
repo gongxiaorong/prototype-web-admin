@@ -72,6 +72,9 @@
     </a-card>
 
     <a-card>
+      <div class=" flex justify-end mb-4">
+        <a-button type="primary" @click="handleAdd">重发回调</a-button>
+      </div>
       <a-table :columns="columns" :data-source="refundList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'refundStatus'">

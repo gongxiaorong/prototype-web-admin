@@ -77,7 +77,7 @@ export const notifyStatusColorMap = {
 
 // 退款状态文本映射
 export const refundStatusMap = {
-  INIT: "已创建",
+  CREATE: "已创建",
   PROCESSING: "处理中",
   SUCCESS: "退款成功",
   FAIL: "退款失败",
@@ -86,7 +86,7 @@ export const refundStatusMap = {
 
 // 退款状态颜色映射
 export const refundStatusColorMap = {
-  INIT: "blue",
+  CREATE: "blue",
   PROCESSING: "orange",
   SUCCESS: "green",
   FAIL: "red",
