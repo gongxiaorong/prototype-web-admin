@@ -36,7 +36,6 @@ export const getCurrencyText = (currencyId) => {
 
 // 获取金额文本
 export const getAmountText = (amount, currencyId) => {
-  if (!amount) return "¥ 0";
   if (currencyId === "CNY") {
     return `¥ ${amount}`;
   } else if (currencyId === "THB") {
@@ -117,39 +116,39 @@ export const getRefundStatusColor = (refundStatus) => {
 // 交易类型映射
 export const transactionTypeMap = {
   PAY: "支付",
-  REFUND: "退款"
+  REFUND: "退款",
 };
 
 // 渠道状态映射
 export const channelStatusMap = {
   SUCCESS: "成功",
-  FAIL: "失败"
+  FAIL: "失败",
 };
 
 // 渠道状态颜色映射
 export const channelStatusColorMap = {
   SUCCESS: "green",
-  FAIL: "red"
+  FAIL: "red",
 };
 
 // 对账状态映射
 export const reconcileStatusMap = {
   UNDO: "未对账",
   SUCCESS: "对账成功",
-  FAIL: "对账失败"
+  FAIL: "对账失败",
 };
 
 // 对账状态颜色映射
 export const reconcileStatusColorMap = {
   UNDO: "blue",
   SUCCESS: "green",
-  FAIL: "red"
+  FAIL: "red",
 };
 
 // 渠道映射
 export const channelMap = {
   TL_PAY: "通联支付",
-  "2C2P": "2C2P"
+  "2C2P": "2C2P",
 };
 
 // 获取交易类型文本

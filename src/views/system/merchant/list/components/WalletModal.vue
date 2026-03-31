@@ -1,7 +1,7 @@
 <template>
   <a-modal :visible="modelValue" :title="`商户钱包-${record?.channelId}`" width="1500px" :footer="null"
     @cancel="handleCancel">
-    <a-table :columns="columns" :data-source="walletList" :loading="loading">
+    <a-table :columns="columns" :data-source="walletList" :loading="loading" :pagination="pagination">
       <template #bodyCell="{ record, column }">
         <template v-if="column.key === 'status'">
           <a-tag :color="getStatusColor(record.status)">{{ getStatusText(record.status) }}</a-tag>
@@ -39,6 +39,18 @@ defineProps({
 });
 
 const emit = defineEmits(['update:modelValue']);
+
+// 分页配置
+const pagination = ref({
+  current: 1,
+  pageSize: 10,
+  total: 5,
+  position: ["bottomCenter"],
+  showQuickJumper: true,
+  showSizeChanger: true,
+  pageSizeOptions: ['10', '20', '50', '100'],
+  showTotal: (total) => `共 ${total} 条`,
+});
 
 // 钱包列表
 const walletList = ref([

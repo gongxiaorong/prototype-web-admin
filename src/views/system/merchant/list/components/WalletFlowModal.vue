@@ -15,10 +15,10 @@
         </a-col>
       </a-row>
     </a-form>
-    <a-table :columns="columns" :data-source="walletFlowList" :loading="loading">
+    <a-table :columns="columns" :data-source="walletFlowList" :loading="loading" :pagination="pagination">
       <template #bodyCell="{ record, column }">
         <template v-if="column.key === 'bizType'">
-          <a-tag>{{ getBizTypeText(record.bizType) }}</a-tag>
+          {{ getBizTypeText(record.bizType) }}
         </template>
       </template>
     </a-table>
@@ -45,6 +45,18 @@ const { modelValue, currencyId } = defineProps({
 });
 
 const emit = defineEmits(['update:modelValue']);
+
+// 分页配置
+const pagination = ref({
+  current: 1,
+  pageSize: 10,
+  total: 5,
+  position: ["bottomCenter"],
+  showQuickJumper: true,
+  showSizeChanger: true,
+  pageSizeOptions: ['10', '20', '50', '100'],
+  showTotal: (total) => `共 ${total} 条`,
+});
 
 // 钱包流水列表
 const walletFlowList = ref([
