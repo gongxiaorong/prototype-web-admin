@@ -19,7 +19,7 @@
       <a-form-item label="备注" name="remark">
         <a-input placeholder="请输入备注信息" />
       </a-form-item>
-      <a-form-item label="状态" name="status" required>
+      <a-form-item label="状态" name="status">
         <a-radio-group value="1" placeholder="请选择">
           <a-radio value="1">启用</a-radio>
           <a-radio value="0">禁用</a-radio>

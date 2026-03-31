@@ -35,8 +35,11 @@
           <a-select-option value="5">选项三</a-select-option>
         </a-select>
       </a-form-item>
-      <a-form-item label="状态">
-        <a-switch checked-children="启用" un-checked-children="禁用" />
+      <a-form-item label="状态" name="status">
+        <a-radio-group value="1" placeholder="请选择">
+          <a-radio value="1">启用</a-radio>
+          <a-radio value="0">禁用</a-radio>
+        </a-radio-group>
       </a-form-item>
     </a-form>
     <template #footer>

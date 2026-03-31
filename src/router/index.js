@@ -144,6 +144,12 @@ const router = createRouter({
               meta: { title: "菜单管理" },
               component: () => import("@/views/permission/menu/list/index.vue"),
             },
+            {
+              path: "/permission/list",
+              name: "permission-list",
+              meta: { title: "权限管理" },
+              component: () => import("@/views/permission/permission/list/index.vue"),
+            },
           ],
         },
       ],
