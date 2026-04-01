@@ -6,6 +6,7 @@
     v-model:selectedKeys="state.selectedKeys"
     disable-content-margin
     style="min-height: 100vh"
+    iconfont-url="//at.alicdn.com/t/font_2804900_2sp8hxw3ln8.js"
   >
     <template #rightContentRender>
       <RightContent :current-user="currentUser" />
