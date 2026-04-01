@@ -48,6 +48,7 @@
               <a @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
+              <a @click="handlePermission(record)">菜单配置</a>
               <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
@@ -57,6 +58,9 @@
 
     <!-- 角色配置弹窗 -->
     <role-modal v-model:visible="modalVisible" :role="currentRole" />
+    <!-- 菜单权限配置弹窗 -->
+    <menu-permission-modal v-model:visible="permissionModalVisible" :role="currentPermissionRole"
+      @save="handleSavePermission" />
   </div>
 </template>
 
@@ -64,6 +68,7 @@
 import { ref } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import RoleModal from './components/RoleModal.vue';
+import MenuPermissionModal from './components/MenuPermissionModal.vue';
 
 // 角色列表数据
 const roleList = ref([
@@ -89,6 +94,8 @@ const pagination = ref({
 // 弹窗状态
 const modalVisible = ref(false);
 const currentRole = ref(null);
+const permissionModalVisible = ref(false);
+const currentPermissionRole = ref(null);
 
 // 表格列配置
 const columns = [
@@ -172,6 +179,18 @@ const handleDelete = (record) => {
       }
     }
   });
+};
+
+// 打开菜单权限配置弹窗
+const handlePermission = (record) => {
+  currentPermissionRole.value = record;
+  permissionModalVisible.value = true;
+};
+
+// 保存菜单权限
+const handleSavePermission = () => {
+  message.success('菜单权限保存成功');
+  permissionModalVisible.value = false;
 };
 </script>
 
