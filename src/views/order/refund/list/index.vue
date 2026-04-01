@@ -73,7 +73,7 @@
 
     <a-card>
       <div class=" flex justify-end mb-4">
-        <a-button type="primary" @click="handleAdd">重发回调</a-button>
+        <a-button type="primary">重发回调</a-button>
       </div>
       <a-table :columns="columns" :data-source="refundList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">
@@ -114,8 +114,6 @@
     </a-card>
     <!-- 退款订单详情模态框 -->
     <refund-detail-modal v-model:visible="detailModalVisible" :refund-order="selectedRefund" />
-    <!-- 退款审核模态框 -->
-    <refund-audit-modal v-model:visible="auditModalVisible" :refund-order="selectedRefund" @audit="handleAuditResult" />
   </div>
 </template>
 

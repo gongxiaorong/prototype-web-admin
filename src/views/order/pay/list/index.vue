@@ -86,7 +86,7 @@
 
     <a-card>
       <div class=" flex justify-end mb-4">
-        <a-button type="primary" @click="handleAdd">重发回调</a-button>
+        <a-button type="primary">重发回调</a-button>
       </div>
       <a-table :columns="columns" :data-source="orderList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">

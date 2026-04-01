@@ -157,6 +157,12 @@ const handleCancel = () => {
   emit('update:modelValue', false);
 };
 
+// 新增子商户
+const handleAddTonglian = () => {
+  // 这里可以添加新增子商户的逻辑
+  alert('新增子商户');
+};
+
 // 组件挂载时初始化数据
 onMounted(() => {
   if (props.modelValue) {
