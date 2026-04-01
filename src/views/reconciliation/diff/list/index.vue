@@ -109,6 +109,12 @@
           <template v-else-if="column.key === 'channelId'">
             {{ getChannelText(record.channel_id) }}
           </template>
+          <template v-else-if="column.key === 'merchant_id'">
+            {{ record.merchant_id === 1001 ? 'TradeCode21' : 'Other Merchant' }}
+          </template>
+          <template v-else-if="column.key === 'app_id'">
+            {{ record.app_id === 'APP001' ? 'TradeCode21' : 'Other App' }}
+          </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
@@ -358,19 +364,13 @@ const columns = [
     title: '所属项目',
     dataIndex: 'merchant_id',
     key: 'merchant_id',
-    width: 120,
-    customRender: ({ text }) => {
-      return text === 1001 ? 'TradeCode21' : 'Other Merchant';
-    },
+    width: 120
   },
   {
     title: '所属应用',
     dataIndex: 'app_id',
     key: 'app_id',
-    width: 120,
-    customRender: ({ text }) => {
-      return text === 1001 ? 'TradeCode21' : 'Other App';
-    },
+    width: 120
   },
   {
     title: '交易渠道',

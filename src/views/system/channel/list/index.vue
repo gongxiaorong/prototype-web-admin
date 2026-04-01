@@ -37,14 +37,14 @@
       <a-table :columns="columns" :data-source="channelList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
-            <a-tag :color="record.status === 1 ? 'green' : 'red'">
-              {{ record.status === 1 ? '启用' : '禁用' }}
+            <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
+              {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleToggleStatus(record)">
-                {{ record.status === 1 ? '禁用' : '启用' }}
+                {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
             </a-space>
           </template>
@@ -60,26 +60,8 @@ import { message, Modal } from 'ant-design-vue';
 
 // 表格数据
 const channelList = ref([
-  {
-    id: 1,
-    code: 'allinpay',
-    name: '通联支付',
-    channelType: 'online',
-    api: 'https://api.allpay.com/pay',
-    status: 1,
-    createTime: '2023-08-01 12:00:00',
-    updateTime: '2023-08-01 12:00:00',
-  },
-  {
-    id: 2,
-    code: '2C2P',
-    name: '2C2P',
-    channelType: 'online',
-    api: 'https://api.2c2p.com/pay',
-    status: 1,
-    createTime: '2023-08-02 12:00:00',
-    updateTime: '2023-08-02 12:00:00',
-  }
+  { id: 1, code: 'allinpay', name: '通联支付', channelType: 'online', api: 'https://api.allpay.com/pay', status: 'ENABLE', createTime: '2023-08-01 12:00:00', updateTime: '2023-08-01 12:00:00', },
+  { id: 2, code: '2C2P', name: '2C2P', channelType: 'online', api: 'https://api.2c2p.com/pay', status: 'ENABLE', createTime: '2023-08-02 12:00:00', updateTime: '2023-08-02 12:00:00', }
 ]);
 
 // 加载状态
@@ -99,10 +81,10 @@ const pagination = ref({
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 1 ? 0 : 1;
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
   Modal.confirm({
-    title: `${newStatus === 1 ? '启用' : '禁用'}渠道`,
-    content: `确定要${newStatus === 1 ? '启用' : '禁用'}渠道 ${record.name} 吗？`,
+    title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}渠道`,
+    content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}渠道 ${record.name} 吗？`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
@@ -110,7 +92,7 @@ const handleToggleStatus = (record) => {
       if (index !== -1) {
         channelList.value[index].status = newStatus;
         channelList.value[index].updateTime = new Date().toLocaleString('zh-CN');
-        message.success(`渠道 ${record.name} 已${newStatus === 1 ? '启用' : '禁用'}`);
+        message.success(`渠道 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
       }
     }
   });

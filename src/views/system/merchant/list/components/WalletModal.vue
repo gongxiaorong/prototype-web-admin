@@ -6,6 +6,18 @@
         <template v-if="column.key === 'status'">
           <a-tag :color="getStatusColor(record.status)">{{ getStatusText(record.status) }}</a-tag>
         </template>
+        <template v-else-if="column.key === 'currencyId'">
+          {{ getCurrencyText(record.currencyId) }}
+        </template>
+        <template v-else-if="column.key === 'totalAmount'">
+          {{ getAmountText(record.totalAmount, record.currencyId) }}
+        </template>
+        <template v-else-if="column.key === 'availableAmount'">
+          {{ getAmountText(record.availableAmount, record.currencyId) }}
+        </template>
+        <template v-else-if="column.key === 'freezeAmount'">
+          {{ getAmountText(record.freezeAmount, record.currencyId) }}
+        </template>
         <template v-else-if="column.key === 'action'">
           <a-space>
             <a @click="handleWalletFlow(record.id, record.currencyId)">明细</a>
@@ -107,37 +119,25 @@ const columns = [
     title: '货币',
     dataIndex: 'currencyId',
     key: 'currencyId',
-    width: 100,
-    customRender: ({ text }) => {
-      return getCurrencyText(text);
-    }
+    width: 100
   },
   {
     title: '总余额',
     dataIndex: 'totalAmount',
     key: 'totalAmount',
-    width: 150,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.currencyId);
-    }
+    width: 150
   },
   {
     title: '可用余额',
     dataIndex: 'availableAmount',
     key: 'availableAmount',
-    width: 150,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.currencyId);
-    }
+    width: 150
   },
   {
     title: '冻结金额',
     dataIndex: 'freezeAmount',
     key: 'freezeAmount',
-    width: 150,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.currencyId);
-    }
+    width: 150
   },
   {
     title: '创建时间',

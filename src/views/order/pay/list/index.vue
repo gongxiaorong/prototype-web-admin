@@ -93,6 +93,30 @@
           <template v-if="column.key === 'payStatus'">
             <a-tag :color="getStatusColor(record.payStatus)">{{ getStatusText(record.payStatus) }}</a-tag>
           </template>
+          <template v-else-if="column.key === 'originalCurrencyId'">
+            {{ getCurrencyText(record.originalCurrencyId) }}
+          </template>
+          <template v-else-if="column.key === 'originalAmount'">
+            {{ getAmountText(record.originalAmount, record.originalCurrencyId) }}
+          </template>
+          <template v-else-if="column.key === 'settleCurrencyId'">
+            {{ getCurrencyText(record.settleCurrencyId) }}
+          </template>
+          <template v-else-if="column.key === 'amount'">
+            {{ getAmountText(record.amount, record.settleCurrencyId) }}
+          </template>
+          <template v-else-if="column.key === 'payAmount'">
+            {{ getAmountText(record.payAmount, record.settleCurrencyId) }}
+          </template>
+          <template v-else-if="column.key === 'channelFee'">
+            {{ getAmountText(record.channelFee, record.settleCurrencyId) }}
+          </template>
+          <template v-else-if="column.key === 'settleAmount'">
+            {{ getAmountText(record.settleAmount, record.settleCurrencyId) }}
+          </template>
+          <template v-else-if="column.key === 'payType'">
+            {{ getPayTypeText(record.payType) }}
+          </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
@@ -347,73 +371,49 @@ const columns = [
     title: '原始货币',
     dataIndex: 'originalCurrencyId',
     key: 'originalCurrencyId',
-    width: 100,
-    customRender: ({ text }) => {
-      return getCurrencyText(text);
-    },
+    width: 100
   },
   {
     title: '原始订单金额',
     dataIndex: 'originalAmount',
     key: 'originalAmount',
-    width: 100,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.originalCurrencyId);
-    },
+    width: 100
   },
   {
     title: '结算货币',
     dataIndex: 'settleCurrencyId',
     key: 'settleCurrencyId',
-    width: 100,
-    customRender: ({ text }) => {
-      return getCurrencyText(text);
-    },
+    width: 100
   },
   {
     title: '订单金额',
     dataIndex: 'amount',
     key: 'amount',
-    width: 100,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.settleCurrencyId);
-    },
+    width: 100
   },
   {
     title: '支付金额',
     dataIndex: 'payAmount',
     key: 'payAmount',
-    width: 100,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.settleCurrencyId);
-    },
+    width: 100
   },
   {
     title: '渠道手续费',
     dataIndex: 'channelFee',
     key: 'channelFee',
-    width: 100,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.settleCurrencyId);
-    },
+    width: 100
   },
   {
     title: '实际结算金额',
     dataIndex: 'settleAmount',
     key: 'settleAmount',
-    width: 100,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.settleCurrencyId);
-    },
+    width: 100
   },
   {
     title: '支付方式',
     dataIndex: 'payType',
     key: 'payType',
-    width: 100,
-    customRender: ({ text }) => {
-      return getPayTypeText(text);
-    },
+    width: 100
   },
   {
     title: '订单状态',

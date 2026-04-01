@@ -35,15 +35,15 @@
       <a-table :columns="columns" :data-source="merchantList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
-            <a-tag :color="record.status === 1 ? 'green' : 'red'">
-              {{ record.status === 1 ? '启用' : '禁用' }}
+            <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
+              {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleToggleStatus(record)">
-                {{ record.status === 1 ? '禁用' : '启用' }}
+                {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
             </a-space>
           </template>
@@ -63,22 +63,8 @@ import MerchantModal from './components/MerchantModal.vue';
 
 // 表格数据
 const merchantList = ref([
-  {
-    name: 'TradeCode21',
-    apps: 2,
-    remark: '测试项目',
-    status: 1,
-    createTime: '2026-03-01 10:00:00',
-    updateTime: '2026-03-01 10:00:00',
-  },
-  {
-    name: 'Other Merchant',
-    apps: 3,
-    remark: '其他项目',
-    status: 0,
-    createTime: '2026-03-02 11:00:00',
-    updateTime: '2026-03-02 11:00:00',
-  },
+  { name: 'TradeCode21', apps: 2, remark: '测试项目', status: 'ENABLE', createTime: '2026-03-01 10:00:00', updateTime: '2026-03-01 10:00:00', },
+  { name: 'Other Merchant', apps: 3, remark: '其他项目', status: 'DISABLE', createTime: '2026-03-02 11:00:00', updateTime: '2026-03-02 11:00:00', },
 ]);
 
 // 加载状态
@@ -160,18 +146,18 @@ const handleEdit = (record) => {
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 1 ? 0 : 1;
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
   Modal.confirm({
-    title: `${newStatus === 1 ? '启用' : '禁用'}项目`,
-    content: `确定要${newStatus === 1 ? '启用' : '禁用'}项目 ${record.name} `,
+    title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}项目`,
+    content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}项目 ${record.name} `,
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const index = merchantList.value.findIndex(item => item.id === record.id);
+      const index = merchantList.value.findIndex(item => item.name === record.name);
       if (index !== -1) {
         merchantList.value[index].status = newStatus;
         merchantList.value[index].updateTime = new Date().toLocaleString('zh-CN');
-        message.success(`项目 ${record.name} 已${newStatus === 1 ? '启用' : '禁用'}`);
+        message.success(`项目 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
       }
     }
   });

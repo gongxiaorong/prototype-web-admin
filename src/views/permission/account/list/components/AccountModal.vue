@@ -36,9 +36,9 @@
         </a-select>
       </a-form-item>
       <a-form-item label="状态" name="status">
-        <a-radio-group value="1" placeholder="请选择">
-          <a-radio value="1">启用</a-radio>
-          <a-radio value="0">禁用</a-radio>
+        <a-radio-group value="'ENABLE'" placeholder="请选择">
+          <a-radio value="'ENABLE'">启用</a-radio>
+          <a-radio value="'DISABLE'">禁用</a-radio>
         </a-radio-group>
       </a-form-item>
     </a-form>

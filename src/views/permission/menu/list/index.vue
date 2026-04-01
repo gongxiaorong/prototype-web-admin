@@ -47,25 +47,29 @@
             {{ getTypeText(record.type) }}
           </template>
           <template v-else-if="column.key === 'visible'">
-            {{ record.visible === 1 ? '显示' : '隐藏' }}
+            <a-tag :color="record.visible === 'SHOW' ? 'green' : 'red'">
+              {{ record.visible === 'SHOW' ? '显示' : '隐藏' }}
+            </a-tag>
           </template>
           <template v-else-if="column.key === 'cache'">
-            {{ record.cache === 1 ? '是' : '否' }}
+            <a-tag :color="record.cache === 'YES' ? 'green' : 'red'">
+              {{ record.cache === 'YES' ? '开启' : '关闭' }}
+            </a-tag>
           </template>
           <template v-else-if="column.key === 'status'">
-            <a-tag :color="record.status === 1 ? 'green' : 'red'">
-              {{ record.status === 1 ? '启用' : '禁用' }}
+            <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
+              {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleToggleStatus(record)">
-                {{ record.status === 1 ? '禁用' : '启用' }}
+                {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
-              <a v-if="record.type === 1" @click="handleAddSubMenu(record)">添加下级</a>
-              <a v-if="record.type === 2" @click="handleAddSubMenu(record)">权限</a>
-              <a v-if="record.isSystem !== 1" @click="handleDelete(record)">删除</a>
+              <a v-if="record.type === 'DIR'" @click="handleAddSubMenu(record)">添加下级</a>
+              <a v-if="record.type === 'MENU'" @click="handlePermission(record)">权限</a>
+              <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
         </template>
@@ -73,7 +77,10 @@
     </a-card>
 
     <!-- 菜单配置弹窗 -->
-    <menu-modal v-model:visible="modalVisible" :menu="currentMenu" />
+    <menu-modal v-model:visible="modalVisible" :menu="currentMenu" @save="handleSave" />
+    <!-- 权限配置弹窗 -->
+    <permission-modal v-model:visible="permissionModalVisible" :menu="currentPermissionMenu"
+      @save="handleSavePermission" />
   </div>
 </template>
 
@@ -81,6 +88,7 @@
 import { ref } from 'vue';
 import { message, Modal } from 'ant-design-vue';
 import MenuModal from './components/MenuModal.vue';
+import PermissionModal from './components/PermissionModal.vue';
 
 // 原始菜单数据
 const rawMenuList = [
@@ -89,15 +97,15 @@ const rawMenuList = [
     id: 1,
     parentId: 0,
     name: '应用管理',
-    type: 1,
+    type: 'DIR',
     path: '/application',
     component: 'BlankLayout',
     icon: '',
     sort: 1,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -105,15 +113,15 @@ const rawMenuList = [
     id: 2,
     parentId: 0,
     name: '交易管理',
-    type: 1,
+    type: 'DIR',
     path: '/order',
     component: 'BlankLayout',
     icon: '',
     sort: 2,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'DISABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -121,15 +129,15 @@ const rawMenuList = [
     id: 3,
     parentId: 0,
     name: '对账管理',
-    type: 1,
+    type: 'DIR',
     path: '/reconciliation',
     component: 'BlankLayout',
     icon: '',
     sort: 3,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -137,15 +145,15 @@ const rawMenuList = [
     id: 4,
     parentId: 0,
     name: '交易设置',
-    type: 1,
+    type: 'DIR',
     path: '/transaction',
     component: 'BlankLayout',
     icon: '',
     sort: 4,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -153,15 +161,15 @@ const rawMenuList = [
     id: 5,
     parentId: 0,
     name: '权限管理',
-    type: 1,
+    type: 'DIR',
     path: '/permission',
     component: 'BlankLayout',
     icon: '',
     sort: 5,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -170,15 +178,15 @@ const rawMenuList = [
     id: 6,
     parentId: 1,
     name: '项目管理',
-    type: 2,
+    type: 'MENU',
     path: '/project/list',
     component: 'views/application/project/list/index.vue',
     icon: '',
     sort: 1,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -186,15 +194,15 @@ const rawMenuList = [
     id: 7,
     parentId: 1,
     name: '应用管理',
-    type: 2,
+    type: 'MENU',
     path: '/application/list',
     component: 'views/application/application/list/index.vue',
     icon: '',
     sort: 2,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -202,15 +210,15 @@ const rawMenuList = [
     id: 8,
     parentId: 2,
     name: '支付订单列表',
-    type: 2,
+    type: 'MENU',
     path: '/order/pay',
     component: 'views/order/pay/list/index.vue',
     icon: '',
     sort: 1,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -218,15 +226,15 @@ const rawMenuList = [
     id: 9,
     parentId: 2,
     name: '退款订单列表',
-    type: 2,
+    type: 'MENU',
     path: '/order/refund',
     component: 'views/order/refund/list/index.vue',
     icon: '',
     sort: 2,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -234,15 +242,15 @@ const rawMenuList = [
     id: 10,
     parentId: 2,
     name: '交易流水查询',
-    type: 2,
+    type: 'MENU',
     path: '/order/transaction-flow',
     component: 'views/order/transaction-flow/list/index.vue',
     icon: '',
     sort: 3,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -250,15 +258,15 @@ const rawMenuList = [
     id: 11,
     parentId: 3,
     name: '对账文件管理',
-    type: 2,
+    type: 'MENU',
     path: '/reconciliation/file',
     component: 'views/reconciliation/file/list/index.vue',
     icon: '',
     sort: 1,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -266,15 +274,15 @@ const rawMenuList = [
     id: 12,
     parentId: 3,
     name: '对账结果管理',
-    type: 2,
+    type: 'MENU',
     path: '/reconciliation/batch',
     component: 'views/reconciliation/batch/list/index.vue',
     icon: '',
     sort: 2,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -282,15 +290,15 @@ const rawMenuList = [
     id: 13,
     parentId: 3,
     name: '对账差异管理',
-    type: 2,
+    type: 'MENU',
     path: '/reconciliation/diff',
     component: 'views/reconciliation/diff/list/index.vue',
     icon: '',
     sort: 3,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -298,15 +306,15 @@ const rawMenuList = [
     id: 14,
     parentId: 4,
     name: '交易渠道配置',
-    type: 2,
+    type: 'MENU',
     path: '/transaction/channel',
     component: 'views/system/channel/list/index.vue',
     icon: '',
     sort: 1,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -314,15 +322,15 @@ const rawMenuList = [
     id: 15,
     parentId: 4,
     name: '渠道商户配置',
-    type: 2,
+    type: 'MENU',
     path: '/transaction/merchant',
     component: 'views/system/merchant/list/index.vue',
     icon: '',
     sort: 2,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -330,15 +338,15 @@ const rawMenuList = [
     id: 16,
     parentId: 4,
     name: '货币规则配置',
-    type: 2,
+    type: 'MENU',
     path: '/transaction/currency-config',
     component: 'views/system/currency-config/list/index.vue',
     icon: '',
     sort: 3,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -346,15 +354,15 @@ const rawMenuList = [
     id: 17,
     parentId: 4,
     name: '时区规则配置',
-    type: 2,
+    type: 'MENU',
     path: '/transaction/timezone-config',
     component: 'views/system/timezone-config/list/index.vue',
     icon: '',
     sort: 4,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -362,15 +370,15 @@ const rawMenuList = [
     id: 18,
     parentId: 5,
     name: '账号管理',
-    type: 2,
+    type: 'MENU',
     path: '/permission/account',
     component: 'views/permission/account/list/index.vue',
     icon: '',
     sort: 1,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -378,15 +386,15 @@ const rawMenuList = [
     id: 19,
     parentId: 5,
     name: '角色管理',
-    type: 2,
+    type: 'MENU',
     path: '/permission/role',
     component: 'views/permission/role/list/index.vue',
     icon: '',
     sort: 2,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -394,15 +402,15 @@ const rawMenuList = [
     id: 20,
     parentId: 5,
     name: '菜单管理',
-    type: 2,
+    type: 'MENU',
     path: '/permission/menu',
     component: 'views/permission/menu/list/index.vue',
     icon: '',
     sort: 3,
-    visible: 1,
-    cache: 1,
-    status: 1,
-    isSystem: 1,
+    visible: 'SHOW',
+    cache: 'YES',
+    status: 'ENABLE',
+    isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -417,14 +425,14 @@ const buildTree = (data) => {
   // 构建ID到节点的映射
   data.forEach(item => {
     // 只有目录可以有子菜单
-    map[item.id] = { ...item, children: item.type === 1 ? [] : undefined };
+    map[item.id] = { ...item, children: item.type === 'DIR' ? [] : undefined };
   });
 
   // 构建树
   data.forEach(item => {
     const parent = map[item.parentId];
     // 只有目录可以作为父菜单
-    if (parent && parent.type === 1) {
+    if (parent && parent.type === 'DIR') {
       parent.children.push(map[item.id]);
     } else if (!parent) {
       tree.push(map[item.id]);
@@ -466,12 +474,14 @@ const pagination = ref({
 // 弹窗状态
 const modalVisible = ref(false);
 const currentMenu = ref(null);
+const permissionModalVisible = ref(false);
+const currentPermissionMenu = ref(null);
 
 // 菜单类型映射
 const getTypeText = (type) => {
   const typeMap = {
-    1: '目录',
-    2: '菜单'
+    'DIR': '目录',
+    'MENU': '菜单'
   };
   return typeMap[type] || type;
 };
@@ -560,10 +570,17 @@ const handleAdd = () => {
 
 // 添加下级菜单
 const handleAddSubMenu = (record) => {
-  currentMenu.value = {
-    parentId: record.id
-  };
-  modalVisible.value = true;
+  if (record.type === 'DIR') {
+    // 目录类型，添加下级菜单
+    currentMenu.value = {
+      parentId: record.id
+    };
+    modalVisible.value = true;
+  } else if (record.type === 'MENU') {
+    // 菜单类型，打开权限管理
+    currentPermissionMenu.value = record;
+    permissionModalVisible.value = true;
+  }
 };
 
 // 递归删除节点
@@ -625,19 +642,25 @@ const updateNodeStatus = (nodes, id, newStatus) => {
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 1 ? 0 : 1;
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
   Modal.confirm({
-    title: `${newStatus === 1 ? '启用' : '禁用'}菜单`,
-    content: `确定要${newStatus === 1 ? '启用' : '禁用'}菜单 ${record.name} 吗？`,
+    title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}菜单`,
+    content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}菜单 ${record.name} 吗？`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
       const updated = updateNodeStatus(menuList.value, record.id, newStatus);
       if (updated) {
-        message.success(`菜单 ${record.name} 已${newStatus === 1 ? '启用' : '禁用'}`);
+        message.success(`菜单 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
       }
     }
   });
+};
+
+// 保存权限
+const handleSavePermission = () => {
+  message.success('权限保存成功');
+  permissionModalVisible.value = false;
 };
 </script>
 

@@ -41,8 +41,8 @@
       <a-table :columns="columns" :data-source="applicationList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
-            <a-tag :color="record.status === 1 ? 'green' : 'red'">
-              {{ record.status === 1 ? '启用' : '禁用' }}
+            <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
+              {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'appSecret'">
@@ -52,7 +52,7 @@
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleToggleStatus(record)">
-                {{ record.status === 1 ? '禁用' : '启用' }}
+                {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
               <a @click="handleConfig(record)">应用配置</a>
             </a-space>
@@ -76,40 +76,8 @@ import ApplicationConfigModal from './components/ApplicationConfigModal.vue';
 
 // 表格数据
 const applicationList = ref([
-  {
-    id: 1,
-    merchantId: 1,
-    appId: 'APP001',
-    appName: 'TradeCode21',
-    channelId: '2C2P',
-    channelMerchantId: 'MERCHANT001',
-    appSecret: '1234567890abcdef1234567890abcdef',
-    timezoneCode: 'Asia/Shanghai',
-    timezoneName: '中国标准时间 (北京) UTC+8',
-    appConfig: 1,
-    channelConfig: 0,
-    status: 0,
-    remark: '测试应用',
-    createTime: '2026-03-01 10:00:00',
-    updateTime: '2026-03-01 10:00:00',
-  },
-  {
-    id: 2,
-    merchantId: 1,
-    appId: 'APP002',
-    appName: 'Other App',
-    channelId: 'allinpay',
-    channelMerchantId: 'MERCHANT002',
-    appSecret: '0987654321fedcba0987654321fedcba',
-    timezoneCode: 'Asia/Bangkok',
-    timezoneName: '泰国标准时间 (曼谷) UTC+7',
-    appConfig: 1,
-    channelConfig: 0,
-    status: 0,
-    remark: '其他应用',
-    createTime: '2026-03-02 11:00:00',
-    updateTime: '2026-03-02 11:00:00',
-  },
+  { id: 1, merchantId: 1, appId: 'APP001', appName: 'TradeCode21', channelId: '2C2P', channelMerchantId: 'MERCHANT001', appSecret: '1234567890abcdef1234567890abcdef', timezoneCode: 'Asia/Shanghai', timezoneName: '中国标准时间 (北京) UTC+8', appConfig: 'YES', channelConfig: 'NO', status: 'DISABLE', remark: '测试应用', createTime: '2026-03-01 10:00:00', updateTime: '2026-03-01 10:00:00', },
+  { id: 2, merchantId: 1, appId: 'APP002', appName: 'Other App', channelId: 'allinpay', channelMerchantId: 'MERCHANT002', appSecret: '0987654321fedcba0987654321fedcba', timezoneCode: 'Asia/Bangkok', timezoneName: '泰国标准时间 (曼谷) UTC+7', appConfig: 'YES', channelConfig: 'NO', status: 'DISABLE', remark: '其他应用', createTime: '2026-03-02 11:00:00', updateTime: '2026-03-02 11:00:00', },
 ]);
 
 // 加载状态
@@ -226,10 +194,10 @@ const handleEdit = (record) => {
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 1 ? 0 : 1;
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
   Modal.confirm({
-    title: `${newStatus === 1 ? '启用' : '禁用'}应用`,
-    content: `确定要${newStatus === 1 ? '启用' : '禁用'}应用 ${record.appName} 吗？`,
+    title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}应用`,
+    content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}应用 ${record.appName} 吗？`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
@@ -237,7 +205,7 @@ const handleToggleStatus = (record) => {
       if (index !== -1) {
         applicationList.value[index].status = newStatus;
         applicationList.value[index].updateTime = new Date().toLocaleString('zh-CN');
-        message.success(`应用 ${record.appName} 已${newStatus === 1 ? '启用' : '禁用'}`);
+        message.success(`应用 ${record.appName} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
       }
     }
   });

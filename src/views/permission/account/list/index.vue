@@ -45,19 +45,19 @@
       <a-table :columns="columns" :data-source="accountList" :loading="loading" :pagination="pagination" row-key="id">
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
-            <a-tag :color="record.status === 1 ? 'green' : 'red'">
-              {{ record.status === 1 ? '启用' : '禁用' }}
+            <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
+              {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'isSystem'">
-            {{ record.isSystem === 1 ? '是' : '否' }}
+            {{ record.isSystem === 'YES' ? '是' : '否' }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
-              <a v-if="record.isSystem !== 1" @click="handleDelete(record)">删除</a>
+              <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
               <a @click="handleToggleStatus(record)">
-                {{ record.status === 1 ? '禁用' : '启用' }}
+                {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
               <a @click="handleChangePassword(record)">修改密码</a>
             </a-space>
@@ -81,32 +81,8 @@ import ChangePasswordModal from './components/ChangePasswordModal.vue';
 
 // 账号列表数据
 const accountList = ref([
-  {
-    id: 1,
-    username: 'admin',
-    password: 'encrypted_password',
-    nickname: '管理员',
-    countryCode: '+86',
-    phone: '13800138000',
-    email: 'admin@example.com',
-    status: 1,
-    isSystem: 1,
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 2,
-    username: 'test',
-    password: 'encrypted_password',
-    nickname: '测试用户',
-    countryCode: '+86',
-    phone: '13800138000',
-    email: 'test@example.com',
-    status: 0,
-    isSystem: 0,
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
+  { id: 1, username: 'admin', password: 'encrypted_password', nickname: '管理员', countryCode: '+86', phone: '13800138000', email: 'admin@example.com', status: 'ENABLE', isSystem: 'YES', createTime: '2026-03-25 10:00:00', updateTime: '2026-03-25 10:00:00', },
+  { id: 2, username: 'test', password: 'encrypted_password', nickname: '测试用户', countryCode: '+86', phone: '13800138000', email: 'test@example.com', status: 'DISABLE', isSystem: 'NO', createTime: '2026-03-25 10:00:00', updateTime: '2026-03-25 10:00:00', },
 ]);
 
 // 加载状态
@@ -202,15 +178,15 @@ const handleChangePassword = (record) => {
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 1 ? 0 : 1;
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
   Modal.confirm({
-    title: `${newStatus === 1 ? '启用' : '禁用'}账号`,
-    content: `确定要${newStatus === 1 ? '启用' : '禁用'}账号 ${record.username} 吗？`,
+    title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}账号`,
+    content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}账号 ${record.username} 吗？`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
       record.status = newStatus;
-      message.success(`账号 ${record.username} 已${newStatus === 1 ? '启用' : '禁用'}`);
+      message.success(`账号 ${record.username} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
     }
   });
 };

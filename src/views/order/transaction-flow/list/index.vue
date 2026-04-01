@@ -85,9 +85,29 @@
             <a-tag :color="getChannelStatusColor(record.channel_status)">{{ getChannelStatusText(record.channel_status)
             }}</a-tag>
           </template>
-
           <template v-else-if="column.key === 'channelId'">
             {{ getChannelText(record.channel_id) }}
+          </template>
+          <template v-else-if="column.key === 'project_id'">
+            {{ record.project_id === 1001 ? 'TradeCode21' : 'Other Merchant' }}
+          </template>
+          <template v-else-if="column.key === 'original_currency_id'">
+            {{ getCurrencyText(record.original_currency_id) }}
+          </template>
+          <template v-else-if="column.key === 'original_transaction_amount'">
+            {{ getAmountText(record.original_transaction_amount, record.original_currency_id) }}
+          </template>
+          <template v-else-if="column.key === 'settle_currency_id'">
+            {{ getCurrencyText(record.settle_currency_id) }}
+          </template>
+          <template v-else-if="column.key === 'transaction_amount'">
+            {{ getAmountText(record.transaction_amount, record.settle_currency_id) }}
+          </template>
+          <template v-else-if="column.key === 'channel_fee'">
+            {{ getAmountText(record.channel_fee, record.settle_currency_id) }}
+          </template>
+          <template v-else-if="column.key === 'settle_amount'">
+            {{ getAmountText(record.settle_amount, record.settle_currency_id) }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -270,100 +290,79 @@ const columns = [
     title: '所属项目',
     dataIndex: 'project_id',
     key: 'project_id',
-    width: 120,
-    customRender: ({ text }) => {
-      return text === 1001 ? 'TradeCode21' : 'Other Merchant';
-    },
+    width: 120
   },
   {
     title: '所属应用',
     dataIndex: 'app_id',
     key: 'app_id',
-    width: 120,
+    width: 120
   },
   {
     title: '交易渠道',
     dataIndex: 'channel_id',
     key: 'channelId',
-    width: 120,
+    width: 120
   },
   {
     title: '交易类型',
     dataIndex: 'transaction_type',
     key: 'transactionType',
-    width: 100,
+    width: 100
   },
   {
     title: '渠道流水号',
     dataIndex: 'channel_flow_no',
     key: 'channel_flow_no',
-    width: 180,
+    width: 180
   },
   {
     title: '平台订单号',
     dataIndex: 'order_no',
     key: 'order_no',
-    width: 180,
+    width: 180
   },
   {
     title: '应用订单号',
     dataIndex: 'business_order_no',
     key: 'business_order_no',
-    width: 180,
+    width: 180
   },
   {
     title: '原始货币',
     dataIndex: 'original_currency_id',
     key: 'original_currency_id',
-    width: 100,
-    customRender: ({ text }) => {
-      return getCurrencyText(text);
-    },
+    width: 100
   },
   {
     title: '原始交易金额',
     dataIndex: 'original_transaction_amount',
     key: 'original_transaction_amount',
-    width: 120,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.original_currency_id);
-    },
+    width: 120
   },
   {
     title: '结算货币',
     dataIndex: 'settle_currency_id',
     key: 'settle_currency_id',
-    width: 100,
-    customRender: ({ text }) => {
-      return getCurrencyText(text);
-    },
+    width: 100
   },
   {
     title: '交易金额',
     dataIndex: 'transaction_amount',
     key: 'transaction_amount',
-    width: 120,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.settle_currency_id);
-    },
+    width: 120
   },
   {
     title: '渠道手续费',
     dataIndex: 'channel_fee',
     key: 'channel_fee',
-    width: 120,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.settle_currency_id);
-    },
+    width: 120
   },
   {
     title: '实际结算金额',
     dataIndex: 'settle_amount',
     key: 'settle_amount',
-    width: 120,
-    customRender: ({ text, record }) => {
-      return getAmountText(text, record.settle_currency_id);
-    },
+    width: 120
   },
   {
     title: '渠道交易状态',

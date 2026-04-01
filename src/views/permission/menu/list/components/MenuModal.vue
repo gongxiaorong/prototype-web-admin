@@ -16,14 +16,14 @@
       </a-form-item>
       <a-form-item label="菜单类型" required>
         <a-select v-model:value="menuType" placeholder="请选择">
-          <a-select-option :value="1">目录</a-select-option>
-          <a-select-option :value="2">菜单</a-select-option>
+          <a-select-option :value="'DIR'">目录</a-select-option>
+          <a-select-option :value="'MENU'">菜单</a-select-option>
         </a-select>
       </a-form-item>
-      <a-form-item v-if="menuType === 2" label="路由地址">
+      <a-form-item v-if="menuType === 'MENU'" label="路由地址">
         <a-input placeholder="请输入路由地址" />
       </a-form-item>
-      <a-form-item v-if="menuType === 2" label="组件路径">
+      <a-form-item v-if="menuType === 'MENU'" label="组件路径">
         <a-input placeholder="请输入组件路径" />
       </a-form-item>
       <a-form-item label="菜单图标">
@@ -33,21 +33,21 @@
         <a-input :min="0" placeholder="请输入排序号" />
       </a-form-item>
       <a-form-item label="隐藏" required>
-        <a-radio-group value="0" placeholder="请选择">
-          <a-radio value="0">显示</a-radio>
-          <a-radio value="1">隐藏</a-radio>
+        <a-radio-group value="'SHOW'" placeholder="请选择">
+          <a-radio value="'SHOW'">显示</a-radio>
+          <a-radio value="'HIDE'">隐藏</a-radio>
         </a-radio-group>
       </a-form-item>
-      <a-form-item v-if="menuType === 2" label="缓存" required>
-        <a-radio-group value="1" placeholder="请选择">
-          <a-radio value="1">开启</a-radio>
-          <a-radio value="0">关闭</a-radio>
+      <a-form-item v-if="menuType === 'MENU'" label="缓存" required>
+        <a-radio-group value="'YES'" placeholder="请选择">
+          <a-radio value="'YES'">开启</a-radio>
+          <a-radio value="'NO'">关闭</a-radio>
         </a-radio-group>
       </a-form-item>
       <a-form-item label="状态" required>
-        <a-radio-group value="1" placeholder="请选择">
-          <a-radio value="1">启用</a-radio>
-          <a-radio value="0">禁用</a-radio>
+        <a-radio-group value="'ENABLE'" placeholder="请选择">
+          <a-radio value="'ENABLE'">启用</a-radio>
+          <a-radio value="'DISABLE'">禁用</a-radio>
         </a-radio-group>
       </a-form-item>
     </a-form>
@@ -75,12 +75,12 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'save']);
 
 // 菜单类型
-const menuType = ref(1);
+const menuType = ref('DIR');
 
 // 监听菜单数据变化，更新菜单类型
 watch(() => props.menu, (newMenu) => {
   if (newMenu) {
-    menuType.value = newMenu.type || 1;
+    menuType.value = newMenu.type || 'DIR';
   }
 }, { immediate: true });
 

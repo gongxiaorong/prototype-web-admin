@@ -20,6 +20,24 @@
         <template v-if="column.key === 'bizType'">
           {{ getBizTypeText(record.bizType) }}
         </template>
+        <template v-else-if="column.key === 'beforeAvailable'">
+          {{ getAmountText(record.beforeAvailable, currencyId) }}
+        </template>
+        <template v-else-if="column.key === 'beforeFreeze'">
+          {{ getAmountText(record.beforeFreeze, currencyId) }}
+        </template>
+        <template v-else-if="column.key === 'changeAvailable'">
+          {{ getAmountText(record.changeAvailable, currencyId) }}
+        </template>
+        <template v-else-if="column.key === 'changeFreeze'">
+          {{ getAmountText(record.changeFreeze, currencyId) }}
+        </template>
+        <template v-else-if="column.key === 'afterAvailable'">
+          {{ getAmountText(record.afterAvailable, currencyId) }}
+        </template>
+        <template v-else-if="column.key === 'afterFreeze'">
+          {{ getAmountText(record.afterFreeze, currencyId) }}
+        </template>
       </template>
     </a-table>
   </a-modal>
@@ -125,55 +143,37 @@ const columns = [
     title: '变动前可用余额',
     dataIndex: 'beforeAvailable',
     key: 'beforeAvailable',
-    width: 150,
-    customRender: ({ text }) => {
-      return getAmountText(text, currencyId);
-    }
+    width: 150
   },
   {
     title: '变动前冻结余额',
     dataIndex: 'beforeFreeze',
     key: 'beforeFreeze',
-    width: 150,
-    customRender: ({ text }) => {
-      return getAmountText(text, currencyId);
-    }
+    width: 150
   },
   {
     title: '可用余额变动',
     dataIndex: 'changeAvailable',
     key: 'changeAvailable',
-    width: 150,
-    customRender: ({ text }) => {
-      return getAmountText(text, currencyId);
-    }
+    width: 150
   },
   {
     title: '冻结余额变动',
     dataIndex: 'changeFreeze',
     key: 'changeFreeze',
-    width: 150,
-    customRender: ({ text }) => {
-      return getAmountText(text, currencyId);
-    }
+    width: 150
   },
   {
     title: '变动后可用余额',
     dataIndex: 'afterAvailable',
     key: 'afterAvailable',
-    width: 150,
-    customRender: ({ text }) => {
-      return getAmountText(text, currencyId);
-    }
+    width: 150
   },
   {
     title: '变动后冻结余额',
     dataIndex: 'afterFreeze',
     key: 'afterFreeze',
-    width: 150,
-    customRender: ({ text }) => {
-      return getAmountText(text, currencyId);
-    }
+    width: 150
   },
   {
     title: '备注',

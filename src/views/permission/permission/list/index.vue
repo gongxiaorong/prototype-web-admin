@@ -45,6 +45,11 @@
               {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
             </a-tag>
           </template>
+          <template v-if="column.key === 'type'">
+            <a-tag :color="record.type === 'API' ? 'blue' : 'green'">
+              {{ record.type === 'API' ? '接口' : '按钮' }}
+            </a-tag>
+          </template>
           <template v-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
@@ -77,8 +82,8 @@ const permissionList = ref([
     type: 'BUTTON',
     api_path: null,
     method: null,
-    status: 'ENABLE',
-    is_system: 1,
+    status: 'DISABLE',
+    is_system: 'YES',
     create_time: '2026-03-25 10:00:00',
     update_time: '2026-03-25 10:00:00'
   },
@@ -90,7 +95,7 @@ const permissionList = ref([
     api_path: null,
     method: null,
     status: 'ENABLE',
-    is_system: 1,
+    is_system: 'YES',
     create_time: '2026-03-25 10:00:00',
     update_time: '2026-03-25 10:00:00'
   },
@@ -98,11 +103,11 @@ const permissionList = ref([
     id: 3,
     name: '菜单管理-编辑',
     code: 'menu:edit',
-    type: 'BUTTON',
+    type: 'API',
     api_path: null,
     method: null,
     status: 'ENABLE',
-    is_system: 1,
+    is_system: 'YES',
     create_time: '2026-03-25 10:00:00',
     update_time: '2026-03-25 10:00:00'
   },
@@ -110,11 +115,11 @@ const permissionList = ref([
     id: 4,
     name: '菜单管理-删除',
     code: 'menu:delete',
-    type: 'BUTTON',
+    type: 'API',
     api_path: null,
     method: null,
     status: 'ENABLE',
-    is_system: 1,
+    is_system: 'YES',
     create_time: '2026-03-25 10:00:00',
     update_time: '2026-03-25 10:00:00'
   }
@@ -169,7 +174,7 @@ const handleSave = (data) => {
     permissionList.value.push({
       ...data,
       id: newId,
-      is_system: 0,
+      is_system: 'NO',
       create_time: new Date().toLocaleString('zh-CN'),
       update_time: new Date().toLocaleString('zh-CN')
     });
@@ -234,14 +239,7 @@ const columns = [
     title: '权限类型',
     dataIndex: 'type',
     key: 'type',
-    width: 120,
-    customRender: ({ text, }) => {
-      const typeMap = {
-        'API': '接口',
-        'BUTTON': '按钮'
-      };
-      return typeMap[text];
-    }
+    width: 120
   },
   {
     title: '接口路径',
@@ -259,14 +257,7 @@ const columns = [
     title: '状态',
     dataIndex: 'status',
     key: 'status',
-    width: 100,
-    customRender: ({ text, }) => {
-      const statusMap = {
-        'ENABLE': '启用',
-        'DISABLE': '禁用'
-      };
-      return statusMap[text];
-    }
+    width: 100
   },
   {
     title: '创建时间',
