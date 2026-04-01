@@ -218,6 +218,16 @@ export const getCurrencyText = (currencyId) => {
   return currencyMap[currencyId] || currencyId;
 };
 
+// 获取金额文本
+export const getAmountText = (amount, currencyId) => {
+  if (currencyId === "CNY") {
+    return `¥ ${amount}`;
+  } else if (currencyId === "THB") {
+    return `${amount} ฿`;
+  }
+  return amount;
+};
+
 // 获取支付方式文本
 export const getPayTypeText = (payType) => {
   return payTypeMap[payType] || payType;
