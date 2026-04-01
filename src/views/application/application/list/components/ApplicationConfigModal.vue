@@ -1,12 +1,6 @@
 <template>
   <a-modal :visible="modelValue" title="应用配置" width="600px" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
-      <a-form-item label="应用名称">
-        <a-input :value="application?.appName" disabled />
-      </a-form-item>
-      <a-form-item label="appId">
-        <a-input :value="application?.appId" disabled />
-      </a-form-item>
       <a-form-item label="支付超时时间" name="payTimeoutMinutes" required>
         <a-input :min="1" :default-value="30" placeholder="请输入支付超时时间" suffix="分" />
       </a-form-item>
