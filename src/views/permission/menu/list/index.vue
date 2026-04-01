@@ -77,7 +77,7 @@
     </a-card>
 
     <!-- 菜单配置弹窗 -->
-    <menu-modal v-model:visible="modalVisible" :menu="currentMenu" @save="handleSave" />
+    <menu-modal v-model:visible="modalVisible" :menu="currentMenu" />
     <!-- 权限配置弹窗 -->
     <permission-modal v-model:visible="permissionModalVisible" :menu="currentPermissionMenu"
       @save="handleSavePermission" />
