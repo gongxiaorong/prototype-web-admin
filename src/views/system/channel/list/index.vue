@@ -34,7 +34,12 @@
     </a-card>
 
     <a-card>
-      <a-table :columns="columns" :data-source="channelList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="channelList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
@@ -55,50 +60,78 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
+import { ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
 
 // 表格数据
 const channelList = ref([
-  { id: 1, code: '2C2P', name: '2C2P', status: 'ENABLE', createTime: '2023-08-02 12:00:00', updateTime: '2023-08-02 12:00:00', },
-  { id: 2, code: 'allinpay', name: '通联支付', status: 'DISABLE', createTime: '2023-08-01 12:00:00', updateTime: '2023-08-01 12:00:00', },
-  { id: 3, code: 'weixin', name: '微信支付', status: 'DISABLE', createTime: '2023-08-02 12:00:00', updateTime: '2023-08-02 12:00:00', },
-  { id: 4, code: 'alipay', name: '支付宝', status: 'DISABLE', createTime: '2023-08-02 12:00:00', updateTime: '2023-08-02 12:00:00', }
-]);
+  {
+    id: 1,
+    code: '2C2P',
+    name: '2C2P',
+    status: 'ENABLE',
+    createTime: '2023-08-02 12:00:00',
+    updateTime: '2023-08-02 12:00:00',
+  },
+  {
+    id: 2,
+    code: 'allinpay',
+    name: '通联支付',
+    status: 'DISABLE',
+    createTime: '2023-08-01 12:00:00',
+    updateTime: '2023-08-01 12:00:00',
+  },
+  {
+    id: 3,
+    code: 'weixin',
+    name: '微信支付',
+    status: 'DISABLE',
+    createTime: '2023-08-02 12:00:00',
+    updateTime: '2023-08-02 12:00:00',
+  },
+  {
+    id: 4,
+    code: 'alipay',
+    name: '支付宝',
+    status: 'DISABLE',
+    createTime: '2023-08-02 12:00:00',
+    updateTime: '2023-08-02 12:00:00',
+  },
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}渠道`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}渠道 ${record.name} 吗？`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const index = channelList.value.findIndex(item => item.id === record.id);
+      const index = channelList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {
-        channelList.value[index].status = newStatus;
-        channelList.value[index].updateTime = new Date().toLocaleString('zh-CN');
-        message.success(`渠道 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
+        channelList.value[index].status = newStatus
+        channelList.value[index].updateTime = new Date().toLocaleString('zh-CN')
+        message.success(`渠道 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`)
       }
-    }
-  });
-};
+    },
+  })
+}
 
 // 表格列配置
 const columns = [
@@ -138,7 +171,7 @@ const columns = [
     width: 100,
     fixed: 'right',
   },
-];
+]
 </script>
 
 <style scoped></style>

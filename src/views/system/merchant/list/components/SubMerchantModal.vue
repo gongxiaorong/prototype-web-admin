@@ -20,10 +20,15 @@
         </a-col>
       </a-row>
     </a-form>
-    <div class=" flex justify-end mb-4">
+    <div class="flex justify-end mb-4">
       <a-button type="primary" @click="handleAddTonglian">新增</a-button>
     </div>
-    <a-table :columns="columns" :data-source="subMerchantList" :loading="loading" :pagination="pagination">
+    <a-table
+      :columns="columns"
+      :data-source="subMerchantList"
+      :loading="loading"
+      :pagination="pagination"
+    >
       <template #bodyCell="{ column }">
         <template v-if="column.key === 'action'">
           <a-space>
@@ -40,38 +45,38 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted } from 'vue'
 
 const props = defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
   parentRecord: {
     type: Object,
-    default: null
-  }
-});
+    default: null,
+  },
+})
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue'])
 
 // 子商户列表数据
-const subMerchantList = ref([]);
+const subMerchantList = ref([])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 表格列配置
 const columns = [
@@ -111,11 +116,11 @@ const columns = [
     width: 100,
     fixed: 'right',
   },
-];
+]
 
 // 初始化子商户数据
 const initSubMerchantData = () => {
-  loading.value = true;
+  loading.value = true
   // 模拟获取子商户数据
   setTimeout(() => {
     subMerchantList.value = [
@@ -146,29 +151,29 @@ const initSubMerchantData = () => {
         verifyPublicKeyPath: '/path/to/verify/public/key',
         createTime: '2023-08-02 12:00:00',
         updateTime: '2023-08-02 12:00:00',
-      }
-    ];
-    loading.value = false;
-  }, 500);
-};
+      },
+    ]
+    loading.value = false
+  }, 500)
+}
 
 // 取消
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 
 // 新增子商户
 const handleAddTonglian = () => {
   // 这里可以添加新增子商户的逻辑
-  alert('新增子商户');
-};
+  alert('新增子商户')
+}
 
 // 组件挂载时初始化数据
 onMounted(() => {
   if (props.modelValue) {
-    initSubMerchantData();
+    initSubMerchantData()
   }
-});
+})
 </script>
 
 <style scoped></style>

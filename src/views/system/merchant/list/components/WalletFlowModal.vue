@@ -1,5 +1,11 @@
 <template>
-  <a-modal :visible="modelValue" title="钱包明细" width="1500px" :footer="null" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    title="钱包明细"
+    width="1500px"
+    :footer="null"
+    @cancel="handleCancel"
+  >
     <a-form class="mb-4">
       <a-row :gutter="16">
         <a-col :span="6">
@@ -15,7 +21,12 @@
         </a-col>
       </a-row>
     </a-form>
-    <a-table :columns="columns" :data-source="walletFlowList" :loading="loading" :pagination="pagination">
+    <a-table
+      :columns="columns"
+      :data-source="walletFlowList"
+      :loading="loading"
+      :pagination="pagination"
+    >
       <template #bodyCell="{ record, column }">
         <template v-if="column.key === 'bizType'">
           {{ getBizTypeText(record.bizType) }}
@@ -44,37 +55,37 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { getAmountText } from '@/utils/utils';
+import { ref } from 'vue'
+import { getAmountText } from '@/utils/utils'
 
 const { modelValue, currencyId } = defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
   walletId: {
     type: Number,
-    default: 0
+    default: 0,
   },
   currencyId: {
     type: String,
-    default: ''
-  }
-});
+    default: '',
+  },
+})
 
-const emit = defineEmits(['update:modelValue']);
+const emit = defineEmits(['update:modelValue'])
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 钱包流水列表
 const walletFlowList = ref([
@@ -83,47 +94,47 @@ const walletFlowList = ref([
     walletId: 1,
     bizType: 'PAY',
     bizNo: 'ORDER123456',
-    beforeAvailable: 0.0000,
-    beforeFreeze: 0.0000,
-    changeAvailable: 1000.0000,
-    changeFreeze: 0.0000,
-    afterAvailable: 1000.0000,
-    afterFreeze: 0.0000,
+    beforeAvailable: 0.0,
+    beforeFreeze: 0.0,
+    changeAvailable: 1000.0,
+    changeFreeze: 0.0,
+    afterAvailable: 1000.0,
+    afterFreeze: 0.0,
     remark: '支付入账',
-    createTime: '2023-08-01 12:00:00'
+    createTime: '2023-08-01 12:00:00',
   },
   {
     id: 2,
     walletId: 1,
     bizType: 'REFUND',
     bizNo: 'REFUND123456',
-    beforeAvailable: 1000.0000,
-    beforeFreeze: 0.0000,
-    changeAvailable: -200.0000,
-    changeFreeze: 0.0000,
-    afterAvailable: 800.0000,
-    afterFreeze: 0.0000,
+    beforeAvailable: 1000.0,
+    beforeFreeze: 0.0,
+    changeAvailable: -200.0,
+    changeFreeze: 0.0,
+    afterAvailable: 800.0,
+    afterFreeze: 0.0,
     remark: '退款扣减',
-    createTime: '2023-08-02 14:30:00'
+    createTime: '2023-08-02 14:30:00',
   },
   {
     id: 3,
     walletId: 1,
     bizType: 'SETTLE',
     bizNo: 'SETTLE123456',
-    beforeAvailable: 800.0000,
-    beforeFreeze: 0.0000,
-    changeAvailable: -500.0000,
-    changeFreeze: 0.0000,
-    afterAvailable: 300.0000,
-    afterFreeze: 0.0000,
+    beforeAvailable: 800.0,
+    beforeFreeze: 0.0,
+    changeAvailable: -500.0,
+    changeFreeze: 0.0,
+    afterAvailable: 300.0,
+    afterFreeze: 0.0,
     remark: '结算',
-    createTime: '2023-08-03 10:00:00'
-  }
-]);
+    createTime: '2023-08-03 10:00:00',
+  },
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 表格列
 const columns = [
@@ -131,80 +142,80 @@ const columns = [
     title: '业务类型',
     dataIndex: 'bizType',
     key: 'bizType',
-    width: 120
+    width: 120,
   },
   {
     title: '业务单号',
     dataIndex: 'bizNo',
     key: 'bizNo',
-    width: 200
+    width: 200,
   },
   {
     title: '变动前可用余额',
     dataIndex: 'beforeAvailable',
     key: 'beforeAvailable',
-    width: 150
+    width: 150,
   },
   {
     title: '变动前冻结余额',
     dataIndex: 'beforeFreeze',
     key: 'beforeFreeze',
-    width: 150
+    width: 150,
   },
   {
     title: '可用余额变动',
     dataIndex: 'changeAvailable',
     key: 'changeAvailable',
-    width: 150
+    width: 150,
   },
   {
     title: '冻结余额变动',
     dataIndex: 'changeFreeze',
     key: 'changeFreeze',
-    width: 150
+    width: 150,
   },
   {
     title: '变动后可用余额',
     dataIndex: 'afterAvailable',
     key: 'afterAvailable',
-    width: 150
+    width: 150,
   },
   {
     title: '变动后冻结余额',
     dataIndex: 'afterFreeze',
     key: 'afterFreeze',
-    width: 150
+    width: 150,
   },
   {
     title: '备注',
     dataIndex: 'remark',
     key: 'remark',
-    width: 150
+    width: 150,
   },
   {
     title: '创建时间',
     dataIndex: 'createTime',
     key: 'createTime',
-    width: 180
-  }
-];
+    width: 180,
+  },
+]
 
 // 业务类型文本映射
 const getBizTypeText = (bizType) => {
   const bizTypeMap = {
-    'PAY': '支付',
-    'REFUND': '退款',
-    'SETTLE': '结算',
-    'TRANSFER': '转账',
-    'FREEZE': '冻结',
-    'UNFREEZE': '解冻',
-    'WITHDRAW': '提现'
-  };
-  return bizTypeMap[bizType] || bizType;
-};
+    PAY: '支付',
+    REFUND: '退款',
+    SETTLE: '结算',
+    TRANSFER: '转账',
+    FREEZE: '冻结',
+    UNFREEZE: '解冻',
+    WITHDRAW: '提现',
+  }
+  return bizTypeMap[bizType] || bizType
+}
 
 // 处理取消
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 </script>

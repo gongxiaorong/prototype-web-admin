@@ -55,11 +55,17 @@
     </a-card>
 
     <a-card>
-      <a-table :columns="columns" :data-source="reconciliationFileList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="reconciliationFileList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'parseStatus'">
-            <a-tag :color="getParseStatusColor(record.parse_status)">{{ getParseStatusText(record.parse_status)
-              }}</a-tag>
+            <a-tag :color="getParseStatusColor(record.parse_status)">{{
+              getParseStatusText(record.parse_status)
+            }}</a-tag>
           </template>
           <template v-else-if="column.key === 'channelId'">
             {{ getChannelText(record.channel_id) }}
@@ -82,7 +88,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref } from 'vue'
 
 // 表格数据
 const reconciliationFileList = ref([
@@ -102,7 +108,7 @@ const reconciliationFileList = ref([
     parse_fail_reason: '',
     parse_time: null,
     create_time: '2026-03-14 00:00:00',
-    update_time: '2026-03-14 00:00:00'
+    update_time: '2026-03-14 00:00:00',
   },
   {
     id: 5,
@@ -120,7 +126,7 @@ const reconciliationFileList = ref([
     parse_fail_reason: '',
     parse_time: null,
     create_time: '2026-03-14 00:15:00',
-    update_time: '2026-03-14 00:15:00'
+    update_time: '2026-03-14 00:15:00',
   },
   {
     id: 1,
@@ -138,7 +144,7 @@ const reconciliationFileList = ref([
     parse_fail_reason: '',
     parse_time: '2026-03-13 00:30:00',
     create_time: '2026-03-13 00:00:00',
-    update_time: '2026-03-13 00:30:00'
+    update_time: '2026-03-13 00:30:00',
   },
   {
     id: 2,
@@ -156,7 +162,7 @@ const reconciliationFileList = ref([
     parse_fail_reason: '',
     parse_time: '2026-03-13 00:45:00',
     create_time: '2026-03-13 00:15:00',
-    update_time: '2026-03-13 00:45:00'
+    update_time: '2026-03-13 00:45:00',
   },
   {
     id: 3,
@@ -174,66 +180,66 @@ const reconciliationFileList = ref([
     parse_fail_reason: '文件格式错误',
     parse_time: '2026-03-13 01:00:00',
     create_time: '2026-03-13 00:30:00',
-    update_time: '2026-03-13 01:00:00'
+    update_time: '2026-03-13 01:00:00',
   },
-]);
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 解析状态映射
 const getParseStatusText = (status) => {
   const statusMap = {
-    'INIT': '待解析',
-    'PARSING': '解析中',
-    'SUCCESS': '解析成功',
-    'FAIL': '解析失败'
-  };
-  return statusMap[status] || status;
-};
+    INIT: '待解析',
+    PARSING: '解析中',
+    SUCCESS: '解析成功',
+    FAIL: '解析失败',
+  }
+  return statusMap[status] || status
+}
 
 // 解析状态颜色
 const getParseStatusColor = (status) => {
   const colorMap = {
-    'INIT': 'blue',
-    'PARSING': 'orange',
-    'SUCCESS': 'green',
-    'FAIL': 'red'
-  };
-  return colorMap[status] || 'default';
-};
+    INIT: 'blue',
+    PARSING: 'orange',
+    SUCCESS: 'green',
+    FAIL: 'red',
+  }
+  return colorMap[status] || 'default'
+}
 
 // 渠道映射
 const getChannelText = (channelId) => {
   const channelMap = {
-    'TL_PAY': '通联支付',
-    '2C2P': '2C2P'
-  };
-  return channelMap[channelId] || channelId;
-};
+    TL_PAY: '通联支付',
+    '2C2P': '2C2P',
+  }
+  return channelMap[channelId] || channelId
+}
 
 // 文件大小格式化
 const formatFileSize = (size) => {
   if (size < 1024) {
-    return size + ' B';
+    return size + ' B'
   } else if (size < 1024 * 1024) {
-    return (size / 1024).toFixed(2) + ' KB';
+    return (size / 1024).toFixed(2) + ' KB'
   } else {
-    return (size / (1024 * 1024)).toFixed(2) + ' MB';
+    return (size / (1024 * 1024)).toFixed(2) + ' MB'
   }
-};
+}
 
 // 表格列配置
 const columns = [
@@ -247,7 +253,7 @@ const columns = [
     title: '所属项目',
     dataIndex: 'merchant_id',
     key: 'merchant_id',
-    width: 120
+    width: 120,
   },
   {
     title: '所属应用',
@@ -327,7 +333,7 @@ const columns = [
     width: 100,
     fixed: 'right',
   },
-];
+]
 </script>
 
 <style scoped></style>

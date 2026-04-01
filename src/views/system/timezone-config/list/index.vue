@@ -34,10 +34,15 @@
     </a-card>
 
     <a-card>
-      <div class=" flex justify-end mb-4">
+      <div class="flex justify-end mb-4">
         <!-- <a-button type="primary" @click="handleAdd">新增</a-button> -->
       </div>
-      <a-table :columns="columns" :data-source="timezoneList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="timezoneList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
@@ -62,38 +67,104 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
-import TimezoneModal from './components/TimezoneModal.vue';
+import { ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
+import TimezoneModal from './components/TimezoneModal.vue'
 
 // 表格数据
 const timezoneList = ref([
-  { id: 1, timezoneCode: 'Asia/Shanghai', timezoneName: '中国标准时间 (北京) UTC+8', utcOffset: '+08:00', defaultDateCutHour: 0, sort: 10, status: 'ENABLE', remark: '境内业务默认', createTime: '2026-03-01 10:00:00', updateTime: '2026-03-01 10:00:00', },
-  { id: 2, timezoneCode: 'Asia/Bangkok', timezoneName: '泰国标准时间 (曼谷) UTC+7', utcOffset: '+07:00', defaultDateCutHour: 0, sort: 20, status: 'ENABLE', remark: '泰国2C2P专用', createTime: '2026-03-02 11:00:00', updateTime: '2026-03-02 11:00:00', },
-  { id: 3, timezoneCode: 'Asia/Singapore', timezoneName: '新加坡标准时间 UTC+8', utcOffset: '+08:00', defaultDateCutHour: 0, sort: 30, status: 'ENABLE', remark: '新加坡业务', createTime: '2026-03-03 12:00:00', updateTime: '2026-03-03 12:00:00', },
-  { id: 4, timezoneCode: 'Asia/Tokyo', timezoneName: '日本标准时间 (东京) UTC+9', utcOffset: '+09:00', defaultDateCutHour: 0, sort: 40, status: 'ENABLE', remark: '日本业务', createTime: '2026-03-04 13:00:00', updateTime: '2026-03-04 13:00:00', },
-  { id: 5, timezoneCode: 'America/New_York', timezoneName: '美国东部时间 (纽约) UTC-5', utcOffset: '-05:00', defaultDateCutHour: 0, sort: 50, status: 'ENABLE', remark: '美国业务', createTime: '2026-03-05 14:00:00', updateTime: '2026-03-05 14:00:00', },
-  { id: 6, timezoneCode: 'Europe/London', timezoneName: '格林威治标准时间 (伦敦) UTC+0', utcOffset: '+00:00', defaultDateCutHour: 0, sort: 60, status: 'DISABLE', remark: '欧洲业务', createTime: '2026-03-06 15:00:00', updateTime: '2026-03-06 15:00:00', },
-]);
+  {
+    id: 1,
+    timezoneCode: 'Asia/Shanghai',
+    timezoneName: '中国标准时间 (北京) UTC+8',
+    utcOffset: '+08:00',
+    defaultDateCutHour: 0,
+    sort: 10,
+    status: 'ENABLE',
+    remark: '境内业务默认',
+    createTime: '2026-03-01 10:00:00',
+    updateTime: '2026-03-01 10:00:00',
+  },
+  {
+    id: 2,
+    timezoneCode: 'Asia/Bangkok',
+    timezoneName: '泰国标准时间 (曼谷) UTC+7',
+    utcOffset: '+07:00',
+    defaultDateCutHour: 0,
+    sort: 20,
+    status: 'ENABLE',
+    remark: '泰国2C2P专用',
+    createTime: '2026-03-02 11:00:00',
+    updateTime: '2026-03-02 11:00:00',
+  },
+  {
+    id: 3,
+    timezoneCode: 'Asia/Singapore',
+    timezoneName: '新加坡标准时间 UTC+8',
+    utcOffset: '+08:00',
+    defaultDateCutHour: 0,
+    sort: 30,
+    status: 'ENABLE',
+    remark: '新加坡业务',
+    createTime: '2026-03-03 12:00:00',
+    updateTime: '2026-03-03 12:00:00',
+  },
+  {
+    id: 4,
+    timezoneCode: 'Asia/Tokyo',
+    timezoneName: '日本标准时间 (东京) UTC+9',
+    utcOffset: '+09:00',
+    defaultDateCutHour: 0,
+    sort: 40,
+    status: 'ENABLE',
+    remark: '日本业务',
+    createTime: '2026-03-04 13:00:00',
+    updateTime: '2026-03-04 13:00:00',
+  },
+  {
+    id: 5,
+    timezoneCode: 'America/New_York',
+    timezoneName: '美国东部时间 (纽约) UTC-5',
+    utcOffset: '-05:00',
+    defaultDateCutHour: 0,
+    sort: 50,
+    status: 'ENABLE',
+    remark: '美国业务',
+    createTime: '2026-03-05 14:00:00',
+    updateTime: '2026-03-05 14:00:00',
+  },
+  {
+    id: 6,
+    timezoneCode: 'Europe/London',
+    timezoneName: '格林威治标准时间 (伦敦) UTC+0',
+    utcOffset: '+00:00',
+    defaultDateCutHour: 0,
+    sort: 60,
+    status: 'DISABLE',
+    remark: '欧洲业务',
+    createTime: '2026-03-06 15:00:00',
+    updateTime: '2026-03-06 15:00:00',
+  },
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 6,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 弹窗状态
-const modalVisible = ref(false);
-const currentTimezone = ref(null);
+const modalVisible = ref(false)
+const currentTimezone = ref(null)
 
 // 表格列配置
 const columns = [
@@ -157,7 +228,7 @@ const columns = [
     width: 120,
     fixed: 'right',
   },
-];
+]
 
 // 新增时区
 // const handleAdd = () => {
@@ -173,22 +244,22 @@ const columns = [
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}时区`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}时区 ${record.timezoneName} 吗？`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const index = timezoneList.value.findIndex(item => item.id === record.id);
+      const index = timezoneList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {
-        timezoneList.value[index].status = newStatus;
-        timezoneList.value[index].updateTime = new Date().toLocaleString('zh-CN');
-        message.success(`时区 ${record.timezoneName} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
+        timezoneList.value[index].status = newStatus
+        timezoneList.value[index].updateTime = new Date().toLocaleString('zh-CN')
+        message.success(`时区 ${record.timezoneName} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`)
       }
-    }
-  });
-};
+    },
+  })
+}
 </script>
 
 <style scoped></style>

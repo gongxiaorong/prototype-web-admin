@@ -37,11 +37,19 @@
     </a-card>
 
     <a-card>
-      <div class=" flex justify-end mb-4">
+      <div class="flex justify-end mb-4">
         <a-button type="primary" @click="handleAdd">新增</a-button>
       </div>
-      <a-table :columns="columns" :data-source="menuList" :loading="loading" :pagination="pagination" row-key="id"
-        :tree-default-expand-all="true" :tree-indent="20" :childrenColumnName="'children'">
+      <a-table
+        :columns="columns"
+        :data-source="menuList"
+        :loading="loading"
+        :pagination="pagination"
+        row-key="id"
+        :tree-default-expand-all="true"
+        :tree-indent="20"
+        :childrenColumnName="'children'"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'type'">
             {{ getTypeText(record.type) }}
@@ -79,16 +87,19 @@
     <!-- 菜单配置弹窗 -->
     <menu-modal v-model:visible="modalVisible" :menu="currentMenu" />
     <!-- 权限配置弹窗 -->
-    <permission-modal v-model:visible="permissionModalVisible" :menu="currentPermissionMenu"
-      @save="handleSavePermission" />
+    <permission-modal
+      v-model:visible="permissionModalVisible"
+      :menu="currentPermissionMenu"
+      @save="handleSavePermission"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
-import MenuModal from './components/MenuModal.vue';
-import PermissionModal from './components/PermissionModal.vue';
+import { ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
+import MenuModal from './components/MenuModal.vue'
+import PermissionModal from './components/PermissionModal.vue'
 
 // 原始菜单数据
 const rawMenuList = [
@@ -414,77 +425,76 @@ const rawMenuList = [
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
-];
-
+]
 
 // 转换为树形结构
 const buildTree = (data) => {
-  const map = {};
-  const tree = [];
+  const map = {}
+  const tree = []
 
   // 构建ID到节点的映射
-  data.forEach(item => {
+  data.forEach((item) => {
     // 只有目录可以有子菜单
-    map[item.id] = { ...item, children: item.type === 'DIR' ? [] : undefined };
-  });
+    map[item.id] = { ...item, children: item.type === 'DIR' ? [] : undefined }
+  })
 
   // 构建树
-  data.forEach(item => {
-    const parent = map[item.parentId];
+  data.forEach((item) => {
+    const parent = map[item.parentId]
     // 只有目录可以作为父菜单
     if (parent && parent.type === 'DIR') {
-      parent.children.push(map[item.id]);
+      parent.children.push(map[item.id])
     } else if (!parent) {
-      tree.push(map[item.id]);
+      tree.push(map[item.id])
     }
-  });
+  })
 
   // 排序子节点
   const sortChildren = (nodes) => {
-    nodes.forEach(node => {
+    nodes.forEach((node) => {
       if (node.children && node.children.length > 0) {
-        node.children.sort((a, b) => a.sort - b.sort);
-        sortChildren(node.children);
+        node.children.sort((a, b) => a.sort - b.sort)
+        sortChildren(node.children)
       }
-    });
-  };
+    })
+  }
 
-  sortChildren(tree);
-  return tree;
-};
+  sortChildren(tree)
+  return tree
+}
 
 // 表格数据（树形结构）
-const menuList = ref(buildTree(rawMenuList));
+const menuList = ref(buildTree(rawMenuList))
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 20,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 弹窗状态
-const modalVisible = ref(false);
-const currentMenu = ref(null);
-const permissionModalVisible = ref(false);
-const currentPermissionMenu = ref(null);
+const modalVisible = ref(false)
+const currentMenu = ref(null)
+const permissionModalVisible = ref(false)
+const currentPermissionMenu = ref(null)
 
 // 菜单类型映射
 const getTypeText = (type) => {
   const typeMap = {
-    'DIR': '目录',
-    'MENU': '菜单'
-  };
-  return typeMap[type] || type;
-};
+    DIR: '目录',
+    MENU: '菜单',
+  }
+  return typeMap[type] || type
+}
 
 // 表格列配置
 const columns = [
@@ -560,46 +570,46 @@ const columns = [
     width: 200,
     fixed: 'right',
   },
-];
+]
 
 // 新增菜单
 const handleAdd = () => {
-  currentMenu.value = null;
-  modalVisible.value = true;
-};
+  currentMenu.value = null
+  modalVisible.value = true
+}
 
 // 添加下级菜单
 const handleAddSubMenu = (record) => {
   if (record.type === 'DIR') {
     // 目录类型，添加下级菜单
     currentMenu.value = {
-      parentId: record.id
-    };
-    modalVisible.value = true;
+      parentId: record.id,
+    }
+    modalVisible.value = true
   } else if (record.type === 'MENU') {
     // 菜单类型，打开权限管理
-    currentPermissionMenu.value = record;
-    permissionModalVisible.value = true;
+    currentPermissionMenu.value = record
+    permissionModalVisible.value = true
   }
-};
+}
 
 // 递归删除节点
 const deleteNode = (nodes, id) => {
   for (let i = 0; i < nodes.length; i++) {
-    const node = nodes[i];
+    const node = nodes[i]
     if (node.id === id) {
-      nodes.splice(i, 1);
-      return true;
+      nodes.splice(i, 1)
+      return true
     }
     if (node.children && node.children.length > 0) {
-      const deleted = deleteNode(node.children, id);
+      const deleted = deleteNode(node.children, id)
       if (deleted) {
-        return true;
+        return true
       }
     }
   }
-  return false;
-};
+  return false
+}
 
 // 删除菜单
 const handleDelete = (record) => {
@@ -609,65 +619,65 @@ const handleDelete = (record) => {
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const deleted = deleteNode(menuList.value, record.id);
+      const deleted = deleteNode(menuList.value, record.id)
       if (deleted) {
-        message.success(`菜单 ${record.name} 已删除`);
+        message.success(`菜单 ${record.name} 已删除`)
       }
-    }
-  });
-};
+    },
+  })
+}
 
 // 编辑菜单
 const handleEdit = (record) => {
-  currentMenu.value = record;
-  modalVisible.value = true;
-};
+  currentMenu.value = record
+  modalVisible.value = true
+}
 
 // 打开权限管理弹窗
 const handlePermission = (record) => {
-  currentPermissionMenu.value = record;
-  permissionModalVisible.value = true;
-};
+  currentPermissionMenu.value = record
+  permissionModalVisible.value = true
+}
 
 // 递归查找并更新节点
 const updateNodeStatus = (nodes, id, newStatus) => {
   for (const node of nodes) {
     if (node.id === id) {
-      node.status = newStatus;
-      return true;
+      node.status = newStatus
+      return true
     }
     if (node.children && node.children.length > 0) {
-      const found = updateNodeStatus(node.children, id, newStatus);
+      const found = updateNodeStatus(node.children, id, newStatus)
       if (found) {
-        return true;
+        return true
       }
     }
   }
-  return false;
-};
+  return false
+}
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}菜单`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}菜单 ${record.name} 吗？`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const updated = updateNodeStatus(menuList.value, record.id, newStatus);
+      const updated = updateNodeStatus(menuList.value, record.id, newStatus)
       if (updated) {
-        message.success(`菜单 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
+        message.success(`菜单 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`)
       }
-    }
-  });
-};
+    },
+  })
+}
 
 // 保存权限
 const handleSavePermission = () => {
-  message.success('权限保存成功');
-  permissionModalVisible.value = false;
-};
+  message.success('权限保存成功')
+  permissionModalVisible.value = false
+}
 </script>
 
 <style scoped></style>

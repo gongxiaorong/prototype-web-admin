@@ -1,5 +1,10 @@
 <template>
-  <a-modal :visible="modelValue" :title="application ? '编辑应用' : '新增应用'" width="600px" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    :title="application ? '编辑应用' : '新增应用'"
+    width="600px"
+    @cancel="handleCancel"
+  >
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="所属项目" required>
         <a-select placeholder="请选择" />
@@ -8,12 +13,10 @@
         <a-input placeholder="请输入" />
       </a-form-item>
       <a-form-item label="交易渠道" required>
-        <a-select placeholder="请选择">
-        </a-select>
+        <a-select placeholder="请选择"> </a-select>
       </a-form-item>
       <a-form-item label="渠道商户" required>
-        <a-select placeholder="请选择">
-        </a-select>
+        <a-select placeholder="请选择"> </a-select>
       </a-form-item>
       <a-form-item label="时区" required>
         <a-select placeholder="请选择" :default-value="'Asia/Shanghai'">
@@ -46,19 +49,19 @@
 defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
   application: {
     type: Object,
-    default: null
-  }
-});
+    default: null,
+  },
+})
 
-const emit = defineEmits(['update:modelValue', 'save']);
+const emit = defineEmits(['update:modelValue', 'save'])
 // 取消
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 </script>
 
 <style scoped></style>

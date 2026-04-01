@@ -35,7 +35,12 @@
         <div class="flex justify-end">
           <a-button type="primary" @click="handleAdd">新增</a-button>
         </div>
-        <a-table :columns="columns" :data-source="currencyList" :loading="loading" :pagination="pagination">
+        <a-table
+          :columns="columns"
+          :data-source="currencyList"
+          :loading="loading"
+          :pagination="pagination"
+        >
           <template #bodyCell="{ record, column }">
             <template v-if="column.key === 'action'">
               <a-space>
@@ -53,8 +58,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import CurrencyModal from './components/CurrencyModal.vue';
+import { ref } from 'vue'
+import CurrencyModal from './components/CurrencyModal.vue'
 
 // 表格数据
 const currencyList = ref([
@@ -65,7 +70,7 @@ const currencyList = ref([
     currencyCode: 'THB',
     decimalPlaces: 2,
     minUnit: 0.01,
-    minTransactionAmount: 1.00,
+    minTransactionAmount: 1.0,
     roundingRule: '四舍五入',
     roundingStep: 0.25,
     currencySymbol: '฿',
@@ -81,7 +86,7 @@ const currencyList = ref([
     currencyCode: 'MYR',
     decimalPlaces: 2,
     minUnit: 0.01,
-    minTransactionAmount: 1.00,
+    minTransactionAmount: 1.0,
     roundingRule: '四舍五入',
     roundingStep: 0.01,
     currencySymbol: 'RM',
@@ -97,7 +102,7 @@ const currencyList = ref([
     currencyCode: 'SGD',
     decimalPlaces: 2,
     minUnit: 0.01,
-    minTransactionAmount: 1.00,
+    minTransactionAmount: 1.0,
     roundingRule: '四舍五入',
     roundingStep: 0.01,
     currencySymbol: 'S$',
@@ -145,7 +150,7 @@ const currencyList = ref([
     currencyCode: 'PHP',
     decimalPlaces: 2,
     minUnit: 0.01,
-    minTransactionAmount: 1.00,
+    minTransactionAmount: 1.0,
     roundingRule: '四舍五入',
     roundingStep: 0.01,
     currencySymbol: '₱',
@@ -170,26 +175,26 @@ const currencyList = ref([
     decimalSeparator: '.',
     financialExample: '¥ 1,000.00',
   },
-]);
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 7,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 弹窗状态
-const modalVisible = ref(false);
-const currentCurrency = ref(null);
+const modalVisible = ref(false)
+const currentCurrency = ref(null)
 
 // 表格列配置
 const columns = [
@@ -277,19 +282,19 @@ const columns = [
     width: 80,
     fixed: 'right',
   },
-];
+]
 
 // 新增货币配置
 const handleAdd = () => {
-  currentCurrency.value = null;
-  modalVisible.value = true;
-};
+  currentCurrency.value = null
+  modalVisible.value = true
+}
 
 // 编辑货币配置
 const handleEdit = (record) => {
-  currentCurrency.value = record;
-  modalVisible.value = true;
-};
+  currentCurrency.value = record
+  modalVisible.value = true
+}
 </script>
 
 <style scoped></style>

@@ -1,5 +1,10 @@
 <template>
-  <a-modal :visible="modelValue" :title="menu ? '编辑菜单' : '新增菜单'" width="600px" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    :title="menu ? '编辑菜单' : '新增菜单'"
+    width="600px"
+    @cancel="handleCancel"
+  >
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="上级菜单" required>
         <a-select placeholder="请选择">
@@ -59,35 +64,39 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch } from 'vue'
 
 const props = defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
   menu: {
     type: Object,
-    default: null
-  }
-});
+    default: null,
+  },
+})
 
-const emit = defineEmits(['update:modelValue', 'save']);
+const emit = defineEmits(['update:modelValue', 'save'])
 
 // 菜单类型
-const menuType = ref('DIR');
+const menuType = ref('DIR')
 
 // 监听菜单数据变化，更新菜单类型
-watch(() => props.menu, (newMenu) => {
-  if (newMenu) {
-    menuType.value = newMenu.type || 'DIR';
-  }
-}, { immediate: true });
+watch(
+  () => props.menu,
+  (newMenu) => {
+    if (newMenu) {
+      menuType.value = newMenu.type || 'DIR'
+    }
+  },
+  { immediate: true },
+)
 
 // 取消
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 </script>
 
 <style scoped></style>

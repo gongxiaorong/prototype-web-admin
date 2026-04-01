@@ -25,33 +25,33 @@
 </template>
 
 <script setup>
-import { message } from 'ant-design-vue';
+import { message } from 'ant-design-vue'
 
 const props = defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
   application: {
     type: Object,
-    default: null
-  }
-});
+    default: null,
+  },
+})
 
-const emit = defineEmits(['update:modelValue', 'save']);
+const emit = defineEmits(['update:modelValue', 'save'])
 
 // 取消
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 
 // 保存
 const handleSave = () => {
   // 这里可以添加表单验证逻辑
-  emit('save', props.application);
-  emit('update:modelValue', false);
-  message.success('应用配置已保存');
-};
+  emit('save', props.application)
+  emit('update:modelValue', false)
+  message.success('应用配置已保存')
+}
 </script>
 
 <style scoped></style>

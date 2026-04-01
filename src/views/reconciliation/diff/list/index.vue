@@ -94,14 +94,22 @@
     </a-card>
 
     <a-card>
-      <a-table :columns="columns" :data-source="reconciliationDiffList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="reconciliationDiffList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'diffType'">
-            <a-tag :color="getDiffTypeColor(record.diff_type)">{{ getDiffTypeText(record.diff_type) }}</a-tag>
+            <a-tag :color="getDiffTypeColor(record.diff_type)">{{
+              getDiffTypeText(record.diff_type)
+            }}</a-tag>
           </template>
           <template v-else-if="column.key === 'handleStatus'">
-            <a-tag :color="getHandleStatusColor(record.handle_status)">{{ getHandleStatusText(record.handle_status)
-              }}</a-tag>
+            <a-tag :color="getHandleStatusColor(record.handle_status)">{{
+              getHandleStatusText(record.handle_status)
+            }}</a-tag>
           </template>
           <template v-else-if="column.key === 'orderType'">
             {{ getOrderTypeText(record.order_type) }}
@@ -130,8 +138,8 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import DiffDetailModal from './components/DiffDetailModal.vue';
+import { ref } from 'vue'
+import DiffDetailModal from './components/DiffDetailModal.vue'
 
 // 表格数据
 const reconciliationDiffList = ref([
@@ -146,8 +154,8 @@ const reconciliationDiffList = ref([
     order_no: 'ORDER20260312001',
     business_order_no: 'BUSINESS001',
     channel_flow_no: '',
-    platform_amount: 100.00,
-    channel_amount: 0.00,
+    platform_amount: 100.0,
+    channel_amount: 0.0,
     platform_status: 'SUCCESS',
     channel_status: '',
     diff_type: 'PLATFORM_HAS_CHANNEL_NO',
@@ -157,7 +165,7 @@ const reconciliationDiffList = ref([
     handle_note: '',
     ext_params: '{"currency": "CNY"}',
     create_time: '2026-03-13 00:30:00',
-    update_time: '2026-03-13 00:30:00'
+    update_time: '2026-03-13 00:30:00',
   },
   {
     id: 2,
@@ -170,8 +178,8 @@ const reconciliationDiffList = ref([
     order_no: '',
     business_order_no: '',
     channel_flow_no: 'TL20260312002',
-    platform_amount: 0.00,
-    channel_amount: 200.00,
+    platform_amount: 0.0,
+    channel_amount: 200.0,
     platform_status: '',
     channel_status: 'SUCCESS',
     diff_type: 'CHANNEL_HAS_PLATFORM_NO',
@@ -181,7 +189,7 @@ const reconciliationDiffList = ref([
     handle_note: '正在处理',
     ext_params: '{"currency": "CNY"}',
     create_time: '2026-03-13 00:30:00',
-    update_time: '2026-03-13 01:00:00'
+    update_time: '2026-03-13 01:00:00',
   },
   {
     id: 3,
@@ -194,8 +202,8 @@ const reconciliationDiffList = ref([
     order_no: 'ORDER20260312003',
     business_order_no: 'BUSINESS003',
     channel_flow_no: 'TL20260312003',
-    platform_amount: 150.00,
-    channel_amount: 155.00,
+    platform_amount: 150.0,
+    channel_amount: 155.0,
     platform_status: 'SUCCESS',
     channel_status: 'SUCCESS',
     diff_type: 'AMOUNT_DIFF',
@@ -205,7 +213,7 @@ const reconciliationDiffList = ref([
     handle_note: '金额差异已处理',
     ext_params: '{"currency": "CNY"}',
     create_time: '2026-03-13 00:30:00',
-    update_time: '2026-03-13 01:30:00'
+    update_time: '2026-03-13 01:30:00',
   },
   {
     id: 4,
@@ -218,8 +226,8 @@ const reconciliationDiffList = ref([
     order_no: 'REF20260312001',
     business_order_no: 'BUSREF001',
     channel_flow_no: '2C2P20260312001',
-    platform_amount: 50.00,
-    channel_amount: 50.00,
+    platform_amount: 50.0,
+    channel_amount: 50.0,
     platform_status: 'SUCCESS',
     channel_status: 'FAIL',
     diff_type: 'STATUS_DIFF',
@@ -229,7 +237,7 @@ const reconciliationDiffList = ref([
     handle_note: '状态差异已驳回',
     ext_params: '{"currency": "THB"}',
     create_time: '2026-03-13 00:45:00',
-    update_time: '2026-03-13 02:00:00'
+    update_time: '2026-03-13 02:00:00',
   },
   {
     id: 5,
@@ -242,8 +250,8 @@ const reconciliationDiffList = ref([
     order_no: 'ORDER20260312004',
     business_order_no: 'BUSINESS004',
     channel_flow_no: 'TL20260312004',
-    platform_amount: 300.00,
-    channel_amount: 300.00,
+    platform_amount: 300.0,
+    channel_amount: 300.0,
     platform_status: 'SUCCESS',
     channel_status: 'SUCCESS',
     diff_type: 'CURRENCY_DIFF',
@@ -253,98 +261,98 @@ const reconciliationDiffList = ref([
     handle_note: '',
     ext_params: '{"platform_currency": "CNY", "channel_currency": "USD"}',
     create_time: '2026-03-13 01:00:00',
-    update_time: '2026-03-13 01:00:00'
-  }
-]);
+    update_time: '2026-03-13 01:00:00',
+  },
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 详情模态框状态
-const detailModalVisible = ref(false);
-const selectedDiff = ref(null);
+const detailModalVisible = ref(false)
+const selectedDiff = ref(null)
 
 // 查看详情
 const handleViewDetail = (record) => {
-  selectedDiff.value = record;
-  detailModalVisible.value = true;
-};
+  selectedDiff.value = record
+  detailModalVisible.value = true
+}
 
 // 订单类型映射
 const getOrderTypeText = (type) => {
   const typeMap = {
-    'PAY': '支付',
-    'REFUND': '退款'
-  };
-  return typeMap[type] || type;
-};
+    PAY: '支付',
+    REFUND: '退款',
+  }
+  return typeMap[type] || type
+}
 
 // 差异类型映射
 const getDiffTypeText = (type) => {
   const typeMap = {
-    'PLATFORM_HAS_CHANNEL_NO': '平台有单渠道无',
-    'CHANNEL_HAS_PLATFORM_NO': '渠道有单平台无',
-    'AMOUNT_DIFF': '金额不一致',
-    'STATUS_DIFF': '状态不一致',
-    'CURRENCY_DIFF': '货币不一致'
-  };
-  return typeMap[type] || type;
-};
+    PLATFORM_HAS_CHANNEL_NO: '平台有单渠道无',
+    CHANNEL_HAS_PLATFORM_NO: '渠道有单平台无',
+    AMOUNT_DIFF: '金额不一致',
+    STATUS_DIFF: '状态不一致',
+    CURRENCY_DIFF: '货币不一致',
+  }
+  return typeMap[type] || type
+}
 
 // 差异类型颜色
 const getDiffTypeColor = (type) => {
   const colorMap = {
-    'PLATFORM_HAS_CHANNEL_NO': 'blue',
-    'CHANNEL_HAS_PLATFORM_NO': 'orange',
-    'AMOUNT_DIFF': 'red',
-    'STATUS_DIFF': 'purple',
-    'CURRENCY_DIFF': 'green'
-  };
-  return colorMap[type] || 'default';
-};
+    PLATFORM_HAS_CHANNEL_NO: 'blue',
+    CHANNEL_HAS_PLATFORM_NO: 'orange',
+    AMOUNT_DIFF: 'red',
+    STATUS_DIFF: 'purple',
+    CURRENCY_DIFF: 'green',
+  }
+  return colorMap[type] || 'default'
+}
 
 // 处理状态映射
 const getHandleStatusText = (status) => {
   const statusMap = {
-    'UNHANDLED': '未处理',
-    'HANDLING': '处理中',
-    'HANDLED': '已处理',
-    'REJECTED': '已驳回'
-  };
-  return statusMap[status] || status;
-};
+    UNHANDLED: '未处理',
+    HANDLING: '处理中',
+    HANDLED: '已处理',
+    REJECTED: '已驳回',
+  }
+  return statusMap[status] || status
+}
 
 // 处理状态颜色
 const getHandleStatusColor = (status) => {
   const colorMap = {
-    'UNHANDLED': 'blue',
-    'HANDLING': 'orange',
-    'HANDLED': 'green',
-    'REJECTED': 'red'
-  };
-  return colorMap[status] || 'default';
-};
+    UNHANDLED: 'blue',
+    HANDLING: 'orange',
+    HANDLED: 'green',
+    REJECTED: 'red',
+  }
+  return colorMap[status] || 'default'
+}
 
 // 渠道映射
 const getChannelText = (channelId) => {
   const channelMap = {
-    'TL_PAY': '通联支付',
-    '2C2P': '2C2P'
-  };
-  return channelMap[channelId] || channelId;
-};
+    TL_PAY: '通联支付',
+    '2C2P': '2C2P',
+  }
+  return channelMap[channelId] || channelId
+}
 
 // 表格列配置
 const columns = [
@@ -364,13 +372,13 @@ const columns = [
     title: '所属项目',
     dataIndex: 'merchant_id',
     key: 'merchant_id',
-    width: 120
+    width: 120,
   },
   {
     title: '所属应用',
     dataIndex: 'app_id',
     key: 'app_id',
-    width: 120
+    width: 120,
   },
   {
     title: '交易渠道',
@@ -420,7 +428,7 @@ const columns = [
     width: 100,
     fixed: 'right',
   },
-];
+]
 </script>
 
 <style scoped></style>

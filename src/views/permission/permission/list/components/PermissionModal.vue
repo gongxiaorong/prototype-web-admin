@@ -1,5 +1,10 @@
 <template>
-  <a-modal :visible="modelValue" :title="permission ? '编辑权限' : '新增权限'" width="600px" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    :title="permission ? '编辑权限' : '新增权限'"
+    width="600px"
+    @cancel="handleCancel"
+  >
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="权限名称" required>
         <a-input v-model:value="formData.name" placeholder="请输入权限名称" />
@@ -39,20 +44,20 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { ref, watch } from 'vue'
 
 const props = defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
   permission: {
     type: Object,
-    default: null
-  }
-});
+    default: null,
+  },
+})
 
-const emit = defineEmits(['update:modelValue', 'save']);
+const emit = defineEmits(['update:modelValue', 'save'])
 
 // 表单数据
 const formData = ref({
@@ -61,35 +66,39 @@ const formData = ref({
   type: 'API',
   api_path: '',
   method: 'GET',
-  status: 'ENABLE'
-});
+  status: 'ENABLE',
+})
 
 // 监听权限数据变化，更新表单
-watch(() => props.permission, (newPermission) => {
-  if (newPermission) {
-    formData.value = { ...formData.value, ...newPermission };
-  } else {
-    formData.value = {
-      name: '',
-      code: '',
-      type: 'API',
-      api_path: '',
-      method: 'GET',
-      status: 'ENABLE'
-    };
-  }
-}, { immediate: true });
+watch(
+  () => props.permission,
+  (newPermission) => {
+    if (newPermission) {
+      formData.value = { ...formData.value, ...newPermission }
+    } else {
+      formData.value = {
+        name: '',
+        code: '',
+        type: 'API',
+        api_path: '',
+        method: 'GET',
+        status: 'ENABLE',
+      }
+    }
+  },
+  { immediate: true },
+)
 
 // 取消
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 
 // 保存
 const handleSave = () => {
-  emit('save', formData.value);
-  emit('update:modelValue', false);
-};
+  emit('save', formData.value)
+  emit('update:modelValue', false)
+}
 </script>
 
 <style scoped></style>

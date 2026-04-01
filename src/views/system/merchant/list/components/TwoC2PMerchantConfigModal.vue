@@ -1,5 +1,10 @@
 <template>
-  <a-modal :visible="modelValue" :title="isEdit ? '编辑2C2P商户配置' : '新增2C2P商户配置'" width="600px" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    :title="isEdit ? '编辑2C2P商户配置' : '新增2C2P商户配置'"
+    width="600px"
+    @cancel="handleCancel"
+  >
     <a-form :label-col="{ span: 6 }">
       <!-- <a-form-item label="主商户名称" name="merchantName">
         <a-input placeholder="请输入商户名称" disabled />
@@ -27,16 +32,12 @@
       </a-form-item> -->
       <a-form-item label="加密公钥" name="encryptPublicKeyPath" required>
         <a-upload :multiple="false" :show-upload-list="true">
-          <a-button>
-            <upload-outlined /> 选择文件
-          </a-button>
+          <a-button> <upload-outlined /> 选择文件 </a-button>
         </a-upload>
       </a-form-item>
       <a-form-item label="验签公钥" name="verifyPublicKeyPath" required>
         <a-upload :multiple="false" :show-upload-list="true">
-          <a-button>
-            <upload-outlined /> 选择文件
-          </a-button>
+          <a-button> <upload-outlined /> 选择文件 </a-button>
         </a-upload>
       </a-form-item>
     </a-form>
@@ -48,38 +49,38 @@
 </template>
 
 <script setup>
-import { message } from 'ant-design-vue';
-import { UploadOutlined } from '@ant-design/icons-vue';
+import { message } from 'ant-design-vue'
+import { UploadOutlined } from '@ant-design/icons-vue'
 
 const props = defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
   isEdit: {
     type: Boolean,
-    default: false
+    default: false,
   },
   record: {
     type: Object,
-    default: null
-  }
-});
+    default: null,
+  },
+})
 
-const emit = defineEmits(['update:modelValue', 'save']);
+const emit = defineEmits(['update:modelValue', 'save'])
 
 // 取消
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 
 // 保存
 const handleSave = () => {
   // 这里可以添加表单验证逻辑
-  emit('save', props.record);
-  emit('update:modelValue', false);
-  message.success(props.isEdit ? '2C2P配置已更新' : '2C2P配置已新增');
-};
+  emit('save', props.record)
+  emit('update:modelValue', false)
+  message.success(props.isEdit ? '2C2P配置已更新' : '2C2P配置已新增')
+}
 </script>
 
 <style scoped></style>

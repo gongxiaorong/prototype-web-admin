@@ -26,7 +26,7 @@
 </template>
 
 <script setup lang="ts">
-import { UserOutlined, LogoutOutlined } from '@ant-design/icons-vue';
+import { UserOutlined, LogoutOutlined } from '@ant-design/icons-vue'
 
-defineProps(['currentUser']);
+defineProps(['currentUser'])
 </script>

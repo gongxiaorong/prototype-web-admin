@@ -1,5 +1,10 @@
 <template>
-  <a-modal :visible="modelValue" :title="timezone ? '编辑时区' : '新增时区'" width="600px" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    :title="timezone ? '编辑时区' : '新增时区'"
+    width="600px"
+    @cancel="handleCancel"
+  >
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="时区编码" required>
         <a-input placeholder="请输入IANA标准时区编码，如Asia/Shanghai" />
@@ -37,19 +42,19 @@
 defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
   timezone: {
     type: Object,
-    default: null
-  }
-});
+    default: null,
+  },
+})
 
-const emit = defineEmits(['update:modelValue', 'save']);
+const emit = defineEmits(['update:modelValue', 'save'])
 // 取消
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 </script>
 
 <style scoped></style>

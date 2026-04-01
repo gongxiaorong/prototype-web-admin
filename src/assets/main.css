@@ -1,9 +1,8 @@
 @import './base.css';
 
-
 a {
   color: #007aff;
-  &:hover{
+  &:hover {
     color: #007aff;
   }
 }

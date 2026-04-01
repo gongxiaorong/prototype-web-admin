@@ -46,7 +46,6 @@
               </a-select>
             </a-form-item>
           </a-col>
-
         </a-row>
         <a-row justify="end">
           <a-col>
@@ -60,10 +59,16 @@
     </a-card>
 
     <a-card>
-      <a-table :columns="columns" :data-source="reconciliationBatchList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="reconciliationBatchList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'reconStatus'">
-            <a-tag :color="getReconStatusColor(record.recon_status)">{{ getReconStatusText(record.recon_status)
+            <a-tag :color="getReconStatusColor(record.recon_status)">{{
+              getReconStatusText(record.recon_status)
             }}</a-tag>
           </template>
           <template v-else-if="column.key === 'channelId'">
@@ -74,8 +79,11 @@
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
-              <a v-if="record.recon_status === 'SUCCESS' || record.recon_status === 'FAIL'"
-                @click="handleViewDiff(record)">对账差异</a>
+              <a
+                v-if="record.recon_status === 'SUCCESS' || record.recon_status === 'FAIL'"
+                @click="handleViewDiff(record)"
+                >对账差异</a
+              >
             </a-space>
           </template>
         </template>
@@ -85,7 +93,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref } from 'vue'
 
 // 表格数据
 const reconciliationBatchList = ref([
@@ -105,7 +113,7 @@ const reconciliationBatchList = ref([
     recon_start_time: '2026-03-14 00:00:00',
     recon_end_time: null,
     create_time: '2026-03-14 00:00:00',
-    update_time: '2026-03-14 00:00:00'
+    update_time: '2026-03-14 00:00:00',
   },
   {
     id: 5,
@@ -123,7 +131,7 @@ const reconciliationBatchList = ref([
     recon_start_time: '2026-03-14 00:15:00',
     recon_end_time: null,
     create_time: '2026-03-14 00:15:00',
-    update_time: '2026-03-14 00:15:00'
+    update_time: '2026-03-14 00:15:00',
   },
   {
     id: 1,
@@ -141,7 +149,7 @@ const reconciliationBatchList = ref([
     recon_start_time: '2026-03-13 00:00:00',
     recon_end_time: '2026-03-13 00:30:00',
     create_time: '2026-03-13 00:00:00',
-    update_time: '2026-03-13 00:30:00'
+    update_time: '2026-03-13 00:30:00',
   },
   {
     id: 2,
@@ -159,7 +167,7 @@ const reconciliationBatchList = ref([
     recon_start_time: '2026-03-13 00:15:00',
     recon_end_time: '2026-03-13 00:45:00',
     create_time: '2026-03-13 00:15:00',
-    update_time: '2026-03-13 00:45:00'
+    update_time: '2026-03-13 00:45:00',
   },
   {
     id: 3,
@@ -177,62 +185,62 @@ const reconciliationBatchList = ref([
     recon_start_time: '2026-03-13 00:30:00',
     recon_end_time: '2026-03-13 01:00:00',
     create_time: '2026-03-13 00:30:00',
-    update_time: '2026-03-13 01:00:00'
+    update_time: '2026-03-13 01:00:00',
   },
-]);
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 对账状态映射
 const getReconStatusText = (status) => {
   const statusMap = {
-    'PROCESSING': '对账中',
-    'SUCCESS': '对账完成',
-    'FAIL': '对账失败'
-  };
-  return statusMap[status] || status;
-};
+    PROCESSING: '对账中',
+    SUCCESS: '对账完成',
+    FAIL: '对账失败',
+  }
+  return statusMap[status] || status
+}
 
 // 对账状态颜色
 const getReconStatusColor = (status) => {
   const colorMap = {
-    'PROCESSING': 'orange',
-    'SUCCESS': 'green',
-    'FAIL': 'red'
-  };
-  return colorMap[status] || 'default';
-};
+    PROCESSING: 'orange',
+    SUCCESS: 'green',
+    FAIL: 'red',
+  }
+  return colorMap[status] || 'default'
+}
 
 // 渠道映射
 const getChannelText = (channelId) => {
   const channelMap = {
-    'TL_PAY': '通联支付',
-    '2C2P': '2C2P'
-  };
-  return channelMap[channelId] || channelId;
-};
+    TL_PAY: '通联支付',
+    '2C2P': '2C2P',
+  }
+  return channelMap[channelId] || channelId
+}
 
 // 查看对账差异
 const handleViewDiff = (record) => {
   // 这里应该实现跳转到对账差异页面的逻辑
   // 例如：router.push({ path: '/reconciliation/diff', query: { batchNo: record.recon_batch_no } });
-  console.log('查看对账差异:', record.recon_batch_no);
+  console.log('查看对账差异:', record.recon_batch_no)
   // 模拟跳转提示
-  alert(`查看对账差异：${record.recon_batch_no}`);
-};
+  alert(`查看对账差异：${record.recon_batch_no}`)
+}
 
 // 表格列配置
 const columns = [
@@ -252,7 +260,7 @@ const columns = [
     title: '所属项目',
     dataIndex: 'merchant_id',
     key: 'merchant_id',
-    width: 120
+    width: 120,
   },
   {
     title: '所属应用',
@@ -332,7 +340,7 @@ const columns = [
     width: 100,
     fixed: 'right',
   },
-];
+]
 </script>
 
 <style scoped></style>

@@ -32,7 +32,12 @@
       <div class="flex justify-end mb-4">
         <a-button type="primary" @click="handleAdd">新增</a-button>
       </div>
-      <a-table :columns="columns" :data-source="merchantList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="merchantList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
@@ -57,34 +62,48 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
-import MerchantModal from './components/MerchantModal.vue';
+import { ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
+import MerchantModal from './components/MerchantModal.vue'
 
 // 表格数据
 const merchantList = ref([
-  { name: 'TradeCode21', apps: 2, remark: '测试项目', status: 'ENABLE', createTime: '2026-03-01 10:00:00', updateTime: '2026-03-01 10:00:00', },
-  { name: 'Other Merchant', apps: 3, remark: '其他项目', status: 'DISABLE', createTime: '2026-03-02 11:00:00', updateTime: '2026-03-02 11:00:00', },
-]);
+  {
+    name: 'TradeCode21',
+    apps: 2,
+    remark: '测试项目',
+    status: 'ENABLE',
+    createTime: '2026-03-01 10:00:00',
+    updateTime: '2026-03-01 10:00:00',
+  },
+  {
+    name: 'Other Merchant',
+    apps: 3,
+    remark: '其他项目',
+    status: 'DISABLE',
+    createTime: '2026-03-02 11:00:00',
+    updateTime: '2026-03-02 11:00:00',
+  },
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 2,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 弹窗状态
-const modalVisible = ref(false);
-const currentMerchant = ref(null);
+const modalVisible = ref(false)
+const currentMerchant = ref(null)
 
 // 表格列配置
 const columns = [
@@ -130,39 +149,38 @@ const columns = [
     width: 120,
     fixed: 'right',
   },
-];
+]
 
 // 新增项目
 const handleAdd = () => {
-  currentMerchant.value = null;
-  modalVisible.value = true;
-};
+  currentMerchant.value = null
+  modalVisible.value = true
+}
 
 // 编辑项目
 const handleEdit = (record) => {
-  currentMerchant.value = record;
-  modalVisible.value = true;
-};
+  currentMerchant.value = record
+  modalVisible.value = true
+}
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}项目`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}项目 ${record.name} `,
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const index = merchantList.value.findIndex(item => item.name === record.name);
+      const index = merchantList.value.findIndex((item) => item.name === record.name)
       if (index !== -1) {
-        merchantList.value[index].status = newStatus;
-        merchantList.value[index].updateTime = new Date().toLocaleString('zh-CN');
-        message.success(`项目 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
+        merchantList.value[index].status = newStatus
+        merchantList.value[index].updateTime = new Date().toLocaleString('zh-CN')
+        message.success(`项目 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`)
       }
-    }
-  });
-};
-
+    },
+  })
+}
 </script>
 
 <style scoped></style>

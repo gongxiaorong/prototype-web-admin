@@ -5,8 +5,7 @@
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="所属项目">
-              <a-select placeholder="请选择">
-              </a-select>
+              <a-select placeholder="请选择"> </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -35,10 +34,15 @@
     </a-card>
 
     <a-card>
-      <div class=" flex justify-end mb-4">
+      <div class="flex justify-end mb-4">
         <a-button type="primary" @click="handleAdd">新增</a-button>
       </div>
-      <a-table :columns="columns" :data-source="applicationList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="applicationList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
@@ -46,7 +50,8 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'appSecret'">
-            {{ record.appSecret.substring(0, 8) }}{{ record.appSecret.substring(record.appSecret.length - 8) }}
+            {{ record.appSecret.substring(0, 8)
+            }}{{ record.appSecret.substring(record.appSecret.length - 8) }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -63,46 +68,80 @@
     <!-- 应用配置弹窗 -->
     <application-modal v-model:visible="modalVisible" :application="currentApplication" />
     <!-- 应用通用配置弹窗 -->
-    <application-config-modal v-model:visible="configModalVisible" :application="currentConfigApplication"
-      @save="handleSaveConfig" />
+    <application-config-modal
+      v-model:visible="configModalVisible"
+      :application="currentConfigApplication"
+      @save="handleSaveConfig"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
-import ApplicationModal from './components/ApplicationModal.vue';
-import ApplicationConfigModal from './components/ApplicationConfigModal.vue';
+import { ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
+import ApplicationModal from './components/ApplicationModal.vue'
+import ApplicationConfigModal from './components/ApplicationConfigModal.vue'
 
 // 表格数据
 const applicationList = ref([
-  { id: 1, merchantId: 1, appId: 'APP001', appName: 'TradeCode21', channelId: '2C2P', channelMerchantId: 'MERCHANT001', appSecret: '1234567890abcdef1234567890abcdef', timezoneCode: 'Asia/Shanghai', timezoneName: '中国标准时间 (北京) UTC+8', appConfig: 'YES', channelConfig: 'NO', status: 'DISABLE', remark: '测试应用', createTime: '2026-03-01 10:00:00', updateTime: '2026-03-01 10:00:00', },
-  { id: 2, merchantId: 1, appId: 'APP002', appName: 'Other App', channelId: 'allinpay', channelMerchantId: 'MERCHANT002', appSecret: '0987654321fedcba0987654321fedcba', timezoneCode: 'Asia/Bangkok', timezoneName: '泰国标准时间 (曼谷) UTC+7', appConfig: 'YES', channelConfig: 'NO', status: 'DISABLE', remark: '其他应用', createTime: '2026-03-02 11:00:00', updateTime: '2026-03-02 11:00:00', },
-]);
+  {
+    id: 1,
+    merchantId: 1,
+    appId: 'APP001',
+    appName: 'TradeCode21',
+    channelId: '2C2P',
+    channelMerchantId: 'MERCHANT001',
+    appSecret: '1234567890abcdef1234567890abcdef',
+    timezoneCode: 'Asia/Shanghai',
+    timezoneName: '中国标准时间 (北京) UTC+8',
+    appConfig: 'YES',
+    channelConfig: 'NO',
+    status: 'DISABLE',
+    remark: '测试应用',
+    createTime: '2026-03-01 10:00:00',
+    updateTime: '2026-03-01 10:00:00',
+  },
+  {
+    id: 2,
+    merchantId: 1,
+    appId: 'APP002',
+    appName: 'Other App',
+    channelId: 'allinpay',
+    channelMerchantId: 'MERCHANT002',
+    appSecret: '0987654321fedcba0987654321fedcba',
+    timezoneCode: 'Asia/Bangkok',
+    timezoneName: '泰国标准时间 (曼谷) UTC+7',
+    appConfig: 'YES',
+    channelConfig: 'NO',
+    status: 'DISABLE',
+    remark: '其他应用',
+    createTime: '2026-03-02 11:00:00',
+    updateTime: '2026-03-02 11:00:00',
+  },
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 2,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 弹窗状态
-const modalVisible = ref(false);
-const currentApplication = ref(null);
+const modalVisible = ref(false)
+const currentApplication = ref(null)
 
 // 应用配置弹窗状态
-const configModalVisible = ref(false);
-const currentConfigApplication = ref(null);
-
+const configModalVisible = ref(false)
+const currentConfigApplication = ref(null)
 
 // 表格列配置
 const columns = [
@@ -178,50 +217,50 @@ const columns = [
     width: 300,
     fixed: 'right',
   },
-];
+]
 
 // 新增应用
 const handleAdd = () => {
-  currentApplication.value = null;
-  modalVisible.value = true;
-};
+  currentApplication.value = null
+  modalVisible.value = true
+}
 
 // 编辑应用
 const handleEdit = (record) => {
-  currentApplication.value = record;
-  modalVisible.value = true;
-};
+  currentApplication.value = record
+  modalVisible.value = true
+}
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}应用`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}应用 ${record.appName} 吗？`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const index = applicationList.value.findIndex(item => item.id === record.id);
+      const index = applicationList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {
-        applicationList.value[index].status = newStatus;
-        applicationList.value[index].updateTime = new Date().toLocaleString('zh-CN');
-        message.success(`应用 ${record.appName} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
+        applicationList.value[index].status = newStatus
+        applicationList.value[index].updateTime = new Date().toLocaleString('zh-CN')
+        message.success(`应用 ${record.appName} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`)
       }
-    }
-  });
-};
+    },
+  })
+}
 
 // 打开应用配置
 const handleConfig = (record) => {
-  currentConfigApplication.value = record;
-  configModalVisible.value = true;
-};
+  currentConfigApplication.value = record
+  configModalVisible.value = true
+}
 
 // 保存应用配置
 const handleSaveConfig = (application) => {
   // 这里可以添加保存配置的逻辑
-  message.success(`应用 ${application.appName} 的配置已保存`);
-};
+  message.success(`应用 ${application.appName} 的配置已保存`)
+}
 </script>
 
 <style scoped></style>

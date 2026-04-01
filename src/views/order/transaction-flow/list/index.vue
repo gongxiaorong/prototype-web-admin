@@ -76,13 +76,19 @@
     </a-card>
 
     <a-card>
-      <a-table :columns="columns" :data-source="transactionFlowList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="transactionFlowList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'transactionType'">
             {{ getTransactionTypeText(record.transaction_type) }}
           </template>
           <template v-else-if="column.key === 'channelStatus'">
-            <a-tag :color="getChannelStatusColor(record.channel_status)">{{ getChannelStatusText(record.channel_status)
+            <a-tag :color="getChannelStatusColor(record.channel_status)">{{
+              getChannelStatusText(record.channel_status)
             }}</a-tag>
           </template>
           <template v-else-if="column.key === 'channelId'">
@@ -119,14 +125,24 @@
     </a-card>
 
     <!-- 交易流水详情模态框 -->
-    <transaction-flow-detail-modal v-model:visible="detailModalVisible" :transaction-flow="selectedTransactionFlow" />
+    <transaction-flow-detail-modal
+      v-model:visible="detailModalVisible"
+      :transaction-flow="selectedTransactionFlow"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { getCurrencyText, getAmountText, getTransactionTypeText, getChannelStatusText, getChannelStatusColor, getChannelText } from '@/utils/utils';
-import TransactionFlowDetailModal from './components/TransactionFlowDetailModal.vue';
+import { ref } from 'vue'
+import {
+  getCurrencyText,
+  getAmountText,
+  getTransactionTypeText,
+  getChannelStatusText,
+  getChannelStatusColor,
+  getChannelText,
+} from '@/utils/utils'
+import TransactionFlowDetailModal from './components/TransactionFlowDetailModal.vue'
 
 // 表格数据
 const transactionFlowList = ref([
@@ -140,20 +156,20 @@ const transactionFlowList = ref([
     order_no: 'ORDER20260301001',
     business_order_no: 'BUSINESS001',
     original_currency_id: 'CNY',
-    original_transaction_amount: 100.0000,
+    original_transaction_amount: 100.0,
     settle_currency_id: 'CNY',
-    transaction_amount: 100.0000,
-    exchange_rate: 1.00000000,
-    reverse_exchange_rate: 1.00000000,
+    transaction_amount: 100.0,
+    exchange_rate: 1.0,
+    reverse_exchange_rate: 1.0,
     exchange_time: '2026-03-01 10:00:00',
-    channel_fee: 1.0000,
-    settle_amount: 99.0000,
+    channel_fee: 1.0,
+    settle_amount: 99.0,
     channel_status: 'SUCCESS',
     channel_code: '0000',
     channel_msg: '交易成功',
     transaction_time: '2026-03-01 10:00:00',
     create_time: '2026-03-01 10:00:00',
-    update_time: '2026-03-01 11:00:00'
+    update_time: '2026-03-01 11:00:00',
   },
   {
     id: 2,
@@ -165,20 +181,20 @@ const transactionFlowList = ref([
     order_no: 'ORDER20260301002',
     business_order_no: 'BUSINESS002',
     original_currency_id: 'THB',
-    original_transaction_amount: 10000.0000,
+    original_transaction_amount: 10000.0,
     settle_currency_id: 'CNY',
-    transaction_amount: 200.0000,
-    exchange_rate: 0.02000000,
-    reverse_exchange_rate: 50.00000000,
+    transaction_amount: 200.0,
+    exchange_rate: 0.02,
+    reverse_exchange_rate: 50.0,
     exchange_time: '2026-03-01 10:30:00',
-    channel_fee: 2.0000,
-    settle_amount: 198.0000,
+    channel_fee: 2.0,
+    settle_amount: 198.0,
     channel_status: 'SUCCESS',
     channel_code: '00',
     channel_msg: 'Success',
     transaction_time: '2026-03-01 10:30:00',
     create_time: '2026-03-01 10:30:00',
-    update_time: '2026-03-01 11:30:00'
+    update_time: '2026-03-01 11:30:00',
   },
   {
     id: 3,
@@ -190,20 +206,20 @@ const transactionFlowList = ref([
     order_no: 'ORDER20260301001',
     business_order_no: 'BUSINESS001',
     original_currency_id: 'CNY',
-    original_transaction_amount: 50.0000,
+    original_transaction_amount: 50.0,
     settle_currency_id: 'CNY',
-    transaction_amount: 50.0000,
-    exchange_rate: 1.00000000,
-    reverse_exchange_rate: 1.00000000,
+    transaction_amount: 50.0,
+    exchange_rate: 1.0,
+    reverse_exchange_rate: 1.0,
     exchange_time: '2026-03-01 12:00:00',
-    channel_fee: 0.5000,
-    settle_amount: 49.5000,
+    channel_fee: 0.5,
+    settle_amount: 49.5,
     channel_status: 'SUCCESS',
     channel_code: '0000',
     channel_msg: '退款成功',
     transaction_time: '2026-03-01 12:00:00',
     create_time: '2026-03-01 12:00:00',
-    update_time: '2026-03-01 13:00:00'
+    update_time: '2026-03-01 13:00:00',
   },
   {
     id: 4,
@@ -215,20 +231,20 @@ const transactionFlowList = ref([
     order_no: 'ORDER20260301003',
     business_order_no: 'BUSINESS003',
     original_currency_id: 'CNY',
-    original_transaction_amount: 300.0000,
+    original_transaction_amount: 300.0,
     settle_currency_id: 'CNY',
-    transaction_amount: 300.0000,
-    exchange_rate: 1.00000000,
-    reverse_exchange_rate: 1.00000000,
+    transaction_amount: 300.0,
+    exchange_rate: 1.0,
+    reverse_exchange_rate: 1.0,
     exchange_time: '2026-03-01 14:00:00',
-    channel_fee: 3.0000,
-    settle_amount: 297.0000,
+    channel_fee: 3.0,
+    settle_amount: 297.0,
     channel_status: 'FAIL',
     channel_code: '9999',
     channel_msg: '交易失败',
     transaction_time: '2026-03-01 14:00:00',
     create_time: '2026-03-01 14:00:00',
-    update_time: '2026-03-01 14:00:00'
+    update_time: '2026-03-01 14:00:00',
   },
   {
     id: 5,
@@ -240,49 +256,47 @@ const transactionFlowList = ref([
     order_no: 'ORDER20260301004',
     business_order_no: 'BUSINESS004',
     original_currency_id: 'CNY',
-    original_transaction_amount: 150.0000,
+    original_transaction_amount: 150.0,
     settle_currency_id: 'CNY',
-    transaction_amount: 150.0000,
-    exchange_rate: 1.00000000,
-    reverse_exchange_rate: 1.00000000,
+    transaction_amount: 150.0,
+    exchange_rate: 1.0,
+    reverse_exchange_rate: 1.0,
     exchange_time: '2026-03-01 15:00:00',
-    channel_fee: 1.5000,
-    settle_amount: 148.5000,
+    channel_fee: 1.5,
+    settle_amount: 148.5,
     channel_status: 'SUCCESS',
     channel_code: '0000',
     channel_msg: '交易成功',
     transaction_time: '2026-03-01 15:00:00',
     create_time: '2026-03-01 15:00:00',
-    update_time: '2026-03-01 16:00:00'
-  }
-]);
+    update_time: '2026-03-01 16:00:00',
+  },
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 详情弹窗状态
-const detailModalVisible = ref(false);
-const selectedTransactionFlow = ref(null);
+const detailModalVisible = ref(false)
+const selectedTransactionFlow = ref(null)
 
 // 查看详情
 const handleViewDetail = (record) => {
-  selectedTransactionFlow.value = record;
-  detailModalVisible.value = true;
-};
-
-
+  selectedTransactionFlow.value = record
+  detailModalVisible.value = true
+}
 
 // 表格列配置
 const columns = [
@@ -290,79 +304,79 @@ const columns = [
     title: '所属项目',
     dataIndex: 'project_id',
     key: 'project_id',
-    width: 120
+    width: 120,
   },
   {
     title: '所属应用',
     dataIndex: 'app_id',
     key: 'app_id',
-    width: 120
+    width: 120,
   },
   {
     title: '交易渠道',
     dataIndex: 'channel_id',
     key: 'channelId',
-    width: 120
+    width: 120,
   },
   {
     title: '交易类型',
     dataIndex: 'transaction_type',
     key: 'transactionType',
-    width: 100
+    width: 100,
   },
   {
     title: '渠道流水号',
     dataIndex: 'channel_flow_no',
     key: 'channel_flow_no',
-    width: 180
+    width: 180,
   },
   {
     title: '平台订单号',
     dataIndex: 'order_no',
     key: 'order_no',
-    width: 180
+    width: 180,
   },
   {
     title: '应用订单号',
     dataIndex: 'business_order_no',
     key: 'business_order_no',
-    width: 180
+    width: 180,
   },
   {
     title: '原始货币',
     dataIndex: 'original_currency_id',
     key: 'original_currency_id',
-    width: 100
+    width: 100,
   },
   {
     title: '原始交易金额',
     dataIndex: 'original_transaction_amount',
     key: 'original_transaction_amount',
-    width: 120
+    width: 120,
   },
   {
     title: '结算货币',
     dataIndex: 'settle_currency_id',
     key: 'settle_currency_id',
-    width: 100
+    width: 100,
   },
   {
     title: '交易金额',
     dataIndex: 'transaction_amount',
     key: 'transaction_amount',
-    width: 120
+    width: 120,
   },
   {
     title: '渠道手续费',
     dataIndex: 'channel_fee',
     key: 'channel_fee',
-    width: 120
+    width: 120,
   },
   {
     title: '实际结算金额',
     dataIndex: 'settle_amount',
     key: 'settle_amount',
-    width: 120
+    width: 120,
   },
   {
     title: '渠道交易状态',
@@ -382,7 +396,7 @@ const columns = [
     width: 100,
     fixed: 'right',
   },
-];
+]
 </script>
 
 <style scoped></style>

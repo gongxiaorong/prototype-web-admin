@@ -1,5 +1,10 @@
 <template>
-  <a-modal :visible="modelValue" :title="currency ? '编辑货币规则' : '新增货币规则'" width="800px" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    :title="currency ? '编辑货币规则' : '新增货币规则'"
+    width="800px"
+    @cancel="handleCancel"
+  >
     <a-form :label-col="{ span: 8 }">
       <a-row :gutter="16">
         <a-col :span="12">
@@ -78,17 +83,16 @@
 defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
-  currency: null
-});
+  currency: null,
+})
 
-const emit = defineEmits(['update:modelValue', 'save']);
+const emit = defineEmits(['update:modelValue', 'save'])
 
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
-
+  emit('update:modelValue', false)
+}
 </script>
 
 <style scoped></style>

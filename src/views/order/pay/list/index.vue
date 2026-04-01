@@ -85,13 +85,20 @@
     </a-card>
 
     <a-card>
-      <div class=" flex justify-end mb-4">
+      <div class="flex justify-end mb-4">
         <a-button type="primary">重发回调</a-button>
       </div>
-      <a-table :columns="columns" :data-source="orderList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="orderList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'payStatus'">
-            <a-tag :color="getStatusColor(record.payStatus)">{{ getStatusText(record.payStatus) }}</a-tag>
+            <a-tag :color="getStatusColor(record.payStatus)">{{
+              getStatusText(record.payStatus)
+            }}</a-tag>
           </template>
           <template v-else-if="column.key === 'originalCurrencyId'">
             {{ getCurrencyText(record.originalCurrencyId) }}
@@ -120,9 +127,14 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a v-if="record.payStatus === 'CREATE' || record.payStatus === 'WAIT_PAY'"
-                @click="handleCloseOrder(record)">关闭订单</a>
-              <a v-if="record.payStatus === 'SUCCESS'" @click="handleResendCallback(record)">重发回调</a>
+              <a
+                v-if="record.payStatus === 'CREATE' || record.payStatus === 'WAIT_PAY'"
+                @click="handleCloseOrder(record)"
+                >关闭订单</a
+              >
+              <a v-if="record.payStatus === 'SUCCESS'" @click="handleResendCallback(record)"
+                >重发回调</a
+              >
             </a-space>
           </template>
         </template>
@@ -130,16 +142,26 @@
     </a-card>
 
     <!-- 订单详情模态框 -->
-    <detail-modal v-model="detailModalVisible" :order-detail="selectedOrder" @close-order="handleCloseOrder"
-      @resend-callback="handleResendCallback" />
+    <detail-modal
+      v-model="detailModalVisible"
+      :order-detail="selectedOrder"
+      @close-order="handleCloseOrder"
+      @resend-callback="handleResendCallback"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
-import DetailModal from './components/DetailModal.vue';
-import { getCurrencyText, getAmountText, getPayTypeText, getStatusColor, getStatusText } from '@/utils/utils';
+import { ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
+import DetailModal from './components/DetailModal.vue'
+import {
+  getCurrencyText,
+  getAmountText,
+  getPayTypeText,
+  getStatusColor,
+  getStatusText,
+} from '@/utils/utils'
 
 // 表格数据
 const orderList = ref([
@@ -152,17 +174,17 @@ const orderList = ref([
     appId: 'APP001',
     appName: 'TradeCode21',
     originalCurrencyId: 'CNY',
-    originalAmount: 100.0000,
+    originalAmount: 100.0,
     settleCurrencyId: 'CNY',
-    amount: 100.0000,
-    payAmount: 100.0000,
-    settleAmount: 99.5000,
-    exchangeRate: 1.00000000,
-    reverseExchangeRate: 1.00000000,
+    amount: 100.0,
+    payAmount: 100.0,
+    settleAmount: 99.5,
+    exchangeRate: 1.0,
+    reverseExchangeRate: 1.0,
     exchangeTime: '2023-08-01 12:00:00',
     channelId: '通联支付',
     channelOrderNo: '1',
-    channelFee: 0.5000,
+    channelFee: 0.5,
     payType: 'wechat',
     payStatus: 'CREATE',
     failReason: '',
@@ -174,7 +196,7 @@ const orderList = ref([
     notifyStatus: 'SUCCESS',
     notifyTimes: 1,
     lastNotifyTime: '2023-08-01 12:06:00',
-    nextNotifyTime: null
+    nextNotifyTime: null,
   },
   {
     id: 2,
@@ -185,17 +207,17 @@ const orderList = ref([
     appId: 'APP001',
     appName: 'TradeCode21',
     originalCurrencyId: 'THB',
-    originalAmount: 3000.0000,
+    originalAmount: 3000.0,
     settleCurrencyId: 'CNY',
-    amount: 60.0000,
-    payAmount: 60.0000,
-    settleAmount: 59.7000,
-    exchangeRate: 0.02000000,
-    reverseExchangeRate: 50.00000000,
+    amount: 60.0,
+    payAmount: 60.0,
+    settleAmount: 59.7,
+    exchangeRate: 0.02,
+    reverseExchangeRate: 50.0,
     exchangeTime: '2023-08-02 12:00:00',
     channelId: '2C2P',
     channelOrderNo: '2',
-    channelFee: 0.3000,
+    channelFee: 0.3,
     payType: 'alipay',
     payStatus: 'WAIT_PAY',
     failReason: '',
@@ -207,7 +229,7 @@ const orderList = ref([
     notifyStatus: 'INIT',
     notifyTimes: 0,
     lastNotifyTime: null,
-    nextNotifyTime: null
+    nextNotifyTime: null,
   },
   {
     id: 3,
@@ -218,17 +240,17 @@ const orderList = ref([
     appId: 'APP001',
     appName: 'TradeCode21',
     originalCurrencyId: 'CNY',
-    originalAmount: 100.0000,
+    originalAmount: 100.0,
     settleCurrencyId: 'CNY',
-    amount: 100.0000,
-    payAmount: 100.0000,
-    settleAmount: 99.5000,
-    exchangeRate: 1.00000000,
-    reverseExchangeRate: 1.00000000,
+    amount: 100.0,
+    payAmount: 100.0,
+    settleAmount: 99.5,
+    exchangeRate: 1.0,
+    reverseExchangeRate: 1.0,
     exchangeTime: '2023-08-03 12:00:00',
     channelId: '通联支付',
     channelOrderNo: '3',
-    channelFee: 0.5000,
+    channelFee: 0.5,
     payType: 'wechat',
     payStatus: 'SUCCESS',
     failReason: '',
@@ -240,7 +262,7 @@ const orderList = ref([
     notifyStatus: 'SUCCESS',
     notifyTimes: 1,
     lastNotifyTime: '2023-08-03 12:06:00',
-    nextNotifyTime: null
+    nextNotifyTime: null,
   },
   {
     id: 4,
@@ -251,17 +273,17 @@ const orderList = ref([
     appId: 'APP001',
     appName: 'TradeCode21',
     originalCurrencyId: 'CNY',
-    originalAmount: 100.0000,
+    originalAmount: 100.0,
     settleCurrencyId: 'CNY',
-    amount: 100.0000,
-    payAmount: 0.0000,
-    settleAmount: 0.0000,
-    exchangeRate: 1.00000000,
-    reverseExchangeRate: 1.00000000,
+    amount: 100.0,
+    payAmount: 0.0,
+    settleAmount: 0.0,
+    exchangeRate: 1.0,
+    reverseExchangeRate: 1.0,
     exchangeTime: '2023-08-04 12:00:00',
     channelId: '通联支付',
     channelOrderNo: '4',
-    channelFee: 0.0000,
+    channelFee: 0.0,
     payType: 'wechat',
     payStatus: 'FAIL',
     failReason: '支付超时',
@@ -273,7 +295,7 @@ const orderList = ref([
     notifyStatus: 'FAIL',
     notifyTimes: 3,
     lastNotifyTime: '2023-08-04 12:30:00',
-    nextNotifyTime: '2023-08-04 13:00:00'
+    nextNotifyTime: '2023-08-04 13:00:00',
   },
   {
     id: 5,
@@ -284,17 +306,17 @@ const orderList = ref([
     appId: 'APP001',
     appName: 'TradeCode21',
     originalCurrencyId: 'CNY',
-    originalAmount: 100.0000,
+    originalAmount: 100.0,
     settleCurrencyId: 'CNY',
-    amount: 100.0000,
-    payAmount: 0.0000,
-    settleAmount: 0.0000,
-    exchangeRate: 1.00000000,
-    reverseExchangeRate: 1.00000000,
+    amount: 100.0,
+    payAmount: 0.0,
+    settleAmount: 0.0,
+    exchangeRate: 1.0,
+    reverseExchangeRate: 1.0,
     exchangeTime: '2023-08-05 12:00:00',
     channelId: '通联支付',
     channelOrderNo: '5',
-    channelFee: 0.0000,
+    channelFee: 0.0,
     payType: 'wechat',
     payStatus: 'CLOSED',
     failReason: '',
@@ -306,28 +328,28 @@ const orderList = ref([
     notifyStatus: 'SUCCESS',
     notifyTimes: 1,
     lastNotifyTime: '2023-08-05 12:31:00',
-    nextNotifyTime: null
+    nextNotifyTime: null,
   },
-]);
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 详情模态框状态
-const detailModalVisible = ref(false);
-const selectedOrder = ref(null);
+const detailModalVisible = ref(false)
+const selectedOrder = ref(null)
 
 // 表格列配置
 const columns = [
@@ -371,49 +393,49 @@ const columns = [
     title: '原始货币',
     dataIndex: 'originalCurrencyId',
     key: 'originalCurrencyId',
-    width: 100
+    width: 100,
   },
   {
     title: '原始订单金额',
     dataIndex: 'originalAmount',
     key: 'originalAmount',
-    width: 100
+    width: 100,
   },
   {
     title: '结算货币',
     dataIndex: 'settleCurrencyId',
     key: 'settleCurrencyId',
-    width: 100
+    width: 100,
   },
   {
     title: '订单金额',
     dataIndex: 'amount',
     key: 'amount',
-    width: 100
+    width: 100,
   },
   {
     title: '支付金额',
     dataIndex: 'payAmount',
     key: 'payAmount',
-    width: 100
+    width: 100,
   },
   {
     title: '渠道手续费',
     dataIndex: 'channelFee',
     key: 'channelFee',
-    width: 100
+    width: 100,
   },
   {
     title: '实际结算金额',
     dataIndex: 'settleAmount',
     key: 'settleAmount',
-    width: 100
+    width: 100,
   },
   {
     title: '支付方式',
     dataIndex: 'payType',
     key: 'payType',
-    width: 100
+    width: 100,
   },
   {
     title: '订单状态',
@@ -445,13 +467,13 @@ const columns = [
     width: 150,
     fixed: 'right',
   },
-];
+]
 
 // 查看详情
 const handleViewDetail = (record) => {
-  selectedOrder.value = record;
-  detailModalVisible.value = true;
-};
+  selectedOrder.value = record
+  detailModalVisible.value = true
+}
 
 // 关闭订单
 const handleCloseOrder = (record) => {
@@ -461,10 +483,10 @@ const handleCloseOrder = (record) => {
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      message.success(`订单 ${record.orderNo} 已关闭`);
-    }
-  });
-};
+      message.success(`订单 ${record.orderNo} 已关闭`)
+    },
+  })
+}
 
 // 重发回调
 const handleResendCallback = (record) => {
@@ -474,10 +496,10 @@ const handleResendCallback = (record) => {
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      message.success(`订单 ${record.orderNo} 回调已重发`);
-    }
-  });
-};
+      message.success(`订单 ${record.orderNo} 回调已重发`)
+    },
+  })
+}
 </script>
 
 <style scoped></style>

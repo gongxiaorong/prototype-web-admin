@@ -72,10 +72,15 @@
     </a-card>
 
     <a-card>
-      <div class=" flex justify-end mb-4">
+      <div class="flex justify-end mb-4">
         <a-button type="primary">重发回调</a-button>
       </div>
-      <a-table :columns="columns" :data-source="refundList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="refundList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'refundStatus'">
             <a-tag :color="getRefundStatusColor(record.refundStatus)">
@@ -103,10 +108,16 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a v-if="record.refundStatus === 'INIT' || record.refundStatus === 'PROCESSING'"
-                @click="handleCloseRefund(record)">关闭退款</a>
-              <a v-if="record.refundStatus === 'SUCCESS' || record.refundStatus === 'FAIL'"
-                @click="handleResendCallback(record)">重发回调</a>
+              <a
+                v-if="record.refundStatus === 'INIT' || record.refundStatus === 'PROCESSING'"
+                @click="handleCloseRefund(record)"
+                >关闭退款</a
+              >
+              <a
+                v-if="record.refundStatus === 'SUCCESS' || record.refundStatus === 'FAIL'"
+                @click="handleResendCallback(record)"
+                >重发回调</a
+              >
             </a-space>
           </template>
         </template>
@@ -118,10 +129,15 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
-import RefundDetailModal from './components/RefundDetailModal.vue';
-import { getCurrencyText, getAmountText, getRefundStatusColor, getRefundStatusText, } from '@/utils/utils';
+import { ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
+import RefundDetailModal from './components/RefundDetailModal.vue'
+import {
+  getCurrencyText,
+  getAmountText,
+  getRefundStatusColor,
+  getRefundStatusText,
+} from '@/utils/utils'
 
 // 表格数据
 const refundList = ref([
@@ -136,18 +152,18 @@ const refundList = ref([
     appId: 'APP001',
     appName: 'APP001',
     originalCurrencyId: 'CNY',
-    originalRefundAmount: 50.0000,
+    originalRefundAmount: 50.0,
     settleCurrencyId: 'CNY',
-    refundAmount: 50.0000,
-    settleAmount: 49.7500,
-    exchangeRate: 1.00000000,
-    reverseExchangeRate: 1.00000000,
+    refundAmount: 50.0,
+    settleAmount: 49.75,
+    exchangeRate: 1.0,
+    reverseExchangeRate: 1.0,
     exchangeTime: '2026-03-02 11:00:00',
     payType: 'ALIPAY',
     channelId: 'tonglian',
     channelOrderNo: 'TLORDER001',
     channelRefundNo: 'TLREF001',
-    channelFee: 0.2500,
+    channelFee: 0.25,
     refundStatus: 'CREATE',
     failReason: '',
     notifyUrl: 'https://example.com/notify',
@@ -171,18 +187,18 @@ const refundList = ref([
     appId: 'APP001',
     appName: 'APP001',
     originalCurrencyId: 'THB',
-    originalRefundAmount: 3750.0000,
+    originalRefundAmount: 3750.0,
     settleCurrencyId: 'CNY',
-    refundAmount: 75.0000,
-    settleAmount: 74.6250,
-    exchangeRate: 0.02000000,
-    reverseExchangeRate: 50.00000000,
+    refundAmount: 75.0,
+    settleAmount: 74.625,
+    exchangeRate: 0.02,
+    reverseExchangeRate: 50.0,
     exchangeTime: '2026-03-03 14:00:00',
     payType: 'WECHAT',
     channelId: '2c2p',
     channelOrderNo: '2C2PORDER003',
     channelRefundNo: '2C2PREF003',
-    channelFee: 0.3750,
+    channelFee: 0.375,
     refundStatus: 'PROCESSING',
     failReason: '',
     notifyUrl: 'https://example.com/notify',
@@ -206,18 +222,18 @@ const refundList = ref([
     appId: 'APP001',
     appName: 'APP001',
     originalCurrencyId: 'CNY',
-    originalRefundAmount: 100.0000,
+    originalRefundAmount: 100.0,
     settleCurrencyId: 'CNY',
-    refundAmount: 100.0000,
-    settleAmount: 99.5000,
-    exchangeRate: 1.00000000,
-    reverseExchangeRate: 1.00000000,
+    refundAmount: 100.0,
+    settleAmount: 99.5,
+    exchangeRate: 1.0,
+    reverseExchangeRate: 1.0,
     exchangeTime: '2026-03-01 10:00:00',
     payType: 'CREDIT_CARD',
     channelId: '2c2p',
     channelOrderNo: '2C2PORDER001',
     channelRefundNo: '2C2PREF001',
-    channelFee: 0.5000,
+    channelFee: 0.5,
     refundStatus: 'SUCCESS',
     failReason: '',
     notifyUrl: 'https://example.com/notify',
@@ -241,18 +257,18 @@ const refundList = ref([
     appId: 'APP002',
     appName: 'APP002',
     originalCurrencyId: 'CNY',
-    originalRefundAmount: 200.0000,
+    originalRefundAmount: 200.0,
     settleCurrencyId: 'CNY',
-    refundAmount: 200.0000,
-    settleAmount: 199.0000,
-    exchangeRate: 1.00000000,
-    reverseExchangeRate: 1.00000000,
+    refundAmount: 200.0,
+    settleAmount: 199.0,
+    exchangeRate: 1.0,
+    reverseExchangeRate: 1.0,
     exchangeTime: '2026-03-04 09:00:00',
     payType: 'ALIPAY',
     channelId: 'tonglian',
     channelOrderNo: 'TLORDER004',
     channelRefundNo: 'TLREF004',
-    channelFee: 1.0000,
+    channelFee: 1.0,
     refundStatus: 'FAIL',
     failReason: '渠道返回失败：余额不足',
     notifyUrl: 'https://example.com/notify',
@@ -276,18 +292,18 @@ const refundList = ref([
     appId: 'APP002',
     appName: 'APP002',
     originalCurrencyId: 'CNY',
-    originalRefundAmount: 150.0000,
+    originalRefundAmount: 150.0,
     settleCurrencyId: 'CNY',
-    refundAmount: 150.0000,
-    settleAmount: 149.2500,
-    exchangeRate: 1.00000000,
-    reverseExchangeRate: 1.00000000,
+    refundAmount: 150.0,
+    settleAmount: 149.25,
+    exchangeRate: 1.0,
+    reverseExchangeRate: 1.0,
     exchangeTime: '2026-03-05 16:00:00',
     payType: 'CREDIT_CARD',
     channelId: '2c2p',
     channelOrderNo: '2C2PORDER005',
     channelRefundNo: '2C2PREF005',
-    channelFee: 0.7500,
+    channelFee: 0.75,
     refundStatus: 'CLOSED',
     failReason: '',
     notifyUrl: 'https://example.com/notify',
@@ -300,26 +316,26 @@ const refundList = ref([
     createTime: '2026-03-05 16:00:00',
     updateTime: '2026-03-05 16:35:00',
   },
-]);
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 弹窗状态
-const detailModalVisible = ref(false);
-const selectedRefund = ref(null);
+const detailModalVisible = ref(false)
+const selectedRefund = ref(null)
 
 // 表格列配置
 const columns = [
@@ -363,37 +379,37 @@ const columns = [
     title: '原始货币',
     dataIndex: 'originalCurrencyId',
     key: 'originalCurrencyId',
-    width: 100
+    width: 100,
   },
   {
     title: '原始退款金额',
     dataIndex: 'originalRefundAmount',
     key: 'originalRefundAmount',
-    width: 120
+    width: 120,
   },
   {
     title: '结算货币',
     dataIndex: 'settleCurrencyId',
     key: 'settleCurrencyId',
-    width: 100
+    width: 100,
   },
   {
     title: '退款金额',
     dataIndex: 'refundAmount',
     key: 'refundAmount',
-    width: 100
+    width: 100,
   },
   {
     title: '渠道手续费',
     dataIndex: 'channelFee',
     key: 'channelFee',
-    width: 100
+    width: 100,
   },
   {
     title: '实际结算金额',
     dataIndex: 'settleAmount',
     key: 'settleAmount',
-    width: 120
+    width: 120,
   },
   {
     title: '退款状态',
@@ -419,13 +435,13 @@ const columns = [
     width: 120,
     fixed: 'right',
   },
-];
+]
 
 // 查看详情
 const handleViewDetail = (record) => {
-  selectedRefund.value = record;
-  detailModalVisible.value = true;
-};
+  selectedRefund.value = record
+  detailModalVisible.value = true
+}
 
 // 关闭退款
 const handleCloseRefund = (record) => {
@@ -435,10 +451,10 @@ const handleCloseRefund = (record) => {
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      message.success(`退款 ${record.refundNo} 已关闭`);
-    }
-  });
-};
+      message.success(`退款 ${record.refundNo} 已关闭`)
+    },
+  })
+}
 
 // 重发回调
 const handleResendCallback = (record) => {
@@ -448,10 +464,10 @@ const handleResendCallback = (record) => {
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      message.success(`退款 ${record.refundNo} 回调已重发`);
-    }
-  });
-};
+      message.success(`退款 ${record.refundNo} 回调已重发`)
+    },
+  })
+}
 </script>
 
 <style scoped></style>

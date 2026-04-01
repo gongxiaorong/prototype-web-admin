@@ -1,6 +1,12 @@
 <template>
-  <pro-layout v-bind="layoutConf" v-model:openKeys="state.openKeys" v-model:collapsed="state.collapsed"
-    v-model:selectedKeys="state.selectedKeys" disable-content-margin style="min-height: 100vh">
+  <pro-layout
+    v-bind="layoutConf"
+    v-model:openKeys="state.openKeys"
+    v-model:collapsed="state.collapsed"
+    v-model:selectedKeys="state.selectedKeys"
+    disable-content-margin
+    style="min-height: 100vh"
+  >
     <template #rightContentRender>
       <RightContent :current-user="currentUser" />
     </template>
@@ -14,7 +20,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter, RouterView } from 'vue-router';
+import { useRouter, RouterView } from 'vue-router'
 import { getMenuData, clearMenuItem } from '@ant-design-vue/pro-layout'
 import RightContent from './RightContent.vue'
 
@@ -38,7 +44,7 @@ const state = ref({
 const currentUser = ref({
   nickname: 'Admin',
   avatar: 'A',
-});
+})
 </script>
 
 <style lang="less"></style>

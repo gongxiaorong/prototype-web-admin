@@ -1,6 +1,11 @@
 <template>
   <div class="channel-list p-5">
-    <a-card class="mb-4" :tab-list="tabList" :active-tab-key="activeTab" @tab-change="handleTabChange">
+    <a-card
+      class="mb-4"
+      :tab-list="tabList"
+      :active-tab-key="activeTab"
+      @tab-change="handleTabChange"
+    >
       <template v-if="activeTab === '2c2p'">
         <a-form>
           <a-row :gutter="16">
@@ -52,10 +57,15 @@
     </a-card>
     <a-card>
       <template v-if="activeTab === '2c2p'">
-        <div class=" flex justify-end mb-4">
+        <div class="flex justify-end mb-4">
           <a-button type="primary" @click="handleAdd2c2p">新增</a-button>
         </div>
-        <a-table :columns="columns2c2p" :data-source="list2c2p" :loading="loading" :pagination="pagination">
+        <a-table
+          :columns="columns2c2p"
+          :data-source="list2c2p"
+          :loading="loading"
+          :pagination="pagination"
+        >
           <template #bodyCell="{ record, column }">
             <template v-if="column.key === 'action'">
               <a-space>
@@ -69,10 +79,15 @@
         </a-table>
       </template>
       <template v-else-if="activeTab === 'tonglian'">
-        <div class=" flex justify-end mb-4">
+        <div class="flex justify-end mb-4">
           <a-button type="primary" @click="handleAddTonglian">新增</a-button>
         </div>
-        <a-table :columns="columnsTonglian" :data-source="listTonglian" :loading="loading" :pagination="pagination">
+        <a-table
+          :columns="columnsTonglian"
+          :data-source="listTonglian"
+          :loading="loading"
+          :pagination="pagination"
+        >
           <template #bodyCell="{ record, column }">
             <template v-if="column.key === 'action'">
               <a-space>
@@ -87,35 +102,51 @@
     </a-card>
 
     <!-- 2C2P配置弹窗 -->
-    <TwoC2PMerchantConfigModal v-model="twoC2PModalVisible" :is-edit="isEdit2c2p" :record="current2c2pRecord"
-      @save="handleSave2c2p" />
+    <TwoC2PMerchantConfigModal
+      v-model="twoC2PModalVisible"
+      :is-edit="isEdit2c2p"
+      :record="current2c2pRecord"
+      @save="handleSave2c2p"
+    />
 
     <!-- 通联支付配置弹窗 -->
-    <tonglian-merchant-config-modal v-model="tonglianModalVisible" :is-edit="isEditTonglian"
-      :record="currentTonglianRecord" @save="handleSaveTonglian" />
+    <tonglian-merchant-config-modal
+      v-model="tonglianModalVisible"
+      :is-edit="isEditTonglian"
+      :record="currentTonglianRecord"
+      @save="handleSaveTonglian"
+    />
 
     <!-- 子商户列表弹窗 -->
     <sub-merchant-modal v-model="subMerchantModalVisible" :parent-record="currentParentRecord" />
 
     <!-- 货币配置弹窗 -->
-    <currency-config-modal v-model="currencyConfigModalVisible" :record="currentCurrencyRecord"
-      :channel-id="currentChannelId" @save="handleSaveCurrencyConfig" />
+    <currency-config-modal
+      v-model="currencyConfigModalVisible"
+      :record="currentCurrencyRecord"
+      :channel-id="currentChannelId"
+      @save="handleSaveCurrencyConfig"
+    />
 
     <!-- 钱包管理弹窗 -->
-    <wallet-modal v-model="walletModalVisible" :record="currentWalletRecord" :channel-id="currentChannelId" />
+    <wallet-modal
+      v-model="walletModalVisible"
+      :record="currentWalletRecord"
+      :channel-id="currentChannelId"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import TwoC2PMerchantConfigModal from './components/TwoC2PMerchantConfigModal.vue';
-import TonglianMerchantConfigModal from './components/TonglianMerchantConfigModal.vue';
-import SubMerchantModal from './components/SubMerchantModal.vue';
-import CurrencyConfigModal from './components/CurrencyConfigModal.vue';
-import WalletModal from './components/WalletModal.vue';
+import { ref } from 'vue'
+import TwoC2PMerchantConfigModal from './components/TwoC2PMerchantConfigModal.vue'
+import TonglianMerchantConfigModal from './components/TonglianMerchantConfigModal.vue'
+import SubMerchantModal from './components/SubMerchantModal.vue'
+import CurrencyConfigModal from './components/CurrencyConfigModal.vue'
+import WalletModal from './components/WalletModal.vue'
 
 // 当前激活的Tab
-const activeTab = ref('2c2p');
+const activeTab = ref('2c2p')
 
 // Tab列表
 const tabList = [
@@ -127,99 +158,99 @@ const tabList = [
     key: 'tonglian',
     tab: '通联支付商户',
   },
-];
+]
 
 // Tab切换处理
 const handleTabChange = (key) => {
-  activeTab.value = key;
-};
+  activeTab.value = key
+}
 
 // 2C2P弹窗状态
-const twoC2PModalVisible = ref(false);
-const isEdit2c2p = ref(false);
-const current2c2pRecord = ref(null);
+const twoC2PModalVisible = ref(false)
+const isEdit2c2p = ref(false)
+const current2c2pRecord = ref(null)
 
 // 通联支付弹窗状态
-const tonglianModalVisible = ref(false);
-const isEditTonglian = ref(false);
-const currentTonglianRecord = ref(null);
+const tonglianModalVisible = ref(false)
+const isEditTonglian = ref(false)
+const currentTonglianRecord = ref(null)
 
 // 子商户弹窗状态
-const subMerchantModalVisible = ref(false);
-const currentParentRecord = ref(null);
+const subMerchantModalVisible = ref(false)
+const currentParentRecord = ref(null)
 
 // 货币配置弹窗状态
-const currencyConfigModalVisible = ref(false);
-const currentCurrencyRecord = ref(null);
-const currentChannelId = ref('');
+const currencyConfigModalVisible = ref(false)
+const currentCurrencyRecord = ref(null)
+const currentChannelId = ref('')
 
 // 钱包弹窗状态
-const walletModalVisible = ref(false);
-const currentWalletRecord = ref(null);
+const walletModalVisible = ref(false)
+const currentWalletRecord = ref(null)
 
 // 新增2C2P配置
 const handleAdd2c2p = () => {
-  isEdit2c2p.value = false;
-  current2c2pRecord.value = null;
-  twoC2PModalVisible.value = true;
-};
+  isEdit2c2p.value = false
+  current2c2pRecord.value = null
+  twoC2PModalVisible.value = true
+}
 
 // 编辑2C2P配置
 const handleEdit2c2p = (record) => {
-  isEdit2c2p.value = true;
-  current2c2pRecord.value = { ...record };
-  twoC2PModalVisible.value = true;
-};
+  isEdit2c2p.value = true
+  current2c2pRecord.value = { ...record }
+  twoC2PModalVisible.value = true
+}
 
 // 打开子商户列表
 const handleAddMerchant2c2p = (record) => {
-  currentParentRecord.value = { ...record };
-  subMerchantModalVisible.value = true;
-};
+  currentParentRecord.value = { ...record }
+  subMerchantModalVisible.value = true
+}
 
 // 新增通联支付配置
 const handleAddTonglian = () => {
-  isEditTonglian.value = false;
-  currentTonglianRecord.value = null;
-  tonglianModalVisible.value = true;
-};
+  isEditTonglian.value = false
+  currentTonglianRecord.value = null
+  tonglianModalVisible.value = true
+}
 
 // 编辑通联支付配置
 const handleEditTonglian = (record) => {
-  isEditTonglian.value = true;
-  currentTonglianRecord.value = { ...record };
-  tonglianModalVisible.value = true;
-};
+  isEditTonglian.value = true
+  currentTonglianRecord.value = { ...record }
+  tonglianModalVisible.value = true
+}
 
 // 打开货币配置弹窗
 const handleOpenCurrencyConfig = (record) => {
-  currentCurrencyRecord.value = { ...record };
-  currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY';
-  currencyConfigModalVisible.value = true;
-};
+  currentCurrencyRecord.value = { ...record }
+  currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY'
+  currencyConfigModalVisible.value = true
+}
 
 // 打开钱包弹窗
 const handleOpenWallet = (record) => {
-  currentWalletRecord.value = { ...record };
-  currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY';
-  walletModalVisible.value = true;
-};
+  currentWalletRecord.value = { ...record }
+  currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY'
+  walletModalVisible.value = true
+}
 
 // 保存货币配置
 const handleSaveCurrencyConfig = (data) => {
   // 这里应该调用API保存货币配置
-  console.log('保存货币配置:', data);
+  console.log('保存货币配置:', data)
   // 模拟保存成功
-  alert('货币配置保存成功');
-};
+  alert('货币配置保存成功')
+}
 
 // 保存2C2P配置
 const handleSave2c2p = (record) => {
   if (isEdit2c2p.value) {
     // 编辑逻辑
-    const index = list2c2p.value.findIndex(item => item.id === record.id);
+    const index = list2c2p.value.findIndex((item) => item.id === record.id)
     if (index !== -1) {
-      list2c2p.value[index] = { ...record, updateTime: new Date().toLocaleString('zh-CN') };
+      list2c2p.value[index] = { ...record, updateTime: new Date().toLocaleString('zh-CN') }
     }
   } else {
     // 新增逻辑
@@ -228,18 +259,18 @@ const handleSave2c2p = (record) => {
       id: list2c2p.value.length + 1,
       createTime: new Date().toLocaleString('zh-CN'),
       updateTime: new Date().toLocaleString('zh-CN'),
-    };
-    list2c2p.value.push(newRecord);
+    }
+    list2c2p.value.push(newRecord)
   }
-};
+}
 
 // 保存通联支付配置
 const handleSaveTonglian = (record) => {
   if (isEditTonglian.value) {
     // 编辑逻辑
-    const index = listTonglian.value.findIndex(item => item.id === record.id);
+    const index = listTonglian.value.findIndex((item) => item.id === record.id)
     if (index !== -1) {
-      listTonglian.value[index] = { ...record, updateTime: new Date().toLocaleString('zh-CN') };
+      listTonglian.value[index] = { ...record, updateTime: new Date().toLocaleString('zh-CN') }
     }
   } else {
     // 新增逻辑
@@ -248,10 +279,10 @@ const handleSaveTonglian = (record) => {
       id: listTonglian.value.length + 1,
       createTime: new Date().toLocaleString('zh-CN'),
       updateTime: new Date().toLocaleString('zh-CN'),
-    };
-    listTonglian.value.push(newRecord);
+    }
+    listTonglian.value.push(newRecord)
   }
-};
+}
 
 // 删除配置
 // const handleDelete = (record) => {
@@ -293,8 +324,8 @@ const list2c2p = ref([
     verifyPublicKeyPath: '/path/to/verify/public/key',
     createTime: '2023-08-01 12:00:00',
     updateTime: '2023-08-01 12:00:00',
-  }
-]);
+  },
+])
 
 // 通联支付商户数据
 const listTonglian = ref([
@@ -311,23 +342,23 @@ const listTonglian = ref([
     publicKeyPath: '/path/to/public/key',
     createTime: '2023-08-02 12:00:00',
     updateTime: '2023-08-02 12:00:00',
-  }
-]);
+  },
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 5,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 2C2P商户表格列
 const columns2c2p = [
@@ -403,7 +434,7 @@ const columns2c2p = [
     width: 100,
     fixed: 'right',
   },
-];
+]
 
 // 通联支付商户表格列
 const columnsTonglian = [
@@ -479,7 +510,7 @@ const columnsTonglian = [
     width: 200,
     fixed: 'right',
   },
-];
+]
 </script>
 
 <style scoped></style>

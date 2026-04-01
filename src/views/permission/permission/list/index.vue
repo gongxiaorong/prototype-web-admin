@@ -34,11 +34,16 @@
     </a-card>
 
     <a-card>
-      <div class=" flex justify-end mb-4">
+      <div class="flex justify-end mb-4">
         <a-button type="primary" @click="handleAdd">新增</a-button>
       </div>
-      <a-table :columns="columns" :data-source="permissionList" :loading="loading" :pagination="pagination"
-        row-key="id">
+      <a-table
+        :columns="columns"
+        :data-source="permissionList"
+        :loading="loading"
+        :pagination="pagination"
+        row-key="id"
+      >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
@@ -64,14 +69,18 @@
     </a-card>
 
     <!-- 权限配置弹窗 -->
-    <permission-modal v-model:visible="modalVisible" :permission="currentPermission" @save="handleSave" />
+    <permission-modal
+      v-model:visible="modalVisible"
+      :permission="currentPermission"
+      @save="handleSave"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import { message, Modal } from 'ant-design-vue';
-import PermissionModal from './components/PermissionModal.vue';
+import { ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
+import PermissionModal from './components/PermissionModal.vue'
 
 // 权限数据
 const permissionList = ref([
@@ -85,7 +94,7 @@ const permissionList = ref([
     status: 'DISABLE',
     is_system: 'YES',
     create_time: '2026-03-25 10:00:00',
-    update_time: '2026-03-25 10:00:00'
+    update_time: '2026-03-25 10:00:00',
   },
   {
     id: 2,
@@ -97,7 +106,7 @@ const permissionList = ref([
     status: 'ENABLE',
     is_system: 'YES',
     create_time: '2026-03-25 10:00:00',
-    update_time: '2026-03-25 10:00:00'
+    update_time: '2026-03-25 10:00:00',
   },
   {
     id: 3,
@@ -109,7 +118,7 @@ const permissionList = ref([
     status: 'ENABLE',
     is_system: 'YES',
     create_time: '2026-03-25 10:00:00',
-    update_time: '2026-03-25 10:00:00'
+    update_time: '2026-03-25 10:00:00',
   },
   {
     id: 4,
@@ -121,66 +130,66 @@ const permissionList = ref([
     status: 'ENABLE',
     is_system: 'YES',
     create_time: '2026-03-25 10:00:00',
-    update_time: '2026-03-25 10:00:00'
-  }
-]);
+    update_time: '2026-03-25 10:00:00',
+  },
+])
 
 // 加载状态
-const loading = ref(false);
+const loading = ref(false)
 
 // 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
   total: 4,
-  position: ["bottomCenter"],
+  position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-});
+})
 
 // 弹窗状态
-const modalVisible = ref(false);
-const currentPermission = ref(null);
+const modalVisible = ref(false)
+const currentPermission = ref(null)
 
 // 新增权限
 const handleAdd = () => {
-  currentPermission.value = null;
-  modalVisible.value = true;
-};
+  currentPermission.value = null
+  modalVisible.value = true
+}
 
 // 编辑权限
 const handleEdit = (record) => {
-  currentPermission.value = record;
-  modalVisible.value = true;
-};
+  currentPermission.value = record
+  modalVisible.value = true
+}
 
 // 保存权限
 const handleSave = (data) => {
   if (data.id) {
     // 编辑
-    const index = permissionList.value.findIndex(item => item.id === data.id);
+    const index = permissionList.value.findIndex((item) => item.id === data.id)
     if (index !== -1) {
       permissionList.value[index] = {
         ...data,
-        update_time: new Date().toLocaleString('zh-CN')
-      };
-      message.success('权限编辑成功');
+        update_time: new Date().toLocaleString('zh-CN'),
+      }
+      message.success('权限编辑成功')
     }
   } else {
     // 新增
-    const newId = Math.max(...permissionList.value.map(item => item.id)) + 1;
+    const newId = Math.max(...permissionList.value.map((item) => item.id)) + 1
     permissionList.value.push({
       ...data,
       id: newId,
       is_system: 'NO',
       create_time: new Date().toLocaleString('zh-CN'),
-      update_time: new Date().toLocaleString('zh-CN')
-    });
-    message.success('权限新增成功');
+      update_time: new Date().toLocaleString('zh-CN'),
+    })
+    message.success('权限新增成功')
   }
-};
+}
 
 // 删除权限
 const handleDelete = (record) => {
@@ -190,36 +199,36 @@ const handleDelete = (record) => {
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const index = permissionList.value.findIndex(item => item.id === record.id);
+      const index = permissionList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {
-        permissionList.value.splice(index, 1);
-        message.success(`权限 ${record.name} 已删除`);
+        permissionList.value.splice(index, 1)
+        message.success(`权限 ${record.name} 已删除`)
       }
-    }
-  });
-};
+    },
+  })
+}
 
 // 切换状态
 const handleToggleStatus = (record) => {
-  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE';
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}权限`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}权限 ${record.name} 吗？`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const index = permissionList.value.findIndex(item => item.id === record.id);
+      const index = permissionList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {
         permissionList.value[index] = {
           ...permissionList.value[index],
           status: newStatus,
-          update_time: new Date().toLocaleString('zh-CN')
-        };
-        message.success(`权限 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`);
+          update_time: new Date().toLocaleString('zh-CN'),
+        }
+        message.success(`权限 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`)
       }
-    }
-  });
-};
+    },
+  })
+}
 
 // 表格列配置
 const columns = [
@@ -239,7 +248,7 @@ const columns = [
     title: '权限类型',
     dataIndex: 'type',
     key: 'type',
-    width: 120
+    width: 120,
   },
   {
     title: '接口路径',
@@ -257,7 +266,7 @@ const columns = [
     title: '状态',
     dataIndex: 'status',
     key: 'status',
-    width: 100
+    width: 100,
   },
   {
     title: '创建时间',
@@ -277,7 +286,7 @@ const columns = [
     width: 120,
     fixed: 'right',
   },
-];
+]
 </script>
 
 <style scoped></style>

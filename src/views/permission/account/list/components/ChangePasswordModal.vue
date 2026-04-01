@@ -19,25 +19,25 @@
 defineProps({
   modelValue: {
     type: Boolean,
-    default: false
+    default: false,
   },
   accountId: {
     type: Number,
-    default: null
-  }
-});
+    default: null,
+  },
+})
 
-const emit = defineEmits(['update:modelValue', 'save']);
+const emit = defineEmits(['update:modelValue', 'save'])
 
 const handleCancel = () => {
-  emit('update:modelValue', false);
-};
+  emit('update:modelValue', false)
+}
 
 // 保存
 const handleSave = () => {
-  emit('save');
-  emit('update:modelValue', false);
-};
+  emit('save')
+  emit('update:modelValue', false)
+}
 </script>
 
 <style scoped></style>
