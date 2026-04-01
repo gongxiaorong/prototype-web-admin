@@ -68,7 +68,7 @@
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
               <a v-if="record.type === 'DIR'" @click="handleAddSubMenu(record)">添加下级</a>
-              <a v-if="record.type === 'MENU'" @click="handlePermission(record)">权限</a>
+              <a v-if="record.type === 'MENU'" @click="handlePermission(record)">权限配置</a>
               <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
@@ -169,7 +169,7 @@ const rawMenuList = [
     visible: 'SHOW',
     cache: 'YES',
     status: 'ENABLE',
-    isSystem: 'YES',
+    isSystem: 'NO',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
@@ -557,7 +557,7 @@ const columns = [
   {
     title: '操作',
     key: 'action',
-    width: 120,
+    width: 200,
     fixed: 'right',
   },
 ];
