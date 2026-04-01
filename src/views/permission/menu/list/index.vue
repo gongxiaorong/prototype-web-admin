@@ -623,6 +623,12 @@ const handleEdit = (record) => {
   modalVisible.value = true;
 };
 
+// 打开权限管理弹窗
+const handlePermission = (record) => {
+  currentPermissionMenu.value = record;
+  permissionModalVisible.value = true;
+};
+
 // 递归查找并更新节点
 const updateNodeStatus = (nodes, id, newStatus) => {
   for (const node of nodes) {
