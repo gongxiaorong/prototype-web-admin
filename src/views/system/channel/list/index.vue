@@ -60,8 +60,8 @@ import { message, Modal } from 'ant-design-vue';
 
 // 表格数据
 const channelList = ref([
-  { id: 1, code: 'allinpay', name: '通联支付', status: 'DISABLE', createTime: '2023-08-01 12:00:00', updateTime: '2023-08-01 12:00:00', },
-  { id: 2, code: '2C2P', name: '2C2P', status: 'ENABLE', createTime: '2023-08-02 12:00:00', updateTime: '2023-08-02 12:00:00', },
+  { id: 1, code: '2C2P', name: '2C2P', status: 'ENABLE', createTime: '2023-08-02 12:00:00', updateTime: '2023-08-02 12:00:00', },
+  { id: 2, code: 'allinpay', name: '通联支付', status: 'DISABLE', createTime: '2023-08-01 12:00:00', updateTime: '2023-08-01 12:00:00', },
   { id: 3, code: 'weixin', name: '微信支付', status: 'DISABLE', createTime: '2023-08-02 12:00:00', updateTime: '2023-08-02 12:00:00', },
   { id: 4, code: 'alipay', name: '支付宝', status: 'DISABLE', createTime: '2023-08-02 12:00:00', updateTime: '2023-08-02 12:00:00', }
 ]);
