@@ -126,7 +126,7 @@
     <refund-detail-modal v-model:visible="detailModalVisible" :refund-order="selectedRefund" />
 
     <!-- 通知记录模态框 -->
-    <notify-record-modal v-model:visible="notifyRecordModalVisible" :order-no="selectedRefundNo" />
+    <notify-record-modal v-model:visible="notifyRecordModalVisible" :order-no="selectedRefund" />
   </div>
 </template>
 
