@@ -75,6 +75,9 @@
             <template v-if="column.key === 'action'">
               <a-space>
                 <a @click="handleEdit2c2p(record)">编辑</a>
+                <a @click="handleToggleStatus(record)">
+                  {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
+                </a>
                 <a @click="handleOpenWallet(record)">钱包</a>
                 <a @click="handleAddMerchant2c2p(record)">子商户</a>
                 <a @click="handleOpenCurrencyConfig(record)">货币配置</a>
