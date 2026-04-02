@@ -86,46 +86,11 @@
             orderDetail?.channelOrderNo
           }}</a-descriptions-item>
         </a-descriptions>
-        <a-descriptions v-if="orderDetail?.payStatus === 'SUCCESS'" title="通知信息">
-          <a-descriptions-item label="异步通知地址">{{
-            orderDetail?.notifyUrl || ''
-          }}</a-descriptions-item>
-          <a-descriptions-item label="通知状态">
-            <a-space>
-              <a-tag
-                v-for="(text, status) in notifyStatusMap"
-                :key="status"
-                :color="getNotifyStatusColor(status)"
-                :class="{
-                  'bg-opacity-100': orderDetail?.notifyStatus === status,
-                  'bg-opacity-50': orderDetail?.notifyStatus !== status,
-                }"
-              >
-                {{ text }}
-              </a-tag>
-            </a-space>
-          </a-descriptions-item>
-          <a-descriptions-item label="通知重试次数">{{
-            orderDetail?.notifyTimes || 0
-          }}</a-descriptions-item>
-          <a-descriptions-item label="最后一次通知时间">{{
-            orderDetail?.lastNotifyTime || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="下次通知时间">{{
-            orderDetail?.nextNotifyTime || '-'
-          }}</a-descriptions-item>
-        </a-descriptions>
       </div>
       <a-table :columns="columns" :dataSource="refundList" />
     </a-space>
     <template #footer>
       <a-button type="danger" @click="handleCloseOrder">关闭订单</a-button>
-      <a-button
-        v-if="orderDetail?.payStatus === 'SUCCESS'"
-        type="primary"
-        @click="handleResendCallback"
-        >重发回调</a-button
-      >
     </template>
   </a-modal>
 </template>
@@ -137,8 +102,6 @@ import {
   getAmountText,
   getPayTypeText,
   getStatusColor,
-  getNotifyStatusColor,
-  notifyStatusMap,
   statusTextMap,
 } from '@/utils/utils'
 
@@ -201,10 +164,6 @@ const handleCancel = () => {
 
 const handleCloseOrder = () => {
   emit('close-order', props.orderDetail)
-}
-
-const handleResendCallback = () => {
-  emit('resend-callback', props.orderDetail)
 }
 </script>
 

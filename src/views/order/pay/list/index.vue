@@ -132,8 +132,8 @@
                 @click="handleCloseOrder(record)"
                 >关闭订单</a
               >
-              <a v-if="record.payStatus === 'SUCCESS'" @click="handleResendCallback(record)"
-                >重发回调</a
+              <a v-if="record.payStatus === 'SUCCESS'" @click="handleNotifyRecord(record)"
+                >通知详情</a
               >
             </a-space>
           </template>
@@ -148,6 +148,9 @@
       @close-order="handleCloseOrder"
       @resend-callback="handleResendCallback"
     />
+
+    <!-- 通知记录模态框 -->
+    <notify-record-modal v-model:visible="notifyRecordModalVisible" :order-no="selectedOrderNo" />
   </div>
 </template>
 
@@ -155,6 +158,7 @@
 import { ref } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 import DetailModal from './components/DetailModal.vue'
+import NotifyRecordModal from './components/NotifyRecordModal.vue'
 import {
   getCurrencyText,
   getAmountText,
@@ -262,7 +266,7 @@ const orderList = ref([
     notifyStatus: 'SUCCESS',
     notifyTimes: 1,
     lastNotifyTime: '2023-08-03 12:06:00',
-    nextNotifyTime: null,
+    nextNotifyTime: '2023-08-03 12:06:00',
   },
   {
     id: 4,
@@ -350,6 +354,10 @@ const pagination = ref({
 // 详情模态框状态
 const detailModalVisible = ref(false)
 const selectedOrder = ref(null)
+
+// 通知记录模态框状态
+const notifyRecordModalVisible = ref(false)
+const selectedOrderNo = ref('')
 
 // 表格列配置
 const columns = [
@@ -499,6 +507,12 @@ const handleResendCallback = (record) => {
       message.success(`订单 ${record.orderNo} 回调已重发`)
     },
   })
+}
+
+// 查看通知详情
+const handleNotifyRecord = (record) => {
+  selectedOrderNo.value = record.orderNo
+  notifyRecordModalVisible.value = true
 }
 </script>
 

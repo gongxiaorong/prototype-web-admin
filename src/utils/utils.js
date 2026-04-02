@@ -13,7 +13,7 @@ export const payTypeMap = {
 
 // 订单状态颜色映射
 export const statusColorMap = {
-  CREATE: 'blue',
+  CREATED: 'blue',
   WAIT_PAY: 'orange',
   SUCCESS: 'green',
   FAIL: 'red',
@@ -22,7 +22,7 @@ export const statusColorMap = {
 
 // 订单状态文本映射
 export const statusTextMap = {
-  CREATE: '已创建',
+  CREATED: '已创建',
   WAIT_PAY: '待支付',
   SUCCESS: '支付成功',
   FAIL: '支付失败',
@@ -47,7 +47,7 @@ export const notifyStatusColorMap = {
 
 // 退款状态文本映射
 export const refundStatusMap = {
-  CREATE: '已创建',
+  CREATED: '已创建',
   PROCESSING: '处理中',
   SUCCESS: '退款成功',
   FAIL: '退款失败',
@@ -56,7 +56,7 @@ export const refundStatusMap = {
 
 // 退款状态颜色映射
 export const refundStatusColorMap = {
-  CREATE: 'blue',
+  CREATED: 'blue',
   PROCESSING: 'orange',
   SUCCESS: 'green',
   FAIL: 'red',

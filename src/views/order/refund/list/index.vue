@@ -42,7 +42,7 @@
           <a-col :span="6">
             <a-form-item label="退款状态">
               <a-select placeholder="请选择">
-                <a-select-option value="INIT">已创建</a-select-option>
+                <a-select-option value="CREATED">已创建</a-select-option>
                 <a-select-option value="PROCESSING">处理中</a-select-option>
                 <a-select-option value="SUCCESS">退款成功</a-select-option>
                 <a-select-option value="FAIL">退款失败</a-select-option>
@@ -108,16 +108,15 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a
-                v-if="record.refundStatus === 'INIT' || record.refundStatus === 'PROCESSING'"
-                @click="handleCloseRefund(record)"
-                >关闭退款</a
-              >
+              <a v-if="record.refundStatus === 'CREATED'" @click="handleCloseRefund(record)">
+                关闭退款
+              </a>
               <a
                 v-if="record.refundStatus === 'SUCCESS' || record.refundStatus === 'FAIL'"
-                @click="handleResendCallback(record)"
-                >重发回调</a
+                @click="handleNotifyRecord(record)"
               >
+                通知详情
+              </a>
             </a-space>
           </template>
         </template>
@@ -125,6 +124,9 @@
     </a-card>
     <!-- 退款订单详情模态框 -->
     <refund-detail-modal v-model:visible="detailModalVisible" :refund-order="selectedRefund" />
+
+    <!-- 通知记录模态框 -->
+    <notify-record-modal v-model:visible="notifyRecordModalVisible" :order-no="selectedRefundNo" />
   </div>
 </template>
 
@@ -132,6 +134,7 @@
 import { ref } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 import RefundDetailModal from './components/RefundDetailModal.vue'
+import NotifyRecordModal from '../../pay/list/components/NotifyRecordModal.vue'
 import {
   getCurrencyText,
   getAmountText,
@@ -164,10 +167,10 @@ const refundList = ref([
     channelOrderNo: 'TLORDER001',
     channelRefundNo: 'TLREF001',
     channelFee: 0.25,
-    refundStatus: 'CREATE',
+    refundStatus: 'CREATED',
     failReason: '',
     notifyUrl: 'https://example.com/notify',
-    notifyStatus: 'INIT',
+    notifyStatus: 'CREATED',
     notifyTimes: 0,
     lastNotifyTime: null,
     nextNotifyTime: null,
@@ -202,7 +205,7 @@ const refundList = ref([
     refundStatus: 'PROCESSING',
     failReason: '',
     notifyUrl: 'https://example.com/notify',
-    notifyStatus: 'INIT',
+    notifyStatus: 'CREATED',
     notifyTimes: 0,
     lastNotifyTime: null,
     nextNotifyTime: null,
@@ -337,6 +340,10 @@ const pagination = ref({
 const detailModalVisible = ref(false)
 const selectedRefund = ref(null)
 
+// 通知记录模态框状态
+const notifyRecordModalVisible = ref(false)
+const selectedOrderNo = ref('')
+
 // 表格列配置
 const columns = [
   {
@@ -456,17 +463,10 @@ const handleCloseRefund = (record) => {
   })
 }
 
-// 重发回调
-const handleResendCallback = (record) => {
-  Modal.confirm({
-    title: '重发回调',
-    content: `确定要为退款 ${record.refundNo} 重发回调吗？`,
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      message.success(`退款 ${record.refundNo} 回调已重发`)
-    },
-  })
+// 查看通知详情
+const handleNotifyRecord = (record) => {
+  selectedOrderNo.value = record.refundNo
+  notifyRecordModalVisible.value = true
 }
 </script>
 
