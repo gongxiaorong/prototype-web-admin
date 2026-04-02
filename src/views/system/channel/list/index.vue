@@ -153,24 +153,24 @@ const columns = [
     key: 'status',
     width: 80,
   },
-  {
-    title: '创建时间',
-    dataIndex: 'createTime',
-    key: 'createTime',
-    width: 180,
-  },
-  {
-    title: '更新时间',
-    dataIndex: 'updateTime',
-    key: 'updateTime',
-    width: 180,
-  },
-  {
-    title: '操作',
-    key: 'action',
-    width: 100,
-    fixed: 'right',
-  },
+  // {
+  //   title: '创建时间',
+  //   dataIndex: 'createTime',
+  //   key: 'createTime',
+  //   width: 180,
+  // },
+  // {
+  //   title: '更新时间',
+  //   dataIndex: 'updateTime',
+  //   key: 'updateTime',
+  //   width: 180,
+  // },
+  // {
+  //   title: '操作',
+  //   key: 'action',
+  //   width: 100,
+  //   fixed: 'right',
+  // },
 ]
 </script>
 

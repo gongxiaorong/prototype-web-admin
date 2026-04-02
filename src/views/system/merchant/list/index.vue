@@ -67,6 +67,11 @@
           :pagination="pagination"
         >
           <template #bodyCell="{ record, column }">
+            <template v-if="column.key === 'status'">
+              <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
+                {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
+              </a-tag>
+            </template>
             <template v-if="column.key === 'action'">
               <a-space>
                 <a @click="handleEdit2c2p(record)">编辑</a>
@@ -89,6 +94,11 @@
           :pagination="pagination"
         >
           <template #bodyCell="{ record, column }">
+            <template v-if="column.key === 'status'">
+              <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
+                {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
+              </a-tag>
+            </template>
             <template v-if="column.key === 'action'">
               <a-space>
                 <a @click="handleEditTonglian(record)">编辑</a>
@@ -284,31 +294,6 @@ const handleSaveTonglian = (record) => {
   }
 }
 
-// 删除配置
-// const handleDelete = (record) => {
-//   Modal.confirm({
-//     title: '删除配置',
-//     content: `确定要删除 ${record.channelId} 吗？`,
-//     okText: '确定',
-//     cancelText: '取消',
-//     onOk() {
-//       if (activeTab.value === '2c2p') {
-//         const index = list2c2p.value.findIndex(item => item.id === record.id);
-//         if (index !== -1) {
-//           list2c2p.value.splice(index, 1);
-//           message.success('配置已删除');
-//         }
-//       } else {
-//         const index = listTonglian.value.findIndex(item => item.id === record.id);
-//         if (index !== -1) {
-//           listTonglian.value.splice(index, 1);
-//           message.success('配置已删除');
-//         }
-//       }
-//     }
-//   });
-// };
-
 // 2C2P商户数据
 const list2c2p = ref([
   {
@@ -417,6 +402,12 @@ const columns2c2p = [
   //   width: 200,
   // },
   {
+    title: '状态',
+    dataIndex: 'status',
+    key: 'status',
+    width: 180,
+  },
+  {
     title: '创建时间',
     dataIndex: 'createTime',
     key: 'createTime',
@@ -491,6 +482,12 @@ const columnsTonglian = [
     dataIndex: 'publicKeyPath',
     key: 'publicKeyPath',
     width: 200,
+  },
+  {
+    title: '状态',
+    dataIndex: 'status',
+    key: 'status',
+    width: 180,
   },
   {
     title: '创建时间',

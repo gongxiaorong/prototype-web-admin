@@ -60,6 +60,7 @@
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
               <a @click="handleConfig(record)">应用配置</a>
+              <a @click="handleChannelConfig(record)">渠道配置</a>
             </a-space>
           </template>
         </template>
@@ -73,6 +74,12 @@
       :application="currentConfigApplication"
       @save="handleSaveConfig"
     />
+
+    <!-- 渠道配置弹窗 -->
+    <channel-config-modal
+      v-model:visible="channelConfigModalVisible"
+      :application="currentChannelConfigApplication"
+    />
   </div>
 </template>
 
@@ -81,6 +88,7 @@ import { ref } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 import ApplicationModal from './components/ApplicationModal.vue'
 import ApplicationConfigModal from './components/ApplicationConfigModal.vue'
+import ChannelConfigModal from './components/ChannelConfigModal.vue'
 
 // 表格数据
 const applicationList = ref([
@@ -142,6 +150,10 @@ const currentApplication = ref(null)
 // 应用配置弹窗状态
 const configModalVisible = ref(false)
 const currentConfigApplication = ref(null)
+
+// 渠道配置弹窗状态
+const channelConfigModalVisible = ref(false)
+const currentChannelConfigApplication = ref(null)
 
 // 表格列配置
 const columns = [
@@ -260,6 +272,12 @@ const handleConfig = (record) => {
 const handleSaveConfig = (application) => {
   // 这里可以添加保存配置的逻辑
   message.success(`应用 ${application.appName} 的配置已保存`)
+}
+
+// 打开渠道配置
+const handleChannelConfig = (record) => {
+  currentChannelConfigApplication.value = record
+  channelConfigModalVisible.value = true
 }
 </script>
 

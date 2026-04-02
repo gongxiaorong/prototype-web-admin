@@ -12,12 +12,6 @@
       <a-form-item label="应用名称" required>
         <a-input placeholder="请输入" />
       </a-form-item>
-      <a-form-item label="交易渠道" required>
-        <a-select placeholder="请选择"> </a-select>
-      </a-form-item>
-      <a-form-item label="渠道商户" required>
-        <a-select placeholder="请选择"> </a-select>
-      </a-form-item>
       <a-form-item label="时区" required>
         <a-select placeholder="请选择" :default-value="'Asia/Shanghai'">
           <a-select-option value="Asia/Shanghai">中国标准时间 (北京) UTC+8</a-select-option>
