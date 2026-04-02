@@ -4,17 +4,18 @@
       <a-form-item label="支付超时时间" name="payTimeoutMinutes" required>
         <a-input :min="1" :default-value="30" placeholder="请输入支付超时时间" suffix="分" />
       </a-form-item>
-      <a-form-item label="通知重试次数" name="notifyRetryTimes" required>
-        <a-input :min="0" :default-value="3" placeholder="请输入异步通知重试次数" suffix="次" />
-      </a-form-item>
-      <a-form-item label="通知重试间隔" name="notifyRetryInterval" required>
-        <a-input :min="1" :default-value="5" placeholder="请输入通知重试间隔" suffix="秒" />
-      </a-form-item>
       <a-form-item label="支付通知地址" name="payNotifyUrl" required>
         <a-input placeholder="请输入支付结果通知地址" />
       </a-form-item>
       <a-form-item label="退款通知地址" name="refundNotifyUrl" required>
         <a-input placeholder="请输入退款结果通知地址" />
+      </a-form-item>
+      <a-form-item label="通知策略" name="notifyStrategy" required>
+        <a-input
+          value="0,15,15,30,180,1800,1800,1800,1800,3600"
+          placeholder="请输入通知策略"
+          suffix="秒"
+        />
       </a-form-item>
     </a-form>
     <template #footer>
