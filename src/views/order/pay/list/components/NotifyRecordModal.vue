@@ -38,7 +38,7 @@
       </a-descriptions-item>
     </a-descriptions>
     <template #footer>
-      <a-button type="primary" @click="handleResendCallback">重发回调</a-button>
+      <a-button type="primary" @click="handleResendCallback">重发通知</a-button>
     </template>
   </a-modal>
 </template>
@@ -46,6 +46,7 @@
 <script setup>
 import { ref, defineProps, defineEmits } from 'vue'
 import { getNotifyStatusColor, notifyStatusMap } from '@/utils/utils'
+import { message, Modal } from 'ant-design-vue'
 
 const props = defineProps({
   modelValue: {
@@ -78,6 +79,18 @@ const notifyRecord = ref({
   createTime: '2026-04-01 11:59:00Z',
   updateTime: '2026-04-01 12:00:00Z',
 })
+
+const handleResendCallback = (record) => {
+  Modal.confirm({
+    title: '重发通知',
+    content: `确定要为订单 REF20260302001 重发通知吗？`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      message.success(`订单 ${record.orderNo} 回调通知已重发`)
+    },
+  })
+}
 
 const handleCancel = () => {
   emit('update:modelValue', false)

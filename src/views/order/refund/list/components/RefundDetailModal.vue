@@ -88,45 +88,10 @@
             refundOrder?.channelRefundNo
           }}</a-descriptions-item>
         </a-descriptions>
-        <a-descriptions title="通知信息">
-          <a-descriptions-item label="异步通知地址">{{
-            refundOrder?.notifyUrl || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="退款通知状态">
-            <a-space>
-              <a-tag
-                v-for="(text, status) in notifyStatusMap"
-                :key="status"
-                :color="getNotifyStatusColor(status)"
-                :class="{
-                  'bg-opacity-100': refundOrder?.notifyStatus === status,
-                  'bg-opacity-50': refundOrder?.notifyStatus !== status,
-                }"
-              >
-                {{ text }}
-              </a-tag>
-            </a-space>
-          </a-descriptions-item>
-          <a-descriptions-item label="通知重试次数">{{
-            refundOrder?.notifyTimes
-          }}</a-descriptions-item>
-          <a-descriptions-item label="最后一次通知时间">{{
-            refundOrder?.lastNotifyTime || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="下次通知时间">{{
-            refundOrder?.nextNotifyTime || '-'
-          }}</a-descriptions-item>
-        </a-descriptions>
       </div>
     </a-space>
     <template #footer>
       <a-button type="danger" @click="handleCloseOrder">关闭退款</a-button>
-      <a-button
-        v-if="refundOrder?.refundStatus === 'SUCCESS'"
-        type="primary"
-        @click="handleResendCallback"
-        >重发回调</a-button
-      >
     </template>
   </a-modal>
 </template>
@@ -136,9 +101,7 @@ import {
   getCurrencyText,
   getAmountText,
   getRefundStatusColor,
-  getNotifyStatusColor,
   refundStatusMap,
-  notifyStatusMap,
 } from '@/utils/utils'
 
 defineProps({

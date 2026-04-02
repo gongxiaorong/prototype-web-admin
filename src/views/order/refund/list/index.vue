@@ -73,7 +73,7 @@
 
     <a-card>
       <div class="flex justify-end mb-4">
-        <a-button type="primary">重发回调</a-button>
+        <a-button type="primary" @click="handleResendCallback">批量重发通知</a-button>
       </div>
       <a-table
         :columns="columns"
@@ -463,6 +463,18 @@ const handleCloseRefund = (record) => {
   })
 }
 
+// 重发通知
+const handleResendCallback = () => {
+  Modal.confirm({
+    title: '批量重发通知',
+    content: `确定要为N个订单批量重发通知？`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      message.success(`任务下发成功`)
+    },
+  })
+}
 // 查看通知详情
 const handleNotifyRecord = (record) => {
   selectedOrderNo.value = record.refundNo
