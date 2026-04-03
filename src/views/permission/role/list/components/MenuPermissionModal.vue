@@ -50,6 +50,16 @@ const menuTree = ref([
       {
         title: '应用管理',
         key: '1-2',
+        children: [
+          {
+            title: '应用管理-列表',
+            key: '1-1-1',
+          },
+          {
+            title: '应用管理-新增',
+            key: '1-1-2',
+          },
+        ],
       },
     ],
   },
