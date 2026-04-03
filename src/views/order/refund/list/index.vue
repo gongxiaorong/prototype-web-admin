@@ -43,7 +43,7 @@
             <a-form-item label="退款状态">
               <a-select placeholder="请选择">
                 <a-select-option value="CREATED">已创建</a-select-option>
-                <a-select-option value="PROCESSING">处理中</a-select-option>
+                <a-select-option value="PENDING">待退款</a-select-option>
                 <a-select-option value="SUCCESS">退款成功</a-select-option>
                 <a-select-option value="FAIL">退款失败</a-select-option>
               </a-select>
@@ -72,9 +72,6 @@
     </a-card>
 
     <a-card>
-      <div class="flex justify-end mb-4">
-        <a-button type="primary" @click="handleResendCallback">批量重发通知</a-button>
-      </div>
       <a-table
         :columns="columns"
         :data-source="refundList"
@@ -108,9 +105,6 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a v-if="record.refundStatus === 'CREATED'" @click="handleCloseRefund(record)">
-                关闭退款
-              </a>
               <a
                 v-if="record.refundStatus === 'SUCCESS' || record.refundStatus === 'FAIL'"
                 @click="handleNotifyRecord(record)"
@@ -132,7 +126,6 @@
 
 <script setup>
 import { ref } from 'vue'
-import { message, Modal } from 'ant-design-vue'
 import RefundDetailModal from './components/RefundDetailModal.vue'
 import NotifyRecordModal from '../../pay/list/components/NotifyRecordModal.vue'
 import {
@@ -202,7 +195,7 @@ const refundList = ref([
     channelOrderNo: '2C2PORDER003',
     channelRefundNo: '2C2PREF003',
     channelFee: 0.375,
-    refundStatus: 'PROCESSING',
+    refundStatus: 'PENDING',
     failReason: '',
     notifyUrl: 'https://example.com/notify',
     notifyStatus: 'CREATED',
@@ -448,32 +441,6 @@ const columns = [
 const handleViewDetail = (record) => {
   selectedRefund.value = record
   detailModalVisible.value = true
-}
-
-// 关闭退款
-const handleCloseRefund = (record) => {
-  Modal.confirm({
-    title: '关闭退款',
-    content: `确定要关闭退款 ${record.refundNo} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      message.success(`退款 ${record.refundNo} 已关闭`)
-    },
-  })
-}
-
-// 重发通知
-const handleResendCallback = () => {
-  Modal.confirm({
-    title: '批量重发通知',
-    content: `确定要为N个订单批量重发通知？`,
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      message.success(`任务下发成功`)
-    },
-  })
 }
 // 查看通知详情
 const handleNotifyRecord = (record) => {

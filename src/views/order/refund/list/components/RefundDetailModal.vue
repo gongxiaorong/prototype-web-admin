@@ -1,5 +1,11 @@
 <template>
-  <a-modal :visible="modelValue" title="退款订单详情" width="1500px" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    title="退款订单详情"
+    width="1500px"
+    :footer="null"
+    @cancel="handleCancel"
+  >
     <a-space direction="vertical">
       <div>
         <a-descriptions title="退款信息">
@@ -90,9 +96,6 @@
         </a-descriptions>
       </div>
     </a-space>
-    <template #footer>
-      <a-button type="danger" @click="handleCloseOrder">关闭退款</a-button>
-    </template>
   </a-modal>
 </template>
 
