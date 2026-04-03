@@ -6,6 +6,21 @@
     @cancel="handleCancel"
     @ok="handleOk"
   >
+    <a-form class="mb-4">
+      <a-row :gutter="16">
+        <a-col :span="6">
+          <a-form-item label="接口名称">
+            <a-input placeholder="请输入" />
+          </a-form-item>
+        </a-col>
+        <a-col>
+          <a-space>
+            <a-button type="primary">搜索</a-button>
+            <a-button>重置</a-button>
+          </a-space>
+        </a-col>
+      </a-row>
+    </a-form>
     <a-row :gutter="[16, 8]">
       <a-col :span="6" v-for="permission in permissionOptions" :key="permission.value">
         <a-checkbox
@@ -14,9 +29,6 @@
         >
           <div class="flex items-center justify-center gap-2">
             {{ permission.label }}
-            <a-tag :color="permission.type === 'API' ? 'blue' : 'green'">
-              {{ permission.type }}
-            </a-tag>
           </div>
         </a-checkbox>
       </a-col>
@@ -42,11 +54,12 @@ const emit = defineEmits(['update:modelValue', 'save'])
 
 // 权限选项
 const permissionOptions = [
-  { label: '菜单管理-查看', value: 'menu:view', type: 'BUTTON' },
-  { label: '菜单管理-新增', value: 'menu:create', type: 'BUTTON' },
-  { label: '菜单管理-删除', value: 'menu:update', type: 'BUTTON' },
-  { label: '菜单管理-禁用', value: 'menu:delete', type: 'BUTTON' },
-  { label: '菜单管理-启用', value: 'menu:enable', type: 'API' },
+  { label: '应用管理-查询', value: 'application:list' },
+  { label: '应用管理-新增', value: 'application:add' },
+  { label: '应用管理-编辑', value: 'application:update' },
+  { label: '应用管理-状态切换', value: 'application:status' },
+  { label: '应用管理-应用配置', value: 'application:config' },
+  { label: '应用管理-渠道配置', value: 'application:channelConfig' },
 ]
 
 // 表单状态

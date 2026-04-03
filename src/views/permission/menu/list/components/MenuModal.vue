@@ -23,7 +23,11 @@
         <a-select v-model:value="menuType" placeholder="请选择">
           <a-select-option :value="'DIR'">目录</a-select-option>
           <a-select-option :value="'MENU'">菜单</a-select-option>
+          <a-select-option :value="'BUTTON'">按钮</a-select-option>
         </a-select>
+      </a-form-item>
+      <a-form-item v-if="menuType === 'BUTTON'" label="菜单编码" required>
+        <a-input placeholder="请输入菜单编码" />
       </a-form-item>
       <a-form-item v-if="menuType === 'MENU'" label="路由地址">
         <a-input placeholder="请输入路由地址" />
@@ -31,13 +35,13 @@
       <a-form-item v-if="menuType === 'MENU'" label="组件路径">
         <a-input placeholder="请输入组件路径" />
       </a-form-item>
-      <a-form-item label="菜单图标">
+      <a-form-item v-if="menuType !== 'BUTTON'" label="菜单图标">
         <a-input placeholder="请输入菜单图标" />
       </a-form-item>
       <a-form-item label="排序" required>
         <a-input :min="0" placeholder="请输入排序号" />
       </a-form-item>
-      <a-form-item label="隐藏" required>
+      <a-form-item v-if="menuType !== 'BUTTON'" label="隐藏" required>
         <a-radio-group value="'SHOW'" placeholder="请选择">
           <a-radio value="'SHOW'">显示</a-radio>
           <a-radio value="'HIDE'">隐藏</a-radio>

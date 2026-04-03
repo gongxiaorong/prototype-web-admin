@@ -13,6 +13,7 @@
               <a-select placeholder="请选择">
                 <a-select-option value="1">目录</a-select-option>
                 <a-select-option value="2">菜单</a-select-option>
+                <a-select-option value="3">按钮</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -49,18 +50,22 @@
         :tree-default-expand-all="true"
         :tree-indent="20"
         :childrenColumnName="'children'"
+        :defaultExpandAllRows="true"
       >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'type'">
             {{ getTypeText(record.type) }}
           </template>
           <template v-else-if="column.key === 'visible'">
-            <a-tag :color="record.visible === 'SHOW' ? 'green' : 'red'">
+            <a-tag
+              v-if="record.type === 'DIR' || record.type === 'MENU'"
+              :color="record.visible === 'SHOW' ? 'green' : 'red'"
+            >
               {{ record.visible === 'SHOW' ? '显示' : '隐藏' }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'cache'">
-            <a-tag :color="record.cache === 'YES' ? 'green' : 'red'">
+            <a-tag v-if="record.type === 'MENU'" :color="record.cache === 'YES' ? 'green' : 'red'">
               {{ record.cache === 'YES' ? '开启' : '关闭' }}
             </a-tag>
           </template>
@@ -75,15 +80,18 @@
               <a @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
-              <a v-if="record.type === 'DIR'" @click="handleAddSubMenu(record)">添加下级</a>
-              <a v-if="record.type === 'MENU'" @click="handlePermission(record)">权限配置</a>
+              <a
+                v-if="record.type === 'DIR' || record.type === 'MENU'"
+                @click="handleAddSubMenu(record)"
+                >添加下级</a
+              >
+              <a v-if="record.type === 'BUTTON'" @click="handlePermission(record)">权限配置</a>
               <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
         </template>
       </a-table>
     </a-card>
-
     <!-- 菜单配置弹窗 -->
     <menu-modal v-model:visible="modalVisible" :menu="currentMenu" />
     <!-- 权限配置弹窗 -->
@@ -110,80 +118,17 @@ const rawMenuList = [
     name: '应用管理',
     type: 'DIR',
     path: '/application',
-    component: 'BlankLayout',
+    component: '',
     icon: '',
     sort: 1,
     visible: 'SHOW',
-    cache: 'YES',
+    cache: '',
     status: 'ENABLE',
     isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
-  {
-    id: 2,
-    parentId: 0,
-    name: '交易管理',
-    type: 'DIR',
-    path: '/order',
-    component: 'BlankLayout',
-    icon: '',
-    sort: 2,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'DISABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 3,
-    parentId: 0,
-    name: '对账管理',
-    type: 'DIR',
-    path: '/reconciliation',
-    component: 'BlankLayout',
-    icon: '',
-    sort: 3,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 4,
-    parentId: 0,
-    name: '交易设置',
-    type: 'DIR',
-    path: '/transaction',
-    component: 'BlankLayout',
-    icon: '',
-    sort: 4,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 5,
-    parentId: 0,
-    name: '权限管理',
-    type: 'DIR',
-    path: '/permission',
-    component: 'BlankLayout',
-    icon: '',
-    sort: 5,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'NO',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
+
   // 菜单
   {
     id: 6,
@@ -219,208 +164,34 @@ const rawMenuList = [
   },
   {
     id: 8,
-    parentId: 2,
-    name: '支付订单列表',
-    type: 'MENU',
-    path: '/order/pay',
-    component: 'views/order/pay/list/index.vue',
+    parentId: 7,
+    name: '应用管理-列表',
+    type: 'BUTTON',
+    code: 'application:list',
+    path: '',
+    component: '',
     icon: '',
-    sort: 1,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
+    sort: 2,
+    visible: '',
+    cache: '',
+    status: 'DISABLE',
     isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
   },
   {
     id: 9,
-    parentId: 2,
-    name: '退款订单列表',
-    type: 'MENU',
-    path: '/order/refund',
-    component: 'views/order/refund/list/index.vue',
+    parentId: 7,
+    name: '应用管理-新增',
+    type: 'BUTTON',
+    code: 'application:add',
+    path: '',
+    component: '',
     icon: '',
     sort: 2,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 10,
-    parentId: 2,
-    name: '交易流水查询',
-    type: 'MENU',
-    path: '/order/transaction-flow',
-    component: 'views/order/transaction-flow/list/index.vue',
-    icon: '',
-    sort: 3,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 11,
-    parentId: 3,
-    name: '对账文件管理',
-    type: 'MENU',
-    path: '/reconciliation/file',
-    component: 'views/reconciliation/file/list/index.vue',
-    icon: '',
-    sort: 1,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 12,
-    parentId: 3,
-    name: '对账结果管理',
-    type: 'MENU',
-    path: '/reconciliation/batch',
-    component: 'views/reconciliation/batch/list/index.vue',
-    icon: '',
-    sort: 2,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 13,
-    parentId: 3,
-    name: '对账差异管理',
-    type: 'MENU',
-    path: '/reconciliation/diff',
-    component: 'views/reconciliation/diff/list/index.vue',
-    icon: '',
-    sort: 3,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 14,
-    parentId: 4,
-    name: '交易渠道配置',
-    type: 'MENU',
-    path: '/transaction/channel',
-    component: 'views/system/channel/list/index.vue',
-    icon: '',
-    sort: 1,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 15,
-    parentId: 4,
-    name: '渠道商户配置',
-    type: 'MENU',
-    path: '/transaction/merchant',
-    component: 'views/system/merchant/list/index.vue',
-    icon: '',
-    sort: 2,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 16,
-    parentId: 4,
-    name: '货币规则配置',
-    type: 'MENU',
-    path: '/transaction/currency-config',
-    component: 'views/system/currency-config/list/index.vue',
-    icon: '',
-    sort: 3,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 17,
-    parentId: 4,
-    name: '时区规则配置',
-    type: 'MENU',
-    path: '/transaction/timezone-config',
-    component: 'views/system/timezone-config/list/index.vue',
-    icon: '',
-    sort: 4,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 18,
-    parentId: 5,
-    name: '账号管理',
-    type: 'MENU',
-    path: '/permission/account',
-    component: 'views/permission/account/list/index.vue',
-    icon: '',
-    sort: 1,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 19,
-    parentId: 5,
-    name: '角色管理',
-    type: 'MENU',
-    path: '/permission/role',
-    component: 'views/permission/role/list/index.vue',
-    icon: '',
-    sort: 2,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
-    isSystem: 'YES',
-    createTime: '2026-03-25 10:00:00',
-    updateTime: '2026-03-25 10:00:00',
-  },
-  {
-    id: 20,
-    parentId: 5,
-    name: '菜单管理',
-    type: 'MENU',
-    path: '/permission/menu',
-    component: 'views/permission/menu/list/index.vue',
-    icon: '',
-    sort: 3,
-    visible: 'SHOW',
-    cache: 'YES',
-    status: 'ENABLE',
+    visible: '',
+    cache: '',
+    status: 'DISABLE',
     isSystem: 'YES',
     createTime: '2026-03-25 10:00:00',
     updateTime: '2026-03-25 10:00:00',
@@ -434,15 +205,18 @@ const buildTree = (data) => {
 
   // 构建ID到节点的映射
   data.forEach((item) => {
-    // 只有目录可以有子菜单
-    map[item.id] = { ...item, children: item.type === 'DIR' ? [] : undefined }
+    // 目录和菜单可以有子菜单，按钮不能有子菜单
+    map[item.id] = {
+      ...item,
+      children: item.type === 'DIR' || item.type === 'MENU' ? [] : undefined,
+    }
   })
 
   // 构建树
   data.forEach((item) => {
     const parent = map[item.parentId]
-    // 只有目录可以作为父菜单
-    if (parent && parent.type === 'DIR') {
+    // 目录和菜单可以作为父菜单
+    if (parent && (parent.type === 'DIR' || parent.type === 'MENU')) {
       parent.children.push(map[item.id])
     } else if (!parent) {
       tree.push(map[item.id])
@@ -492,6 +266,7 @@ const getTypeText = (type) => {
   const typeMap = {
     DIR: '目录',
     MENU: '菜单',
+    BUTTON: '按钮',
   }
   return typeMap[type] || type
 }
@@ -508,6 +283,12 @@ const columns = [
     title: '菜单类型',
     dataIndex: 'type',
     key: 'type',
+    width: 100,
+  },
+  {
+    title: '菜单编码',
+    dataIndex: 'code',
+    key: 'code',
     width: 100,
   },
   {
@@ -540,12 +321,12 @@ const columns = [
     key: 'cache',
     width: 80,
   },
-  {
-    title: '排序',
-    dataIndex: 'sort',
-    key: 'sort',
-    width: 80,
-  },
+  // {
+  //   title: '排序',
+  //   dataIndex: 'sort',
+  //   key: 'sort',
+  //   width: 80,
+  // },
   {
     title: '状态',
     dataIndex: 'status',
@@ -580,17 +361,10 @@ const handleAdd = () => {
 
 // 添加下级菜单
 const handleAddSubMenu = (record) => {
-  if (record.type === 'DIR') {
-    // 目录类型，添加下级菜单
-    currentMenu.value = {
-      parentId: record.id,
-    }
-    modalVisible.value = true
-  } else if (record.type === 'MENU') {
-    // 菜单类型，打开权限管理
-    currentPermissionMenu.value = record
-    permissionModalVisible.value = true
+  currentMenu.value = {
+    parentId: record.id,
   }
+  modalVisible.value = true
 }
 
 // 递归删除节点
