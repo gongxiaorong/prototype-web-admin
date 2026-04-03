@@ -36,9 +36,9 @@
         <a-form-item label="交易渠道" name="channelId">
           <a-select v-model:value="formData.channelId" placeholder="请选择">
             <a-select-option value="2C2P">2C2P</a-select-option>
-            <a-select-option value="tonglian">通联支付</a-select-option>
-            <a-select-option value="alipay">支付宝</a-select-option>
-            <a-select-option value="wechat">微信支付</a-select-option>
+            <!-- <a-select-option value="tonglian">通联支付</a-select-option> -->
+            <!-- <a-select-option value="alipay">支付宝</a-select-option> -->
+            <!-- <a-select-option value="wechat">微信支付</a-select-option> -->
           </a-select>
         </a-form-item>
         <a-form-item label="渠道商户" name="channelMerchantId">
@@ -90,17 +90,17 @@ const channelConfigList = ref([
     createTime: '2026-04-01T10:00:00Z',
     updateTime: '2026-04-01T10:00:00Z',
   },
-  {
-    id: 2,
-    appId: props.application?.appId || '',
-    channelId: 'tonglian',
-    channelMerchantId: '2',
-    isDefault: 0,
-    status: 'ENABLE',
-    remark: '备用渠道',
-    createTime: '2026-04-01T11:00:00Z',
-    updateTime: '2026-04-01T11:00:00Z',
-  },
+  // {
+  //   id: 2,
+  //   appId: props.application?.appId || '',
+  //   channelId: 'tonglian',
+  //   channelMerchantId: '2',
+  //   isDefault: 0,
+  //   status: 'ENABLE',
+  //   remark: '备用渠道',
+  //   createTime: '2026-04-01T11:00:00Z',
+  //   updateTime: '2026-04-01T11:00:00Z',
+  // },
 ])
 
 // 编辑弹窗状态
@@ -146,12 +146,12 @@ const columns = [
     key: 'remark',
     width: 150,
   },
-  {
-    title: '默认渠道',
-    dataIndex: 'isDefault',
-    key: 'isDefault',
-    width: 80,
-  },
+  // {
+  //   title: '默认渠道',
+  //   dataIndex: 'isDefault',
+  //   key: 'isDefault',
+  //   width: 80,
+  // },
   // {
   //   title: '创建时间',
   //   dataIndex: 'createTime',

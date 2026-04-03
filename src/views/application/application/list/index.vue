@@ -182,18 +182,6 @@ const columns = [
     width: 100,
   },
   {
-    title: '交易渠道',
-    dataIndex: 'channelId',
-    key: 'channelId',
-    width: 100,
-  },
-  {
-    title: '渠道商户',
-    dataIndex: 'channelMerchantId',
-    key: 'channelMerchantId',
-    width: 100,
-  },
-  {
     title: '时区',
     dataIndex: 'timezoneName',
     key: 'timezoneName',
