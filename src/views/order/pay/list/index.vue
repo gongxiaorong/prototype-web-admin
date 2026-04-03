@@ -54,7 +54,7 @@
           <a-col :span="6">
             <a-form-item label="订单状态">
               <a-select placeholder="请选择">
-                <a-select-option value="CREATE">已创建</a-select-option>
+                <a-select-option value="CREATED">已创建</a-select-option>
                 <a-select-option value="WAIT_PAY">待支付</a-select-option>
                 <a-select-option value="SUCCESS">支付成功</a-select-option>
                 <a-select-option value="FAIL">支付失败</a-select-option>
@@ -85,9 +85,6 @@
     </a-card>
 
     <a-card>
-      <div class="flex justify-end mb-4">
-        <a-button type="primary" @click="handleResendCallback">批量重发通知</a-button>
-      </div>
       <a-table
         :columns="columns"
         :data-source="orderList"
@@ -127,11 +124,6 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a
-                v-if="record.payStatus === 'CREATE' || record.payStatus === 'WAIT_PAY'"
-                @click="handleCloseOrder(record)"
-                >关闭订单</a
-              >
               <a v-if="record.payStatus === 'SUCCESS'" @click="handleNotifyRecord(record)"
                 >通知详情</a
               >
@@ -156,7 +148,6 @@
 
 <script setup>
 import { ref } from 'vue'
-import { message, Modal } from 'ant-design-vue'
 import DetailModal from './components/DetailModal.vue'
 import NotifyRecordModal from './components/NotifyRecordModal.vue'
 import {
@@ -190,9 +181,9 @@ const orderList = ref([
     channelOrderNo: '1',
     channelFee: 0.5,
     payType: 'wechat',
-    payStatus: 'CREATE',
+    payStatus: 'CREATED',
     failReason: '',
-    createTime: '2023-08-01 12:00:00',
+    CREATEDTime: '2023-08-01 12:00:00',
     payTime: '2023-08-01 12:05:00',
     closeTime: '2023-08-01 12:05:00',
     client_ip: '192.168.1.1',
@@ -225,7 +216,7 @@ const orderList = ref([
     payType: 'alipay',
     payStatus: 'WAIT_PAY',
     failReason: '',
-    createTime: '2023-08-02 12:00:00',
+    CREATEDTime: '2023-08-02 12:00:00',
     payTime: null,
     closeTime: null,
     client_ip: '192.168.1.2',
@@ -258,7 +249,7 @@ const orderList = ref([
     payType: 'wechat',
     payStatus: 'SUCCESS',
     failReason: '',
-    createTime: '2023-08-03 12:00:00',
+    CREATEDTime: '2023-08-03 12:00:00',
     payTime: '2023-08-03 12:05:00',
     closeTime: null,
     client_ip: '192.168.1.3',
@@ -291,7 +282,7 @@ const orderList = ref([
     payType: 'wechat',
     payStatus: 'FAIL',
     failReason: '支付超时',
-    createTime: '2023-08-04 12:00:00',
+    CREATEDTime: '2023-08-04 12:00:00',
     payTime: null,
     closeTime: null,
     client_ip: '192.168.1.4',
@@ -324,7 +315,7 @@ const orderList = ref([
     payType: 'wechat',
     payStatus: 'CLOSED',
     failReason: '',
-    createTime: '2023-08-05 12:00:00',
+    CREATEDTime: '2023-08-05 12:00:00',
     payTime: null,
     closeTime: '2023-08-05 12:30:00',
     client_ip: '192.168.1.5',
@@ -459,8 +450,8 @@ const columns = [
   // },
   {
     title: '创建时间',
-    dataIndex: 'createTime',
-    key: 'createTime',
+    dataIndex: 'CREATEDTime',
+    key: 'CREATEDTime',
     width: 180,
   },
   {
@@ -481,32 +472,6 @@ const columns = [
 const handleViewDetail = (record) => {
   selectedOrder.value = record
   detailModalVisible.value = true
-}
-
-// 关闭订单
-const handleCloseOrder = (record) => {
-  Modal.confirm({
-    title: '关闭订单',
-    content: `确定要关闭订单 ${record.orderNo} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      message.success(`订单 ${record.orderNo} 已关闭`)
-    },
-  })
-}
-
-// 重发通知
-const handleResendCallback = () => {
-  Modal.confirm({
-    title: '批量重发通知',
-    content: `确定要为N个订单批量重发通知？`,
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      message.success(`任务下发成功`)
-    },
-  })
 }
 
 // 查看通知详情

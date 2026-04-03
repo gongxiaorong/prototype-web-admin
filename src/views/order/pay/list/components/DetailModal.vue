@@ -1,5 +1,11 @@
 <template>
-  <a-modal :visible="modelValue" title="支付订单详情" width="1500px" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    title="支付订单详情"
+    width="1500px"
+    :footer="null"
+    @cancel="handleCancel"
+  >
     <a-space direction="vertical">
       <div>
         <a-descriptions title="订单信息">
@@ -89,9 +95,6 @@
       </div>
       <a-table :columns="columns" :dataSource="refundList" />
     </a-space>
-    <template #footer>
-      <a-button type="danger" @click="handleCloseOrder">关闭订单</a-button>
-    </template>
   </a-modal>
 </template>
 
@@ -105,7 +108,7 @@ import {
   statusTextMap,
 } from '@/utils/utils'
 
-const props = defineProps({
+defineProps({
   modelValue: {
     type: Boolean,
     default: false,
@@ -160,10 +163,6 @@ const columns = [
 
 const handleCancel = () => {
   emit('update:modelValue', false)
-}
-
-const handleCloseOrder = () => {
-  emit('close-order', props.orderDetail)
 }
 </script>
 
