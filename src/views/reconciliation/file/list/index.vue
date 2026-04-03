@@ -4,22 +4,6 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="所属项目">
-              <a-select placeholder="请选择">
-                <a-select-option value="1001">TradeCode21</a-select-option>
-                <a-select-option value="1002">Other Merchant</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="所属应用">
-              <a-select placeholder="请选择">
-                <a-select-option value="APP001">TradeCode21</a-select-option>
-                <a-select-option value="APP002">Other App</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="对账日期">
               <a-date-picker placeholder="请选择" style="width: 100%" />
             </a-form-item>
@@ -27,8 +11,15 @@
           <a-col :span="6">
             <a-form-item label="交易渠道">
               <a-select placeholder="请选择">
-                <a-select-option value="TL_PAY">通联支付</a-select-option>
                 <a-select-option value="2C2P">2C2P</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="商户名称">
+              <a-select placeholder="请选择">
+                <a-select-option value="TL_PAY">商户1</a-select-option>
+                <a-select-option value="2C2P">商户2</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -250,21 +241,15 @@ const columns = [
     width: 120,
   },
   {
-    title: '所属项目',
-    dataIndex: 'merchant_id',
-    key: 'merchant_id',
-    width: 120,
-  },
-  {
-    title: '所属应用',
-    dataIndex: 'app_id',
-    key: 'app_id',
-    width: 120,
-  },
-  {
     title: '交易渠道',
     dataIndex: 'channel_id',
     key: 'channelId',
+    width: 120,
+  },
+  {
+    title: '商户名称',
+    dataIndex: 'merchant_id',
+    key: 'merchant_id',
     width: 120,
   },
   {
