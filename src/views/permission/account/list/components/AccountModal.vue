@@ -6,7 +6,7 @@
       </a-form-item>
       <a-form-item label="手机号" required>
         <a-input-group compact>
-          <a-select style="width: 20%">
+          <a-select value="+86" style="width: 20%">
             <a-select-option value="+86">+86</a-select-option>
             <a-select-option value="+85">+85</a-select-option>
             <a-select-option value="+84">+84</a-select-option>
@@ -31,7 +31,6 @@
           <a-select-option value="1">超级管理员</a-select-option>
           <a-select-option value="2">管理员</a-select-option>
           <a-select-option value="3">选项二</a-select-option>
-          <a-select-option value="4" disabled>不可选项</a-select-option>
           <a-select-option value="5">选项三</a-select-option>
         </a-select>
       </a-form-item>
