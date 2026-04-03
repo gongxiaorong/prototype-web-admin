@@ -80,7 +80,6 @@
                 </a>
                 <a @click="handleOpenWallet(record)">钱包</a>
                 <a @click="handleAddMerchant2c2p(record)">子商户</a>
-                <a @click="handleOpenCurrencyConfig(record)">货币配置</a>
               </a-space>
             </template>
           </template>
@@ -108,7 +107,6 @@
                 <a @click="handleToggleStatus(record)">
                   {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
                 </a>
-                <a @click="handleOpenCurrencyConfig(record)">货币配置</a>
               </a-space>
             </template>
           </template>
@@ -169,10 +167,10 @@ const tabList = [
     key: '2c2p',
     tab: '2C2P商户',
   },
-  {
-    key: 'tonglian',
-    tab: '通联支付商户',
-  },
+  // {
+  //   key: 'tonglian',
+  //   tab: '通联支付商户',
+  // },
 ]
 
 // Tab切换处理
@@ -235,13 +233,6 @@ const handleEditTonglian = (record) => {
   isEditTonglian.value = true
   currentTonglianRecord.value = { ...record }
   tonglianModalVisible.value = true
-}
-
-// 打开货币配置弹窗
-const handleOpenCurrencyConfig = (record) => {
-  currentCurrencyRecord.value = { ...record }
-  currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY'
-  currencyConfigModalVisible.value = true
 }
 
 // 打开钱包弹窗
