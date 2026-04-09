@@ -26,8 +26,8 @@
           <a-select-option :value="'BUTTON'">按钮</a-select-option>
         </a-select>
       </a-form-item>
-      <a-form-item v-if="menuType === 'BUTTON'" label="菜单编码" required>
-        <a-input placeholder="请输入菜单编码" />
+      <a-form-item v-if="menuType === 'BUTTON'" label="权限标识" required>
+        <a-input placeholder="请输入权限标识" />
       </a-form-item>
       <a-form-item v-if="menuType === 'MENU'" label="路由地址">
         <a-input placeholder="请输入路由地址" />

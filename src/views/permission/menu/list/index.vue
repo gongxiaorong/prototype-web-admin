@@ -85,7 +85,7 @@
                 @click="handleAddSubMenu(record)"
                 >添加下级</a
               >
-              <a v-if="record.type === 'BUTTON'" @click="handlePermission(record)">权限配置</a>
+              <!-- <a v-if="record.type === 'BUTTON'" @click="handlePermission(record)">权限配置</a> -->
               <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
@@ -286,7 +286,7 @@ const columns = [
     width: 100,
   },
   {
-    title: '菜单编码',
+    title: '权限标识',
     dataIndex: 'code',
     key: 'code',
     width: 100,
@@ -408,10 +408,10 @@ const handleEdit = (record) => {
 }
 
 // 打开权限管理弹窗
-const handlePermission = (record) => {
-  currentPermissionMenu.value = record
-  permissionModalVisible.value = true
-}
+// const handlePermission = (record) => {
+//   currentPermissionMenu.value = record
+//   permissionModalVisible.value = true
+// }
 
 // 递归查找并更新节点
 const updateNodeStatus = (nodes, id, newStatus) => {
