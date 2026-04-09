@@ -75,7 +75,7 @@ const router = createRouter({
             {
               path: '/reconciliation/batch',
               name: 'reconciliation-batch',
-              meta: { title: '对账结果管理' },
+              meta: { title: '对账批次管理' },
               component: () => import('@/views/reconciliation/batch/list/index.vue'),
             },
             {

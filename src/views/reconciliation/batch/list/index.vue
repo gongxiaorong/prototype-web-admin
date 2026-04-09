@@ -1,6 +1,6 @@
 <template>
   <div class="reconciliation-batch-list p-5">
-    <a-card title="对账结果管理" class="mb-4">
+    <a-card title="对账批次管理" class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
