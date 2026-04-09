@@ -30,15 +30,14 @@
       <!-- <a-form-item label="JWT Secret" name="jwtSecret">
         <a-input type="password" placeholder="请输入2C2P JWT Secret" />
       </a-form-item> -->
-      <a-form-item label="加密公钥" name="encryptPublicKeyPath" required>
-        <a-upload :multiple="false" :show-upload-list="true">
-          <a-button> <upload-outlined /> 选择文件 </a-button>
-        </a-upload>
+      <a-form-item label="加密公钥" name="encryptPublicKey" required>
+        <a-textarea :autosize="{ minRows: 10, maxRows: 10 }"> </a-textarea>
       </a-form-item>
-      <a-form-item label="验签公钥" name="verifyPublicKeyPath" required>
-        <a-upload :multiple="false" :show-upload-list="true">
-          <a-button> <upload-outlined /> 选择文件 </a-button>
-        </a-upload>
+      <a-form-item label="验签公钥" name="verifyPublicKey" required>
+        <a-textarea :autosize="{ minRows: 10, maxRows: 10 }"> </a-textarea>
+      </a-form-item>
+      <a-form-item label="SFTP用户名" name="sftpUsername" required>
+        <a-input placeholder="请输入SFTP用户名" />
       </a-form-item>
     </a-form>
     <template #footer>
@@ -50,7 +49,6 @@
 
 <script setup>
 import { message } from 'ant-design-vue'
-import { UploadOutlined } from '@ant-design/icons-vue'
 
 const props = defineProps({
   modelValue: {
