@@ -8,6 +8,12 @@
               <template #icon>
                 <LogoutOutlined />
               </template>
+              <span>修改密码</span>
+            </a-menu-item>
+            <a-menu-item>
+              <template #icon>
+                <LogoutOutlined />
+              </template>
               <span>退出登录</span>
             </a-menu-item>
           </a-menu>
