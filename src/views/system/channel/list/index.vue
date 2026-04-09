@@ -51,7 +51,7 @@
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'type'">
             <a-tag :color="record.type === '1' ? 'green' : 'blue'">
-              {{ record.type === '1' ? '聚合' : '官方' }}
+              {{ record.type === '1' ? '聚合渠道' : '官方渠道' }}
             </a-tag>
           </template>
           <template v-if="column.key === 'status'">
