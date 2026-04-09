@@ -230,7 +230,6 @@ const handleOpenWallet = (record) => {
   currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY'
   walletModalVisible.value = true
 }
-
 // 保存2C2P配置
 const handleSave2c2p = (record) => {
   if (isEdit2c2p.value) {
