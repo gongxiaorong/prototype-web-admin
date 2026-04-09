@@ -30,10 +30,10 @@
       <!-- <a-form-item label="JWT Secret" name="jwtSecret">
         <a-input type="password" placeholder="请输入2C2P JWT Secret" />
       </a-form-item> -->
-      <a-form-item label="加密公钥" name="encryptPublicKey" required>
+      <a-form-item label="公钥" name="publicKey" required>
         <a-textarea :autosize="{ minRows: 10, maxRows: 10 }"> </a-textarea>
       </a-form-item>
-      <a-form-item label="验签公钥" name="verifyPublicKey" required>
+      <a-form-item label="私钥" name="privateKey" required>
         <a-textarea :autosize="{ minRows: 10, maxRows: 10 }"> </a-textarea>
       </a-form-item>
       <a-form-item label="SFTP用户名" name="sftpUsername" required>
