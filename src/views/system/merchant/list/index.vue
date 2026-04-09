@@ -133,14 +133,6 @@
     <!-- 子商户列表弹窗 -->
     <sub-merchant-modal v-model="subMerchantModalVisible" :parent-record="currentParentRecord" />
 
-    <!-- 货币配置弹窗 -->
-    <currency-config-modal
-      v-model="currencyConfigModalVisible"
-      :record="currentCurrencyRecord"
-      :channel-id="currentChannelId"
-      @save="handleSaveCurrencyConfig"
-    />
-
     <!-- 钱包管理弹窗 -->
     <wallet-modal
       v-model="walletModalVisible"
@@ -155,7 +147,6 @@ import { ref } from 'vue'
 import TwoC2PMerchantConfigModal from './components/TwoC2PMerchantConfigModal.vue'
 import TonglianMerchantConfigModal from './components/TonglianMerchantConfigModal.vue'
 import SubMerchantModal from './components/SubMerchantModal.vue'
-import CurrencyConfigModal from './components/CurrencyConfigModal.vue'
 import WalletModal from './components/WalletModal.vue'
 
 // 当前激活的Tab
@@ -193,8 +184,6 @@ const subMerchantModalVisible = ref(false)
 const currentParentRecord = ref(null)
 
 // 货币配置弹窗状态
-const currencyConfigModalVisible = ref(false)
-const currentCurrencyRecord = ref(null)
 const currentChannelId = ref('')
 
 // 钱包弹窗状态
@@ -240,14 +229,6 @@ const handleOpenWallet = (record) => {
   currentWalletRecord.value = { ...record }
   currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY'
   walletModalVisible.value = true
-}
-
-// 保存货币配置
-const handleSaveCurrencyConfig = (data) => {
-  // 这里应该调用API保存货币配置
-  console.log('保存货币配置:', data)
-  // 模拟保存成功
-  alert('货币配置保存成功')
 }
 
 // 保存2C2P配置
