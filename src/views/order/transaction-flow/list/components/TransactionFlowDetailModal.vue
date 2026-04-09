@@ -24,11 +24,6 @@
           <a-descriptions-item label="应用订单号">{{
             transactionFlow?.business_order_no || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="渠道交易状态">
-            <a-tag :color="getChannelStatusColor(transactionFlow?.channel_status)">{{
-              getChannelStatusText(transactionFlow?.channel_status)
-            }}</a-tag>
-          </a-descriptions-item>
           <a-descriptions-item label="交易时间">{{
             transactionFlow?.transaction_time
           }}</a-descriptions-item>
@@ -84,8 +79,6 @@ import {
   getCurrencyText,
   getAmountText,
   getTransactionTypeText,
-  getChannelStatusText,
-  getChannelStatusColor,
   getChannelText,
 } from '@/utils/utils'
 

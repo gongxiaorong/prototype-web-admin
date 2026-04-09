@@ -51,14 +51,6 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="渠道交易状态">
-              <a-select placeholder="请选择">
-                <a-select-option value="SUCCESS">成功</a-select-option>
-                <a-select-option value="FAIL">失败</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="交易时间">
               <a-range-picker style="width: 100%" />
             </a-form-item>
@@ -376,12 +368,6 @@ const columns = [
     title: '实际结算金额',
     dataIndex: 'settle_amount',
     key: 'settle_amount',
-    width: 120,
-  },
-  {
-    title: '渠道交易状态',
-    dataIndex: 'channel_status',
-    key: 'channelStatus',
     width: 120,
   },
   {
