@@ -9,7 +9,7 @@
     <a-space direction="vertical">
       <div>
         <a-descriptions title="交易信息">
-          <a-descriptions-item label="渠道流水号">{{
+          <a-descriptions-item label="渠道订单号">{{
             transactionFlow?.channel_flow_no
           }}</a-descriptions-item>
           <a-descriptions-item label="交易类型">{{

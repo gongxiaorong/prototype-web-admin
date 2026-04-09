@@ -46,7 +46,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="渠道流水号">
+            <a-form-item label="渠道订单号">
               <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
@@ -393,7 +393,7 @@ const columns = [
     width: 100,
   },
   {
-    title: '渠道流水号',
+    title: '渠道订单号',
     dataIndex: 'channel_flow_no',
     key: 'channel_flow_no',
     width: 180,

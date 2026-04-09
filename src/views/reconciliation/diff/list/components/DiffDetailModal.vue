@@ -23,7 +23,7 @@
           <a-descriptions-item label="应用订单号">{{
             diff?.business_order_no || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="渠道流水号">{{
+          <a-descriptions-item label="渠道订单号">{{
             diff?.channel_flow_no || '-'
           }}</a-descriptions-item>
         </a-descriptions>
