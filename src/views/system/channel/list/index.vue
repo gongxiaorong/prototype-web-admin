@@ -14,6 +14,14 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="渠道类型">
+              <a-select placeholder="请选择">
+                <a-select-option value="1">聚合</a-select-option>
+                <a-select-option value="2">官方</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="状态">
               <a-select placeholder="请选择">
                 <a-select-option value="1">启用</a-select-option>
@@ -41,6 +49,11 @@
         :pagination="pagination"
       >
         <template #bodyCell="{ record, column }">
+          <template v-if="column.key === 'type'">
+            <a-tag :color="record.type === '1' ? 'green' : 'blue'">
+              {{ record.type === '1' ? '聚合' : '官方' }}
+            </a-tag>
+          </template>
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
               {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
@@ -67,36 +80,40 @@ import { message, Modal } from 'ant-design-vue'
 const channelList = ref([
   {
     id: 1,
+    type: '1',
     code: '2C2P',
     name: '2C2P',
     status: 'ENABLE',
     createTime: '2023-08-02 12:00:00',
     updateTime: '2023-08-02 12:00:00',
   },
-  // {
-  //   id: 2,
-  //   code: 'allinpay',
-  //   name: '通联支付',
-  //   status: 'DISABLE',
-  //   createTime: '2023-08-01 12:00:00',
-  //   updateTime: '2023-08-01 12:00:00',
-  // },
-  // {
-  //   id: 3,
-  //   code: 'weixin',
-  //   name: '微信支付',
-  //   status: 'DISABLE',
-  //   createTime: '2023-08-02 12:00:00',
-  //   updateTime: '2023-08-02 12:00:00',
-  // },
-  // {
-  //   id: 4,
-  //   code: 'alipay',
-  //   name: '支付宝',
-  //   status: 'DISABLE',
-  //   createTime: '2023-08-02 12:00:00',
-  //   updateTime: '2023-08-02 12:00:00',
-  // },
+  {
+    id: 2,
+    type: '1',
+    code: 'allinpay',
+    name: '通联支付',
+    status: 'DISABLE',
+    createTime: '2023-08-01 12:00:00',
+    updateTime: '2023-08-01 12:00:00',
+  },
+  {
+    id: 3,
+    type: '2',
+    code: 'weixin',
+    name: '微信支付',
+    status: 'DISABLE',
+    createTime: '2023-08-02 12:00:00',
+    updateTime: '2023-08-02 12:00:00',
+  },
+  {
+    id: 4,
+    type: '2',
+    code: 'alipay',
+    name: '支付宝',
+    status: 'DISABLE',
+    createTime: '2023-08-02 12:00:00',
+    updateTime: '2023-08-02 12:00:00',
+  },
 ])
 
 // 加载状态
@@ -145,6 +162,12 @@ const columns = [
     title: '渠道名称',
     dataIndex: 'name',
     key: 'name',
+    width: 120,
+  },
+  {
+    title: '渠道类型',
+    dataIndex: 'type',
+    key: 'type',
     width: 120,
   },
   {
