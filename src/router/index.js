@@ -67,16 +67,16 @@ const router = createRouter({
           redirect: () => ({ name: 'reconciliation-file' }),
           children: [
             {
-              path: '/reconciliation/file',
-              name: 'reconciliation-file',
-              meta: { title: '对账文件管理' },
-              component: () => import('@/views/reconciliation/file/list/index.vue'),
-            },
-            {
               path: '/reconciliation/batch',
               name: 'reconciliation-batch',
               meta: { title: '对账批次管理' },
               component: () => import('@/views/reconciliation/batch/list/index.vue'),
+            },
+            {
+              path: '/reconciliation/file',
+              name: 'reconciliation-file',
+              meta: { title: '对账文件管理' },
+              component: () => import('@/views/reconciliation/file/list/index.vue'),
             },
             {
               path: '/reconciliation/diff',

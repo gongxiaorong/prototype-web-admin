@@ -4,22 +4,6 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="所属项目">
-              <a-select placeholder="请选择">
-                <a-select-option value="1001">TradeCode21</a-select-option>
-                <a-select-option value="1002">Other Merchant</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="所属应用">
-              <a-select placeholder="请选择">
-                <a-select-option value="APP001">TradeCode21</a-select-option>
-                <a-select-option value="APP002">Other App</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="对账批次号">
               <a-input placeholder="请输入" />
             </a-form-item>
@@ -35,6 +19,11 @@
                 <a-select-option value="TL_PAY">通联支付</a-select-option>
                 <a-select-option value="2C2P">2C2P</a-select-option>
               </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="商户名称">
+              <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -79,9 +68,7 @@
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
-              <a
-                v-if="record.recon_status === 'SUCCESS' || record.recon_status === 'FAIL'"
-                @click="handleViewDiff(record)"
+              <a v-if="record.recon_status === 'SUCCESS'" @click="handleViewDiff(record)"
                 >对账差异</a
               >
             </a-space>
@@ -104,12 +91,13 @@ const reconciliationBatchList = ref([
     merchant_id: 1001,
     app_id: 'APP001',
     channel_id: 'TL_PAY',
-    file_id: 4,
+    merchant_name: 'TradeCode21',
+    file_id: 'TL_PAY_20260313.csv',
     total_platform_count: 120,
     total_channel_count: 120,
     matched_count: 0,
     diff_count: 0,
-    recon_status: 'PROCESSING',
+    recon_status: 'INIT',
     recon_start_time: '2026-03-14 00:00:00',
     recon_end_time: null,
     create_time: '2026-03-14 00:00:00',
@@ -122,7 +110,8 @@ const reconciliationBatchList = ref([
     merchant_id: 1001,
     app_id: 'APP001',
     channel_id: '2C2P',
-    file_id: 5,
+    merchant_name: 'TradeCode21',
+    file_id: '2C2P_20260313.txt',
     total_platform_count: 60,
     total_channel_count: 60,
     matched_count: 0,
@@ -140,7 +129,8 @@ const reconciliationBatchList = ref([
     merchant_id: 1001,
     app_id: 'APP001',
     channel_id: 'TL_PAY',
-    file_id: 1,
+    merchant_name: 'TradeCode21',
+    file_id: 'TL_PAY_20260312.csv',
     total_platform_count: 100,
     total_channel_count: 100,
     matched_count: 98,
@@ -158,7 +148,8 @@ const reconciliationBatchList = ref([
     merchant_id: 1001,
     app_id: 'APP001',
     channel_id: '2C2P',
-    file_id: 2,
+    merchant_name: 'TradeCode21',
+    file_id: '2C2P_20260312.txt',
     total_platform_count: 50,
     total_channel_count: 50,
     matched_count: 50,
@@ -176,7 +167,8 @@ const reconciliationBatchList = ref([
     merchant_id: 1002,
     app_id: 'APP002',
     channel_id: 'TL_PAY',
-    file_id: 3,
+    merchant_name: 'TradeCode22',
+    file_id: 'TL_PAY_20260313.csv',
     total_platform_count: 75,
     total_channel_count: 0,
     matched_count: 0,
@@ -207,6 +199,7 @@ const pagination = ref({
 // 对账状态映射
 const getReconStatusText = (status) => {
   const statusMap = {
+    INIT: '初始化',
     PROCESSING: '对账中',
     SUCCESS: '对账完成',
     FAIL: '对账失败',
@@ -217,6 +210,7 @@ const getReconStatusText = (status) => {
 // 对账状态颜色
 const getReconStatusColor = (status) => {
   const colorMap = {
+    INIT: 'blue',
     PROCESSING: 'orange',
     SUCCESS: 'green',
     FAIL: 'red',
@@ -257,21 +251,15 @@ const columns = [
     width: 120,
   },
   {
-    title: '所属项目',
-    dataIndex: 'merchant_id',
-    key: 'merchant_id',
-    width: 120,
-  },
-  {
-    title: '所属应用',
-    dataIndex: 'app_id',
-    key: 'app_id',
-    width: 120,
-  },
-  {
     title: '交易渠道',
     dataIndex: 'channel_id',
     key: 'channelId',
+    width: 120,
+  },
+  {
+    title: '商户名称',
+    dataIndex: 'merchant_name',
+    key: 'merchantName',
     width: 120,
   },
   {
@@ -287,7 +275,7 @@ const columns = [
     width: 120,
   },
   {
-    title: '渠道流水总数',
+    title: '渠道订单总数',
     dataIndex: 'total_channel_count',
     key: 'total_channel_count',
     width: 120,
