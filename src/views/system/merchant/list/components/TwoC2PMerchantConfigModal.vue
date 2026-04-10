@@ -1,42 +1,30 @@
 <template>
   <a-modal
     :visible="modelValue"
-    :title="isEdit ? '编辑2C2P商户配置' : '新增2C2P商户配置'"
+    :title="isEdit ? `编辑${sub ? '子' : ''}2C2P商户` : `新增${sub ? '子' : ''}2C2P商户`"
     width="600px"
     @cancel="handleCancel"
   >
     <a-form :label-col="{ span: 6 }">
-      <!-- <a-form-item label="主商户名称" name="merchantName">
+      <a-form-item v-if="sub" label="主商户名称" name="merchantName">
         <a-input placeholder="请输入商户名称" disabled />
-      </a-form-item> -->
+      </a-form-item>
       <a-form-item label="商户名称" name="merchantName" required>
         <a-input placeholder="请输入商户名称" />
       </a-form-item>
       <a-form-item label="Merchant ID" name="merchantId2c2p" required>
         <a-input placeholder="请输入2C2P Merchant ID" />
       </a-form-item>
-      <!-- <a-form-item label="Store ID" name="storeId">
-        <a-input placeholder="请输入2C2P Store ID" />
-      </a-form-item> -->
-      <!-- <a-form-item label="Terminal ID" name="terminalId" required>
-        <a-input placeholder="请输入2C2P Terminal ID" />
-      </a-form-item> -->
-      <!-- <a-form-item label="API Key" name="apiKey" required>
-        <a-input type="password" placeholder="请输入2C2P API Key" />
-      </a-form-item> -->
-      <a-form-item label="API Secret" name="apiSecret" required>
+      <a-form-item v-if="!sub" label="API Secret" name="apiSecret" required>
         <a-input type="password" placeholder="请输入2C2P API Secret" />
       </a-form-item>
-      <!-- <a-form-item label="JWT Secret" name="jwtSecret">
-        <a-input type="password" placeholder="请输入2C2P JWT Secret" />
-      </a-form-item> -->
-      <a-form-item label="公钥" name="publicKey" required>
+      <a-form-item v-if="!sub" label="公钥" name="publicKey" required>
         <a-textarea :autosize="{ minRows: 10, maxRows: 10 }"> </a-textarea>
       </a-form-item>
-      <a-form-item label="私钥" name="privateKey" required>
+      <a-form-item v-if="!sub" label="私钥" name="privateKey" required>
         <a-textarea :autosize="{ minRows: 10, maxRows: 10 }"> </a-textarea>
       </a-form-item>
-      <a-form-item label="SFTP用户名" name="sftpUsername" required>
+      <a-form-item v-if="!sub" label="SFTP用户名" name="sftpUsername" required>
         <a-input placeholder="请输入SFTP用户名" />
       </a-form-item>
     </a-form>
@@ -56,6 +44,10 @@ const props = defineProps({
     default: false,
   },
   isEdit: {
+    type: Boolean,
+    default: false,
+  },
+  sub: {
     type: Boolean,
     default: false,
   },
