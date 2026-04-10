@@ -12,18 +12,18 @@
       <a-form-item label="应用名称" required>
         <a-input placeholder="请输入" />
       </a-form-item>
-      <!-- <a-form-item label="交易渠道" name="channelId" required>
+      <a-form-item label="交易渠道" name="channelId">
         <a-select placeholder="请选择">
           <a-select-option value="2C2P">2C2P</a-select-option>
         </a-select>
       </a-form-item>
-      <a-form-item label="渠道商户" name="channelMerchantId" required>
+      <a-form-item label="渠道商户" name="channelMerchantId">
         <a-select placeholder="请选择">
           <a-select-option value="1">商户1</a-select-option>
           <a-select-option value="2">商户2</a-select-option>
           <a-select-option value="3">商户3</a-select-option>
         </a-select>
-      </a-form-item> -->
+      </a-form-item>
       <a-form-item label="备注" name="remark">
         <a-input placeholder="请输入" />
       </a-form-item>
