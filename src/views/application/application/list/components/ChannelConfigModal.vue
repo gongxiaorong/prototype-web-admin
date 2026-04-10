@@ -11,12 +11,12 @@
     </div>
     <a-table :columns="columns" :data-source="channelConfigList" row-key="id" :pagination="false">
       <template #bodyCell="{ record, column }">
-        <template v-if="column.key === 'status'">
+        <template v-if="column.key === 'channelMerchantStatus'">
           <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
             {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
           </a-tag>
         </template>
-        <template v-else-if="column.key === 'isDefault'">
+        <template v-else-if="column.key === 'status'">
           <a-checkbox
             :checked="record.isDefault === 1"
             @change="(e) => handleSetDefault(record, e.target.checked)"
@@ -136,8 +136,8 @@ const columns = [
   },
   {
     title: '商户状态',
-    dataIndex: 'status',
-    key: 'status',
+    dataIndex: 'channelMerchantStatus',
+    key: 'channelMerchantStatus',
     width: 80,
   },
   {
@@ -146,12 +146,12 @@ const columns = [
     key: 'remark',
     width: 150,
   },
-  // {
-  //   title: '默认渠道',
-  //   dataIndex: 'isDefault',
-  //   key: 'isDefault',
-  //   width: 80,
-  // },
+  {
+    title: '状态',
+    dataIndex: 'status',
+    key: 'status',
+    width: 80,
+  },
   // {
   //   title: '创建时间',
   //   dataIndex: 'createTime',
