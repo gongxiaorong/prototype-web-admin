@@ -12,16 +12,18 @@
       <a-form-item label="应用名称" required>
         <a-input placeholder="请输入" />
       </a-form-item>
-      <a-form-item label="时区" required>
-        <a-select placeholder="请选择" :default-value="'Asia/Shanghai'">
-          <a-select-option value="Asia/Shanghai">中国标准时间 (北京) UTC+8</a-select-option>
-          <a-select-option value="Asia/Bangkok">泰国标准时间 (曼谷) UTC+7</a-select-option>
-          <a-select-option value="Asia/Singapore">新加坡标准时间 UTC+8</a-select-option>
-          <a-select-option value="Asia/Tokyo">日本标准时间 (东京) UTC+9</a-select-option>
-          <a-select-option value="America/New_York">美国东部时间 (纽约) UTC-5</a-select-option>
-          <a-select-option value="Europe/London">格林威治标准时间 (伦敦) UTC+0</a-select-option>
+      <!-- <a-form-item label="交易渠道" name="channelId" required>
+        <a-select placeholder="请选择">
+          <a-select-option value="2C2P">2C2P</a-select-option>
         </a-select>
       </a-form-item>
+      <a-form-item label="渠道商户" name="channelMerchantId" required>
+        <a-select placeholder="请选择">
+          <a-select-option value="1">商户1</a-select-option>
+          <a-select-option value="2">商户2</a-select-option>
+          <a-select-option value="3">商户3</a-select-option>
+        </a-select>
+      </a-form-item> -->
       <a-form-item label="备注" name="remark">
         <a-input placeholder="请输入" />
       </a-form-item>
