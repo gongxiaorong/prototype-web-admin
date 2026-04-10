@@ -18,10 +18,11 @@
           {{ text }}
         </a-tag>
       </a-descriptions-item>
-      <a-descriptions-item label="最大通知次数">
+      <a-descriptions-item label="最大自动通知次数">
         {{ notifyRecord.notifyMaxTimes }}
       </a-descriptions-item>
-      <a-descriptions-item label="已通知次数">{{ notifyRecord.notifyTimes }}</a-descriptions-item>
+      <a-descriptions-item label="自动通知次数">{{ notifyRecord.notifyTimes }}</a-descriptions-item>
+      <a-descriptions-item label="手动通知次数">{{ notifyRecord.notifyTimes }}</a-descriptions-item>
       <a-descriptions-item label="最后通知时间">
         {{ notifyRecord.lastNotifyTime || '-' }}
       </a-descriptions-item>
