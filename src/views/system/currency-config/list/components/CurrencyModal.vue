@@ -22,13 +22,13 @@
               <a-select-option value="0.001">0.001</a-select-option>
             </a-select>
           </a-form-item>
-          <!-- <a-form-item label="取整规则" name="roundingRule" required>
+          <a-form-item label="取整规则" name="roundingRule" required>
             <a-select placeholder="请选择">
               <a-select-option value="四舍五入">四舍五入</a-select-option>
               <a-select-option value="向上取整">向上取整</a-select-option>
               <a-select-option value="向下取整">向下取整</a-select-option>
             </a-select>
-          </a-form-item> -->
+          </a-form-item>
           <a-form-item label="货币符号" name="currencySymbol" required>
             <a-input placeholder="请输入" />
           </a-form-item>
@@ -51,9 +51,9 @@
               <a-select-option value="3">3</a-select-option>
             </a-select>
           </a-form-item>
-          <!-- <a-form-item label="最小交易金额" name="minTransactionAmount" required>
+          <a-form-item label="最小交易金额" name="minTransactionAmount" required>
             <a-input placeholder="请输入" type="number" />
-          </a-form-item> -->
+          </a-form-item>
           <!-- <a-form-item label="取整步长" name="roundingStep" required>
             <a-input placeholder="请输入" type="number" />
           </a-form-item> -->

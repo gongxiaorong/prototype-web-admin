@@ -228,11 +228,23 @@ const columns = [
     key: 'minUnit',
     width: 80,
   },
+  {
+    title: '最小交易金额',
+    dataIndex: 'minTransactionAmount',
+    key: 'minTransactionAmount',
+    width: 100,
+  },
+  {
+    title: '取整规则',
+    dataIndex: 'roundingRule',
+    key: 'roundingRule',
+    width: 100,
+  },
   // {
-  //   title: '最小交易金额',
-  //   dataIndex: 'minTransactionAmount',
-  //   key: 'minTransactionAmount',
-  //   width: 100,
+  //   title: '取整步长',
+  //   dataIndex: 'roundingStep',
+  //   key: 'roundingStep',
+  //   width: 80,
   // },
   {
     title: '货币符号',
