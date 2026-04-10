@@ -14,6 +14,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="邮箱">
+              <a-input placeholder="请输入" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="姓名">
               <a-input placeholder="请输入" />
             </a-form-item>
@@ -147,6 +152,12 @@ const columns = [
   {
     title: '手机号',
     dataIndex: 'phone',
+    key: 'phone',
+    width: 150,
+  },
+  {
+    title: '邮箱',
+    dataIndex: 'email',
     key: 'phone',
     width: 150,
   },

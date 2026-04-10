@@ -4,7 +4,7 @@
       <a-form-item label="用户名" required>
         <a-input placeholder="请输入" :disabled="account" />
       </a-form-item>
-      <a-form-item label="手机号" required>
+      <a-form-item label="手机号">
         <a-input-group compact>
           <a-select value="+86" style="width: 20%">
             <a-select-option value="+86">+86</a-select-option>
@@ -16,6 +16,9 @@
           </a-select>
           <a-input style="width: 80%" placeholder="请输入" />
         </a-input-group>
+      </a-form-item>
+      <a-form-item label="邮箱">
+        <a-input placeholder="请输入" />
       </a-form-item>
       <a-form-item label="姓名">
         <a-input placeholder="请输入" />
