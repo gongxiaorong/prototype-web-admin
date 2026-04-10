@@ -114,7 +114,7 @@ const walletFlowList = ref([
     changeFreeze: 0.0,
     afterAvailable: 800.0,
     afterFreeze: 0.0,
-    remark: '退款扣减',
+    remark: '退款',
     createTime: '2023-08-02 14:30:00',
   },
   {
@@ -204,7 +204,7 @@ const columns = [
 const getBizTypeText = (bizType) => {
   const bizTypeMap = {
     PAY: '收入',
-    REFUND: '退款扣减',
+    REFUND: '退款',
     TRANSFER: '转账',
     FREEZE: '冻结',
     UNFREEZE: '解冻',
