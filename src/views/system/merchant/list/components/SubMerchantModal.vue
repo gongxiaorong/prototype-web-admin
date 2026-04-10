@@ -1,5 +1,11 @@
 <template>
-  <a-modal :visible="modelValue" title="子商户" width="1500px" @cancel="handleCancel">
+  <a-modal
+    :visible="modelValue"
+    title="子商户"
+    width="1500px"
+    :footer="null"
+    @cancel="handleCancel"
+  >
     <a-form class="mb-4">
       <a-row :gutter="16">
         <a-col :span="6">
@@ -21,7 +27,7 @@
       </a-row>
     </a-form>
     <div class="flex justify-end mb-4">
-      <a-button type="primary" @click="handleAddTonglian">新增</a-button>
+      <a-button type="primary" @click="handleAddSubMerchant">新增</a-button>
     </div>
     <a-table
       :columns="columns"
@@ -41,13 +47,23 @@
     <template #footer>
       <a-button @click="handleCancel">关闭</a-button>
     </template>
+
+    <!-- 2C2P商户配置弹窗 -->
+    <TwoC2PMerchantConfigModal
+      v-model:visible="twoC2pModalVisible"
+      :is-edit="false"
+      :record="null"
+      sub
+      @save="handleSaveTwoC2pConfig"
+    />
   </a-modal>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref } from 'vue'
+import TwoC2PMerchantConfigModal from './TwoC2PMerchantConfigModal.vue'
 
-const props = defineProps({
+defineProps({
   modelValue: {
     type: Boolean,
     default: false,
@@ -61,7 +77,36 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue'])
 
 // 子商户列表数据
-const subMerchantList = ref([])
+const subMerchantList = ref([
+  {
+    id: 1,
+    channelId: 'sub_channel_001',
+    merchantId2c2p: 'SUB_MER123456',
+    storeId: 'SUB_STORE123',
+    terminalId: 'SUB_TERM123',
+    apiKey: '******',
+    apiSecret: '******',
+    jwtSecret: '******',
+    encryptPublicKeyPath: '/path/to/encrypt/public/key',
+    verifyPublicKeyPath: '/path/to/verify/public/key',
+    createTime: '2023-08-01 12:00:00',
+    updateTime: '2023-08-01 12:00:00',
+  },
+  {
+    id: 2,
+    channelId: 'sub_channel_002',
+    merchantId2c2p: 'SUB_MER789012',
+    storeId: 'SUB_STORE456',
+    terminalId: 'SUB_TERM456',
+    apiKey: '******',
+    apiSecret: '******',
+    jwtSecret: '******',
+    encryptPublicKeyPath: '/path/to/encrypt/public/key',
+    verifyPublicKeyPath: '/path/to/verify/public/key',
+    createTime: '2023-08-02 12:00:00',
+    updateTime: '2023-08-02 12:00:00',
+  },
+])
 
 // 加载状态
 const loading = ref(false)
@@ -78,6 +123,9 @@ const pagination = ref({
   showTotal: (total) => `共 ${total} 条`,
 })
 
+// 2C2P配置弹窗状态
+const twoC2pModalVisible = ref(false)
+
 // 表格列配置
 const columns = [
   {
@@ -90,12 +138,6 @@ const columns = [
     title: 'Merchant ID',
     dataIndex: 'merchantId2c2p',
     key: 'merchantId2c2p',
-    width: 150,
-  },
-  {
-    title: 'API Secret',
-    dataIndex: 'apiSecret',
-    key: 'apiSecret',
     width: 150,
   },
   {
@@ -118,62 +160,16 @@ const columns = [
   },
 ]
 
-// 初始化子商户数据
-const initSubMerchantData = () => {
-  loading.value = true
-  // 模拟获取子商户数据
-  setTimeout(() => {
-    subMerchantList.value = [
-      {
-        id: 1,
-        channelId: 'sub_channel_001',
-        merchantId2c2p: 'SUB_MER123456',
-        storeId: 'SUB_STORE123',
-        terminalId: 'SUB_TERM123',
-        apiKey: '******',
-        apiSecret: '******',
-        jwtSecret: '******',
-        encryptPublicKeyPath: '/path/to/encrypt/public/key',
-        verifyPublicKeyPath: '/path/to/verify/public/key',
-        createTime: '2023-08-01 12:00:00',
-        updateTime: '2023-08-01 12:00:00',
-      },
-      {
-        id: 2,
-        channelId: 'sub_channel_002',
-        merchantId2c2p: 'SUB_MER789012',
-        storeId: 'SUB_STORE456',
-        terminalId: 'SUB_TERM456',
-        apiKey: '******',
-        apiSecret: '******',
-        jwtSecret: '******',
-        encryptPublicKeyPath: '/path/to/encrypt/public/key',
-        verifyPublicKeyPath: '/path/to/verify/public/key',
-        createTime: '2023-08-02 12:00:00',
-        updateTime: '2023-08-02 12:00:00',
-      },
-    ]
-    loading.value = false
-  }, 500)
-}
-
 // 取消
 const handleCancel = () => {
   emit('update:modelValue', false)
 }
 
 // 新增子商户
-const handleAddTonglian = () => {
-  // 这里可以添加新增子商户的逻辑
-  alert('新增子商户')
+const handleAddSubMerchant = () => {
+  // 打开2C2P商户配置弹窗
+  twoC2pModalVisible.value = true
 }
-
-// 组件挂载时初始化数据
-onMounted(() => {
-  if (props.modelValue) {
-    initSubMerchantData()
-  }
-})
 </script>
 
 <style scoped></style>
