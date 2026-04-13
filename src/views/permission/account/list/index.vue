@@ -60,9 +60,6 @@
               {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
             </a-tag>
           </template>
-          <template v-else-if="column.key === 'isSystem'">
-            {{ record.isSystem === 'YES' ? '是' : '否' }}
-          </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>

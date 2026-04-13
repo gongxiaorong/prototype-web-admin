@@ -51,11 +51,11 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
+              <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
               <a @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
               <a @click="handlePermission(record)">菜单配置</a>
-              <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
         </template>

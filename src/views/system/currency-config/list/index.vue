@@ -32,22 +32,22 @@
 
     <a-card>
       <div class="flex flex-col gap-4">
-        <div class="flex justify-end">
+        <!-- <div class="flex justify-end">
           <a-button type="primary" @click="handleAdd">新增</a-button>
-        </div>
+        </div> -->
         <a-table
           :columns="columns"
           :data-source="currencyList"
           :loading="loading"
           :pagination="pagination"
         >
-          <template #bodyCell="{ record, column }">
+          <!-- <template #bodyCell="{ record, column }">
             <template v-if="column.key === 'action'">
               <a-space>
                 <a @click="handleEdit(record)">编辑</a>
               </a-space>
             </template>
-          </template>
+          </template> -->
         </a-table>
       </div>
     </a-card>
@@ -284,17 +284,17 @@ const columns = [
   },
 ]
 
-// 新增货币配置
-const handleAdd = () => {
-  currentCurrency.value = null
-  modalVisible.value = true
-}
+// // 新增货币配置
+// const handleAdd = () => {
+//   currentCurrency.value = null
+//   modalVisible.value = true
+// }
 
-// 编辑货币配置
-const handleEdit = (record) => {
-  currentCurrency.value = record
-  modalVisible.value = true
-}
+// // 编辑货币配置
+// const handleEdit = (record) => {
+//   currentCurrency.value = record
+//   modalVisible.value = true
+// }
 </script>
 
 <style scoped></style>
