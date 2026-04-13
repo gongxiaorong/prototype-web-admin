@@ -44,14 +44,13 @@
         :pagination="pagination"
       >
         <template #bodyCell="{ record, column }">
+          <template v-if="column.key === 'secret'">
+            <a @click="handleViewSecret(record)">查看</a>
+          </template>
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
               {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
             </a-tag>
-          </template>
-          <template v-else-if="column.key === 'appSecret'">
-            {{ record.appSecret.substring(0, 8)
-            }}{{ record.appSecret.substring(record.appSecret.length - 8) }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -80,6 +79,9 @@
       v-model:visible="channelConfigModalVisible"
       :application="currentChannelConfigApplication"
     />
+
+    <!-- 密钥查看弹窗 -->
+    <secret-modal v-model:visible="secretModalVisible" :secret="currentSecret" />
   </div>
 </template>
 
@@ -89,6 +91,7 @@ import { message, Modal } from 'ant-design-vue'
 import ApplicationModal from './components/ApplicationModal.vue'
 import ApplicationConfigModal from './components/ApplicationConfigModal.vue'
 import ChannelConfigModal from './components/ChannelConfigModal.vue'
+import SecretModal from './components/SecretModal.vue'
 
 // 表格数据
 const applicationList = ref([
@@ -99,7 +102,6 @@ const applicationList = ref([
     appName: 'TradeCode21',
     channelId: '2C2P',
     channelMerchantId: 'MERCHANT001',
-    appSecret: '1234567890abcdef1234567890abcdef',
     timezoneCode: 'Asia/Shanghai',
     timezoneName: '中国标准时间 (北京) UTC+8',
     appConfig: 'YES',
@@ -116,7 +118,6 @@ const applicationList = ref([
     appName: 'Other App',
     channelId: 'allinpay',
     channelMerchantId: 'MERCHANT002',
-    appSecret: '0987654321fedcba0987654321fedcba',
     timezoneCode: 'Asia/Bangkok',
     timezoneName: '泰国标准时间 (曼谷) UTC+7',
     appConfig: 'YES',
@@ -155,6 +156,13 @@ const currentConfigApplication = ref(null)
 const channelConfigModalVisible = ref(false)
 const currentChannelConfigApplication = ref(null)
 
+// 密钥查看弹窗状态
+const secretModalVisible = ref(false)
+const currentSecret = ref({
+  publicKey: '',
+  privateKey: '',
+})
+
 // 表格列配置
 const columns = [
   {
@@ -176,9 +184,9 @@ const columns = [
     width: 100,
   },
   {
-    title: 'appSecret',
-    dataIndex: 'appSecret',
-    key: 'appSecret',
+    title: '密钥',
+    dataIndex: 'secret',
+    key: 'secret',
     width: 100,
   },
   {
@@ -272,6 +280,20 @@ const handleSaveConfig = (application) => {
 const handleChannelConfig = (record) => {
   currentChannelConfigApplication.value = record
   channelConfigModalVisible.value = true
+}
+
+// 查看密钥
+const handleViewSecret = () => {
+  // 这里模拟公钥私钥数据，实际应从API获取
+  currentSecret.value = {
+    publicKey: `-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...
+-----END PUBLIC KEY-----`,
+    privateKey: `-----BEGIN PRIVATE KEY-----
+MIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC...
+-----END PRIVATE KEY-----`,
+  }
+  secretModalVisible.value = true
 }
 </script>
 

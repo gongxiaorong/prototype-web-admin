@@ -22,7 +22,7 @@ const router = createRouter({
           name: 'application',
           meta: { title: '应用管理', icon: 'icon-tuijian', flat: true },
           component: BlankLayout,
-          redirect: () => ({ name: 'project-list' }),
+          redirect: () => ({ name: 'application-project' }),
           children: [
             {
               path: '/application/project',
