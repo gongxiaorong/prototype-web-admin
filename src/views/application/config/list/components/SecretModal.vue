@@ -1,11 +1,11 @@
 <template>
   <a-modal :visible="modelValue" title="密钥" width="800px" :footer="null" @cancel="handleCancel">
     <a-form layout="vertical">
-      <a-form-item label="公钥">
-        <a-textarea :autosize="{ minRows: 10, maxRows: 10 }" :value="secret.publicKey" readonly />
-      </a-form-item>
       <a-form-item label="私钥">
         <a-textarea :autosize="{ minRows: 10, maxRows: 10 }" :value="secret.privateKey" readonly />
+      </a-form-item>
+      <a-form-item label="公钥">
+        <a-textarea :autosize="{ minRows: 10, maxRows: 10 }" :value="secret.publicKey" readonly />
       </a-form-item>
     </a-form>
     <template #footer>
