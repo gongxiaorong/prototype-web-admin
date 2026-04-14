@@ -42,7 +42,7 @@
               <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
-          <a-col :span="6">
+          <!-- <a-col :span="6">
             <a-form-item label="支付方式">
               <a-select placeholder="请选择">
                 <a-select-option value="wechat">微信支付</a-select-option>
@@ -50,7 +50,7 @@
                 <a-select-option value="credit_card">信用卡</a-select-option>
               </a-select>
             </a-form-item>
-          </a-col>
+          </a-col> -->
           <a-col :span="6">
             <a-form-item label="订单状态">
               <a-select placeholder="请选择">
@@ -430,12 +430,12 @@ const columns = [
     key: 'settleAmount',
     width: 100,
   },
-  {
-    title: '支付方式',
-    dataIndex: 'payType',
-    key: 'payType',
-    width: 100,
-  },
+  // {
+  //   title: '支付方式',
+  //   dataIndex: 'payType',
+  //   key: 'payType',
+  //   width: 100,
+  // },
   {
     title: '订单状态',
     dataIndex: 'payStatus',
