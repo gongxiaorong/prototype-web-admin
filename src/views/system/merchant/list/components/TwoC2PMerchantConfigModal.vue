@@ -15,6 +15,12 @@
       <a-form-item label="Merchant ID" name="merchantId2c2p" required>
         <a-input placeholder="请输入2C2P Merchant ID" />
       </a-form-item>
+      <a-form-item v-if="sub" label="类型" name="type" required>
+        <a-radio-group>
+          <a-radio value="1">个人</a-radio>
+          <a-radio value="2">企业</a-radio>
+        </a-radio-group>
+      </a-form-item>
       <a-form-item v-if="!sub" label="API Secret" name="apiSecret" required>
         <a-input type="password" placeholder="请输入2C2P API Secret" />
       </a-form-item>
