@@ -134,12 +134,7 @@
     </a-card>
 
     <!-- 订单详情模态框 -->
-    <detail-modal
-      v-model="detailModalVisible"
-      :order-detail="selectedOrder"
-      @close-order="handleCloseOrder"
-      @resend-callback="handleResendCallback"
-    />
+    <detail-modal v-model="detailModalVisible" :order-detail="selectedOrder" />
 
     <!-- 通知记录模态框 -->
     <notify-record-modal v-model:visible="notifyRecordModalVisible" :order-no="selectedOrderNo" />
