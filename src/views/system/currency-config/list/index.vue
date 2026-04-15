@@ -163,6 +163,7 @@ const currencyList = ref([
     id: 7,
     country: '中国',
     currencyName: '人民币',
+    currencyShortName: '人民币',
     currencyCode: 'CNY',
     decimalPlaces: 2,
     minUnit: 0.01,
@@ -208,6 +209,12 @@ const columns = [
     title: '货币名称',
     dataIndex: 'currencyName',
     key: 'currencyName',
+    width: 100,
+  },
+  {
+    title: '货币简称',
+    dataIndex: 'currencyShortName',
+    key: 'currencyShortName',
     width: 100,
   },
   {
