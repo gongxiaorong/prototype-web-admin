@@ -258,30 +258,12 @@ const columns = [
     key: 'symbolPosition',
     width: 80,
   },
-  {
-    title: '千分位分隔符',
-    dataIndex: 'thousandSeparator',
-    key: 'thousandSeparator',
-    width: 100,
-  },
-  {
-    title: '小数点分隔符',
-    dataIndex: 'decimalSeparator',
-    key: 'decimalSeparator',
-    width: 100,
-  },
-  {
-    title: '金额示例',
-    dataIndex: 'financialExample',
-    key: 'financialExample',
-    width: 120,
-  },
-  {
-    title: '操作',
-    key: 'action',
-    width: 80,
-    fixed: 'right',
-  },
+  // {
+  //   title: '操作',
+  //   key: 'action',
+  //   width: 80,
+  //   fixed: 'right',
+  // },
 ]
 
 // // 新增货币配置
