@@ -45,7 +45,7 @@
         :columns="columns"
         :data-source="menuList"
         :loading="loading"
-        :pagination="pagination"
+        :pagination="false"
         row-key="id"
         :tree-default-expand-all="true"
         :tree-indent="20"
@@ -242,18 +242,6 @@ const menuList = ref(buildTree(rawMenuList))
 
 // 加载状态
 const loading = ref(false)
-
-// 分页配置
-const pagination = ref({
-  current: 1,
-  pageSize: 10,
-  total: 20,
-  position: ['bottomCenter'],
-  showQuickJumper: true,
-  showSizeChanger: true,
-  pageSizeOptions: ['10', '20', '50', '100'],
-  showTotal: (total) => `共 ${total} 条`,
-})
 
 // 弹窗状态
 const modalVisible = ref(false)
