@@ -80,6 +80,7 @@
                 </a>
                 <a @click="handleOpenWallet(record)">钱包</a>
                 <a @click="handleAddMerchant2c2p(record)">子商户</a>
+                <a @click="handleOpenCurrencyConfig(record)">货币配置</a>
               </a-space>
             </template>
           </template>
@@ -133,6 +134,13 @@
     <!-- 子商户列表弹窗 -->
     <sub-merchant-modal v-model="subMerchantModalVisible" :parent-record="currentParentRecord" />
 
+    <merchant-currency-modal
+      v-model="currencyConfigModalVisible"
+      :record="currentCurrencyRecord"
+      :channel-id="currentChannelId"
+      @save="handleSaveCurrencyConfig"
+    />
+
     <!-- 钱包管理弹窗 -->
     <wallet-modal
       v-model="walletModalVisible"
@@ -148,6 +156,7 @@ import TwoC2PMerchantConfigModal from './components/TwoC2PMerchantConfigModal.vu
 import TonglianMerchantConfigModal from './components/TonglianMerchantConfigModal.vue'
 import SubMerchantModal from './components/SubMerchantModal.vue'
 import WalletModal from './components/WalletModal.vue'
+import MerchantCurrencyModal from './components/MerchantCurrencyModal.vue'
 
 // 当前激活的Tab
 const activeTab = ref('2c2p')
@@ -184,6 +193,8 @@ const subMerchantModalVisible = ref(false)
 const currentParentRecord = ref(null)
 
 // 货币配置弹窗状态
+const currencyConfigModalVisible = ref(false)
+const currentCurrencyRecord = ref(null)
 const currentChannelId = ref('')
 
 // 钱包弹窗状态
@@ -208,6 +219,13 @@ const handleEdit2c2p = (record) => {
 const handleAddMerchant2c2p = (record) => {
   currentParentRecord.value = { ...record }
   subMerchantModalVisible.value = true
+}
+
+// 打开货币配置弹窗
+const handleOpenCurrencyConfig = (record) => {
+  currentCurrencyRecord.value = { ...record }
+  currentChannelId.value = activeTab.value === '2c2p' ? '2C2P' : 'TL_PAY'
+  currencyConfigModalVisible.value = true
 }
 
 // 新增通联支付配置
