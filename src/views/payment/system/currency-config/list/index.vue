@@ -1,6 +1,6 @@
 <template>
   <div class="currency-config-list p-5">
-    <a-card title="货币规则配置" class="mb-4">
+    <a-card title="币种规则配置" class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
@@ -9,12 +9,12 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="货币名称">
+            <a-form-item label="币种名称">
               <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="货币代码">
+            <a-form-item label="币种代码">
               <a-input placeholder="请输入" />
             </a-form-item>
           </a-col>
@@ -53,7 +53,7 @@
     </a-card>
   </div>
 
-  <!-- 货币配置弹窗 -->
+  <!-- 币种配置弹窗 -->
   <currency-modal v-model="modalVisible" :currency="currentCurrency" />
 </template>
 
@@ -206,19 +206,19 @@ const columns = [
     width: 100,
   },
   {
-    title: '货币名称',
+    title: '币种名称',
     dataIndex: 'currencyName',
     key: 'currencyName',
     width: 100,
   },
   {
-    title: '货币简称',
+    title: '币种简称',
     dataIndex: 'currencyShortName',
     key: 'currencyShortName',
     width: 100,
   },
   {
-    title: '货币代码',
+    title: '币种代码',
     dataIndex: 'currencyCode',
     key: 'currencyCode',
     width: 80,
@@ -254,7 +254,7 @@ const columns = [
   //   width: 80,
   // },
   {
-    title: '货币符号',
+    title: '币种符号',
     dataIndex: 'currencySymbol',
     key: 'currencySymbol',
     width: 80,
@@ -273,13 +273,13 @@ const columns = [
   // },
 ]
 
-// // 新增货币配置
+// // 新增币种配置
 // const handleAdd = () => {
 //   currentCurrency.value = null
 //   modalVisible.value = true
 // }
 
-// // 编辑货币配置
+// // 编辑币种配置
 // const handleEdit = (record) => {
 //   currentCurrency.value = record
 //   modalVisible.value = true

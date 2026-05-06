@@ -208,7 +208,7 @@ const getDiffTypeText = (type) => {
     CHANNEL_HAS_PLATFORM_NO: '渠道有单平台无',
     AMOUNT_DIFF: '金额不一致',
     STATUS_DIFF: '状态不一致',
-    CURRENCY_DIFF: '货币不一致',
+    CURRENCY_DIFF: '币种不一致',
   }
   return typeMap[type] || type
 }

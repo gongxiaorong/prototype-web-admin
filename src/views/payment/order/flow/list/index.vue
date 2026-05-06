@@ -335,28 +335,28 @@ const columns = [
     width: 180,
   },
   {
-    title: '原始货币',
+    title: '原始币种',
     dataIndex: 'original_currency_id',
     key: 'original_currency_id',
     width: 100,
   },
   {
-    title: '原始交易金额',
+    title: '应付/应退金额',
     dataIndex: 'original_transaction_amount',
     key: 'original_transaction_amount',
     width: 120,
   },
   {
-    title: '结算货币',
+    title: '实付/实退金额',
+    dataIndex: 'original_transaction_amount',
+    key: 'original_transaction_amount',
+    width: 120,
+  },
+  {
+    title: '结算币种',
     dataIndex: 'settle_currency_id',
     key: 'settle_currency_id',
     width: 100,
-  },
-  {
-    title: '交易金额',
-    dataIndex: 'transaction_amount',
-    key: 'transaction_amount',
-    width: 120,
   },
   {
     title: '渠道手续费',

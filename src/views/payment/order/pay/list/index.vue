@@ -384,33 +384,27 @@ const columns = [
     width: 120,
   },
   {
-    title: '原始货币',
+    title: '原始币种',
     dataIndex: 'originalCurrencyId',
     key: 'originalCurrencyId',
     width: 100,
   },
   {
-    title: '原始订单金额',
+    title: '应付金额',
     dataIndex: 'originalAmount',
     key: 'originalAmount',
     width: 100,
   },
   {
-    title: '结算货币',
-    dataIndex: 'settleCurrencyId',
-    key: 'settleCurrencyId',
-    width: 100,
-  },
-  {
-    title: '订单金额',
-    dataIndex: 'amount',
-    key: 'amount',
-    width: 100,
-  },
-  {
-    title: '支付金额',
+    title: '实付金额',
     dataIndex: 'payAmount',
     key: 'payAmount',
+    width: 100,
+  },
+  {
+    title: '结算币种',
+    dataIndex: 'settleCurrencyId',
+    key: 'settleCurrencyId',
     width: 100,
   },
   {
@@ -420,7 +414,7 @@ const columns = [
     width: 100,
   },
   {
-    title: '实际结算金额',
+    title: '最终结算金额',
     dataIndex: 'settleAmount',
     key: 'settleAmount',
     width: 100,

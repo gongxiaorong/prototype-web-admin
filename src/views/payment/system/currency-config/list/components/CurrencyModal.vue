@@ -1,7 +1,7 @@
 <template>
   <a-modal
     :visible="modelValue"
-    :title="currency ? '编辑货币规则' : '新增货币规则'"
+    :title="currency ? '编辑币种规则' : '新增币种规则'"
     width="800px"
     @cancel="handleCancel"
   >
@@ -11,7 +11,7 @@
           <a-form-item label="国家/地区" name="country" required>
             <a-input placeholder="请输入" />
           </a-form-item>
-          <a-form-item label="货币代码" name="currencyCode" required>
+          <a-form-item label="币种代码" name="currencyCode" required>
             <a-input placeholder="请输入" />
           </a-form-item>
           <a-form-item label="最小单位" name="minUnit" required>
@@ -29,7 +29,7 @@
               <a-select-option value="向下取整">向下取整</a-select-option>
             </a-select>
           </a-form-item>
-          <a-form-item label="货币符号" name="currencySymbol" required>
+          <a-form-item label="币种符号" name="currencySymbol" required>
             <a-input placeholder="请输入" />
           </a-form-item>
           <a-form-item label="千分位分隔符" name="thousandSeparator">
@@ -40,7 +40,7 @@
           </a-form-item>
         </a-col>
         <a-col :span="12">
-          <a-form-item label="货币名称" name="currencyName" required>
+          <a-form-item label="币种名称" name="currencyName" required>
             <a-input placeholder="请输入" />
           </a-form-item>
           <a-form-item label="小数位数" name="decimalPlaces" required>

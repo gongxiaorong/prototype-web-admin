@@ -29,7 +29,7 @@
           }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions title="金额信息">
-          <a-descriptions-item label="原始货币">{{
+          <a-descriptions-item label="原始币种">{{
             getCurrencyText(transactionFlow?.original_currency_id)
           }}</a-descriptions-item>
           <a-descriptions-item label="原始交易金额">{{
@@ -38,7 +38,7 @@
               transactionFlow?.original_currency_id,
             )
           }}</a-descriptions-item>
-          <a-descriptions-item label="结算货币">{{
+          <a-descriptions-item label="结算币种">{{
             getCurrencyText(transactionFlow?.settle_currency_id)
           }}</a-descriptions-item>
           <a-descriptions-item label="交易金额">{{
@@ -47,7 +47,7 @@
           <a-descriptions-item label="渠道手续费">{{
             getAmountText(transactionFlow?.channel_fee, transactionFlow?.settle_currency_id)
           }}</a-descriptions-item>
-          <a-descriptions-item label="实际结算金额">{{
+          <a-descriptions-item label="最终结算金额">{{
             getAmountText(transactionFlow?.settle_amount, transactionFlow?.settle_currency_id)
           }}</a-descriptions-item>
           <a-descriptions-item label="正向汇率">{{

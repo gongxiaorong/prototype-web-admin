@@ -67,7 +67,7 @@
                 <a-select-option value="CHANNEL_HAS_PLATFORM_NO">渠道有单平台无</a-select-option>
                 <a-select-option value="AMOUNT_DIFF">金额不一致</a-select-option>
                 <a-select-option value="STATUS_DIFF">状态不一致</a-select-option>
-                <a-select-option value="CURRENCY_DIFF">货币不一致</a-select-option>
+                <a-select-option value="CURRENCY_DIFF">币种不一致</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -306,7 +306,7 @@ const getDiffTypeText = (type) => {
     CHANNEL_HAS_PLATFORM_NO: '渠道有单平台无',
     AMOUNT_DIFF: '金额不一致',
     STATUS_DIFF: '状态不一致',
-    CURRENCY_DIFF: '货币不一致',
+    CURRENCY_DIFF: '币种不一致',
   }
   return typeMap[type] || type
 }
