@@ -1,4 +1,4 @@
-// 货币映射
+// 币种映射
 export const currencyMap = {
   CNY: '人民币-CNY',
   THB: '泰铢-THB',
@@ -137,7 +137,7 @@ export const diffTypeMap = {
   CHANNEL_HAS_PLATFORM_NO: '渠道有单平台无',
   AMOUNT_DIFF: '金额不一致',
   STATUS_DIFF: '状态不一致',
-  CURRENCY_DIFF: '货币不一致',
+  CURRENCY_DIFF: '币种不一致',
 }
 
 // 对账差异类型颜色映射
@@ -213,7 +213,7 @@ export const permissionSystemMap = {
   NO: '否',
 }
 
-// 获取货币文本
+// 获取币种文本
 export const getCurrencyText = (currencyId) => {
   return currencyMap[currencyId] || currencyId
 }
