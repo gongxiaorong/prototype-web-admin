@@ -38,7 +38,7 @@ const state = reactive({
 const loading = ref(false)
 const proConfig = ref({
   title: '管理系统',
-  layout: 'mix',
+  layout: 'left',
   navTheme: 'dark',
   fixedHeader: true,
   fixSiderbar: true,
