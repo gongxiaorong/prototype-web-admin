@@ -132,8 +132,8 @@
       </a-descriptions>
     </a-modal>
 
-    <a-modal title="派单" v-model:visible="assignModalVisible" :footer="null" width="600px">
-      <a-form :model="assignForm" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+    <a-modal title="派单" v-model:visible="assignModalVisible" width="600px">
+      <a-form :model="assignForm" :label-col="{ span: 6 }">
         <a-form-item label="工单编号">{{ currentOrder?.orderNo }}</a-form-item>
         <a-form-item label="工单类型">{{ currentOrder ? getTypeText(currentOrder.type) : '' }}</a-form-item>
         <a-form-item label="选择运维员" required>

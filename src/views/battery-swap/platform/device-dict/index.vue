@@ -70,8 +70,8 @@
       </a-table>
     </a-card>
 
-    <a-modal :title="isEdit ? '编辑设备字典' : '新增设备字典'" v-model:visible="modalVisible" :footer="null" width="700px">
-      <a-form :model="formData" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+    <a-modal :title="isEdit ? '编辑设备字典' : '新增设备字典'" v-model:visible="modalVisible" width="600px">
+      <a-form :model="formData" :label-col="{ span: 6 }">
         <a-form-item label="设备类型" required>
           <a-select v-model:value="formData.type" placeholder="请选择设备类型">
             <a-select-option value="CABINET">换电柜</a-select-option>

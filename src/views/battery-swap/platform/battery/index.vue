@@ -91,50 +91,32 @@
       </a-table>
     </a-card>
 
-    <a-modal :title="isEdit ? '编辑电池' : '新增电池'" v-model:visible="modalVisible" :footer="null" width="700px">
-      <a-form :model="formData" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-        <a-row :gutter="16">
-          <a-col :span="12">
-            <a-form-item label="设备型号" required>
-              <a-select v-model:value="formData.modelId" placeholder="请选择设备型号">
-                <a-select-option v-for="model in batteryModels" :key="model.id" :value="model.id">{{ model.name }}</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="电池编号" required>
-              <a-input v-model:value="formData.batteryNo" placeholder="请输入编号" />
-            </a-form-item>
-          </a-col>
-        </a-row>
-        <a-row :gutter="16">
-          <a-col :span="12">
-            <a-form-item label="所属品牌">
-              <a-select v-model:value="formData.brandId" placeholder="请选择">
-                <a-select-option v-for="brand in brandList" :key="brand.id" :value="brand.id">{{ brand.name }}</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="所属加盟商">
-              <a-select v-model:value="formData.franchiseId" placeholder="请选择">
-                <a-select-option v-for="frc in franchiseList" :key="frc.id" :value="frc.id">{{ frc.name }}</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-        </a-row>
-        <a-row :gutter="16">
-          <a-col :span="12">
-            <a-form-item label="电池序列号">
-              <a-input v-model:value="formData.sn" placeholder="请输入序列号" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="生产日期">
-              <a-date-picker v-model:value="formData.manufactureDate" placeholder="请选择" style="width: 100%" />
-            </a-form-item>
-          </a-col>
-        </a-row>
+    <a-modal :title="isEdit ? '编辑电池' : '新增电池'" v-model:visible="modalVisible" width="600px">
+      <a-form :model="formData" :label-col="{ span: 6 }">
+        <a-form-item label="设备型号" required>
+          <a-select v-model:value="formData.modelId" placeholder="请选择设备型号">
+            <a-select-option v-for="model in batteryModels" :key="model.id" :value="model.id">{{ model.name }}</a-select-option>
+          </a-select>
+        </a-form-item>
+        <a-form-item label="电池编号" required>
+          <a-input v-model:value="formData.batteryNo" placeholder="请输入编号" />
+        </a-form-item>
+        <a-form-item label="所属品牌">
+          <a-select v-model:value="formData.brandId" placeholder="请选择">
+            <a-select-option v-for="brand in brandList" :key="brand.id" :value="brand.id">{{ brand.name }}</a-select-option>
+          </a-select>
+        </a-form-item>
+        <a-form-item label="所属加盟商">
+          <a-select v-model:value="formData.franchiseId" placeholder="请选择">
+            <a-select-option v-for="frc in franchiseList" :key="frc.id" :value="frc.id">{{ frc.name }}</a-select-option>
+          </a-select>
+        </a-form-item>
+        <a-form-item label="电池序列号">
+          <a-input v-model:value="formData.sn" placeholder="请输入序列号" />
+        </a-form-item>
+        <a-form-item label="生产日期">
+          <a-date-picker v-model:value="formData.manufactureDate" placeholder="请选择" />
+        </a-form-item>
         <a-form-item label="备注">
           <a-textarea v-model:value="formData.remark" placeholder="请输入备注" :rows="3" />
         </a-form-item>
