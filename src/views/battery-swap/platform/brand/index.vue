@@ -3,12 +3,12 @@
     <a-card title="品牌管理" class="mb-4">
       <a-form :model="searchForm">
         <a-row :gutter="16">
-          <a-col :xs="24" :sm="12" :md="8">
+          <a-col :span="6">
             <a-form-item label="品牌名称">
               <a-input v-model:value="searchForm.name" placeholder="请输入品牌名称" />
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8">
+          <a-col :span="6">
             <a-form-item label="状态">
               <a-select v-model:value="searchForm.status" placeholder="请选择状态" allow-clear>
                 <a-select-option value="ENABLE">启用</a-select-option>
@@ -16,11 +16,9 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8">
-          </a-col>
         </a-row>
-        <a-row>
-          <a-col :span="24" style="text-align: right">
+        <a-row justify="end">
+          <a-col>
             <a-space>
               <a-button type="primary" @click="handleSearch">搜索</a-button>
               <a-button @click="handleReset">重置</a-button>
@@ -31,15 +29,10 @@
     </a-card>
 
     <a-card>
-      <template #extra>
+      <div class="flex justify-end mb-4">
         <a-button type="primary" @click="handleAdd">新增品牌</a-button>
-      </template>
-      <a-table
-        :columns="columns"
-        :data-source="brandList"
-        :loading="loading"
-        :pagination="pagination"
-      >
+      </div>
+      <a-table :columns="columns" :data-source="brandList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
@@ -67,21 +60,15 @@
       </a-table>
     </a-card>
 
-    <a-modal
-      title="新增品牌"
-      v-model:visible="modalVisible"
-      :footer="null"
-      width="800px"
-      :maskClosable="false"
-    >
-      <div class="step-form-container">
+    <a-modal title="新增品牌" v-model:visible="modalVisible" :footer="null" width="800px" :mask-closable="false">
+      <div style="padding: 16px 0;">
         <a-steps :current="currentStep" size="small" class="mb-4">
           <a-step title="基础信息" />
           <a-step title="公司信息" />
           <a-step title="补充信息" />
         </a-steps>
 
-        <a-form v-show="currentStep === 0" layout="vertical" class="step-form">
+        <a-form v-show="currentStep === 0" layout="vertical" style="min-height: 350px;">
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item label="品牌名称" required>
@@ -90,7 +77,7 @@
             </a-col>
             <a-col :span="12">
               <a-form-item label="品牌Logo">
-                <a-upload v-model:file-list="logoFileList" name="logo" list-type="picture-card" class="logo-uploader" :max-count="1" :before-upload="() => false" @remove="handleLogoRemove">
+                <a-upload v-model:file-list="logoFileList" name="logo" list-type="picture-card" :max-count="1" :before-upload="() => false" @remove="handleLogoRemove">
                   <div v-if="!logoFileList.length">
                     <plus-outlined />
                     <div class="ant-upload-text">上传Logo</div>
@@ -116,7 +103,7 @@
           </a-form-item>
         </a-form>
 
-        <a-form v-show="currentStep === 1" layout="vertical" class="step-form">
+        <a-form v-show="currentStep === 1" layout="vertical" style="min-height: 350px;">
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item label="统一社会信用代码" required>
@@ -169,7 +156,7 @@
           </a-form-item>
         </a-form>
 
-        <a-form v-show="currentStep === 2" layout="vertical" class="step-form">
+        <a-form v-show="currentStep === 2" layout="vertical" style="min-height: 350px;">
           <a-row :gutter="24">
             <a-col :span="12">
               <a-form-item label="联系人姓名">
@@ -198,21 +185,21 @@
             <a-textarea v-model:value="stepFormData.step3.remark" placeholder="请输入备注" :rows="4" />
           </a-form-item>
           <a-divider />
-          <div class="account-preview" v-if="generateAccount">
+          <div v-if="generateAccount" style="background: #fafafa; padding: 16px; border-radius: 8px;">
             <h4>自动生成的账号信息</h4>
             <a-descriptions :column="2" bordered size="small">
               <a-descriptions-item label="登录账号">
-                <span class="account-info">{{ generateAccount.username }}</span>
+                <span style="font-weight: 600; color: #1890ff; font-family: monospace;">{{ generateAccount.username }}</span>
               </a-descriptions-item>
               <a-descriptions-item label="初始密码">
-                <span class="account-info">{{ generateAccount.password }}</span>
+                <span style="font-weight: 600; color: #1890ff; font-family: monospace;">{{ generateAccount.password }}</span>
               </a-descriptions-item>
             </a-descriptions>
-            <p class="tips">* 请妥善保存账号信息，密码仅显示一次</p>
+            <p style="margin-top: 8px; color: #ff4d4f; font-size: 12px;">* 请妥善保存账号信息，密码仅显示一次</p>
           </div>
         </a-form>
 
-        <div class="step-form-footer">
+        <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid #f0f0f0;">
           <a-space>
             <a-button v-if="currentStep > 0" @click="handlePrevStep">上一步</a-button>
             <a-button v-if="currentStep < 2" type="primary" @click="handleNextStep">下一步</a-button>
@@ -253,78 +240,14 @@ import { ref, reactive } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 
-const searchForm = ref({
-  name: '',
-  status: undefined,
-})
-
+const searchForm = ref({ name: '', status: undefined })
 const brandList = ref([
-  {
-    id: 1,
-    code: 'BRAND001',
-    name: '速换宝',
-    shortName: '速换',
-    logo: '',
-    phone: '400-888-8888',
-    creditCode: '91110000MA01XXXXX1',
-    companyName: '速换宝科技有限公司',
-    address: '北京市朝阳区科技园A座',
-    description: '国内领先的智能换电服务平台',
-    franchiseCount: 15,
-    storeCount: 89,
-    stationCount: 256,
-    status: 'ENABLE',
-    createTime: '2026-01-15 10:30:00',
-  },
-  {
-    id: 2,
-    code: 'BRAND002',
-    name: '易换电',
-    shortName: '易换',
-    logo: '',
-    phone: '400-999-9999',
-    creditCode: '91110000MA01XXXXX2',
-    companyName: '易换电网络科技有限公司',
-    address: '上海市浦东新区张江高科技园区',
-    description: '专注于两轮车换电服务的创新企业',
-    franchiseCount: 12,
-    storeCount: 67,
-    stationCount: 189,
-    status: 'ENABLE',
-    createTime: '2026-02-20 14:20:00',
-  },
-  {
-    id: 3,
-    code: 'BRAND003',
-    name: '快换通',
-    shortName: '快换',
-    logo: '',
-    phone: '400-777-7777',
-    creditCode: '91110000MA01XXXXX3',
-    companyName: '快换通新能源有限公司',
-    address: '广州市天河区软件园',
-    description: '新能源智慧出行解决方案提供商',
-    franchiseCount: 8,
-    storeCount: 45,
-    stationCount: 123,
-    status: 'DISABLE',
-    createTime: '2026-03-10 09:15:00',
-  },
+  { id: 1, code: 'BRAND001', name: '速换宝', shortName: '速换', logo: '', phone: '400-888-8888', creditCode: '91110000MA01XXXXX1', companyName: '速换宝科技有限公司', address: '北京市朝阳区科技园A座', description: '国内领先的智能换电服务平台', franchiseCount: 15, storeCount: 89, stationCount: 256, status: 'ENABLE', createTime: '2026-01-15 10:30:00' },
+  { id: 2, code: 'BRAND002', name: '易换电', shortName: '易换', logo: '', phone: '400-999-9999', creditCode: '91110000MA01XXXXX2', companyName: '易换电网络科技有限公司', address: '上海市浦东新区张江高科技园区', description: '专注于两轮车换电服务的创新企业', franchiseCount: 12, storeCount: 67, stationCount: 189, status: 'ENABLE', createTime: '2026-02-20 14:20:00' },
+  { id: 3, code: 'BRAND003', name: '快换通', shortName: '快换', logo: '', phone: '400-777-7777', creditCode: '91110000MA01XXXXX3', companyName: '快换通新能源有限公司', address: '广州市天河区软件园', description: '新能源智慧出行解决方案提供商', franchiseCount: 8, storeCount: 45, stationCount: 123, status: 'DISABLE', createTime: '2026-03-10 09:15:00' },
 ])
-
 const loading = ref(false)
-
-const pagination = ref({
-  current: 1,
-  pageSize: 10,
-  total: 3,
-  position: ['bottomCenter'],
-  showQuickJumper: true,
-  showSizeChanger: true,
-  pageSizeOptions: ['10', '20', '50', '100'],
-  showTotal: (total) => `共 ${total} 条`,
-})
-
+const pagination = ref({ current: 1, pageSize: 10, total: 3, position: ['bottomCenter'], showQuickJumper: true, showSizeChanger: true, pageSizeOptions: ['10', '20', '50', '100'], showTotal: (total) => `共 ${total} 条` })
 const modalVisible = ref(false)
 const detailModalVisible = ref(false)
 const currentBrand = ref(null)
@@ -368,9 +291,7 @@ const validateStep1 = () => {
 
 const handleLogoRemove = () => { logoFileList.value = [] }
 const handleLicenseRemove = () => { licenseFileList.value = [] }
-
 const handlePrevStep = () => { if (currentStep.value > 0) currentStep.value-- }
-
 const handleNextStep = () => {
   if (currentStep.value === 0) { if (!validateStep1()) return }
   if (currentStep.value === 1) {
@@ -379,7 +300,6 @@ const handleNextStep = () => {
   }
   if (currentStep.value < 2) currentStep.value++
 }
-
 const handleSubmit = () => {
   confirmLoading.value = true
   setTimeout(() => {
@@ -403,7 +323,6 @@ const handleSubmit = () => {
     handleCancel()
   }, 1000)
 }
-
 const handleCancel = () => {
   modalVisible.value = false
   currentStep.value = 0
@@ -416,8 +335,7 @@ const handleCancel = () => {
     step3: { contactName: '', contactPhone: '', contactEmail: '', website: '', remark: '' },
   })
 }
-
-const handleSearch = () => { message.info('搜索功能') }
+const handleSearch = () => message.info('搜索功能')
 const handleReset = () => { searchForm.value = { name: '', status: undefined } }
 const handleAdd = () => {
   currentBrand.value = null
@@ -431,7 +349,6 @@ const handleViewDetail = (record) => { currentBrand.value = record; detailModalV
 const handleEdit = (record) => { message.info(`编辑品牌 ${record.name}`) }
 const handleAccount = (record) => { message.info(`管理品牌 ${record.name} 的账号`) }
 const handleViewFranchise = (record) => { message.info(`查看品牌 ${record.name} 的加盟商`) }
-
 const handleToggleStatus = (record) => {
   const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
   Modal.confirm({
@@ -449,14 +366,4 @@ const handleToggleStatus = (record) => {
 }
 </script>
 
-<style scoped>
-.step-form-container { padding: 16px 0; }
-.step-form { min-height: 350px; }
-.step-form-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 24px; border-top: 1px solid #f0f0f0; }
-.logo-uploader :deep(.ant-upload) { width: 104px; height: 104px; }
-.account-preview { background: #fafafa; padding: 16px; border-radius: 8px; }
-.account-preview h4 { margin-bottom: 12px; color: #333; }
-.account-info { font-weight: 600; color: #1890ff; font-family: monospace; }
-.tips { margin-top: 8px; color: #ff4d4f; font-size: 12px; }
-.mb-4 { margin-bottom: 16px; }
-</style>
+<style scoped></style>

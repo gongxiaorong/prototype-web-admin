@@ -3,7 +3,7 @@
     <a-card title="设备字典配置" class="mb-4">
       <a-form :model="searchForm">
         <a-row :gutter="16">
-          <a-col :xs="24" :sm="12" :md="8">
+          <a-col :span="6">
             <a-form-item label="设备类型">
               <a-select v-model:value="searchForm.type" placeholder="请选择类型" allow-clear>
                 <a-select-option value="CABINET">换电柜</a-select-option>
@@ -12,7 +12,7 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8">
+          <a-col :span="6">
             <a-form-item label="状态">
               <a-select v-model:value="searchForm.status" placeholder="请选择状态" allow-clear>
                 <a-select-option value="ENABLE">启用</a-select-option>
@@ -20,11 +20,9 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8">
-          </a-col>
         </a-row>
-        <a-row>
-          <a-col :span="24" style="text-align: right">
+        <a-row justify="end">
+          <a-col>
             <a-space>
               <a-button type="primary" @click="handleSearch">搜索</a-button>
               <a-button @click="handleReset">重置</a-button>
@@ -35,13 +33,13 @@
     </a-card>
 
     <a-card>
-      <template #extra>
+      <div class="flex justify-end mb-4">
         <a-space>
           <a-button @click="handleExport">导出</a-button>
           <a-button type="primary" @click="handleImport">导入</a-button>
           <a-button type="primary" @click="handleAdd">新增字典</a-button>
         </a-space>
-      </template>
+      </div>
       <a-table :columns="columns" :data-source="dictList" :loading="loading" :pagination="pagination" :scroll="{ x: 1200 }">
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'type'">
@@ -64,7 +62,7 @@
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleCopy(record)">复制</a>
               <a-popconfirm title="确定删除该字典？" ok-text="确定" cancel-text="取消" @confirm="handleDelete(record)">
-                <a class="text-danger">删除</a>
+                <a style="color: #ff4d4f;">删除</a>
               </a-popconfirm>
             </a-space>
           </template>
@@ -91,7 +89,7 @@
           <a-input v-model:value="formData.manufacturer" placeholder="请输入生产厂商" />
         </a-form-item>
         <a-form-item label="设备规格">
-          <div v-for="(spec, idx) in formData.specs" :key="idx" class="spec-item">
+          <div v-for="(spec, idx) in formData.specs" :key="idx" style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
             <a-input v-model="spec.name" placeholder="规格名称" style="width: 30%" />
             <a-input v-model="spec.value" placeholder="规格值" style="width: 40%" />
             <a-select v-model="spec.unit" placeholder="单位" style="width: 20%">
@@ -110,7 +108,7 @@
           <a-textarea v-model:value="formData.remark" placeholder="请输入备注" :rows="3" />
         </a-form-item>
       </a-form>
-      <div class="modal-footer">
+      <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
         <a-space>
           <a-button @click="modalVisible = false">取消</a-button>
           <a-button type="primary" @click="handleSubmit" :loading="confirmLoading">{{ isEdit ? '保存' : '创建' }}</a-button>
@@ -119,7 +117,7 @@
     </a-modal>
 
     <a-modal title="导入设备字典" v-model:visible="importModalVisible" :footer="null" width="500px">
-      <div class="import-tips">
+      <div style="margin-bottom: 16px; padding: 12px; background: #fafafa; border-radius: 4px;">
         <p>请下载模板文件，按照模板格式填写后上传：</p>
         <a-button type="link" @click="handleDownloadTemplate">下载导入模板</a-button>
       </div>
@@ -128,9 +126,11 @@
         <p class="ant-upload-text">点击或拖拽文件到此处上传</p>
         <p class="ant-upload-hint">支持 .xlsx, .xls 格式文件</p>
       </a-upload-dragger>
-      <div class="modal-footer">
-        <a-button @click="importModalVisible = false">取消</a-button>
-        <a-button type="primary" @click="handleConfirmImport" :loading="importLoading">确认导入</a-button>
+      <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
+        <a-space>
+          <a-button @click="importModalVisible = false">取消</a-button>
+          <a-button type="primary" @click="handleConfirmImport" :loading="importLoading">确认导入</a-button>
+        </a-space>
       </div>
     </a-modal>
   </div>
@@ -151,7 +151,7 @@ const dictList = ref([
   { id: 6, type: 'CABINET', model: 'SM-8S', name: '8槽换电柜', manufacturer: '施迈德', specs: [{ name: '电池槽数', value: '8', unit: '个' }, { name: '输入电压', value: '220', unit: 'V' }, { name: '最大功率', value: '1500', unit: 'W' }], status: 'DISABLE', createTime: '2026-03-01' },
 ])
 const loading = ref(false)
-const pagination = ref({ current: 1, pageSize: 10, total: 6, position: ['bottomCenter'] })
+const pagination = ref({ current: 1, pageSize: 10, total: 6, position: ['bottomCenter'], showQuickJumper: true, showSizeChanger: true, pageSizeOptions: ['10', '20', '50', '100'], showTotal: (total) => `共 ${total} 条` })
 const modalVisible = ref(false)
 const importModalVisible = ref(false)
 const isEdit = ref(false)
@@ -212,10 +212,4 @@ const handleSubmit = () => {
 }
 </script>
 
-<style scoped>
-.spec-item { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
-.modal-footer { display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0; }
-.import-tips { margin-bottom: 16px; padding: 12px; background: #fafafa; border-radius: 4px; }
-.text-danger { color: #ff4d4f; }
-.mb-4 { margin-bottom: 16px; }
-</style>
+<style scoped></style>
