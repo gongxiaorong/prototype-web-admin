@@ -1,28 +1,30 @@
 <template>
   <div class="brand-list p-5">
     <a-card title="品牌管理" class="mb-4">
-      <a-form>
+      <a-form :model="searchForm">
         <a-row :gutter="16">
-          <a-col :xs="24" :sm="8">
+          <a-col :xs="24" :sm="12" :md="8">
             <a-form-item label="品牌名称">
-              <a-input placeholder="请输入品牌名称" v-model:value="searchForm.name" />
+              <a-input v-model:value="searchForm.name" placeholder="请输入品牌名称" />
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="8">
+          <a-col :xs="24" :sm="12" :md="8">
             <a-form-item label="状态">
-              <a-select placeholder="请选择状态" v-model:value="searchForm.status" allow-clear>
+              <a-select v-model:value="searchForm.status" placeholder="请选择状态" allow-clear>
                 <a-select-option value="ENABLE">启用</a-select-option>
                 <a-select-option value="DISABLE">禁用</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="8">
-            <a-form-item>
-              <a-space>
-                <a-button type="primary" @click="handleSearch">搜索</a-button>
-                <a-button @click="handleReset">重置</a-button>
-              </a-space>
-            </a-form-item>
+          <a-col :xs="24" :sm="12" :md="8">
+          </a-col>
+        </a-row>
+        <a-row>
+          <a-col :span="24" style="text-align: right">
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+            </a-space>
           </a-col>
         </a-row>
       </a-form>
