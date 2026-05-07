@@ -223,12 +223,6 @@ const router = createRouter({
                   meta: { title: '设备字典配置' },
                   component: () => import('@/views/battery-swap/platform/device-dict/index.vue'),
                 },
-                {
-                  path: '/battery-swap/platform/work-order',
-                  name: 'battery-swap-platform-work-order',
-                  meta: { title: '运维工单' },
-                  component: () => import('@/views/battery-swap/platform/work-order/index.vue'),
-                },
               ],
             },
                 {
