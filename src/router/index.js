@@ -225,12 +225,7 @@ const router = createRouter({
                     },
                   ],
                 },
-                {
-                  path: '/battery-swap/platform/work-order',
-                  name: 'battery-swap-platform-work-order',
-                  meta: { title: '运维工单调度' },
-                  component: () => import('@/views/battery-swap/platform/work-order/index.vue'),
-                },
+
                 {
                   path: '/battery-swap/platform/user',
                   name: 'battery-swap-platform-user',
