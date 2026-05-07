@@ -120,10 +120,12 @@
           <a-textarea v-model:value="formData.remark" placeholder="请输入备注" :rows="3" />
         </a-form-item>
       </a-form>
-      <template #footer>
-        <a-button @click="modalVisible = false">取消</a-button>
-        <a-button type="primary" @click="handleSubmit" :loading="confirmLoading">{{ isEdit ? '保存' : '创建' }}</a-button>
-      </template>
+      <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
+        <a-space>
+          <a-button @click="modalVisible = false">取消</a-button>
+          <a-button type="primary" @click="handleSubmit" :loading="confirmLoading">{{ isEdit ? '保存' : '创建' }}</a-button>
+        </a-space>
+      </div>
     </a-modal>
 
     <a-modal title="换电柜详情" v-model:visible="detailModalVisible" :footer="null" width="800px">

@@ -147,10 +147,12 @@
           <a-textarea v-model:value="assignForm.remark" placeholder="请输入备注" :rows="3" />
         </a-form-item>
       </a-form>
-      <template #footer>
-        <a-button @click="assignModalVisible = false">取消</a-button>
-        <a-button type="primary" @click="handleConfirmAssign" :loading="confirmLoading">确认派单</a-button>
-      </template>
+      <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
+        <a-space>
+          <a-button @click="assignModalVisible = false">取消</a-button>
+          <a-button type="primary" @click="handleConfirmAssign" :loading="confirmLoading">确认派单</a-button>
+        </a-space>
+      </div>
     </a-modal>
   </div>
 </template>
