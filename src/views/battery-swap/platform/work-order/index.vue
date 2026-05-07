@@ -1,44 +1,58 @@
 <template>
   <div class="work-order p-5">
     <a-card title="运维工单调度" class="mb-4">
-      <a-form layout="inline">
-        <a-form-item label="工单编号">
-          <a-input v-model:value="searchForm.orderNo" placeholder="请输入工单编号" style="width: 160px" />
-        </a-form-item>
-        <a-form-item label="工单类型">
-          <a-select v-model:value="searchForm.type" placeholder="请选择" allow-clear style="width: 130px">
-            <a-select-option value="REPAIR">维修</a-select-option>
-            <a-select-option value="REPLACE">更换</a-select-option>
-            <a-select-option value="MAINTENANCE">保养</a-select-option>
-            <a-select-option value="INSPECTION">巡检</a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item label="工单状态">
-          <a-select v-model:value="searchForm.status" placeholder="请选择" allow-clear style="width: 130px">
-            <a-select-option value="PENDING">待派单</a-select-option>
-            <a-select-option value="ASSIGNED">已派单</a-select-option>
-            <a-select-option value="PROCESSING">处理中</a-select-option>
-            <a-select-option value="COMPLETED">已完成</a-select-option>
-            <a-select-option value="CANCELLED">已取消</a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item label="优先级">
-          <a-select v-model:value="searchForm.priority" placeholder="请选择" allow-clear style="width: 100px">
-            <a-select-option value="LOW">低</a-select-option>
-            <a-select-option value="MEDIUM">中</a-select-option>
-            <a-select-option value="HIGH">高</a-select-option>
-            <a-select-option value="URGENT">紧急</a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item label="日期范围">
-          <a-range-picker v-model:value="searchForm.dateRange" style="width: 240px" />
-        </a-form-item>
-        <a-form-item>
-          <a-space>
-            <a-button type="primary" @click="handleSearch">搜索</a-button>
-            <a-button @click="handleReset">重置</a-button>
-          </a-space>
-        </a-form-item>
+      <a-form :model="searchForm">
+        <a-row :gutter="16">
+          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+            <a-form-item label="工单编号">
+              <a-input v-model:value="searchForm.orderNo" placeholder="请输入工单编号" />
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+            <a-form-item label="工单类型">
+              <a-select v-model:value="searchForm.type" placeholder="请选择" allow-clear>
+                <a-select-option value="REPAIR">维修</a-select-option>
+                <a-select-option value="REPLACE">更换</a-select-option>
+                <a-select-option value="MAINTENANCE">保养</a-select-option>
+                <a-select-option value="INSPECTION">巡检</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+            <a-form-item label="工单状态">
+              <a-select v-model:value="searchForm.status" placeholder="请选择" allow-clear>
+                <a-select-option value="PENDING">待派单</a-select-option>
+                <a-select-option value="ASSIGNED">已派单</a-select-option>
+                <a-select-option value="PROCESSING">处理中</a-select-option>
+                <a-select-option value="COMPLETED">已完成</a-select-option>
+                <a-select-option value="CANCELLED">已取消</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+            <a-form-item label="优先级">
+              <a-select v-model:value="searchForm.priority" placeholder="请选择" allow-clear>
+                <a-select-option value="LOW">低</a-select-option>
+                <a-select-option value="MEDIUM">中</a-select-option>
+                <a-select-option value="HIGH">高</a-select-option>
+                <a-select-option value="URGENT">紧急</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="12" :md="8" :lg="12">
+            <a-form-item label="日期范围">
+              <a-range-picker v-model:value="searchForm.dateRange" style="width: 100%" />
+            </a-form-item>
+          </a-col>
+        </a-row>
+        <a-row>
+          <a-col :span="24" style="text-align: right">
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+            </a-space>
+          </a-col>
+        </a-row>
       </a-form>
     </a-card>
 

@@ -43,28 +43,38 @@
     </a-row>
 
     <a-card title="用户列表" class="mb-4">
-      <a-form layout="inline" class="mb-4">
-        <a-form-item label="用户ID/手机号">
-          <a-input v-model:value="searchForm.keyword" placeholder="请输入用户ID或手机号" style="width: 180px" />
-        </a-form-item>
-        <a-form-item label="所属品牌">
-          <a-select v-model:value="searchForm.brandId" placeholder="请选择" allow-clear style="width: 150px">
-            <a-select-option v-for="brand in brandList" :key="brand.id" :value="brand.id">{{ brand.name }}</a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item label="用户状态">
-          <a-select v-model:value="searchForm.status" placeholder="请选择" allow-clear style="width: 120px">
-            <a-select-option value="ACTIVE">活跃</a-select-option>
-            <a-select-option value="INACTIVE">沉默</a-select-option>
-            <a-select-option value="BANNED">封禁</a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item>
-          <a-space>
-            <a-button type="primary" @click="handleSearch">搜索</a-button>
-            <a-button @click="handleReset">重置</a-button>
-          </a-space>
-        </a-form-item>
+      <a-form :model="searchForm" class="mb-4">
+        <a-row :gutter="16">
+          <a-col :xs="24" :sm="12" :md="8">
+            <a-form-item label="用户ID/手机号">
+              <a-input v-model:value="searchForm.keyword" placeholder="请输入用户ID或手机号" />
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="12" :md="8">
+            <a-form-item label="所属品牌">
+              <a-select v-model:value="searchForm.brandId" placeholder="请选择" allow-clear>
+                <a-select-option v-for="brand in brandList" :key="brand.id" :value="brand.id">{{ brand.name }}</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :xs="24" :sm="12" :md="8">
+            <a-form-item label="用户状态">
+              <a-select v-model:value="searchForm.status" placeholder="请选择" allow-clear>
+                <a-select-option value="ACTIVE">活跃</a-select-option>
+                <a-select-option value="INACTIVE">沉默</a-select-option>
+                <a-select-option value="BANNED">封禁</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+        </a-row>
+        <a-row>
+          <a-col :span="24" style="text-align: right">
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+            </a-space>
+          </a-col>
+        </a-row>
       </a-form>
 
       <a-table :columns="columns" :data-source="userList" :loading="loading" :pagination="pagination" :scroll="{ x: 1200 }">
