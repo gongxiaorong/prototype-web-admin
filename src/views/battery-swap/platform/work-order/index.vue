@@ -132,7 +132,7 @@
       </a-descriptions>
     </a-modal>
 
-    <a-modal title="派单" v-model:visible="assignModalVisible" :footer="null" width="600px">
+    <a-modal title="派单" v-model:visible="assignModalVisible" ok-text="确认派单" cancel-text="取消" :confirm-loading="confirmLoading" @ok="handleConfirmAssign" width="600px">
       <a-form :model="assignForm" :label-col="{ span: 6 }">
         <a-form-item label="工单编号">{{ currentOrder?.orderNo }}</a-form-item>
         <a-form-item label="工单类型">{{ currentOrder ? getTypeText(currentOrder.type) : '' }}</a-form-item>
@@ -147,12 +147,6 @@
           <a-textarea v-model:value="assignForm.remark" placeholder="请输入备注" :rows="3" />
         </a-form-item>
       </a-form>
-      <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
-        <a-space>
-          <a-button @click="assignModalVisible = false">取消</a-button>
-          <a-button type="primary" @click="handleConfirmAssign" :loading="confirmLoading">确认派单</a-button>
-        </a-space>
-      </div>
     </a-modal>
   </div>
 </template>
