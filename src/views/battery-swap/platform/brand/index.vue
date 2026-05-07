@@ -60,7 +60,7 @@
       </a-table>
     </a-card>
 
-    <a-modal title="新增品牌" v-model:visible="modalVisible" :footer="null" width="800px" :mask-closable="false">
+    <a-modal title="新增品牌" v-model:visible="modalVisible" width="800px" :mask-closable="false">
       <div style="padding: 16px 0;">
         <a-steps :current="currentStep" size="small" class="mb-4">
           <a-step title="基础信息" />

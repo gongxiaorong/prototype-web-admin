@@ -70,8 +70,8 @@
       </a-table>
     </a-card>
 
-    <a-modal :title="isEdit ? '编辑设备字典' : '新增设备字典'" v-model:visible="modalVisible" :footer="null" width="700px">
-      <a-form :model="formData" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+    <a-modal :title="isEdit ? '编辑设备字典' : '新增设备字典'" v-model:visible="modalVisible" width="600px">
+      <a-form :model="formData" :label-col="{ span: 6 }">
         <a-form-item label="设备类型" required>
           <a-select v-model:value="formData.type" placeholder="请选择设备类型">
             <a-select-option value="CABINET">换电柜</a-select-option>
@@ -108,15 +108,13 @@
           <a-textarea v-model:value="formData.remark" placeholder="请输入备注" :rows="3" />
         </a-form-item>
       </a-form>
-      <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
-        <a-space>
-          <a-button @click="modalVisible = false">取消</a-button>
-          <a-button type="primary" @click="handleSubmit" :loading="confirmLoading">{{ isEdit ? '保存' : '创建' }}</a-button>
-        </a-space>
-      </div>
+      <template #footer>
+        <a-button @click="modalVisible = false">取消</a-button>
+        <a-button type="primary" @click="handleSubmit" :loading="confirmLoading">{{ isEdit ? '保存' : '创建' }}</a-button>
+      </template>
     </a-modal>
 
-    <a-modal title="导入设备字典" v-model:visible="importModalVisible" :footer="null" width="500px">
+    <a-modal title="导入设备字典" v-model:visible="importModalVisible" width="500px">
       <div style="margin-bottom: 16px; padding: 12px; background: #fafafa; border-radius: 4px;">
         <p>请下载模板文件，按照模板格式填写后上传：</p>
         <a-button type="link" @click="handleDownloadTemplate">下载导入模板</a-button>
@@ -126,12 +124,10 @@
         <p class="ant-upload-text">点击或拖拽文件到此处上传</p>
         <p class="ant-upload-hint">支持 .xlsx, .xls 格式文件</p>
       </a-upload-dragger>
-      <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
-        <a-space>
-          <a-button @click="importModalVisible = false">取消</a-button>
-          <a-button type="primary" @click="handleConfirmImport" :loading="importLoading">确认导入</a-button>
-        </a-space>
-      </div>
+      <template #footer>
+        <a-button @click="importModalVisible = false">取消</a-button>
+        <a-button type="primary" @click="handleConfirmImport" :loading="importLoading">确认导入</a-button>
+      </template>
     </a-modal>
   </div>
 </template>
