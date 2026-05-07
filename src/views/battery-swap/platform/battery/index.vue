@@ -91,7 +91,7 @@
       </a-table>
     </a-card>
 
-    <a-modal :title="isEdit ? '编辑电池' : '新增电池'" v-model:visible="modalVisible" width="600px">
+    <a-modal :title="isEdit ? '编辑电池' : '新增电池'" v-model:visible="modalVisible" :footer="null" width="600px">
       <a-form :model="formData" :label-col="{ span: 6 }">
         <a-form-item label="设备型号" required>
           <a-select v-model:value="formData.modelId" placeholder="请选择设备型号">

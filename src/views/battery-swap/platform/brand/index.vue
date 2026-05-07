@@ -128,18 +128,6 @@
               </a-form-item>
             </a-col>
           </a-row>
-          <a-row :gutter="24">
-            <a-col :span="12">
-              <a-form-item label="注册资本">
-                <a-input-number v-model:value="stepFormData.step2.registeredCapital" placeholder="请输入注册资本" :min="0" :formatter="value => `${value}万元`" :parser="value => value.replace('万元', '')" style="width: 100%" />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item label="成立日期">
-                <a-date-picker v-model:value="stepFormData.step2.establishDate" placeholder="请选择成立日期" style="width: 100%" />
-              </a-form-item>
-            </a-col>
-          </a-row>
           <a-form-item label="公司地址">
             <a-cascader v-model:value="stepFormData.step2.addressArea" :field-names="{ label: 'name', value: 'code', children: 'children' }" :options="areaOptions" placeholder="请选择省/市/区" style="width: 100%" />
           </a-form-item>
