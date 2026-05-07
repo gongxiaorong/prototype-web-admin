@@ -3,19 +3,19 @@
     <a-card title="加盟商管理" class="mb-4">
       <a-form :model="searchForm">
         <a-row :gutter="16">
-          <a-col :xs="24" :sm="12" :md="6">
+          <a-col :span="6">
             <a-form-item label="加盟商名称">
               <a-input v-model:value="searchForm.name" placeholder="请输入" />
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="6">
+          <a-col :span="6">
             <a-form-item label="所属品牌">
               <a-select v-model:value="searchForm.brandId" placeholder="请选择" allow-clear>
                 <a-select-option v-for="brand in brandList" :key="brand.id" :value="brand.id">{{ brand.name }}</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="6">
+          <a-col :span="6">
             <a-form-item label="审核状态">
               <a-select v-model:value="searchForm.auditStatus" placeholder="请选择" allow-clear>
                 <a-select-option value="APPROVED">已通过</a-select-option>
@@ -24,7 +24,7 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="6">
+          <a-col :span="6">
             <a-form-item label="状态">
               <a-select v-model:value="searchForm.status" placeholder="请选择" allow-clear>
                 <a-select-option value="ENABLE">启用</a-select-option>
@@ -33,8 +33,8 @@
             </a-form-item>
           </a-col>
         </a-row>
-        <a-row>
-          <a-col :span="24" style="text-align: right">
+        <a-row justify="end">
+          <a-col>
             <a-space>
               <a-button type="primary" @click="handleSearch">搜索</a-button>
               <a-button @click="handleReset">重置</a-button>
@@ -57,11 +57,9 @@
     </a-row>
 
     <a-card>
-      <template #extra>
-        <a-space>
-          <a-button @click="handleExport">导出</a-button>
-        </a-space>
-      </template>
+      <div class="flex justify-end mb-4">
+        <a-button @click="handleExport">导出</a-button>
+      </div>
       <a-table :columns="columns" :data-source="franchiseList" :loading="loading" :pagination="pagination" :scroll="{ x: 1500 }" row-key="id">
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'status'">
@@ -70,8 +68,8 @@
           <template v-else-if="column.key === 'auditStatus'">
             <a-tag :color="getAuditStatusColor(record.auditStatus)">{{ getAuditStatusText(record.auditStatus) }}</a-tag>
           </template>
-          <template v-else-if="column.key === 'storeCount'"><span class="text-primary">{{ record.storeCount }}</span></template>
-          <template v-else-if="column.key === 'stationCount'"><span class="text-success">{{ record.stationCount }}</span></template>
+          <template v-else-if="column.key === 'storeCount'"><span style="color: #1890ff; font-weight: 500;">{{ record.storeCount }}</span></template>
+          <template v-else-if="column.key === 'stationCount'"><span style="color: #52c41a; font-weight: 500;">{{ record.stationCount }}</span></template>
           <template v-else-if="column.key === 'userCount'">{{ record.userCount.toLocaleString() }}</template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -129,7 +127,7 @@ const franchiseList = ref([
 
 const stats = ref({ total: 89, approved: 78, pending: 5 })
 const loading = ref(false)
-const pagination = ref({ current: 1, pageSize: 10, total: 5, position: ['bottomCenter'], showTotal: (total) => `共 ${total} 条` })
+const pagination = ref({ current: 1, pageSize: 10, total: 5, position: ['bottomCenter'], showQuickJumper: true, showSizeChanger: true, pageSizeOptions: ['10', '20', '50', '100'], showTotal: (total) => `共 ${total} 条` })
 const detailModalVisible = ref(false)
 const currentFranchise = ref(null)
 
@@ -160,8 +158,4 @@ const handleViewStations = (record) => message.info(`查看 ${record.name} 的�
 const handleViewDevices = (record) => message.info(`查看 ${record.name} 的设备`)
 </script>
 
-<style scoped>
-.text-primary { color: #1890ff; font-weight: 500; }
-.text-success { color: #52c41a; font-weight: 500; }
-.mb-4 { margin-bottom: 16px; }
-</style>
+<style scoped></style>

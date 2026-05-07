@@ -2,7 +2,7 @@
   <div class="user-overview p-5">
     <a-row :gutter="16" class="mb-4">
       <a-col :xs="24" :sm="12" :md="6" v-for="(stat, index) in stats" :key="index">
-        <a-card hoverable class="stat-card">
+        <a-card hoverable style="height: 120px;">
           <a-statistic :title="stat.label" :value="stat.value" :prefix="h(stat.icon)" :value-style="{ color: stat.color }" />
         </a-card>
       </a-col>
@@ -23,8 +23,8 @@
           </template>
           <a-table :columns="growthColumns" :data-source="growthData" :pagination="false" size="small">
             <template #bodyCell="{ column, record }">
-              <template v-if="column.key === 'newUser'"><span class="text-primary">{{ record.newUser.toLocaleString() }}</span></template>
-              <template v-if="column.key === 'activeUser'"><span class="text-success">{{ record.activeUser.toLocaleString() }}</span></template>
+              <template v-if="column.key === 'newUser'"><span style="color: #1890ff; font-weight: 500;">{{ record.newUser.toLocaleString() }}</span></template>
+              <template v-if="column.key === 'activeUser'"><span style="color: #52c41a; font-weight: 500;">{{ record.activeUser.toLocaleString() }}</span></template>
             </template>
           </a-table>
         </a-card>
@@ -45,19 +45,19 @@
     <a-card title="用户列表" class="mb-4">
       <a-form :model="searchForm" class="mb-4">
         <a-row :gutter="16">
-          <a-col :xs="24" :sm="12" :md="8">
+          <a-col :span="6">
             <a-form-item label="用户ID/手机号">
               <a-input v-model:value="searchForm.keyword" placeholder="请输入用户ID或手机号" />
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8">
+          <a-col :span="6">
             <a-form-item label="所属品牌">
               <a-select v-model:value="searchForm.brandId" placeholder="请选择" allow-clear>
                 <a-select-option v-for="brand in brandList" :key="brand.id" :value="brand.id">{{ brand.name }}</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8">
+          <a-col :span="6">
             <a-form-item label="用户状态">
               <a-select v-model:value="searchForm.status" placeholder="请选择" allow-clear>
                 <a-select-option value="ACTIVE">活跃</a-select-option>
@@ -67,8 +67,8 @@
             </a-form-item>
           </a-col>
         </a-row>
-        <a-row>
-          <a-col :span="24" style="text-align: right">
+        <a-row justify="end">
+          <a-col>
             <a-space>
               <a-button type="primary" @click="handleSearch">搜索</a-button>
               <a-button @click="handleReset">重置</a-button>
@@ -90,11 +90,11 @@
             <template v-if="record.batterySn">
               <a-badge status="success" />{{ record.batterySn }}
             </template>
-            <span v-else class="text-secondary">未绑定</span>
+            <span v-else style="color: #999;">未绑定</span>
           </template>
           <template v-else-if="column.key === 'vip'">
             <a-tag v-if="record.isVip" color="gold">VIP</a-tag>
-            <span v-else class="text-secondary">普通用户</span>
+            <span v-else style="color: #999;">普通用户</span>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -102,10 +102,10 @@
               <a @click="handleViewOrders(record)">订单</a>
               <a @click="handleToggleVip(record)">{{ record.isVip ? '取消VIP' : '设为VIP' }}</a>
               <a-popconfirm v-if="record.status !== 'BANNED'" title="确定封禁该用户？" ok-text="确定" cancel-text="取消" @confirm="handleBan(record)">
-                <a class="text-danger">封禁</a>
+                <a style="color: #ff4d4f;">封禁</a>
               </a-popconfirm>
               <a-popconfirm v-else title="确定解封该用户？" ok-text="确定" cancel-text="取消" @confirm="handleUnban(record)">
-                <a class="text-success">解封</a>
+                <a style="color: #52c41a;">解封</a>
               </a-popconfirm>
             </a-space>
           </template>
@@ -147,13 +147,9 @@ const userList = ref([
   { id: 'U100004', nickname: '赵六', phone: '136****3456', avatar: '', brand: '快换通', franchise: '快充服务点', status: 'ACTIVE', isVip: true, batterySn: 'BT20240003', balance: 156.80, totalOrders: 234, totalAmount: 3456.80, lastLoginTime: '2026-05-06 11:00', createTime: '2026-01-08' },
   { id: 'U100005', nickname: '钱七', phone: '135****7890', avatar: '', brand: '易换电', franchise: '城市换电中心', status: 'BANNED', isVip: false, batterySn: null, balance: 0, totalOrders: 5, totalAmount: 50.00, lastLoginTime: '2026-04-20 16:30', createTime: '2026-04-15' },
 ])
-const brandList = ref([
-  { id: 1, name: '速换宝' },
-  { id: 2, name: '易换电' },
-  { id: 3, name: '快换通' },
-])
+const brandList = ref([{ id: 1, name: '速换宝' }, { id: 2, name: '易换电' }, { id: 3, name: '快换通' }])
 const loading = ref(false)
-const pagination = ref({ current: 1, pageSize: 10, total: 5, position: ['bottomCenter'] })
+const pagination = ref({ current: 1, pageSize: 10, total: 5, position: ['bottomCenter'], showQuickJumper: true, showSizeChanger: true, pageSizeOptions: ['10', '20', '50', '100'], showTotal: (total) => `共 ${total} 条` })
 const detailModalVisible = ref(false)
 const currentUser = ref(null)
 
@@ -219,11 +215,4 @@ const handleBan = (record) => { record.status = 'BANNED'; message.success('用�
 const handleUnban = (record) => { record.status = 'ACTIVE'; message.success('用户已解封') }
 </script>
 
-<style scoped>
-.stat-card { height: 120px; }
-.text-primary { color: #1890ff; font-weight: 500; }
-.text-success { color: #52c41a; font-weight: 500; }
-.text-secondary { color: #999; }
-.text-danger { color: #ff4d4f; }
-.mb-4 { margin-bottom: 16px; }
-</style>
+<style scoped></style>

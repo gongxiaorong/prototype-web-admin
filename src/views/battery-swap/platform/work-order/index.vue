@@ -3,12 +3,12 @@
     <a-card title="运维工单调度" class="mb-4">
       <a-form :model="searchForm">
         <a-row :gutter="16">
-          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+          <a-col :span="6">
             <a-form-item label="工单编号">
               <a-input v-model:value="searchForm.orderNo" placeholder="请输入工单编号" />
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+          <a-col :span="6">
             <a-form-item label="工单类型">
               <a-select v-model:value="searchForm.type" placeholder="请选择" allow-clear>
                 <a-select-option value="REPAIR">维修</a-select-option>
@@ -18,7 +18,7 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+          <a-col :span="6">
             <a-form-item label="工单状态">
               <a-select v-model:value="searchForm.status" placeholder="请选择" allow-clear>
                 <a-select-option value="PENDING">待派单</a-select-option>
@@ -29,7 +29,7 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+          <a-col :span="6">
             <a-form-item label="优先级">
               <a-select v-model:value="searchForm.priority" placeholder="请选择" allow-clear>
                 <a-select-option value="LOW">低</a-select-option>
@@ -39,14 +39,16 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8" :lg="12">
+        </a-row>
+        <a-row :gutter="16">
+          <a-col :span="12">
             <a-form-item label="日期范围">
               <a-range-picker v-model:value="searchForm.dateRange" style="width: 100%" />
             </a-form-item>
           </a-col>
         </a-row>
-        <a-row>
-          <a-col :span="24" style="text-align: right">
+        <a-row justify="end">
+          <a-col>
             <a-space>
               <a-button type="primary" @click="handleSearch">搜索</a-button>
               <a-button @click="handleReset">重置</a-button>
@@ -64,12 +66,12 @@
     </a-row>
 
     <a-card>
-      <template #extra>
+      <div class="flex justify-end mb-4">
         <a-space>
           <a-button @click="handleExport">导出</a-button>
           <a-button type="primary" @click="handleBatchAssign">批量派单</a-button>
         </a-space>
-      </template>
+      </div>
       <a-table :columns="columns" :data-source="orderList" :loading="loading" :pagination="pagination" :row-selection="{ selectedRowKeys, onChange: onSelectChange }" :scroll="{ x: 1500 }" row-key="id">
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'type'">
@@ -83,16 +85,16 @@
           </template>
           <template v-else-if="column.key === 'device'">
             <div>{{ record.deviceType }}/{{ record.deviceModel }}</div>
-            <div class="text-secondary">SN: {{ record.deviceSn }}</div>
+            <div style="font-size: 12px; color: #999;">SN: {{ record.deviceSn }}</div>
           </template>
           <template v-else-if="column.key === 'location'">
             <div>{{ record.city }}</div>
-            <div class="text-secondary">{{ record.address }}</div>
+            <div style="font-size: 12px; color: #999;">{{ record.address }}</div>
           </template>
           <template v-else-if="column.key === 'assignee'">
             <template v-if="record.assigneeName">
               <div>{{ record.assigneeName }}</div>
-              <div class="text-secondary">{{ record.assigneePhone }}</div>
+              <div style="font-size: 12px; color: #999;">{{ record.assigneePhone }}</div>
             </template>
             <a-tag v-else color="red">待派单</a-tag>
           </template>
@@ -145,9 +147,11 @@
           <a-textarea v-model:value="assignForm.remark" placeholder="请输入备注" :rows="3" />
         </a-form-item>
       </a-form>
-      <div class="modal-footer">
-        <a-button @click="assignModalVisible = false">取消</a-button>
-        <a-button type="primary" @click="handleConfirmAssign" :loading="confirmLoading">确认派单</a-button>
+      <div style="display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
+        <a-space>
+          <a-button @click="assignModalVisible = false">取消</a-button>
+          <a-button type="primary" @click="handleConfirmAssign" :loading="confirmLoading">确认派单</a-button>
+        </a-space>
       </div>
     </a-modal>
   </div>
@@ -173,7 +177,7 @@ const workers = ref([
   { id: 5, name: '孙八', phone: '13800138006', city: '北京市' },
 ])
 const loading = ref(false)
-const pagination = ref({ current: 1, pageSize: 10, total: 5, position: ['bottomCenter'] })
+const pagination = ref({ current: 1, pageSize: 10, total: 5, position: ['bottomCenter'], showQuickJumper: true, showSizeChanger: true, pageSizeOptions: ['10', '20', '50', '100'], showTotal: (total) => `共 ${total} 条` })
 const selectedRowKeys = ref([])
 const stats = ref({ pending: 12, assigned: 8, processing: 15, todayCompleted: 23 })
 const detailModalVisible = ref(false)
@@ -224,8 +228,4 @@ const handleUrgent = (record) => { Modal.confirm({ title: '加急工单', conten
 const handleCancel = (record) => { Modal.confirm({ title: '取消工单', content: `确定取消工单 ${record.orderNo}？`, onOk() { record.status = 'CANCELLED'; message.success('工单已取消') } }) }
 </script>
 
-<style scoped>
-.text-secondary { font-size: 12px; color: #999; }
-.mb-4 { margin-bottom: 16px; }
-.modal-footer { display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0; }
-</style>
+<style scoped></style>
