@@ -218,14 +218,19 @@ const router = createRouter({
                       component: () => import('@/views/battery-swap/platform/battery/index.vue'),
                     },
                     {
-                      path: '/battery-swap/platform/device-dict',
-                      name: 'battery-swap-platform-device-dict',
-                      meta: { title: '设备字典配置' },
-                      component: () => import('@/views/battery-swap/platform/device-dict/index.vue'),
-                    },
-                  ],
+                  path: '/battery-swap/platform/device-dict',
+                  name: 'battery-swap-platform-device-dict',
+                  meta: { title: '设备字典配置' },
+                  component: () => import('@/views/battery-swap/platform/device-dict/index.vue'),
                 },
-
+                {
+                  path: '/battery-swap/platform/work-order',
+                  name: 'battery-swap-platform-work-order',
+                  meta: { title: '运维工单' },
+                  component: () => import('@/views/battery-swap/platform/work-order/index.vue'),
+                },
+              ],
+            },
                 {
                   path: '/battery-swap/platform/user',
                   name: 'battery-swap-platform-user',
