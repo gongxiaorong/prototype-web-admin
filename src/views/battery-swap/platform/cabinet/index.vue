@@ -3,28 +3,28 @@
     <a-card title="换电柜管理" class="mb-4">
       <a-form :model="searchForm">
         <a-row :gutter="16">
-          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+          <a-col :xs="24" :sm="12" :md="6">
             <a-form-item label="换电柜编号">
-              <a-input v-model:value="searchForm.cabinetNo" placeholder="请输入换电柜编号" />
+              <a-input v-model:value="searchForm.cabinetNo" placeholder="请输入换电柜编号" class="w-full" />
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+          <a-col :xs="24" :sm="12" :md="6">
             <a-form-item label="所属品牌">
-              <a-select v-model:value="searchForm.brandId" placeholder="请选择品牌" allow-clear>
+              <a-select v-model:value="searchForm.brandId" placeholder="请选择品牌" allow-clear class="w-full">
                 <a-select-option v-for="brand in brandList" :key="brand.id" :value="brand.id">{{ brand.name }}</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+          <a-col :xs="24" :sm="12" :md="6">
             <a-form-item label="设备型号">
-              <a-select v-model:value="searchForm.modelId" placeholder="请选择型号" allow-clear>
+              <a-select v-model:value="searchForm.modelId" placeholder="请选择型号" allow-clear class="w-full">
                 <a-select-option v-for="model in cabinetModels" :key="model.id" :value="model.id">{{ model.name }}</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="12" :md="8" :lg="6">
+          <a-col :xs="24" :sm="12" :md="6">
             <a-form-item label="状态">
-              <a-select v-model:value="searchForm.status" placeholder="请选择状态" allow-clear>
+              <a-select v-model:value="searchForm.status" placeholder="请选择状态" allow-clear class="w-full">
                 <a-select-option value="ONLINE">在线</a-select-option>
                 <a-select-option value="OFFLINE">离线</a-select-option>
                 <a-select-option value="FAULT">故障</a-select-option>
@@ -32,8 +32,8 @@
             </a-form-item>
           </a-col>
         </a-row>
-        <a-row>
-          <a-col :span="24" style="text-align: right">
+        <a-row class="mt-4">
+          <a-col :xs="24" class="flex justify-end">
             <a-space>
               <a-button type="primary" @click="handleSearch">搜索</a-button>
               <a-button @click="handleReset">重置</a-button>
@@ -226,4 +226,8 @@ const handleSubmit = () => { if (!formData.modelId || !formData.cabinetNo) { mes
 .text-primary { color: #1890ff; font-weight: 500; }
 .mb-4 { margin-bottom: 16px; }
 .modal-footer { display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid #f0f0f0; }
+.w-full { width: 100%; }
+.flex { display: flex; }
+.justify-end { justify-content: flex-end; }
+.mt-4 { margin-top: 16px; }
 </style>
