@@ -7,14 +7,14 @@
   >
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="上级菜单" required>
-        <a-select placeholder="请选择">
-          <a-select-option value="0">根目录</a-select-option>
-          <a-select-option value="1">应用管理</a-select-option>
-          <a-select-option value="2">交易管理</a-select-option>
-          <a-select-option value="3">对账管理</a-select-option>
-          <a-select-option value="4">交易设置</a-select-option>
-          <a-select-option value="5">权限管理</a-select-option>
-        </a-select>
+        <a-tree-select
+          v-model:value="parentId"
+          :tree-data="treeData"
+          placeholder="请选择上级菜单"
+          :show-search="true"
+          :dropdown-style="{ maxHeight: '300px', overflow: 'auto' }"
+          allow-clear
+        />
       </a-form-item>
       <a-form-item label="菜单名称" required>
         <a-input placeholder="请输入菜单名称" />
@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, computed } from 'vue'
 
 const props = defineProps({
   modelValue: {
@@ -79,19 +79,50 @@ const props = defineProps({
     type: Object,
     default: null,
   },
+  menuList: {
+    type: Array,
+    default: () => [],
+  },
 })
 
 const emit = defineEmits(['update:modelValue', 'save'])
 
+// 上级菜单ID
+const parentId = ref('0')
+
 // 菜单类型
 const menuType = ref('DIR')
 
-// 监听菜单数据变化，更新菜单类型
+// 将扁平数据转换为 TreeSelect 需要的树结构（过滤掉按钮类型）
+const treeData = computed(() => {
+  const buildTree = (nodes) => {
+    return nodes
+      .filter((node) => node.type !== 'BUTTON')
+      .map((node) => {
+        const treeNode = {
+          title: node.name,
+          value: String(node.id),
+          key: String(node.id),
+        }
+        if (node.children && node.children.length > 0) {
+          treeNode.children = buildTree(node.children)
+        }
+        return treeNode
+      })
+  }
+  return [{ title: '顶级菜单', value: '0', key: '0', children: buildTree(props.menuList) }]
+})
+
+// 监听菜单数据变化，更新菜单类型和上级菜单
 watch(
   () => props.menu,
   (newMenu) => {
     if (newMenu) {
       menuType.value = newMenu.type || 'DIR'
+      parentId.value = String(newMenu.parentId || '0')
+    } else {
+      menuType.value = 'DIR'
+      parentId.value = '0'
     }
   },
   { immediate: true },
