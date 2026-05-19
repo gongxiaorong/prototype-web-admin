@@ -1,6 +1,24 @@
 <template>
   <div class="station-list p-5">
-    <a-card title="换电站管理" class="mb-4">
+    <a-row :gutter="16" class="mb-4">
+      <a-col :xs="24" :sm="8">
+        <a-card hoverable>
+          <a-statistic title="换电站总数" :value="stationList.length" :value-style="{ color: '#1890ff' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="8">
+        <a-card hoverable>
+          <a-statistic title="在线数量" :value="onlineCount" :value-style="{ color: '#52c41a' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="8">
+        <a-card hoverable>
+          <a-statistic title="离线数量" :value="offlineCount" :value-style="{ color: '#ff4d4f' }" />
+        </a-card>
+      </a-col>
+    </a-row>
+
+    <a-card title="换电站管理" :bordered="false" class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :xs="24" :sm="8">
@@ -28,23 +46,23 @@
             </a-form-item>
           </a-col>
         </a-row>
-        <a-row :gutter="16">
-          <a-col :xs="24" :sm="8">
-            <a-form-item>
-              <a-space>
-                <a-button type="primary" @click="handleSearch">搜索</a-button>
-                <a-button @click="handleReset">重置</a-button>
-              </a-space>
-            </a-form-item>
+        <a-row justify="end">
+          <a-col>
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+            </a-space>
           </a-col>
         </a-row>
       </a-form>
     </a-card>
 
-    <a-card>
-      <a-space class="mb-4" style="justify-content: flex-end; display: flex">
-        <a-button type="primary" @click="handleAdd">新增换电站</a-button>
-      </a-space>
+    <a-card :bordered="false">
+      <template #extra>
+        <div class="flex justify-end mb-4">
+          <a-button type="primary" @click="handleAdd">新增站点</a-button>
+        </div>
+      </template>
       <a-table
         :columns="columns"
         :data-source="stationList"
@@ -74,9 +92,9 @@
             <a-space>
               <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
-              <a @click="handleToggleStatus(record)">
-                {{ record.status === 'ONLINE' ? '下线' : '上线' }}
-              </a>
+              <a-popconfirm :title="`确认${record.status === 'ONLINE' ? '下线' : '上线'}该换电站?`" ok-text="确认" cancel-text="取消" @confirm="handleToggleStatus(record)">
+                <a>{{ record.status === 'ONLINE' ? '下线' : '上线' }}</a>
+              </a-popconfirm>
             </a-space>
           </template>
         </template>
@@ -243,7 +261,7 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 
 const searchForm = ref({
@@ -421,6 +439,14 @@ const stationList = ref([
   },
 ])
 
+const onlineCount = computed(() => {
+  return stationList.value.filter(item => item.status === 'ONLINE' || item.status === 'MAINTENANCE').length
+})
+
+const offlineCount = computed(() => {
+  return stationList.value.filter(item => item.status === 'OFFLINE').length
+})
+
 const columns = [
   { title: 'ID', dataIndex: 'id', key: 'id', width: 60 },
   { title: '换电站名称', dataIndex: 'name', key: 'name', width: 150 },
@@ -522,6 +548,15 @@ const handleCancel = () => {
 </script>
 
 <style scoped>
+.mb-4 {
+  margin-bottom: 16px;
+}
+.flex {
+  display: flex;
+}
+.justify-end {
+  justify-content: flex-end;
+}
 .battery-info {
   display: flex;
   flex-direction: column;

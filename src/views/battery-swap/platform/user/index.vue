@@ -102,10 +102,10 @@
               <a @click="handleViewOrders(record)">订单</a>
               <a @click="handleToggleVip(record)">{{ record.isVip ? '取消VIP' : '设为VIP' }}</a>
               <a-popconfirm v-if="record.status !== 'BANNED'" title="确定封禁该用户？" ok-text="确定" cancel-text="取消" @confirm="handleBan(record)">
-                <a style="color: #ff4d4f;">封禁</a>
+                <a danger>封禁</a>
               </a-popconfirm>
               <a-popconfirm v-else title="确定解封该用户？" ok-text="确定" cancel-text="取消" @confirm="handleUnban(record)">
-                <a style="color: #52c41a;">解封</a>
+                <a type="primary">解封</a>
               </a-popconfirm>
             </a-space>
           </template>
@@ -129,6 +129,46 @@
         <a-descriptions-item label="注册时间">{{ currentUser.createTime }}</a-descriptions-item>
       </a-descriptions>
     </a-modal>
+
+    <a-modal title="用户订单列表" v-model:visible="orderModalVisible" :footer="null" width="900px">
+      <div class="mb-4">
+        <a-form layout="inline" :model="orderSearchForm">
+          <a-form-item label="订单编号">
+            <a-input v-model:value="orderSearchForm.orderNo" placeholder="请输入" style="width: 200px" />
+          </a-form-item>
+          <a-form-item label="订单类型">
+            <a-select v-model:value="orderSearchForm.type" placeholder="请选择" allow-clear style="width: 120px">
+              <a-select-option value="换电订单">换电订单</a-select-option>
+              <a-select-option value="充值订单">充值订单</a-select-option>
+            </a-select>
+          </a-form-item>
+          <a-form-item>
+            <a-space>
+              <a-button type="primary" @click="handleOrderSearch">搜索</a-button>
+              <a-button @click="handleOrderReset">重置</a-button>
+            </a-space>
+          </a-form-item>
+        </a-form>
+      </div>
+      <a-table
+        :columns="orderColumns"
+        :data-source="userOrderList"
+        :pagination="orderPagination"
+        row-key="id"
+      >
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'type'">
+            <a-tag :color="record.type === '换电订单' ? 'blue' : 'cyan'">{{ record.type }}</a-tag>
+          </template>
+          <template v-if="column.key === 'status'">
+            <a-tag :color="getOrderStatusColor(record.status)">{{ record.status }}</a-tag>
+          </template>
+          <template v-if="column.key === 'amount'">
+            <span style="color: #52c41a; font-weight: 500;">¥{{ record.amount.toFixed(2) }}</span>
+          </template>
+        </template>
+      </a-table>
+    </a-modal>
   </div>
 </template>
 
@@ -151,7 +191,25 @@ const brandList = ref([{ id: 1, name: '速换宝' }, { id: 2, name: '易换电' 
 const loading = ref(false)
 const pagination = ref({ current: 1, pageSize: 10, total: 5, position: ['bottomCenter'], showQuickJumper: true, showSizeChanger: true, pageSizeOptions: ['10', '20', '50', '100'], showTotal: (total) => `共 ${total} 条` })
 const detailModalVisible = ref(false)
+const orderModalVisible = ref(false)
 const currentUser = ref(null)
+
+const orderColumns = [
+  { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 160 },
+  { title: '订单类型', dataIndex: 'type', key: 'type', width: 100 },
+  { title: '订单金额', dataIndex: 'amount', key: 'amount', width: 120 },
+  { title: '订单状态', dataIndex: 'status', key: 'status', width: 100 },
+  { title: '下单时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
+]
+
+const userOrderList = ref([
+  { id: 1, orderNo: 'SO202605070001', type: '换电订单', amount: 5.00, status: '已完成', createTime: '2026-05-07 10:30:00' },
+  { id: 2, orderNo: 'SO202605070002', type: '换电订单', amount: 5.00, status: '已完成', createTime: '2026-05-06 15:20:00' },
+  { id: 3, orderNo: 'SO202605070003', type: '充值订单', amount: 50.00, status: '已完成', createTime: '2026-05-05 09:10:00' },
+])
+
+const orderSearchForm = ref({ orderNo: '', type: undefined })
+const orderPagination = ref({ current: 1, pageSize: 10, total: 3, position: ['bottomCenter'], showQuickJumper: true, showSizeChanger: true, pageSizeOptions: ['10', '20', '50'], showTotal: (total) => `共 ${total} 条` })
 
 const stats = ref([
   { label: '用户总数', value: 56892, icon: UserOutlined, color: '#1890ff' },
@@ -204,12 +262,15 @@ const columns = [
 
 const getStatusColor = (s) => ({ ACTIVE: 'green', INACTIVE: 'orange', BANNED: 'red' }[s] || 'default')
 const getStatusText = (s) => ({ ACTIVE: '活跃', INACTIVE: '沉默', BANNED: '封禁' }[s] || s)
+const getOrderStatusColor = (s) => ({ '已完成': 'green', '进行中': 'blue', '已取消': 'red' }[s] || 'default')
 
 const handleDateChange = () => message.info('日期切换')
 const handleSearch = () => message.info('搜索')
 const handleReset = () => { searchForm.value = { keyword: '', brandId: undefined, status: undefined } }
 const handleViewDetail = (record) => { currentUser.value = record; detailModalVisible.value = true }
-const handleViewOrders = (record) => message.info(`查看用户 ${record.nickname} 的订单`)
+const handleViewOrders = (record) => { currentUser.value = record; orderModalVisible.value = true }
+const handleOrderSearch = () => message.info('搜索订单')
+const handleOrderReset = () => { orderSearchForm.value = { orderNo: '', type: undefined } }
 const handleToggleVip = (record) => { record.isVip = !record.isVip; message.success(`用户已${record.isVip ? '设为' : '取消'}VIP`) }
 const handleBan = (record) => { record.status = 'BANNED'; message.success('用户已封禁') }
 const handleUnban = (record) => { record.status = 'ACTIVE'; message.success('用户已解封') }

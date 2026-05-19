@@ -1,8 +1,8 @@
 <template>
   <div class="page-container p-5">
     <a-card :bordered="false" class="mb-4">
-      <a-form layout="inline" :model="searchForm">
-        <a-row :gutter="16" style="width: 100%">
+      <a-form :model="searchForm">
+        <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="订单编号">
               <a-input v-model:value="searchForm.orderNo" placeholder="请输入订单编号" />
@@ -10,7 +10,12 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="品牌">
-              <a-select v-model:value="searchForm.brandId" placeholder="请选择品牌" allow-clear show-search>
+              <a-select
+                v-model:value="searchForm.brandId"
+                placeholder="请选择品牌"
+                allow-clear
+                show-search
+              >
                 <a-select-option v-for="brand in brandList" :key="brand.id" :value="brand.id">
                   {{ brand.name }}
                 </a-select-option>
@@ -38,8 +43,8 @@
             </a-form-item>
           </a-col>
         </a-row>
-        <a-row :gutter="16" style="width: 100%">
-          <a-col :span="8">
+        <a-row :gutter="16">
+          <a-col :span="6">
             <a-form-item label="下单时间">
               <a-range-picker v-model:value="searchForm.dateRange" style="width: 100%" />
             </a-form-item>
@@ -49,7 +54,7 @@
               <a-input v-model:value="searchForm.phone" placeholder="请输入手机号" />
             </a-form-item>
           </a-col>
-          <a-col :span="10">
+          <a-col :span="12">
             <a-form-item>
               <a-space>
                 <a-button type="primary" @click="handleSearch">搜索</a-button>
@@ -71,10 +76,18 @@
           <a-statistic title="今日订单金额" :value="todayStats.amount" prefix="¥" :precision="2" />
         </a-col>
         <a-col :span="6">
-          <a-statistic title="待支付订单" :value="todayStats.pendingCount" :value-style="{ color: '#faad14' }" />
+          <a-statistic
+            title="待支付订单"
+            :value="todayStats.pendingCount"
+            :value-style="{ color: '#faad14' }"
+          />
         </a-col>
         <a-col :span="6">
-          <a-statistic title="退款订单" :value="todayStats.refundCount" :value-style="{ color: '#ff4d4f' }" />
+          <a-statistic
+            title="退款订单"
+            :value="todayStats.refundCount"
+            :value-style="{ color: '#ff4d4f' }"
+          />
         </a-col>
       </a-row>
     </a-card>
@@ -104,7 +117,6 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a-divider type="vertical" />
               <a-dropdown>
                 <a>更多</a>
                 <template #overlay>
@@ -120,26 +132,31 @@
       </a-table>
     </a-card>
 
-    <a-modal
-      title="订单详情"
-      v-model:visible="detailVisible"
-      :footer="null"
-      width="700px"
-    >
+    <a-modal title="订单详情" v-model:visible="detailVisible" :footer="null" width="700px">
       <a-descriptions :column="2" bordered v-if="currentOrder">
-        <a-descriptions-item label="订单编号" :span="2">{{ currentOrder.orderNo }}</a-descriptions-item>
-        <a-descriptions-item label="订单类型">{{ getTypeText(currentOrder.type) }}</a-descriptions-item>
+        <a-descriptions-item label="订单编号" :span="2">{{
+          currentOrder.orderNo
+        }}</a-descriptions-item>
+        <a-descriptions-item label="订单类型">{{
+          getTypeText(currentOrder.type)
+        }}</a-descriptions-item>
         <a-descriptions-item label="订单状态">
-          <a-tag :color="getStatusColor(currentOrder.status)">{{ getStatusText(currentOrder.status) }}</a-tag>
+          <a-tag :color="getStatusColor(currentOrder.status)">{{
+            getStatusText(currentOrder.status)
+          }}</a-tag>
         </a-descriptions-item>
         <a-descriptions-item label="用户手机">{{ currentOrder.phone }}</a-descriptions-item>
         <a-descriptions-item label="用户昵称">{{ currentOrder.userName }}</a-descriptions-item>
         <a-descriptions-item label="所属品牌">{{ currentOrder.brandName }}</a-descriptions-item>
-        <a-descriptions-item label="所属加盟商">{{ currentOrder.franchiseName }}</a-descriptions-item>
+        <a-descriptions-item label="所属加盟商">{{
+          currentOrder.franchiseName
+        }}</a-descriptions-item>
         <a-descriptions-item label="换电站">{{ currentOrder.stationName }}</a-descriptions-item>
         <a-descriptions-item label="设备编号">{{ currentOrder.deviceNo }}</a-descriptions-item>
         <a-descriptions-item label="电池编号">{{ currentOrder.batteryNo }}</a-descriptions-item>
-        <a-descriptions-item label="订单金额">¥{{ currentOrder.amount.toFixed(2) }}</a-descriptions-item>
+        <a-descriptions-item label="订单金额"
+          >¥{{ currentOrder.amount.toFixed(2) }}</a-descriptions-item
+        >
         <a-descriptions-item label="支付方式">{{ currentOrder.payMethod }}</a-descriptions-item>
         <a-descriptions-item label="支付时间">{{ currentOrder.payTime }}</a-descriptions-item>
         <a-descriptions-item label="下单时间">{{ currentOrder.createTime }}</a-descriptions-item>
@@ -173,7 +190,7 @@ const brandList = ref([
 
 const todayStats = ref({
   orderCount: 12345,
-  amount: 134560.00,
+  amount: 134560.0,
   pendingCount: 234,
   refundCount: 45,
 })
@@ -194,11 +211,91 @@ const columns = [
 ]
 
 const orderList = ref([
-  { id: 1, orderNo: 'SO202605070001', type: 'SWAP', status: 'COMPLETED', phone: '13800138001', userName: '张三', brandName: '速换宝', franchiseName: '新能源驿站', stationName: '朝阳区换电站A', amount: 5.00, payMethod: '微信支付', createTime: '2026-05-07 10:30:00', payTime: '2026-05-07 10:30:15', deviceNo: 'CAB123456', batteryNo: 'BT789012' },
-  { id: 2, orderNo: 'SO202605070002', type: 'SWAP', status: 'PAID', phone: '13800138002', userName: '李四', brandName: '易换电', franchiseName: '城市换电中心', stationName: '浦东换电站B', amount: 5.00, payMethod: '支付宝', createTime: '2026-05-07 10:25:00', payTime: '2026-05-07 10:25:30', deviceNo: 'CAB234567', batteryNo: 'BT890123' },
-  { id: 3, orderNo: 'SO202605070003', type: 'RECHARGE', status: 'COMPLETED', phone: '13800138003', userName: '王五', brandName: '快换通', franchiseName: '绿色出行站', stationName: '-', amount: 100.00, payMethod: '微信支付', createTime: '2026-05-07 10:20:00', payTime: '2026-05-07 10:20:10', deviceNo: '-', batteryNo: '-' },
-  { id: 4, orderNo: 'SO202605070004', type: 'SWAP', status: 'PENDING', phone: '13800138004', userName: '赵六', brandName: '速换宝', franchiseName: '新能源驿站', stationName: '朝阳换电站A', amount: 5.00, payMethod: '-', createTime: '2026-05-07 10:15:00', payTime: '-', deviceNo: 'CAB123456', batteryNo: 'BT901234' },
-  { id: 5, orderNo: 'SO202605070005', type: 'DEPOSIT', status: 'COMPLETED', phone: '13800138005', userName: '钱七', brandName: '易换电', franchiseName: '城市换电中心', stationName: '-', amount: 299.00, payMethod: '微信支付', createTime: '2026-05-07 10:10:00', payTime: '2026-05-07 10:10:05', deviceNo: '-', batteryNo: '-' },
+  {
+    id: 1,
+    orderNo: 'SO202605070001',
+    type: 'SWAP',
+    status: 'COMPLETED',
+    phone: '13800138001',
+    userName: '张三',
+    brandName: '速换宝',
+    franchiseName: '新能源驿站',
+    stationName: '朝阳区换电站A',
+    amount: 5.0,
+    payMethod: '微信支付',
+    createTime: '2026-05-07 10:30:00',
+    payTime: '2026-05-07 10:30:15',
+    deviceNo: 'CAB123456',
+    batteryNo: 'BT789012',
+  },
+  {
+    id: 2,
+    orderNo: 'SO202605070002',
+    type: 'SWAP',
+    status: 'PAID',
+    phone: '13800138002',
+    userName: '李四',
+    brandName: '易换电',
+    franchiseName: '城市换电中心',
+    stationName: '浦东换电站B',
+    amount: 5.0,
+    payMethod: '支付宝',
+    createTime: '2026-05-07 10:25:00',
+    payTime: '2026-05-07 10:25:30',
+    deviceNo: 'CAB234567',
+    batteryNo: 'BT890123',
+  },
+  {
+    id: 3,
+    orderNo: 'SO202605070003',
+    type: 'RECHARGE',
+    status: 'COMPLETED',
+    phone: '13800138003',
+    userName: '王五',
+    brandName: '快换通',
+    franchiseName: '绿色出行站',
+    stationName: '-',
+    amount: 100.0,
+    payMethod: '微信支付',
+    createTime: '2026-05-07 10:20:00',
+    payTime: '2026-05-07 10:20:10',
+    deviceNo: '-',
+    batteryNo: '-',
+  },
+  {
+    id: 4,
+    orderNo: 'SO202605070004',
+    type: 'SWAP',
+    status: 'PENDING',
+    phone: '13800138004',
+    userName: '赵六',
+    brandName: '速换宝',
+    franchiseName: '新能源驿站',
+    stationName: '朝阳换电站A',
+    amount: 5.0,
+    payMethod: '-',
+    createTime: '2026-05-07 10:15:00',
+    payTime: '-',
+    deviceNo: 'CAB123456',
+    batteryNo: 'BT901234',
+  },
+  {
+    id: 5,
+    orderNo: 'SO202605070005',
+    type: 'DEPOSIT',
+    status: 'COMPLETED',
+    phone: '13800138005',
+    userName: '钱七',
+    brandName: '易换电',
+    franchiseName: '城市换电中心',
+    stationName: '-',
+    amount: 299.0,
+    payMethod: '微信支付',
+    createTime: '2026-05-07 10:10:00',
+    payTime: '2026-05-07 10:10:05',
+    deviceNo: '-',
+    batteryNo: '-',
+  },
 ])
 
 const pagination = ref({
@@ -212,10 +309,22 @@ const pagination = ref({
   showTotal: (total) => `共 ${total} 条`,
 })
 
-const getTypeColor = (type) => ({ SWAP: 'blue', RECHARGE: 'green', DEPOSIT: 'orange' }[type] || 'default')
-const getTypeText = (type) => ({ SWAP: '换电订单', RECHARGE: '充值订单', DEPOSIT: '押金订单' }[type] || type)
-const getStatusColor = (status) => ({ PENDING: 'orange', PAID: 'blue', COMPLETED: 'green', REFUNDED: 'red', CANCELLED: 'default' }[status] || 'default')
-const getStatusText = (status) => ({ PENDING: '待支付', PAID: '已支付', COMPLETED: '已完成', REFUNDED: '已退款', CANCELLED: '已取消' }[status] || status)
+const getTypeColor = (type) =>
+  ({ SWAP: 'blue', RECHARGE: 'green', DEPOSIT: 'orange' })[type] || 'default'
+const getTypeText = (type) =>
+  ({ SWAP: '换电订单', RECHARGE: '充值订单', DEPOSIT: '押金订单' })[type] || type
+const getStatusColor = (status) =>
+  ({ PENDING: 'orange', PAID: 'blue', COMPLETED: 'green', REFUNDED: 'red', CANCELLED: 'default' })[
+    status
+  ] || 'default'
+const getStatusText = (status) =>
+  ({
+    PENDING: '待支付',
+    PAID: '已支付',
+    COMPLETED: '已完成',
+    REFUNDED: '已退款',
+    CANCELLED: '已取消',
+  })[status] || status
 
 const handleSearch = () => message.info('搜索功能')
 const handleReset = () => {
@@ -227,7 +336,10 @@ const handleReset = () => {
   searchForm.phone = ''
 }
 const handleExport = () => message.success('导出成功')
-const handleViewDetail = (record) => { currentOrder.value = record; detailVisible.value = true }
+const handleViewDetail = (record) => {
+  currentOrder.value = record
+  detailVisible.value = true
+}
 const handleExportSingle = (record) => message.success(`导出订单 ${record.orderNo}`)
 const handleComplaint = (record) => message.info('投诉功能')
 </script>

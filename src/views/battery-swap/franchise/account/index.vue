@@ -1,5 +1,23 @@
 <template>
   <div class="account-list p-5">
+    <a-row :gutter="16" class="mb-4">
+      <a-col :xs="24" :sm="8">
+        <a-card hoverable>
+          <a-statistic title="账号总数" :value="stats.total" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="8">
+        <a-card hoverable>
+          <a-statistic title="启用账号" :value="stats.enabled" :value-style="{ color: '#52c41a' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="8">
+        <a-card hoverable>
+          <a-statistic title="禁用账号" :value="stats.disabled" :value-style="{ color: '#ff4d4f' }" />
+        </a-card>
+      </a-col>
+    </a-row>
+
     <a-card title="账号管理" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -16,13 +34,13 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="8">
-            <a-form-item>
-              <a-space>
-                <a-button type="primary" @click="handleSearch">搜索</a-button>
-                <a-button @click="handleReset">重置</a-button>
-              </a-space>
-            </a-form-item>
+        </a-row>
+        <a-row justify="end">
+          <a-col>
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+            </a-space>
           </a-col>
         </a-row>
       </a-form>
@@ -66,6 +84,12 @@ import { message, Modal } from 'ant-design-vue'
 const searchForm = ref({
   accountName: '',
   status: undefined,
+})
+
+const stats = ref({
+  total: 12,
+  enabled: 10,
+  disabled: 2,
 })
 
 const accountList = ref([
@@ -168,4 +192,8 @@ const handleToggleStatus = (record) => {
 }
 </script>
 
-<style scoped></style>
+<style scoped>
+.mb-4 {
+  margin-bottom: 16px;
+}
+</style>

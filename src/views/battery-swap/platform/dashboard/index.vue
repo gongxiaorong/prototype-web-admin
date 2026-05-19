@@ -191,7 +191,6 @@ import {
   EnvironmentOutlined,
   ThunderboltOutlined,
   DollarOutlined,
-  BatteryOutlined,
 } from '@ant-design/icons-vue'
 
 const orderDateRange = ref([])
@@ -245,7 +244,7 @@ const stats = ref([
     label: '活跃电池',
     value: '8,526',
     trend: 6.8,
-    icon: BatteryOutlined,
+    icon: ThunderboltOutlined,
     bgColor: 'rgba(82, 196, 26, 0.1)',
   },
   {

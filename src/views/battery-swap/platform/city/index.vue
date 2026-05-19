@@ -26,13 +26,13 @@
               <a-input placeholder="请输入" v-model:value="searchForm.name" />
             </a-form-item>
           </a-col>
-          <a-col :xs="24" :sm="6">
-            <a-form-item>
-              <a-space>
-                <a-button type="primary" @click="handleSearch">搜索</a-button>
-                <a-button @click="handleReset">重置</a-button>
-              </a-space>
-            </a-form-item>
+        </a-row>
+        <a-row justify="end">
+          <a-col>
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+            </a-space>
           </a-col>
         </a-row>
       </a-form>
@@ -53,7 +53,7 @@
         :pagination="pagination"
       >
         <template #bodyCell="{ record, column }">
-          <template v-if="column.key === 'action'">
+          <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEditCity(record)">编辑</a>
               <a @click="handleConfig(record)">配置</a>

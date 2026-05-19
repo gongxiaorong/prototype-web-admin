@@ -1,5 +1,23 @@
 <template>
   <div class="battery-list p-5">
+    <a-row :gutter="16" class="mb-4">
+      <a-col :xs="24" :sm="8">
+        <a-card hoverable>
+          <a-statistic title="电池总数" :value="stats.total" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="8">
+        <a-card hoverable>
+          <a-statistic title="在线数量" :value="stats.online" :value-style="{ color: '#52c41a' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="8">
+        <a-card hoverable>
+          <a-statistic title="故障数量" :value="stats.fault" :value-style="{ color: '#ff4d4f' }" />
+        </a-card>
+      </a-col>
+    </a-row>
+
     <a-card title="电池管理" class="mb-4">
       <a-form :model="searchForm">
         <a-row :gutter="16">
@@ -42,18 +60,6 @@
         </a-row>
       </a-form>
     </a-card>
-
-    <a-row :gutter="16" class="mb-4">
-      <a-col :xs="24" :sm="8">
-        <a-statistic title="电池总数" :value="stats.total" />
-      </a-col>
-      <a-col :xs="24" :sm="8">
-        <a-statistic title="在线数量" :value="stats.online" :value-style="{ color: '#52c41a' }" />
-      </a-col>
-      <a-col :xs="24" :sm="8">
-        <a-statistic title="故障数量" :value="stats.fault" :value-style="{ color: '#ff4d4f' }" />
-      </a-col>
-    </a-row>
 
     <a-card>
       <div class="flex justify-end mb-4">
@@ -146,6 +152,69 @@
         <a-descriptions-item label="创建时间" :span="2">{{ currentBattery.createTime }}</a-descriptions-item>
       </a-descriptions>
     </a-modal>
+
+    <a-modal title="电池追踪" v-model:visible="trackModalVisible" :footer="null" width="1000px">
+      <a-tabs v-model:activeKey="trackTab">
+        <a-tab-pane key="current" tab="当前位置">
+          <a-descriptions :column="2" bordered class="mb-4">
+            <a-descriptions-item label="所属换电站">{{ currentBattery?.stationName || '-' }}</a-descriptions-item>
+            <a-descriptions-item label="所属换电柜">{{ currentBattery?.cabinetName || '-' }}</a-descriptions-item>
+            <a-descriptions-item label="所在仓位">{{ currentBattery?.slotNo || '-' }}</a-descriptions-item>
+            <a-descriptions-item label="最后更新时间">{{ currentBattery?.lastOnlineTime || '-' }}</a-descriptions-item>
+          </a-descriptions>
+        </a-tab-pane>
+
+        <a-tab-pane key="history" tab="位置历史">
+          <a-table
+            :columns="trackHistoryColumns"
+            :data-source="trackHistoryData"
+            :pagination="{ pageSize: 10 }"
+            size="small"
+          />
+        </a-tab-pane>
+
+        <a-tab-pane key="battery" tab="电池历史">
+          <a-table
+            :columns="batteryHistoryColumns"
+            :data-source="batteryHistoryData"
+            :pagination="{ pageSize: 10 }"
+            size="small"
+          />
+        </a-tab-pane>
+      </a-tabs>
+    </a-modal>
+
+    <a-modal title="创建工单" v-model:visible="orderModalVisible" width="600px">
+      <a-form :model="orderForm" layout="vertical">
+        <a-form-item label="电池编号">
+          <a-input v-model:value="orderForm.batteryNo" disabled />
+        </a-form-item>
+        <a-form-item label="工单类型" required>
+          <a-select v-model:value="orderForm.type" placeholder="请选择工单类型">
+            <a-select-option value="FAULT">故障维修</a-select-option>
+            <a-select-option value="MAINTENANCE">电池维护</a-select-option>
+            <a-select-option value="INSPECTION">电池检测</a-select-option>
+            <a-select-option value="REPLACEMENT">电池更换</a-select-option>
+          </a-select>
+        </a-form-item>
+        <a-form-item label="问题描述" required>
+          <a-textarea v-model:value="orderForm.description" placeholder="请描述问题或需求" :rows="4" />
+        </a-form-item>
+        <a-form-item label="优先级">
+          <a-select v-model:value="orderForm.priority" placeholder="请选择优先级">
+            <a-select-option value="HIGH">高</a-select-option>
+            <a-select-option value="MEDIUM">中</a-select-option>
+            <a-select-option value="LOW">低</a-select-option>
+          </a-select>
+        </a-form-item>
+      </a-form>
+      <template #footer>
+        <a-space>
+          <a-button @click="orderModalVisible = false">取消</a-button>
+          <a-button type="primary" @click="handleSubmitOrder">提交</a-button>
+        </a-space>
+      </template>
+    </a-modal>
   </div>
 </template>
 
@@ -178,10 +247,43 @@ const pagination = ref({
 })
 const modalVisible = ref(false)
 const detailModalVisible = ref(false)
+const trackModalVisible = ref(false)
+const orderModalVisible = ref(false)
 const isEdit = ref(false)
 const currentBattery = ref(null)
 const confirmLoading = ref(false)
 const formData = reactive({ modelId: undefined, batteryNo: '', sn: '', brandId: undefined, franchiseId: undefined, manufactureDate: null, remark: '' })
+const trackTab = ref('current')
+const orderForm = reactive({ batteryNo: '', type: undefined, description: '', priority: 'MEDIUM' })
+
+const trackHistoryColumns = [
+  { title: '时间', dataIndex: 'time', key: 'time', width: 180 },
+  { title: '换电站', dataIndex: 'stationName', key: 'stationName', width: 160 },
+  { title: '换电柜', dataIndex: 'cabinetName', key: 'cabinetName', width: 160 },
+  { title: '仓位', dataIndex: 'slotNo', key: 'slotNo', width: 100 },
+  { title: '操作类型', dataIndex: 'type', key: 'type', width: 120 },
+]
+
+const trackHistoryData = ref([
+  { id: 1, time: '2026-05-06 10:30:00', stationName: '科技园站', cabinetName: 'A柜', slotNo: '1号槽', type: '换电取出' },
+  { id: 2, time: '2026-05-06 10:15:00', stationName: '科技园站', cabinetName: 'A柜', slotNo: '1号槽', type: '换电放入' },
+  { id: 3, time: '2026-05-06 09:00:00', stationName: '科技园站', cabinetName: 'B柜', slotNo: '3号槽', type: '换电取出' },
+])
+
+const batteryHistoryColumns = [
+  { title: '时间', dataIndex: 'time', key: 'time', width: 180 },
+  { title: '类型', dataIndex: 'type', key: 'type', width: 120 },
+  { title: 'SOC(%)', dataIndex: 'soc', key: 'soc', width: 100 },
+  { title: '电压(V)', dataIndex: 'voltage', key: 'voltage', width: 100 },
+  { title: '温度(°C)', dataIndex: 'temperature', key: 'temperature', width: 100 },
+  { title: '备注', dataIndex: 'remark', key: 'remark' },
+]
+
+const batteryHistoryData = ref([
+  { id: 1, time: '2026-05-06 10:30:00', type: '充电', soc: 95, voltage: 52.5, temperature: 28, remark: '充电完成' },
+  { id: 2, time: '2026-05-06 10:15:00', type: '放电', soc: 45, voltage: 50.2, temperature: 32, remark: '换电过程' },
+  { id: 3, time: '2026-05-06 09:00:00', type: '充电', soc: 88, voltage: 52.3, temperature: 26, remark: '正常充电' },
+])
 
 const columns = [
   { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo', width: 150 },
@@ -207,8 +309,9 @@ const handleBatchImport = () => message.info('批量导入')
 const handleAdd = () => { isEdit.value = false; Object.assign(formData, { modelId: undefined, batteryNo: '', sn: '', brandId: undefined, franchiseId: undefined, manufactureDate: null, remark: '' }); modalVisible.value = true }
 const handleView = (record) => { currentBattery.value = record; detailModalVisible.value = true }
 const handleEdit = (record) => { isEdit.value = true; currentBattery.value = record; Object.assign(formData, { modelId: record.modelId, batteryNo: record.batteryNo, sn: record.sn, brandId: record.brandId, franchiseId: record.franchiseId, manufactureDate: null, remark: '' }); modalVisible.value = true }
-const handleTrack = (record) => message.info(`追踪电池 ${record.batteryNo}`)
-const handleCreateOrder = (record) => message.info(`为电池 ${record.batteryNo} 创建工单`)
+const handleTrack = (record) => { currentBattery.value = record; trackTab.value = 'current'; trackModalVisible.value = true }
+const handleCreateOrder = (record) => { orderForm.batteryNo = record.batteryNo; orderForm.type = undefined; orderForm.description = ''; orderForm.priority = 'MEDIUM'; orderModalVisible.value = true }
+const handleSubmitOrder = () => { if (!orderForm.type || !orderForm.description) { message.error('请填写必填项'); return }; message.success('工单创建成功'); orderModalVisible.value = false }
 const handleSubmit = () => { if (!formData.modelId || !formData.batteryNo) { message.error('请填写必填项'); return }; confirmLoading.value = true; setTimeout(() => { confirmLoading.value = false; modalVisible.value = false; message.success(isEdit.value ? '保存成功' : '创建成功') }, 500) }
 </script>
 

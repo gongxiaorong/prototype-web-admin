@@ -80,7 +80,7 @@
                   </a-tag>
                 </template>
                 <template v-if="column.key === 'action'">
-                  <a-button size="small" @click="handleResolve(record)">处理</a-button>
+                  <a @click="handleResolve(record)">处理</a>
                 </template>
               </template>
             </a-table>

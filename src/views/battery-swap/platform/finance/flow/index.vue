@@ -1,8 +1,31 @@
 <template>
   <div class="page-container p-5">
-    <a-card :bordered="false" class="mb-4">
-      <a-form layout="inline" :model="searchForm">
-        <a-row :gutter="16" style="width: 100%">
+    <a-row :gutter="16" class="mb-4">
+      <a-col :xs="24" :sm="6">
+        <a-card hoverable>
+          <a-statistic title="平台账户余额" :value="stats.platformBalance" prefix="¥" :precision="2" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="6">
+        <a-card hoverable>
+          <a-statistic title="今日收入" :value="stats.todayIncome" prefix="¥" :precision="2" :value-style="{ color: '#52c41a' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="6">
+        <a-card hoverable>
+          <a-statistic title="今日支出" :value="stats.todayExpense" prefix="¥" :precision="2" :value-style="{ color: '#ff4d4f' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="6">
+        <a-card hoverable>
+          <a-statistic title="冻结金额" :value="stats.frozenAmount" prefix="¥" :precision="2" :value-style="{ color: '#faad14' }" />
+        </a-card>
+      </a-col>
+    </a-row>
+
+    <a-card title="资金流水" :bordered="false" class="mb-4">
+      <a-form :model="searchForm">
+        <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="账户类型">
               <a-select v-model:value="searchForm.accountType" placeholder="请选择类型" allow-clear>
@@ -29,50 +52,23 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="6">
-            <a-form-item>
-              <a-space>
-                <a-button type="primary" @click="handleSearch">搜索</a-button>
-                <a-button @click="handleReset">重置</a-button>
-                <a-button @click="handleExport">导出</a-button>
-              </a-space>
-            </a-form-item>
-          </a-col>
         </a-row>
-        <a-row :gutter="16" style="width: 100%">
-          <a-col :span="8">
-            <a-form-item label="时间范围">
-              <a-range-picker v-model:value="searchForm.dateRange" style="width: 100%" />
-            </a-form-item>
+        <a-row justify="end">
+          <a-col>
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+              <a-button @click="handleExport">导出</a-button>
+            </a-space>
           </a-col>
         </a-row>
       </a-form>
     </a-card>
 
-    <a-row :gutter="16" class="mb-4">
-      <a-col :span="6">
-        <a-card hoverable>
-          <a-statistic title="平台账户余额" :value="stats.platformBalance" prefix="¥" :precision="2" />
-        </a-card>
-      </a-col>
-      <a-col :span="6">
-        <a-card hoverable>
-          <a-statistic title="今日收入" :value="stats.todayIncome" prefix="¥" :precision="2" :value-style="{ color: '#52c41a' }" />
-        </a-card>
-      </a-col>
-      <a-col :span="6">
-        <a-card hoverable>
-          <a-statistic title="今日支出" :value="stats.todayExpense" prefix="¥" :precision="2" :value-style="{ color: '#ff4d4f' }" />
-        </a-card>
-      </a-col>
-      <a-col :span="6">
-        <a-card hoverable>
-          <a-statistic title="冻结金额" :value="stats.frozenAmount" prefix="¥" :precision="2" :value-style="{ color: '#faad14' }" />
-        </a-card>
-      </a-col>
-    </a-row>
-
     <a-card :bordered="false">
+      <div class="flex justify-end mb-4">
+        <a-button type="primary" @click="handleViewDetail(flowList[0])">详情</a-button>
+      </div>
       <a-table
         :columns="columns"
         :data-source="flowList"
@@ -94,9 +90,6 @@
           </template>
           <template v-else-if="column.key === 'balance'">
             ¥{{ record.balance.toFixed(2) }}
-          </template>
-          <template v-else-if="column.key === 'action'">
-            <a @click="handleViewDetail(record)">详情</a>
           </template>
         </template>
       </a-table>
@@ -167,7 +160,6 @@ const columns = [
   { title: '业务类型', dataIndex: 'businessType', key: 'businessType', width: 100 },
   { title: '关联单号', dataIndex: 'refNo', key: 'refNo', width: 160 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 160 },
-  { title: '操作', key: 'action', width: 80, fixed: 'right' },
 ]
 
 const flowList = ref([
@@ -202,15 +194,7 @@ const handleViewDetail = (record) => { currentFlow.value = record; detailVisible
 </script>
 
 <style scoped>
-.text-success {
-  color: #52c41a;
-  font-weight: 500;
-}
-.text-danger {
-  color: #ff4d4f;
-  font-weight: 500;
-}
-.mb-4 {
-  margin-bottom: 16px;
-}
+.text-success { color: #52c41a; font-weight: 500; }
+.text-danger { color: #ff4d4f; font-weight: 500; }
+.mb-4 { margin-bottom: 16px; }
 </style>

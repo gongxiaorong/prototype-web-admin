@@ -1,8 +1,33 @@
 <template>
   <div class="page-container p-5">
     <a-card :bordered="false" class="mb-4">
-      <a-form layout="inline" :model="searchForm">
-        <a-row :gutter="16" style="width: 100%">
+      <a-row :gutter="16">
+        <a-col :span="6">
+          <a-card hoverable>
+            <a-statistic title="正在展示广告" :value="stats.activeAds" />
+          </a-card>
+        </a-col>
+        <a-col :span="6">
+          <a-card hoverable>
+            <a-statistic title="今日曝光量" :value="stats.todayImpressions" />
+          </a-card>
+        </a-col>
+        <a-col :span="6">
+          <a-card hoverable>
+            <a-statistic title="今日点击量" :value="stats.todayClicks" />
+          </a-card>
+        </a-col>
+        <a-col :span="6">
+          <a-card hoverable>
+            <a-statistic title="平均点击率" :value="stats.avgCtr" suffix="%" :precision="2" />
+          </a-card>
+        </a-col>
+      </a-row>
+    </a-card>
+
+    <a-card :bordered="false" class="mb-4">
+      <a-form :model="searchForm">
+        <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="广告名称">
               <a-input v-model:value="searchForm.name" placeholder="请输入广告名称" />
@@ -26,34 +51,17 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="6">
-            <a-form-item>
-              <a-space>
-                <a-button type="primary" @click="handleSearch">搜索</a-button>
-                <a-button @click="handleReset">重置</a-button>
-                <a-button type="primary" @click="handleCreate">新增广告</a-button>
-              </a-space>
-            </a-form-item>
+        </a-row>
+        <a-row justify="end">
+          <a-col>
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+              <a-button type="primary" @click="handleCreate">新增广告</a-button>
+            </a-space>
           </a-col>
         </a-row>
       </a-form>
-    </a-card>
-
-    <a-card :bordered="false" class="mb-4">
-      <a-row :gutter="16">
-        <a-col :span="6">
-          <a-statistic title="正在展示广告" :value="stats.activeAds" />
-        </a-col>
-        <a-col :span="6">
-          <a-statistic title="今日曝光量" :value="stats.todayImpressions" />
-        </a-col>
-        <a-col :span="6">
-          <a-statistic title="今日点击量" :value="stats.todayClicks" />
-        </a-col>
-        <a-col :span="6">
-          <a-statistic title="平均点击率" :value="stats.avgCtr" suffix="%" :precision="2" />
-        </a-col>
-      </a-row>
     </a-card>
 
     <a-card :bordered="false">
@@ -81,8 +89,7 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
-              <a-divider type="vertical" />
-              <a @click="handleDelete(record)" class="text-danger">删除</a>
+              <a danger @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
         </template>
@@ -136,6 +143,29 @@
         </a-form-item>
       </a-form>
     </a-modal>
+
+    <a-modal title="广告详情" v-model:visible="detailVisible" :footer="null" width="700px">
+      <a-descriptions :column="2" bordered v-if="currentDetailAd">
+        <a-descriptions-item label="广告名称" :span="2">{{ currentDetailAd.name }}</a-descriptions-item>
+        <a-descriptions-item label="广告图片" :span="2">
+          <a-image :src="currentDetailAd.imageUrl" style="max-width: 400px" />
+        </a-descriptions-item>
+        <a-descriptions-item label="广告位置">{{ getPositionText(currentDetailAd.position) }}</a-descriptions-item>
+        <a-descriptions-item label="状态">
+          <a-tag :color="currentDetailAd.status === 'ENABLE' ? 'green' : 'default'">
+            {{ currentDetailAd.status === 'ENABLE' ? '启用' : '禁用' }}
+          </a-tag>
+        </a-descriptions-item>
+        <a-descriptions-item label="跳转链接" :span="2">
+          <a :href="currentDetailAd.link" target="_blank">{{ currentDetailAd.link }}</a>
+        </a-descriptions-item>
+        <a-descriptions-item label="排序">{{ currentDetailAd.sort }}</a-descriptions-item>
+        <a-descriptions-item label="曝光量">{{ currentDetailAd.impressions.toLocaleString() }}</a-descriptions-item>
+        <a-descriptions-item label="点击量">{{ currentDetailAd.clicks.toLocaleString() }}</a-descriptions-item>
+        <a-descriptions-item label="点击率">{{ currentDetailAd.ctr }}%</a-descriptions-item>
+        <a-descriptions-item label="创建时间">{{ currentDetailAd.createTime }}</a-descriptions-item>
+      </a-descriptions>
+    </a-modal>
   </div>
 </template>
 
@@ -146,8 +176,10 @@ import { PlusOutlined } from '@ant-design/icons-vue'
 
 const loading = ref(false)
 const formVisible = ref(false)
+const detailVisible = ref(false)
 const confirmLoading = ref(false)
 const currentAd = ref(null)
+const currentDetailAd = ref(null)
 const fileList = ref([])
 
 const searchForm = reactive({
@@ -225,7 +257,10 @@ const handleEdit = (record) => {
   Object.assign(formData, { ...record })
   formVisible.value = true
 }
-const handleViewDetail = (record) => message.info(`查看广告: ${record.name}`)
+const handleViewDetail = (record) => {
+  currentDetailAd.value = record
+  detailVisible.value = true
+}
 const handleToggleStatus = (record, checked) => {
   message.success(`广告 "${record.name}" 已${checked ? '启用' : '禁用'}`)
 }

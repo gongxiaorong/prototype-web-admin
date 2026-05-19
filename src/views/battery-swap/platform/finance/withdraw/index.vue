@@ -1,8 +1,8 @@
 <template>
   <div class="page-container p-5">
     <a-card :bordered="false" class="mb-4">
-      <a-form layout="inline" :model="searchForm">
-        <a-row :gutter="16" style="width: 100%">
+      <a-form :model="searchForm">
+        <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="品牌">
               <a-select v-model:value="searchForm.brandId" placeholder="请选择品牌" allow-clear show-search>
@@ -26,13 +26,13 @@
               <a-range-picker v-model:value="searchForm.dateRange" style="width: 100%" />
             </a-form-item>
           </a-col>
-          <a-col :span="4">
-            <a-form-item>
-              <a-space>
-                <a-button type="primary" @click="handleSearch">搜索</a-button>
-                <a-button @click="handleReset">重置</a-button>
-              </a-space>
-            </a-form-item>
+        </a-row>
+        <a-row justify="end">
+          <a-col>
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+            </a-space>
           </a-col>
         </a-row>
       </a-form>
@@ -65,7 +65,6 @@
       <template #title>
         <a-space>
           <span>提现申请列表</span>
-          <a-divider type="vertical" />
           <a-button type="link" size="small" @click="handleBatchApprove">批量审核</a-button>
           <a-button type="link" size="small" @click="handleExport">导出</a-button>
         </a-space>
@@ -96,7 +95,6 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a-divider type="vertical" />
               <a @click="handleApprove(record)" v-if="record.status === 'PENDING'">审核</a>
             </a-space>
           </template>

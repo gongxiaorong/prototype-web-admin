@@ -67,11 +67,6 @@
               <a-range-picker style="width: 100%" />
             </a-form-item>
           </a-col>
-          <a-col :span="6">
-            <a-form-item label="支付时间">
-              <a-range-picker style="width: 100%" />
-            </a-form-item>
-          </a-col>
         </a-row>
         <a-row justify="end">
           <a-col>

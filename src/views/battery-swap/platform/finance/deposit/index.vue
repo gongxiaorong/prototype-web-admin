@@ -1,8 +1,31 @@
 <template>
   <div class="page-container p-5">
+    <a-row :gutter="16" class="mb-4">
+      <a-col :xs="24" :sm="6">
+        <a-card hoverable>
+          <a-statistic title="押金总余额" :value="stats.totalBalance" prefix="¥" :precision="2" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="6">
+        <a-card hoverable>
+          <a-statistic title="冻结金额" :value="stats.frozenAmount" prefix="¥" :precision="2" :value-style="{ color: '#faad14' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="6">
+        <a-card hoverable>
+          <a-statistic title="今日新增押金" :value="stats.todayNew" prefix="¥" :precision="2" :value-style="{ color: '#52c41a' }" />
+        </a-card>
+      </a-col>
+      <a-col :xs="24" :sm="6">
+        <a-card hoverable>
+          <a-statistic title="今日退款" :value="stats.todayRefund" prefix="¥" :precision="2" :value-style="{ color: '#ff4d4f' }" />
+        </a-card>
+      </a-col>
+    </a-row>
+
     <a-card :bordered="false" class="mb-4">
-      <a-form layout="inline" :model="searchForm">
-        <a-row :gutter="16" style="width: 100%">
+      <a-form :model="searchForm">
+        <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="品牌">
               <a-select v-model:value="searchForm.brandId" placeholder="请选择品牌" allow-clear show-search>
@@ -30,41 +53,18 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="6">
-            <a-form-item>
-              <a-space>
-                <a-button type="primary" @click="handleSearch">搜索</a-button>
-                <a-button @click="handleReset">重置</a-button>
-                <a-button @click="handleExport">导出</a-button>
-              </a-space>
-            </a-form-item>
+        </a-row>
+        <a-row justify="end">
+          <a-col>
+            <a-space>
+              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button @click="handleReset">重置</a-button>
+              <a-button @click="handleExport">导出</a-button>
+            </a-space>
           </a-col>
         </a-row>
       </a-form>
     </a-card>
-
-    <a-row :gutter="16" class="mb-4">
-      <a-col :span="6">
-        <a-card hoverable>
-          <a-statistic title="押金总余额" :value="stats.totalBalance" prefix="¥" :precision="2" />
-        </a-card>
-      </a-col>
-      <a-col :span="6">
-        <a-card hoverable>
-          <a-statistic title="冻结金额" :value="stats.frozenAmount" prefix="¥" :precision="2" :value-style="{ color: '#faad14' }" />
-        </a-card>
-      </a-col>
-      <a-col :span="6">
-        <a-card hoverable>
-          <a-statistic title="今日新增押金" :value="stats.todayNew" prefix="¥" :precision="2" :value-style="{ color: '#52c41a' }" />
-        </a-card>
-      </a-col>
-      <a-col :span="6">
-        <a-card hoverable>
-          <a-statistic title="今日退款" :value="stats.todayRefund" prefix="¥" :precision="2" :value-style="{ color: '#ff4d4f' }" />
-        </a-card>
-      </a-col>
-    </a-row>
 
     <a-card :bordered="false">
       <a-table
@@ -91,7 +91,6 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a-divider type="vertical" />
               <a @click="handleFreeze(record)" v-if="record.status === 'NORMAL'">冻结</a>
               <a @click="handleUnfreeze(record)" v-if="record.status === 'FROZEN'">解冻</a>
               <a @click="handleRefund(record)" v-if="record.status === 'FROZEN'">退款</a>

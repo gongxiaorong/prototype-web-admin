@@ -104,7 +104,6 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleViewDetail(record)">详情</a>
-              <a-divider type="vertical" />
               <a @click="handleArbitration(record)" v-if="record.handleStatus === 'PENDING'">发起仲裁</a>
               <a @click="handleResolve(record)" v-if="record.handleStatus === 'PROCESSING'">处理完成</a>
             </a-space>

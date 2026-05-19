@@ -68,7 +68,6 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
-              <a-divider type="vertical" />
               <a-dropdown>
                 <a>更多</a>
                 <template #overlay>

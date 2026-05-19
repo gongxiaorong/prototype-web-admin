@@ -48,7 +48,6 @@
             <a-radio-button value="USER">用户报表</a-radio-button>
             <a-radio-button value="FINANCE">财务报表</a-radio-button>
           </a-radio-group>
-          <a-divider type="vertical" />
           <a-button type="link" @click="handleExport">导出Excel</a-button>
           <a-button type="link" @click="handleExportPdf">导出PDF</a-button>
           <a-button type="link" @click="handleSetAlert">设置预警</a-button>

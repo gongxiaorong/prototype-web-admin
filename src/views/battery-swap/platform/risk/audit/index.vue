@@ -57,7 +57,6 @@
       <template #title>
         <a-space>
           <span>操作日志列表</span>
-          <a-divider type="vertical" />
           <a-button type="link" size="small" @click="handleExport">导出</a-button>
         </a-space>
       </template>

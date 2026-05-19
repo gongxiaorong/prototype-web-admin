@@ -60,9 +60,7 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
-              <a-divider type="vertical" />
               <a @click="handleViewLog(record)">日志</a>
-              <a-divider type="vertical" />
               <a @click="handleDelete(record)" class="text-danger">删除</a>
             </a-space>
           </template>
