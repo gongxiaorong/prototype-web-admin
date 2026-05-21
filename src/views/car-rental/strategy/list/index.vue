@@ -109,14 +109,14 @@
               <template #help>默认策略将自动应用于未绑定策略的车型</template>
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <!-- <a-col :span="12">
             <a-form-item label="调休按节假日执行（仅国内版本）">
               <a-radio-group v-model:value="formData.holidayAdjust">
                 <a-radio :value="1">开启</a-radio>
                 <a-radio :value="0">关闭</a-radio>
               </a-radio-group>
             </a-form-item>
-          </a-col>
+          </a-col> -->
           <a-col :span="12">
             <a-form-item label="租期类型">
               <a-checkbox-group v-model:value="formData.enableRentTypes">
@@ -167,15 +167,15 @@
             <a-space :size="12" class="flex-1">
               <a-time-picker
                 v-model:value="item.startTime"
-                format="HH:mm"
-                value-format="HH:mm"
+                format="HH:00"
+                value-format="HH:00"
                 placeholder="开始时间"
               />
               <span class="separator">~</span>
               <a-time-picker
                 v-model:value="item.endTime"
-                format="HH:mm"
-                value-format="HH:mm"
+                format="HH:00"
+                value-format="HH:00"
                 placeholder="结束时间"
               />
               <span>倍率</span>
@@ -232,15 +232,15 @@
             <a-space :size="12" class="flex-1">
               <a-time-picker
                 v-model:value="item.startTime"
-                format="HH:mm"
-                value-format="HH:mm"
+                format="HH:00"
+                value-format="HH:00"
                 placeholder="开始时间"
               />
               <span class="separator">~</span>
               <a-time-picker
                 v-model:value="item.endTime"
-                format="HH:mm"
-                value-format="HH:mm"
+                format="HH:00"
+                value-format="HH:00"
                 placeholder="结束时间"
               />
               <span>倍率</span>
@@ -370,15 +370,15 @@
               />
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <!-- <a-col :span="12">
             <a-form-item label="信用免押（仅国内版本）">
               <a-select v-model:value="formData.creditFreeSwitch">
                 <a-select-option :value="1">开启</a-select-option>
                 <a-select-option :value="0">关闭</a-select-option>
               </a-select>
             </a-form-item>
-          </a-col>
-          <a-col :span="12">
+          </a-col> -->
+          <!-- <a-col :span="12">
             <a-form-item label="信用分门槛（仅国内版本）">
               <a-input-number
                 v-model:value="formData.creditScoreLimit"
@@ -388,7 +388,7 @@
                 :controls="false"
               />
             </a-form-item>
-          </a-col>
+          </a-col> -->
         </a-row>
       </a-form>
     </a-modal>
