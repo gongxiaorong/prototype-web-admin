@@ -2,6 +2,9 @@
 export const currencyMap = {
   CNY: '人民币-CNY',
   THB: '泰铢-THB',
+  IDR: '印尼盾-IDR',
+  USD: '美元-USD',
+  EUR: '欧元-EUR',
 }
 
 // 支付方式映射
@@ -213,6 +216,41 @@ export const permissionSystemMap = {
   NO: '否',
 }
 
+// ============ 租车系统相关映射 ============
+
+// 保险类型映射
+export const insuranceTypeMap = {
+  basic: '基础保障型',
+  comprehensive: '全面保障型',
+  premium: '尊享保障型',
+}
+
+// 保险类型颜色映射
+export const insuranceTypeColorMap = {
+  basic: 'green',
+  comprehensive: 'blue',
+  premium: 'gold',
+}
+
+// 租车类型映射
+export const rentTypeMap = {
+  hourly: '时租',
+  daily: '日租',
+  weekly: '周租',
+  monthly: '月租',
+}
+
+// 币种符号配置
+export const currencyConfig = {
+  CNY: { symbol: '¥', name: '人民币', code: 'CNY' },
+  IDR: { symbol: 'Rp', name: '印尼盾', code: 'IDR' },
+  USD: { symbol: '$', name: '美元', code: 'USD' },
+  EUR: { symbol: '€', name: '欧元', code: 'EUR' },
+  THB: { symbol: '฿', name: '泰铢', code: 'THB' },
+}
+
+// ============ 获取文本/颜色函数 ============
+
 // 获取币种文本
 export const getCurrencyText = (currencyId) => {
   return currencyMap[currencyId] || currencyId
@@ -223,7 +261,7 @@ export const getAmountText = (amount, currencyId) => {
   if (currencyId === 'CNY') {
     return `¥ ${amount}`
   } else if (currencyId === 'THB') {
-    return `${amount} ฿`
+    return `฿ ${amount}`
   }
   return amount
 }
@@ -320,7 +358,7 @@ export const getDiffTypeText = (type) => {
 
 // 获取对账差异类型颜色
 export const getDiffTypeColor = (type) => {
-  return diffTypeColorMap[type] || 'default'
+  return diffTypeColorMap[type] || type
 }
 
 // 获取对账差异处理状态文本
@@ -371,4 +409,68 @@ export const getPermissionStatusText = (status) => {
 // 获取权限系统预设文本
 export const getPermissionSystemText = (isSystem) => {
   return permissionSystemMap[isSystem] || isSystem
+}
+
+// ============ 租车系统相关函数 ============
+
+// 获取保险类型文本
+export const getInsuranceTypeText = (type) => {
+  return insuranceTypeMap[type] || type
+}
+
+// 获取保险类型颜色
+export const getInsuranceTypeColor = (type) => {
+  return insuranceTypeColorMap[type] || 'default'
+}
+
+// 获取租车类型文本
+export const getRentTypeText = (type) => {
+  return rentTypeMap[type] || type
+}
+
+// 获取币种符号
+export const getCurrencySymbol = (currencyId = 'IDR') => {
+  return currencyConfig[currencyId]?.symbol || '$'
+}
+
+// 格式化价格
+export const formatPrice = (price, currencyId = 'IDR') => {
+  if (price === null || price === undefined || isNaN(price)) {
+    return '-'
+  }
+  const symbol = getCurrencySymbol(currencyId)
+  return `${symbol} ${Number(price).toFixed(2)}`
+}
+
+// 格式化日期时间
+export const formatDateTime = (dateStr) => {
+  if (!dateStr) return '-'
+  try {
+    const date = new Date(dateStr)
+    return date.toLocaleString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    })
+  } catch {
+    return dateStr
+  }
+}
+
+// 格式化日期
+export const formatDate = (dateStr) => {
+  if (!dateStr) return '-'
+  try {
+    const date = new Date(dateStr)
+    return date.toLocaleDateString('zh-CN', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    })
+  } catch {
+    return dateStr
+  }
 }

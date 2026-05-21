@@ -335,7 +335,7 @@ const columns = [
     width: 180,
   },
   {
-    title: '原始币种',
+    title: '币种',
     dataIndex: 'original_currency_id',
     key: 'original_currency_id',
     width: 100,
@@ -352,24 +352,24 @@ const columns = [
     key: 'original_transaction_amount',
     width: 120,
   },
-  {
-    title: '结算币种',
-    dataIndex: 'settle_currency_id',
-    key: 'settle_currency_id',
-    width: 100,
-  },
-  {
-    title: '渠道手续费',
-    dataIndex: 'channel_fee',
-    key: 'channel_fee',
-    width: 120,
-  },
-  {
-    title: '实际结算金额',
-    dataIndex: 'settle_amount',
-    key: 'settle_amount',
-    width: 120,
-  },
+  // {
+  //   title: '结算币种',
+  //   dataIndex: 'settle_currency_id',
+  //   key: 'settle_currency_id',
+  //   width: 100,
+  // },
+  // {
+  //   title: '渠道手续费',
+  //   dataIndex: 'channel_fee',
+  //   key: 'channel_fee',
+  //   width: 120,
+  // },
+  // {
+  //   title: '实际结算金额',
+  //   dataIndex: 'settle_amount',
+  //   key: 'settle_amount',
+  //   width: 120,
+  // },
   {
     title: '交易时间',
     dataIndex: 'transaction_time',

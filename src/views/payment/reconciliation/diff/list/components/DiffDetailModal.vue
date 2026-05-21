@@ -38,23 +38,17 @@
           <a-descriptions-item label="业务订单号">{{
             diff?.business_order_no || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="原始币种">{{
+          <a-descriptions-item label="订单状态">
+            <a-tag> xxx </a-tag>
+          </a-descriptions-item>
+          <a-descriptions-item label="支付币种">{{
             diff?.platform_original_currency || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="平台原始金额">{{
+          <a-descriptions-item label="应付金额">{{
             diff?.platform_original_amount || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="结算币种">{{
-            diff?.platform_settlement_currency || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="平台结算金额">{{
-            diff?.platform_settlement_amount || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="平台手续费">{{
-            diff?.platform_fee || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="平台订单状态">{{
-            diff?.platform_status || '-'
+          <a-descriptions-item label="实付金额">{{
+            diff?.platform_original_amount || '-'
           }}</a-descriptions-item>
         </a-descriptions>
       </template>
@@ -65,23 +59,14 @@
           <a-descriptions-item label="渠道订单号">{{
             diff?.channel_flow_no || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="原始币种">{{
-            diff?.channel_original_currency || '-'
+          <a-descriptions-item label="订单状态">
+            <a-tag> xxx </a-tag>
+          </a-descriptions-item>
+          <a-descriptions-item label="支付币种">{{
+            diff?.platform_original_currency || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="渠道原始金额">{{
-            diff?.channel_original_amount || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="结算币种">{{
-            diff?.channel_settlement_currency || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="渠道结算金额">{{
-            diff?.channel_settlement_amount || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="渠道手续费">{{
-            diff?.channel_fee || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="渠道订单状态">{{
-            diff?.channel_status || '-'
+          <a-descriptions-item label="实付金额">{{
+            diff?.platform_original_amount || '-'
           }}</a-descriptions-item>
         </a-descriptions>
       </template>
@@ -98,29 +83,14 @@
           }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions title="金额对比">
-          <a-descriptions-item label="原始币种">{{
+          <a-descriptions-item label="支付币种">{{
             diff?.platform_original_currency || diff?.channel_original_currency || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="平台原始金额">{{
+          <a-descriptions-item label="平台实付金额">{{
             diff?.platform_original_amount || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="渠道原始金额">{{
+          <a-descriptions-item label="渠道实付金额">{{
             diff?.channel_original_amount || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="结算币种">{{
-            diff?.platform_settlement_currency || diff?.channel_settlement_currency || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="平台结算金额">{{
-            diff?.platform_settlement_amount || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="渠道结算金额">{{
-            diff?.channel_settlement_amount || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="平台手续费">{{
-            diff?.platform_fee || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="渠道手续费">{{
-            diff?.channel_fee || '-'
           }}</a-descriptions-item>
         </a-descriptions>
       </template>
@@ -135,24 +105,18 @@
           <a-descriptions-item label="业务订单号">{{
             diff?.business_order_no || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="原始币种">{{
-            diff?.platform_original_currency || diff?.channel_original_currency || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="金额">{{
-            diff?.platform_original_amount || diff?.channel_original_amount || '-'
-          }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions title="状态对比">
           <a-descriptions-item label="平台订单状态">
-            <a-tag v-if="diff?.platform_status" :color="getStatusColor(diff?.platform_status)">{{
-              diff?.platform_status
-            }}</a-tag>
+            <a-tag v-if="diff?.platform_status" :color="getStatusColor(diff?.platform_status)"
+              >xxx</a-tag
+            >
             <span v-else>-</span>
           </a-descriptions-item>
           <a-descriptions-item label="渠道订单状态">
-            <a-tag v-if="diff?.channel_status" :color="getStatusColor(diff?.channel_status)">{{
-              diff?.channel_status
-            }}</a-tag>
+            <a-tag v-if="diff?.channel_status" :color="getStatusColor(diff?.channel_status)"
+              >xxx</a-tag
+            >
             <span v-else>-</span>
           </a-descriptions-item>
         </a-descriptions>
@@ -168,22 +132,13 @@
           <a-descriptions-item label="业务订单号">{{
             diff?.business_order_no || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="金额">{{
-            diff?.platform_original_amount || diff?.channel_original_amount || '-'
-          }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions title="币种对比">
-          <a-descriptions-item label="平台原始币种">{{
+          <a-descriptions-item label="平台支付币种">{{
             diff?.platform_original_currency || '人民币-CNY'
           }}</a-descriptions-item>
-          <a-descriptions-item label="渠道原始币种">{{
+          <a-descriptions-item label="渠道支付币种">{{
             diff?.channel_original_currency || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="平台结算币种">{{
-            diff?.platform_settlement_currency || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="渠道结算币种">{{
-            diff?.channel_settlement_currency || '-'
           }}</a-descriptions-item>
         </a-descriptions>
       </template>

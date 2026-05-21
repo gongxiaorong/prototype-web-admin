@@ -371,7 +371,7 @@ const columns = [
     width: 150,
   },
   {
-    title: '原始币种',
+    title: '退款币种',
     dataIndex: 'originalCurrencyId',
     key: 'originalCurrencyId',
     width: 100,
@@ -388,24 +388,24 @@ const columns = [
     key: 'originalRefundAmount',
     width: 120,
   },
-  {
-    title: '结算币种',
-    dataIndex: 'settleCurrencyId',
-    key: 'settleCurrencyId',
-    width: 100,
-  },
-  {
-    title: '渠道手续费',
-    dataIndex: 'channelFee',
-    key: 'channelFee',
-    width: 100,
-  },
-  {
-    title: '实际承担退款金额',
-    dataIndex: 'settleAmount',
-    key: 'settleAmount',
-    width: 120,
-  },
+  // {
+  //   title: '结算币种',
+  //   dataIndex: 'settleCurrencyId',
+  //   key: 'settleCurrencyId',
+  //   width: 100,
+  // },
+  // {
+  //   title: '渠道手续费',
+  //   dataIndex: 'channelFee',
+  //   key: 'channelFee',
+  //   width: 100,
+  // },
+  // {
+  //   title: '实际承担退款金额',
+  //   dataIndex: 'settleAmount',
+  //   key: 'settleAmount',
+  //   width: 120,
+  // },
   {
     title: '退款状态',
     dataIndex: 'refundStatus',

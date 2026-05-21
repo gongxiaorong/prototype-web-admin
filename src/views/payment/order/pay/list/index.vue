@@ -379,7 +379,7 @@ const columns = [
     width: 120,
   },
   {
-    title: '原始币种',
+    title: '支付币种',
     dataIndex: 'originalCurrencyId',
     key: 'originalCurrencyId',
     width: 100,
@@ -396,24 +396,24 @@ const columns = [
     key: 'payAmount',
     width: 100,
   },
-  {
-    title: '结算币种',
-    dataIndex: 'settleCurrencyId',
-    key: 'settleCurrencyId',
-    width: 100,
-  },
-  {
-    title: '渠道手续费',
-    dataIndex: 'channelFee',
-    key: 'channelFee',
-    width: 100,
-  },
-  {
-    title: '最终结算金额',
-    dataIndex: 'settleAmount',
-    key: 'settleAmount',
-    width: 100,
-  },
+  // {
+  //   title: '结算币种',
+  //   dataIndex: 'settleCurrencyId',
+  //   key: 'settleCurrencyId',
+  //   width: 100,
+  // },
+  // {
+  //   title: '渠道手续费',
+  //   dataIndex: 'channelFee',
+  //   key: 'channelFee',
+  //   width: 100,
+  // },
+  // {
+  //   title: '最终结算金额',
+  //   dataIndex: 'settleAmount',
+  //   key: 'settleAmount',
+  //   width: 100,
+  // },
   // {
   //   title: '支付方式',
   //   dataIndex: 'payType',

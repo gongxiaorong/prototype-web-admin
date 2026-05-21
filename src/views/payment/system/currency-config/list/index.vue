@@ -74,10 +74,10 @@ const currencyList = ref([
     roundingRule: '四舍五入',
     roundingStep: 0.25,
     currencySymbol: '฿',
-    symbolPosition: '后置',
+    symbolPosition: '前置',
     thousandSeparator: ',',
     decimalSeparator: '.',
-    financialExample: '1,000.00 ฿',
+    financialExample: '฿ 1,000.00',
   },
   {
     id: 2,
