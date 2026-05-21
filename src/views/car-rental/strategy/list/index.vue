@@ -1,6 +1,9 @@
 <template>
   <div class="strategy-list p-5">
     <a-card title="车型定价策略" class="mb-4">
+      <template #extra>
+        <a-button type="primary" @click="handleAdd">新增</a-button>
+      </template>
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
@@ -21,12 +24,6 @@
     </a-card>
 
     <a-card>
-      <!-- <template #extra>
-        <a-button type="primary" @click="handleAdd">
-
-          新增
-        </a-button>
-      </template> -->
       <a-table :columns="columns" :data-source="strategyList" :pagination="pagination" row-key="id">
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'isDefault'">

@@ -28,12 +28,12 @@
     </a-card>
 
     <a-card>
-      <template #extra>
+      <!-- <template #extra>
         <a-button type="primary" @click="handleAdd">
           <template #icon><PlusOutlined /></template>
           新增
         </a-button>
-      </template>
+      </template> -->
       <a-table :columns="columns" :data-source="vehicleList" :pagination="pagination" row-key="id">
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'vehicleImage'">
@@ -62,8 +62,6 @@
           </template>
         </template>
       </a-table>
-
-      <a-divider />
     </a-card>
 
     <!-- 新增/编辑模态框 -->
