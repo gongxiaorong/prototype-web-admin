@@ -165,12 +165,6 @@ const columns = [
     width: 100,
   },
   {
-    title: '邮箱',
-    dataIndex: 'email',
-    key: 'email',
-    width: 200,
-  },
-  {
     title: '状态',
     dataIndex: 'status',
     key: 'status',

@@ -2,7 +2,7 @@
   <a-modal :visible="modelValue" title="商户钱包" width="800px" @cancel="handleCancel">
     <a-descriptions :column="3">
       <a-descriptions-item label="商户ID">{{ record.channelId }}</a-descriptions-item>
-      <a-descriptions-item label="货币">
+      <a-descriptions-item label="币种">
         {{ getCurrencyText(wallet.currencyId) }}
       </a-descriptions-item>
       <a-descriptions-item label="状态">

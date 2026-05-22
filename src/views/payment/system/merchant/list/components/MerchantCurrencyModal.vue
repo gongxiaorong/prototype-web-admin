@@ -1,7 +1,7 @@
 <template>
   <a-modal
     :visible="modelValue"
-    title="货币配置"
+    title="币种配置"
     width="600px"
     @cancel="handleCancel"
     @ok="handleOk"
@@ -38,7 +38,7 @@ const props = defineProps({
 
 const emit = defineEmits(['update:modelValue', 'save'])
 
-// 货币选项
+// 币种选项
 const currencyOptions = [
   { label: '人民币 (CNY)', value: 'CNY' },
   { label: '美元 (USD)', value: 'USD' },
@@ -64,7 +64,7 @@ watch(
     if (newRecord) {
       formState.value.channelId = props.channelId || ''
       formState.value.merchantId = newRecord.merchantId2c2p || newRecord.appIdTonglian || ''
-      // 这里应该从API获取已配置的货币，暂时使用空数组
+      // 这里应该从API获取已配置的币种，暂时使用空数组
       formState.value.currencies = []
     }
   },
@@ -79,7 +79,7 @@ const handleCancel = () => {
 // 处理确定
 const handleOk = () => {
   if (formState.value.currencies.length === 0) {
-    alert('请至少选择一种货币')
+    alert('请至少选择一种币种')
     return
   }
 

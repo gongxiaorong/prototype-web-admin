@@ -23,7 +23,7 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="商户名称">
-              <a-input placeholder="请输入" />
+              <a-select placeholder="请选择"> </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="6">

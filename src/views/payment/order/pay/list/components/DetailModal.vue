@@ -27,12 +27,6 @@
               </a-tag>
             </a-space>
           </a-descriptions-item>
-          <a-descriptions-item label="支付方式">{{
-            getPayTypeText(orderDetail?.payType)
-          }}</a-descriptions-item>
-          <a-descriptions-item label="支付失败原因">{{
-            orderDetail?.failReason || '-'
-          }}</a-descriptions-item>
           <a-descriptions-item label="创建时间">{{ orderDetail?.createTime }}</a-descriptions-item>
           <a-descriptions-item label="支付时间">{{
             orderDetail?.payTime || '-'
@@ -40,39 +34,11 @@
           <a-descriptions-item label="关闭时间">{{
             orderDetail?.closeTime || '-'
           }}</a-descriptions-item>
-        </a-descriptions>
-        <a-descriptions title="金额信息">
-          <a-descriptions-item label="原始货币">{{
-            getCurrencyText(orderDetail?.originalCurrencyId)
-          }}</a-descriptions-item>
-          <a-descriptions-item label="原始订单金额">{{
-            getAmountText(orderDetail?.originalAmount, orderDetail?.originalCurrencyId)
-          }}</a-descriptions-item>
-          <a-descriptions-item label="结算货币">{{
-            getCurrencyText(orderDetail?.settleCurrencyId)
-          }}</a-descriptions-item>
-          <a-descriptions-item label="订单金额">{{
-            getAmountText(orderDetail?.amount, orderDetail?.settleCurrencyId)
-          }}</a-descriptions-item>
-          <a-descriptions-item label="支付金额">{{
-            getAmountText(orderDetail?.payAmount, orderDetail?.settleCurrencyId)
-          }}</a-descriptions-item>
-          <a-descriptions-item label="渠道手续费">{{
-            getAmountText(orderDetail?.channelFee, orderDetail?.settleCurrencyId)
-          }}</a-descriptions-item>
-          <a-descriptions-item label="实际结算金额">{{
-            getAmountText(orderDetail?.settleAmount, orderDetail?.settleCurrencyId)
-          }}</a-descriptions-item>
-          <a-descriptions-item label="正向汇率">{{
-            orderDetail?.exchangeRate
-          }}</a-descriptions-item>
-          <a-descriptions-item label="反向汇率">{{
-            orderDetail?.reverseExchangeRate
-          }}</a-descriptions-item>
-          <a-descriptions-item label="汇率生效时间">{{
-            orderDetail?.exchangeTime
+          <a-descriptions-item label="支付失败原因">{{
+            orderDetail?.failReason || '-'
           }}</a-descriptions-item>
         </a-descriptions>
+
         <a-descriptions title="应用信息">
           <a-descriptions-item label="所属项目">{{
             orderDetail?.projectName || '测试项目'
@@ -91,7 +57,53 @@
           <a-descriptions-item label="渠道支付订单号">{{
             orderDetail?.channelOrderNo
           }}</a-descriptions-item>
+          <a-descriptions-item label="支付方式">{{
+            getPayTypeText(orderDetail?.payType)
+          }}</a-descriptions-item>
         </a-descriptions>
+        <a-descriptions title="金额信息">
+          <a-descriptions-item label="支付币种">{{
+            getCurrencyText(orderDetail?.originalCurrencyId)
+          }}</a-descriptions-item>
+          <a-descriptions-item label="应付金额">{{
+            getAmountText(orderDetail?.originalAmount, orderDetail?.originalCurrencyId)
+          }}</a-descriptions-item>
+          <a-descriptions-item label="实付金额">{{
+            getAmountText(orderDetail?.payAmount, orderDetail?.settleCurrencyId)
+          }}</a-descriptions-item>
+        </a-descriptions>
+        <!-- <a-descriptions title="金额信息" :column="2" bordered>
+          <a-descriptions-item label="支付币种">{{
+            getCurrencyText(orderDetail?.originalCurrencyId)
+          }}</a-descriptions-item>
+          <a-descriptions-item label="结算币种">{{
+            getCurrencyText(orderDetail?.settleCurrencyId)
+          }}</a-descriptions-item>
+          <a-descriptions-item label="应付金额">{{
+            getAmountText(orderDetail?.originalAmount, orderDetail?.originalCurrencyId)
+          }}</a-descriptions-item>
+          <a-descriptions-item label="正向换算汇率">{{
+            orderDetail?.exchangeRate || 1
+          }}</a-descriptions-item>
+          <a-descriptions-item label="实付金额">{{
+            getAmountText(orderDetail?.payAmount, orderDetail?.settleCurrencyId)
+          }}</a-descriptions-item>
+          <a-descriptions-item label="反向换算汇率">{{
+            orderDetail?.reverseExchangeRate || 1
+          }}</a-descriptions-item>
+          <a-descriptions-item label="" />
+          <a-descriptions-item label="汇率生效时间">{{
+            orderDetail?.exchangeTime || '-'
+          }}</a-descriptions-item>
+          <a-descriptions-item label="" />
+          <a-descriptions-item label="渠道手续费">{{
+            getAmountText(orderDetail?.channelFee, orderDetail?.settleCurrencyId)
+          }}</a-descriptions-item>
+          <a-descriptions-item label="" />
+          <a-descriptions-item label="最终结算金额">{{
+            getAmountText(orderDetail?.settleAmount, orderDetail?.settleCurrencyId)
+          }}</a-descriptions-item>
+        </a-descriptions> -->
       </div>
       <a-table :columns="columns" :dataSource="refundList" />
     </a-space>

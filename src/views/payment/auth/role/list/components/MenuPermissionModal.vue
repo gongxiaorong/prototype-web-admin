@@ -112,7 +112,7 @@ const menuTree = ref([
         key: '4-2',
       },
       {
-        title: '货币规则配置',
+        title: '币种规则配置',
         key: '4-3',
       },
       {
