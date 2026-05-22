@@ -13,7 +13,7 @@
         <a-input placeholder="请输入商户名称" />
       </a-form-item>
       <a-form-item label="Merchant ID" name="merchantId2c2p" required>
-        <a-input placeholder="请输入2C2P Merchant ID" />
+        <a-input placeholder="请输入2C2P Merchant ID" :disabled="isEdit" />
       </a-form-item>
       <a-form-item v-if="sub" label="类型" name="type" required>
         <a-radio-group>

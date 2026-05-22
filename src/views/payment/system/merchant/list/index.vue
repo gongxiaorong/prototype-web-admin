@@ -152,6 +152,7 @@
 
 <script setup>
 import { ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
 import TwoC2PMerchantConfigModal from './components/TwoC2PMerchantConfigModal.vue'
 import TonglianMerchantConfigModal from './components/TonglianMerchantConfigModal.vue'
 import SubMerchantModal from './components/SubMerchantModal.vue'
@@ -301,10 +302,33 @@ const list2c2p = ref([
     jwtSecret: '******',
     encryptPublicKeyPath: '/path/to/encrypt/public/key',
     verifyPublicKeyPath: '/path/to/verify/public/key',
+    status: 'DISABLE',
     createTime: '2023-08-01 12:00:00',
     updateTime: '2023-08-01 12:00:00',
   },
 ])
+
+// 切换状态
+const handleToggleStatus = (record) => {
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
+  Modal.confirm({
+    title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}2C2P商户`,
+    content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}2C2P商户 ${record.channelId} 吗？`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      const list = activeTab.value === '2c2p' ? list2c2p.value : listTonglian.value
+      const index = list.findIndex((item) => item.id === record.id)
+      if (index !== -1) {
+        list[index].status = newStatus
+        list[index].updateTime = new Date().toLocaleString('zh-CN')
+        message.success(
+          `2C2P商户 ${record.channelId} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`,
+        )
+      }
+    },
+  })
+}
 
 // 通联支付商户数据
 const listTonglian = ref([
