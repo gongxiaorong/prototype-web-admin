@@ -1,11 +1,21 @@
 <template>
-  <a-modal :visible="modelValue" title="切换时区" width="600px" @cancel="handleCancel">
-    <a-form :label-col="{ span: 6 }">
-      <a-form-item label="当前时区" required>
-        <a-input :value="currentTimezone" disabled />
+  <a-modal
+    :visible="modelValue"
+    title="切换时区"
+    width="600px"
+    @cancel="handleCancel"
+    :footer="false"
+  >
+    <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+      <a-form-item label="当前时区">
+        <a-input :value="currentTimezoneLabel" disabled />
       </a-form-item>
       <a-form-item label="目标时区" required>
-        <a-select v-model:value="selectedTimezone" placeholder="请选择时区">
+        <a-select
+          v-model:value="selectedTimezone"
+          placeholder="请选择时区"
+          :style="{ width: '100%' }"
+        >
           <a-select-option
             v-for="timezone in timezoneList"
             :key="timezone.value"
@@ -16,51 +26,57 @@
         </a-select>
       </a-form-item>
     </a-form>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <a-button @click="handleCancel">取消</a-button>
+      <a-button type="primary" @click="handleConfirm" :disabled="!selectedTimezone">
+        确认切换
+      </a-button>
+    </div>
   </a-modal>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
+import { useConfigStore } from '../stores/config'
+import { timezoneList } from '@/config'
 
-defineProps({
+const props = defineProps({
   modelValue: {
     type: Boolean,
     default: false,
-  },
-  currentTimezone: {
-    type: String,
-    default: 'Asia/Shanghai - 中国标准时间 (北京) UTC+8',
   },
 })
 
 const emit = defineEmits(['update:modelValue', 'switch'])
 
-// 时区列表
-const timezoneList = [
-  { value: 'Asia/Shanghai', label: 'Asia/Shanghai - 中国标准时间 (北京) UTC+8' },
-  { value: 'Asia/Tokyo', label: 'Asia/Tokyo - 日本标准时间 UTC+9' },
-  { value: 'Asia/Seoul', label: 'Asia/Seoul - 韩国标准时间 UTC+9' },
-  { value: 'Asia/Singapore', label: 'Asia/Singapore - 新加坡标准时间 UTC+8' },
-  { value: 'Asia/Bangkok', label: 'Asia/Bangkok - 泰国标准时间 UTC+7' },
-  { value: 'Asia/Dubai', label: 'Asia/Dubai - 阿联酋标准时间 UTC+4' },
-  { value: 'Europe/London', label: 'Europe/London - 格林威治标准时间 UTC+0' },
-  { value: 'Europe/Paris', label: 'Europe/Paris - 中欧标准时间 UTC+1' },
-  { value: 'Europe/Moscow', label: 'Europe/Moscow - 莫斯科标准时间 UTC+3' },
-  { value: 'America/New_York', label: 'America/New_York - 美国东部标准时间 UTC-5' },
-  { value: 'America/Los_Angeles', label: 'America/Los_Angeles - 美国西部标准时间 UTC-8' },
-  { value: 'America/Toronto', label: 'America/Toronto - 加拿大东部标准时间 UTC-5' },
-  { value: 'America/Sao_Paulo', label: 'America/Sao_Paulo - 巴西利亚标准时间 UTC-3' },
-  { value: 'Australia/Sydney', label: 'Australia/Sydney - 澳大利亚东部标准时间 UTC+10' },
-  { value: 'Pacific/Auckland', label: 'Pacific/Auckland - 新西兰标准时间 UTC+12' },
-]
+const configStore = useConfigStore()
+const selectedTimezone = ref(configStore.timezone)
 
-// 选中的时区
-const selectedTimezone = ref('')
+const currentTimezoneLabel = ref(configStore.currentTimezoneLabel)
 
-// 取消
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    if (newVal) {
+      selectedTimezone.value = configStore.timezone
+      currentTimezoneLabel.value = configStore.currentTimezoneLabel
+    }
+  }
+)
+
 const handleCancel = () => {
   emit('update:modelValue', false)
 }
-</script>
 
-<style scoped></style>
+const handleConfirm = () => {
+  if (!selectedTimezone.value) return
+
+  configStore.setTimezone(selectedTimezone.value)
+  emit('switch', {
+    targetTimezone: selectedTimezone.value,
+    effectiveTime: new Date(),
+  })
+  emit('update:modelValue', false)
+}
+</script>
