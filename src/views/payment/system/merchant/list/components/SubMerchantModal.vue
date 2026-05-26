@@ -35,10 +35,10 @@
       :loading="loading"
       :pagination="pagination"
     >
-      <template #bodyCell="{ column }">
+      <template #bodyCell="{ record, column }">
         <template v-if="column.key === 'action'">
           <a-space>
-            <a>编辑</a>
+            <a @click="handleEditSubMerchant(record)">编辑</a>
             <a>钱包</a>
           </a-space>
         </template>
@@ -51,8 +51,8 @@
     <!-- 2C2P商户配置弹窗 -->
     <TwoC2PMerchantConfigModal
       v-model:visible="twoC2pModalVisible"
-      :is-edit="false"
-      :record="null"
+      :is-edit="isEdit"
+      :record="currentRecord"
       sub
       @save="handleSaveTwoC2pConfig"
     />
@@ -76,7 +76,6 @@ defineProps({
 
 const emit = defineEmits(['update:modelValue'])
 
-// 子商户列表数据
 const subMerchantList = ref([
   {
     id: 1,
@@ -108,10 +107,8 @@ const subMerchantList = ref([
   },
 ])
 
-// 加载状态
 const loading = ref(false)
 
-// 分页配置
 const pagination = ref({
   current: 1,
   pageSize: 10,
@@ -123,10 +120,10 @@ const pagination = ref({
   showTotal: (total) => `共 ${total} 条`,
 })
 
-// 2C2P配置弹窗状态
 const twoC2pModalVisible = ref(false)
+const isEdit = ref(false)
+const currentRecord = ref(null)
 
-// 表格列配置
 const columns = [
   {
     title: '商户名称',
@@ -160,15 +157,37 @@ const columns = [
   },
 ]
 
-// 取消
 const handleCancel = () => {
   emit('update:modelValue', false)
 }
 
-// 新增子商户
 const handleAddSubMerchant = () => {
-  // 打开2C2P商户配置弹窗
+  isEdit.value = false
+  currentRecord.value = null
   twoC2pModalVisible.value = true
+}
+
+const handleEditSubMerchant = (record) => {
+  isEdit.value = true
+  currentRecord.value = { ...record }
+  twoC2pModalVisible.value = true
+}
+
+const handleSaveTwoC2pConfig = (record) => {
+  if (isEdit.value) {
+    const index = subMerchantList.value.findIndex((item) => item.id === record.id)
+    if (index !== -1) {
+      subMerchantList.value[index] = { ...record, updateTime: new Date().toLocaleString('zh-CN') }
+    }
+  } else {
+    const newRecord = {
+      ...record,
+      id: subMerchantList.value.length + 1,
+      createTime: new Date().toLocaleString('zh-CN'),
+      updateTime: new Date().toLocaleString('zh-CN'),
+    }
+    subMerchantList.value.push(newRecord)
+  }
 }
 </script>
 

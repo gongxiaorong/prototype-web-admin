@@ -16,7 +16,7 @@
         <a-input placeholder="请输入2C2P Merchant ID" :disabled="isEdit" />
       </a-form-item>
       <a-form-item v-if="sub" label="类型" name="type" required>
-        <a-radio-group>
+        <a-radio-group :disabled="isEdit">
           <a-radio value="1">个人</a-radio>
           <a-radio value="2">企业</a-radio>
         </a-radio-group>
