@@ -1,6 +1,6 @@
 <template>
   <div class="page-list p-5">
-    <a-card title="退款订单列表" class="mb-4">
+    <a-card class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
@@ -66,7 +66,7 @@
       </a-form>
     </a-card>
 
-    <a-card>
+    <a-card title="退款订单列表">
       <a-table
         :columns="columns"
         :data-source="refundList"

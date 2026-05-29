@@ -1,6 +1,6 @@
 <template>
   <div class="page-list p-5">
-    <a-card title="币种规则配置" class="mb-4">
+    <a-card class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
@@ -30,7 +30,7 @@
       </a-form>
     </a-card>
 
-    <a-card>
+    <a-card title="币种规则配置">
       <div class="flex flex-col gap-4">
         <!-- <div class="flex justify-end">
           <a-button type="primary" @click="handleAdd">新增</a-button>

@@ -56,10 +56,11 @@
       </template>
     </a-card>
     <a-card>
+      <template #extra>
+        <a-button v-if="activeTab === '2c2p'" type="primary" @click="handleAdd2c2p">新增</a-button>
+        <a-button v-else-if="activeTab === 'tonglian'" type="primary" @click="handleAddTonglian">新增</a-button>
+      </template>
       <template v-if="activeTab === '2c2p'">
-        <div class="flex justify-end mb-4">
-          <a-button type="primary" @click="handleAdd2c2p">新增</a-button>
-        </div>
         <a-table
           :columns="columns2c2p"
           :data-source="list2c2p"
@@ -87,9 +88,6 @@
         </a-table>
       </template>
       <template v-else-if="activeTab === 'tonglian'">
-        <div class="flex justify-end mb-4">
-          <a-button type="primary" @click="handleAddTonglian">新增</a-button>
-        </div>
         <a-table
           :columns="columnsTonglian"
           :data-source="listTonglian"

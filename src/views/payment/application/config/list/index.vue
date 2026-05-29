@@ -1,6 +1,6 @@
 <template>
   <div class="page-list p-5">
-    <a-card title="应用管理" class="mb-4">
+    <a-card class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
@@ -33,10 +33,8 @@
       </a-form>
     </a-card>
 
-    <a-card>
-      <div class="flex justify-end mb-4">
-        <a-button type="primary" @click="handleAdd">新增</a-button>
-      </div>
+    <a-card title="应用管理">
+      <template #extra><a-button type="primary" @click="handleAdd">新增</a-button></template>
       <a-table
         :columns="columns"
         :data-source="applicationList"
