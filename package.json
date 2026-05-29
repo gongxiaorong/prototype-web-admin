@@ -13,7 +13,7 @@
     "format": "oxfmt src/"
   },
   "dependencies": {
-    "@ant-design/icons-vue": "^7.0.0",
+    "@ant-design/icons-vue": "^7.0.1",
     "ant-design-vue": "^4.2.3",
     "antdv-pro-layout": "^4.2.1",
     "dayjs": "^1.11.20",
