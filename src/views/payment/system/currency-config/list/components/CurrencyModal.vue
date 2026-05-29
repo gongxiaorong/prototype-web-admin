@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     :title="currency ? '编辑币种规则' : '新增币种规则'"
     width="800px"
     @cancel="handleCancel"

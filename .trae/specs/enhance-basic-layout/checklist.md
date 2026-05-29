@@ -1,0 +1,13 @@
+- [x] BasicLayout proConfig 中已添加 `logo` 属性
+- [x] 侧边栏头部正确显示 Logo 图标和标题
+- [x] BasicLayout 已导入 `GlobalFooter` 组件
+- [x] BasicLayout 模板中已添加 `#footerRender` 插槽
+- [x] GlobalFooter 显示 copyright 文本
+- [x] GlobalFooter 显示 links 链接列表
+- [x] BasicLayout 模板中已添加 `#breadcrumbRender` 插槽
+- [x] 面包屑导航根据路由正确生成层级路径
+- [x] 典型页面已使用 `PageContainer` 组件包裹
+- [x] PageContainer 显示页面标题和面包屑
+- [x] BasicLayout 模板中已添加 `#menuFooterRender` 插槽
+- [x] 菜单底部显示版本号信息
+- [x] `pnpm run build` 构建成功无错误

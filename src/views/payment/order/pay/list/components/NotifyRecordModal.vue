@@ -1,5 +1,5 @@
 <template>
-  <a-modal :visible="modelValue" title="通知详情" width="1500px" @cancel="handleCancel">
+  <a-modal :open="modelValue" title="通知详情" width="1500px" @cancel="handleCancel">
     <a-descriptions title="基本信息">
       <a-descriptions-item label="通知地址">
         <a-space>
@@ -46,7 +46,7 @@
       <a-button type="primary" @click="handleResendCallback">重发通知</a-button>
     </template>
     <!-- 编辑弹窗 -->
-    <edit-modal v-model:visible="editModalVisible" :field="editField" :value="editValue" />
+    <edit-modal v-model:open="editModalVisible" :field="editField" :value="editValue" />
   </a-modal>
 </template>
 

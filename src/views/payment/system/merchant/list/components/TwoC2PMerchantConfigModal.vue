@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     :title="isEdit ? `编辑${sub ? '子' : ''}2C2P商户` : `新增${sub ? '子' : ''}2C2P商户`"
     width="600px"
     @cancel="handleCancel"

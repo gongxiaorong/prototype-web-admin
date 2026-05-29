@@ -1,5 +1,5 @@
 <template>
-  <a-modal :visible="modelValue" :title="role ? '编辑角色' : '新增角色'" @cancel="handleCancel">
+  <a-modal :open="modelValue" :title="role ? '编辑角色' : '新增角色'" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="角色名称" required>
         <a-input placeholder="请输入" />

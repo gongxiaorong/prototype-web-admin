@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     :title="timezone ? '编辑时区' : '新增时区'"
     width="600px"
     @cancel="handleCancel"

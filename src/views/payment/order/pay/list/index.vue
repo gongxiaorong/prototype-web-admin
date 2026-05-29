@@ -1,5 +1,5 @@
 <template>
-  <div class="order-list p-5">
+  <div class="page-list p-5">
     <a-card title="支付订单列表" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -132,7 +132,7 @@
     <detail-modal v-model="detailModalVisible" :order-detail="selectedOrder" />
 
     <!-- 通知记录模态框 -->
-    <notify-record-modal v-model:visible="notifyRecordModalVisible" :order-no="selectedOrderNo" />
+    <notify-record-modal v-model:open="notifyRecordModalVisible" :order-no="selectedOrderNo" />
   </div>
 </template>
 

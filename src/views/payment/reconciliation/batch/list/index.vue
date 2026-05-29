@@ -1,5 +1,5 @@
 <template>
-  <div class="reconciliation-batch-list p-5">
+  <div class="page-list p-5">
     <a-card title="对账批次管理" class="mb-4">
       <a-form>
         <a-row :gutter="16">

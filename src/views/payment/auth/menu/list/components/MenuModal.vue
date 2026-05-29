@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     :title="menu ? '编辑菜单' : '新增菜单'"
     width="600px"
     @cancel="handleCancel"

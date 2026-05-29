@@ -1,5 +1,5 @@
 <template>
-  <div class="application-list p-5">
+  <div class="page-list p-5">
     <a-card title="应用管理" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -66,22 +66,22 @@
       </a-table>
     </a-card>
     <!-- 应用配置弹窗 -->
-    <application-modal v-model:visible="modalVisible" :application="currentApplication" />
+    <application-modal v-model:open="modalVisible" :application="currentApplication" />
     <!-- 应用通用配置弹窗 -->
     <application-config-modal
-      v-model:visible="configModalVisible"
+      v-model:open="configModalVisible"
       :application="currentConfigApplication"
       @save="handleSaveConfig"
     />
 
     <!-- 渠道配置弹窗 -->
     <channel-config-modal
-      v-model:visible="channelConfigModalVisible"
+      v-model:open="channelConfigModalVisible"
       :application="currentChannelConfigApplication"
     />
 
     <!-- 密钥查看弹窗 -->
-    <secret-modal v-model:visible="secretModalVisible" :secret="currentSecret" />
+    <secret-modal v-model:open="secretModalVisible" :secret="currentSecret" />
   </div>
 </template>
 

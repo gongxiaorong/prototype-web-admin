@@ -1,5 +1,5 @@
 <template>
-  <div class="currency-config-list p-5">
+  <div class="page-list p-5">
     <a-card title="币种规则配置" class="mb-4">
       <a-form>
         <a-row :gutter="16">

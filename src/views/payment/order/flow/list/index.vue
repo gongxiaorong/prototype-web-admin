@@ -1,5 +1,5 @@
 <template>
-  <div class="transaction-flow-list p-5">
+  <div class="page-list p-5">
     <a-card title="交易流水查询" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -118,7 +118,7 @@
 
     <!-- 交易流水详情模态框 -->
     <transaction-flow-detail-modal
-      v-model:visible="detailModalVisible"
+      v-model:open="detailModalVisible"
       :transaction-flow="selectedTransactionFlow"
     />
   </div>

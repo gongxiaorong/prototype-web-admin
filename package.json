@@ -13,9 +13,9 @@
     "format": "oxfmt src/"
   },
   "dependencies": {
-    "@ant-design-vue/pro-layout": "^3.2.5",
-    "@ant-design/icons-vue": "^6.1.0",
-    "ant-design-vue": "^3.2.20",
+    "@ant-design/icons-vue": "^7.0.0",
+    "ant-design-vue": "^4.2.3",
+    "antdv-pro-layout": "^4.2.1",
     "dayjs": "^1.11.20",
     "pinia": "^3.0.4",
     "vue": "^3.5.29",

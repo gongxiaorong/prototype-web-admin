@@ -1,5 +1,5 @@
 <template>
-  <div class="account-list p-5">
+  <div class="page-list p-5">
     <a-card title="账号管理" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -75,9 +75,9 @@
     </a-card>
 
     <!-- 账号配置弹窗 -->
-    <account-modal v-model:visible="modalVisible" :account="currentAccount" />
+    <account-modal v-model:open="modalVisible" :account="currentAccount" />
     <!-- 修改密码弹窗 -->
-    <change-password-modal v-model:visible="passwordModalVisible" :accountId="currentAccountId" />
+    <change-password-modal v-model:open="passwordModalVisible" :accountId="currentAccountId" />
   </div>
 </template>
 

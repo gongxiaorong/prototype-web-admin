@@ -1,5 +1,5 @@
 <template>
-  <div class="channel-list p-5">
+  <div class="page-list p-5">
     <a-card
       class="mb-4"
       :tab-list="tabList"

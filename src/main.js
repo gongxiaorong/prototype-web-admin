@@ -1,5 +1,5 @@
-import 'ant-design-vue/dist/antd.css'
-import '@ant-design-vue/pro-layout/dist/style.css'
+import 'ant-design-vue/dist/reset.css'
+import 'antdv-pro-layout/dist/style.css'
 import 'virtual:windi.css'
 import './assets/main.css'
 
@@ -8,7 +8,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import Antd from 'ant-design-vue'
-import ProLayout from '@ant-design-vue/pro-layout'
+import { ProLayout } from 'antdv-pro-layout'
 
 const app = createApp(App)
 const pinia = createPinia()

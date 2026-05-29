@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     :title="merchant ? '编辑项目' : '新增项目'"
     width="600px"
     @cancel="handleCancel"

@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     :title="isEdit ? '编辑通联支付商户配置' : '新增通联支付商户配置'"
     width="600px"
     @cancel="handleCancel"

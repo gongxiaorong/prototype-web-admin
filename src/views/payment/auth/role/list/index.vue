@@ -1,5 +1,5 @@
 <template>
-  <div class="role-list p-5">
+  <div class="page-list p-5">
     <a-card title="角色管理" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -63,10 +63,10 @@
     </a-card>
 
     <!-- 角色配置弹窗 -->
-    <role-modal v-model:visible="modalVisible" :role="currentRole" />
+    <role-modal v-model:open="modalVisible" :role="currentRole" />
     <!-- 菜单权限配置弹窗 -->
     <menu-permission-modal
-      v-model:visible="permissionModalVisible"
+      v-model:open="permissionModalVisible"
       :role="currentPermissionRole"
       @save="handleSavePermission"
     />

@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     title="对账差异详情"
     width="1200px"
     :footer="null"

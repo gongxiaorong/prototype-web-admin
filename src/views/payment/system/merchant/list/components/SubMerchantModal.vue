@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     title="子商户"
     width="1500px"
     :footer="null"
@@ -50,7 +50,7 @@
 
     <!-- 2C2P商户配置弹窗 -->
     <TwoC2PMerchantConfigModal
-      v-model:visible="twoC2pModalVisible"
+      v-model:open="twoC2pModalVisible"
       :is-edit="isEdit"
       :record="currentRecord"
       sub

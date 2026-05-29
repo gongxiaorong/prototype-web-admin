@@ -10,9 +10,9 @@
 import { computed } from 'vue'
 import { RouterView } from 'vue-router'
 import { useConfigStore } from './stores/config'
-import zhCN from 'ant-design-vue/es/locale/zh_CN'
-import zhTW from 'ant-design-vue/es/locale/zh_TW'
-import enUS from 'ant-design-vue/es/locale/en_US'
+import zhCN from 'ant-design-vue/locale/zh_CN'
+import zhTW from 'ant-design-vue/locale/zh_TW'
+import enUS from 'ant-design-vue/locale/en_US'
 
 const configStore = useConfigStore()
 

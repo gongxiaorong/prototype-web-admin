@@ -1,0 +1,19 @@
+- [x] package.json 中 `@ant-design-vue/pro-layout` 已移除
+- [x] package.json 中已添加 `antdv-pro-layout@^4.2.1`
+- [x] package.json 中 `ant-design-vue` 版本已升级至 `^4.x`
+- [x] package.json 中 `@ant-design/icons-vue` 版本已升级至兼容版本
+- [x] `pnpm install` 执行成功无报错
+- [x] `src/main.js` 中 CSS 导入路径已更新为 `ant-design-vue/dist/reset.css`
+- [x] `src/main.js` 中 CSS 导入路径已更新为 `antdv-pro-layout/dist/style.css`
+- [x] `src/main.js` 中组件导入已更新为 `antdv-pro-layout`
+- [x] `src/main.js` 中 `PageContainer` 插件已注册
+- [x] `src/App.vue` 中 locale 导入路径兼容 ant-design-vue 4.x
+- [x] `src/layouts/BasicLayout.vue` 中 `getMenuData`/`clearMenuItem` 导入路径已更新
+- [x] `src/layouts/BasicLayout.vue` 中 `layout` 属性值已从 `'left'` 改为 `'side'`
+- [x] `src/layouts/BasicLayout.vue` 中 `navTheme` 已拆分为 `theme` + `menuTheme`
+- [x] `src/layouts/BasicLayout.vue` 中插槽已从 `#rightContentRender` 改为 `#headerContentRightRender`
+- [x] 所有 `.vue` 文件中 `a-modal` 的 `:visible` 已替换为 `:open`
+- [x] 所有 `.vue` 文件中 `v-model:visible` 已替换为 `v-model:open`
+- [x] `vite.config.js` 中 `optimizeDeps` 配置已更新
+- [x] `pnpm run build` 构建成功无错误
+- [x] `pnpm run dev` 开发服务器正常启动

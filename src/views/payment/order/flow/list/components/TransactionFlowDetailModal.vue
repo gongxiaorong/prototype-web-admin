@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     title="交易流水详情"
     width="1500px"
     :footer="null"

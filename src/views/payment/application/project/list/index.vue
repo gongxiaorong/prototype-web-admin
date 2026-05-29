@@ -1,5 +1,5 @@
 <template>
-  <div class="merchant-list p-5">
+  <div class="page-list p-5">
     <a-card title="项目管理" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -57,7 +57,7 @@
     </a-card>
 
     <!-- 项目配置弹窗 -->
-    <merchant-modal v-model:visible="modalVisible" :merchant="currentMerchant" />
+    <merchant-modal v-model:open="modalVisible" :merchant="currentMerchant" />
   </div>
 </template>
 

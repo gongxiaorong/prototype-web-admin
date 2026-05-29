@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     title="支付订单详情"
     width="1500px"
     :footer="null"

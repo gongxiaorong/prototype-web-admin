@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     :title="application ? '编辑应用' : '新增应用'"
     width="600px"
     @cancel="handleCancel"

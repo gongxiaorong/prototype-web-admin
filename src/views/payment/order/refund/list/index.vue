@@ -1,5 +1,5 @@
 <template>
-  <div class="refund-order-list p-5">
+  <div class="page-list p-5">
     <a-card title="退款订单列表" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -112,10 +112,10 @@
       </a-table>
     </a-card>
     <!-- 退款订单详情模态框 -->
-    <refund-detail-modal v-model:visible="detailModalVisible" :refund-order="selectedRefund" />
+    <refund-detail-modal v-model:open="detailModalVisible" :refund-order="selectedRefund" />
 
     <!-- 通知记录模态框 -->
-    <notify-record-modal v-model:visible="notifyRecordModalVisible" :order-no="selectedRefund" />
+    <notify-record-modal v-model:open="notifyRecordModalVisible" :order-no="selectedRefund" />
   </div>
 </template>
 

@@ -1,5 +1,5 @@
 <template>
-  <a-modal :visible="modelValue" title="密钥" width="800px" :footer="null" @cancel="handleCancel">
+  <a-modal :open="modelValue" title="密钥" width="800px" :footer="null" @cancel="handleCancel">
     <a-form layout="vertical">
       <a-form-item label="私钥">
         <a-textarea :autosize="{ minRows: 10, maxRows: 10 }" :value="secret.privateKey" readonly />

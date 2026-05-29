@@ -1,5 +1,5 @@
 <template>
-  <a-modal :visible="modelValue" :title="`编辑${getTitle()}`" width="600px">
+  <a-modal :open="modelValue" :title="`编辑${getTitle()}`" width="600px">
     <a-form layout="vertical">
       <a-form-item
         :label="getTitle()"

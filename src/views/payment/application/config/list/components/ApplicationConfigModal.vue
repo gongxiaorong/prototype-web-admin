@@ -1,5 +1,5 @@
 <template>
-  <a-modal :visible="modelValue" title="应用配置" width="600px" @cancel="handleCancel">
+  <a-modal :open="modelValue" title="应用配置" width="600px" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="通知策略" name="notifyStrategy" required>
         <a-input

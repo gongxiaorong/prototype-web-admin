@@ -1,5 +1,5 @@
 <template>
-  <div class="timezone-config p-5">
+  <div class="page-list p-5">
     <a-card title="时区规则配置" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -62,7 +62,7 @@
     </a-card>
 
     <!-- 时区配置弹窗 -->
-    <timezone-modal v-model:visible="modalVisible" :timezone="currentTimezone" />
+    <timezone-modal v-model:open="modalVisible" :timezone="currentTimezone" />
   </div>
 </template>
 

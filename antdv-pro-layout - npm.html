@@ -1,0 +1,4116 @@
+<!DOCTYPE html>
+<!-- saved from url=(0046)https://www.npmjs.com/package/antdv-pro-layout -->
+<html lang="en" data-theme-setting="light" data-color-mode="light" data-immersive-translate-page-theme="light"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <script>
+      (function(){try{var d=document.documentElement,s=localStorage.getItem('npm-color-mode')||'light';d.setAttribute('data-theme-setting',s);if(s==='dark'){d.setAttribute('data-color-mode','dark')}else if(s==='system'){var q=window.matchMedia('(prefers-color-scheme: dark)');d.setAttribute('data-color-mode',q.matches?'dark':'light');q.addEventListener('change',function(e){if((localStorage.getItem('npm-color-mode')||'light')==='system'){d.setAttribute('data-color-mode',e.matches?'dark':'light')}})}else{d.setAttribute('data-color-mode','light')}}catch(e){}})();
+    </script>
+    <link rel="stylesheet" href="./antdv-pro-layout - npm_files/styles.8aad8d25b3a77ed32e74.css">
+      <title>antdv-pro-layout - npm</title>
+      <meta data-react-helmet="true" http-equiv="cleartype" content="on"><meta data-react-helmet="true" name="apple-mobile-web-app-capable" content="yes"><meta data-react-helmet="true" name="mobile-web-app-capable" content="yes"><meta data-react-helmet="true" name="viewport" content="width=device-width,minimum-scale=1.0,initial-scale=1,user-scalable=yes"><meta data-react-helmet="true" name="msapplication-TileColor" content="#cb3837"><meta data-react-helmet="true" name="theme-color" content="#cb3837"><meta data-react-helmet="true" name="description" content="Ant Design Pro Layout of Vue, easy to use pro scaffolding.. Latest version: 4.2.1, last published: a month ago. Start using antdv-pro-layout in your project by running `npm i antdv-pro-layout`. There are 0 other projects in the npm registry using antdv-pro-layout."><meta data-react-helmet="true" property="og:description" content="Ant Design Pro Layout of Vue, easy to use pro scaffolding.. Latest version: 4.2.1, last published: a month ago. Start using antdv-pro-layout in your project by running `npm i antdv-pro-layout`. There are 0 other projects in the npm registry using antdv-pro-layout."><meta data-react-helmet="true" property="og:title" content="antdv-pro-layout"><meta data-react-helmet="true" property="og:url" content="https://www.npmjs.com/package/antdv-pro-layout"><meta data-react-helmet="true" property="og:site_name" content="npm"><meta data-react-helmet="true" name="keywords" content="Ant Design Vue,vueComponent,vue,antd,antdv,antdv-pro,component,pro-layout"><meta data-react-helmet="true" name="twitter:card" content="summary"><meta data-react-helmet="true" name="twitter:url" content="https://www.npmjs.com/package/antdv-pro-layout"><meta data-react-helmet="true" name="twitter:title" content="npm: antdv-pro-layout"><meta data-react-helmet="true" name="twitter:description" content="Ant Design Pro Layout of Vue, easy to use pro scaffolding.. Latest version: 4.2.1, last published: a month ago. Start using antdv-pro-layout in your project by running `npm i antdv-pro-layout`. There are 0 other projects in the npm registry using antdv-pro-layout.">
+      <link data-react-helmet="true" href="https://static-production.npmjs.com/osd.xml" rel="search" title="npm package search" type="application/opensearchdescription+xml">
+      
+      
+    
+  <style data-styled="active" data-styled-version="5.3.11"></style><link rel="apple-touch-icon" sizes="120x120" href="https://static-production.npmjs.com/58a19602036db1daee0d7863c94673a4.png" data-react-helmet="true"><link rel="apple-touch-icon" sizes="144x144" href="https://static-production.npmjs.com/7a7ffabbd910fc60161bc04f2cee4160.png" data-react-helmet="true"><link rel="apple-touch-icon" sizes="152x152" href="https://static-production.npmjs.com/34110fd7686e2c90a487ca98e7336e99.png" data-react-helmet="true"><link rel="apple-touch-icon" sizes="180x180" href="https://static-production.npmjs.com/3dc95981de4241b35cd55fe126ab6b2c.png" data-react-helmet="true"><link rel="icon" type="image/png" href="https://static-production.npmjs.com/b0f1a8318363185cc2ea6a40ac23eeb2.png" sizes="32x32" data-react-helmet="true"><link rel="icon" type="image/png" href="https://static-production.npmjs.com/1996fcfdf7ca81ea795f67f093d7f449.png" sizes="230x230" data-react-helmet="true"><link rel="icon" type="image/png" href="https://static-production.npmjs.com/f1786e9b7cba9753ca7b9c40e8b98f67.png" sizes="96x96" data-react-helmet="true"><link rel="icon" type="image/png" href="https://static-production.npmjs.com/5f6e93af5bf0f5dcdd1eecdac99f51ee.png" sizes="192x192" data-react-helmet="true"><link rel="icon" type="image/png" href="https://static-production.npmjs.com/c426a1116301d1fd178c51522484127a.png" sizes="228x228" data-react-helmet="true"><link rel="icon" type="image/png" href="https://static-production.npmjs.com/da3ab40fb0861d15c83854c29f5f2962.png" sizes="16x16" data-react-helmet="true"><meta property="og:image" content="https://static-production.npmjs.com/338e4905a2684ca96e08c7780fc68412.png" data-react-helmet="true"><meta name="msapplication-TileImage" content="https://static-production.npmjs.com/7a7ffabbd910fc60161bc04f2cee4160.png" data-react-helmet="true"><meta name="msapplication-config" content="https://static-production.npmjs.com/668aac888e52ae13cac9cfd71fabd31f.xml" data-react-helmet="true"></head>
+  <body>
+    <div id="app"><div class="_452c3ec4 d68c66a8"><div class="cf325dbd list ma0 pa0 tr z-998"><div class="c746cc21 list ma0 pa0 tr z-999"></div></div><div class="flex flex-column vh-100"><header class="_755f5b0f bg-white z-2 bb b--black-20"><div></div><div class="e7070742 pv3-ns ph1-ns bg-white"><div id="header" class="bbefbfcc">skip to:<a aria-label="skip to content" class="d6d0dbcf" href="https://www.npmjs.com/package/antdv-pro-layout#main">content</a><a aria-label="skip to package search" class="d6d0dbcf" href="https://www.npmjs.com/package/antdv-pro-layout#search">package search</a><a aria-label="skip to sign in" class="d6d0dbcf" href="https://www.npmjs.com/package/antdv-pro-layout#signin">sign in</a></div><div class="ef7c6e62 center mw9 border-box ph4-ns ph3 flex items-center"><button class="_3c64022e flex items-center pointer" aria-label="Light mode — click for dark" type="button"><svg aria-hidden="true" focusable="false" class="octicon octicon-moon" viewBox="0 0 16 16" width="18" height="18" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:text-bottom"><path d="M9.598 1.591a.749.749 0 0 1 .785-.175 7.001 7.001 0 1 1-8.967 8.967.75.75 0 0 1 .961-.96 5.5 5.5 0 0 0 7.046-7.046.75.75 0 0 1 .175-.786Zm1.616 1.945a7 7 0 0 1-7.678 7.678 5.499 5.499 0 1 0 7.678-7.678Z"></path></svg></button><nav class="_4a5f2a79 db w-100 w-auto-ns truncate" aria-label="Product Navigation"><ul id="main-menu" class="list pl0"><li class="dib"><a href="https://www.npmjs.com/products/pro" class="c6c55db4 no-underline f6-ns f7 fw5 dim pr2 pl2" id="nav-pro-link">Pro</a></li><li class="dib"><a href="https://www.npmjs.com/products/teams" class="c6c55db4 no-underline f6-ns f7 fw5 dim pr2 pl2" id="nav-teams-link">Teams</a></li><li class="dib"><a href="https://www.npmjs.com/products" class="c6c55db4 no-underline f6-ns f7 fw5 dim pr2 pl2" id="nav-pricing-link">Pricing</a></li><li class="dib"><a href="https://docs.npmjs.com/" class="c6c55db4 no-underline f6-ns f7 fw5 dim pr2 pl2" id="nav-docs-link">Documentation</a></li></ul></nav></div></div><div class="_4ea0e50d bt b--black-10"><div class="c5b9953b center mw9 flex flex-wrap ph4-ns border-box"><span class="_657f443d">npm</span><div class="af43375d mt3 db mr4-ns pb3 pb0-ns flex-auto 2-ns ph3 ph0-ns"><a href="https://www.npmjs.com/" aria-label="Npm"><svg viewBox="0 0 780 250" aria-hidden="true"><path fill="#231F20" d="M240,250h100v-50h100V0H240V250z M340,50h50v100h-50V50z M480,0v200h100V50h50v150h50V50h50v150h50V0H480z M0,200h100V50h50v150h50V0H0V200z" stroke-width="5" stroke="#f7f7f7"></path></svg></a></div><div id="search" class="_581ebd89 relative flex-auto w-100 w-50-ns pv2-ns order-1-ns order-2"><form id="search" method="GET" action="https://www.npmjs.com/search" class="_13c93d41 relative flex bg-transparent ph3 ph2 pv2 ph0-ns pv0-ns bt b--black-10 bn-ns"><div class="e82b10fd relative dde91b96"><div class="_2f299eeb nowrap flex"><span class="_705cdf4f db fl pl3 pr1"><svg width="15px" height="15px" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" aria-hidden="true"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g stroke="#777777" stroke-width="1.3"><g><path d="M13.4044,7.0274 C13.4044,10.5494 10.5494,13.4044 7.0274,13.4044 C3.5054,13.4044 0.6504,10.5494 0.6504,7.0274 C0.6504,3.5054 3.5054,0.6504 7.0274,0.6504 C10.5494,0.6504 13.4044,3.5054 13.4044,7.0274 Z"></path><path d="M11.4913,11.4913 L17.8683,17.8683"></path></g></g></g></svg></span><input type="search" role="combobox" name="q" hotkeys="[object Object]" placeholder="Search packages" aria-label="Search packages" aria-controls="typeahead-list-49514" aria-expanded="false" aria-activedescendant="" inputref="[object Object]" autocomplete="off" class="_390acbc5 f5 fw3 black relative" value="" element="input"></div><div aria-live="polite" aria-atomic="true" class="_6f20b8d1"></div></div><button type="submit" class="_0da775bb bn pv2 ph4 f6 white pointer bn pv2 ph4 f6 white pointer" aria-label="Search">Search</button><input type="hidden" name="csrftoken" value="qBe4helGtPscrY5bPahD9DmcdBiQTX49Q4Mj6DUHPPs"></form></div><div class="_6f31c82b ml3 mt2 mt0-ns pv2-ns flex-auto tr nowrap relative pointer fw6 order-1 order-2-ns"><div class="_1066d9e7 flex items-center self-center pl3"><a href="https://www.npmjs.com/signup" id="signup" class="_9752c8b3 pa2 lh-copy br2 f6 no-underline fw5 black dim ph3 mr3">Sign Up</a><a href="https://www.npmjs.com/login" id="signin" class="_352269a0 pa1 lh-copy br2 f6 no-underline fw5 black dim">Sign In</a></div></div></div></div></header><main id="main"> <div class="_36ae70e9 flex flex-row flex-wrap pb5 ph3-l mw-100 mt4-ns mt1 center-ns mh1" id="top"><div class="w-100 ph0-l ph3 ph4-m"><h1 class="cd6ce1fd flex flex-row justify-start items-center w-100 fw6 mt3 black dib ma0 tracked-tight no-underline hover-black f3-ns"><span class="_50685029 truncate">antdv-pro-layout</span><div data-nosnippet="true"><img src="./antdv-pro-layout - npm_files/4a2a680dfcadf231172b78b1d3beb975.svg" height="20px" title="This package contains built-in TypeScript declarations" alt="TypeScript icon, indicating that this package has built-in type declarations" class="aa30d277 pl3" data-nosnippet="true"></div></h1><span class="_76473bea f6 dib ph0 pv2 mb2-ns black-80 nowrap f5 fw4 lh-copy">4.2.1<!-- -->&nbsp;•&nbsp;</span><span class="_813b53b2 _76473bea f6 dib ph0 pv2 mb2-ns black-80 nowrap f5 fw4 lh-copy">Public</span><span class="_76473bea f6 dib ph0 pv2 mb2-ns black-80 nowrap f5 fw4 lh-copy">&nbsp;•&nbsp;Published <time datetime="2026-04-21T09:44:24.986Z" title="4/21/2026, 9:44:24 AM">a month ago</time></span></div><ul class="cfb2a888 flex flex-column flex-row-l w-100 ma0 pa0 mr2 mr0-l list" role="tablist" aria-owns="package-tab-readme package-tab-code package-tab-dependencies package-tab-dependents package-tab-versions"><li class="_8055e658 f5 fw5 tc pointer d9f99065 ac5f7ef8 f4 fw6 black-50" role="presentation"><a class="_38ce9a85 link db ph4 fw6" href="https://www.npmjs.com/package/antdv-pro-layout?activeTab=readme" aria-selected="true" role="tab" aria-controls="tabpanel-readme" id="package-tab-readme" tabindex="0"><span><svg aria-hidden="true" focusable="false" data-prefix="far" data-icon="file-alt" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M288 248v28c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-28c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12zm-12 72H108c-6.6 0-12 5.4-12 12v28c0 6.6 5.4 12 12 12h168c6.6 0 12-5.4 12-12v-28c0-6.6-5.4-12-12-12zm108-188.1V464c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V48C0 21.5 21.5 0 48 0h204.1C264.8 0 277 5.1 286 14.1L369.9 98c9 8.9 14.1 21.2 14.1 33.9zm-128-80V128h76.1L256 51.9zM336 464V176H232c-13.3 0-24-10.7-24-24V48H48v416h288z"></path></svg> Readme</span></a></li><li class="_8055e658 f5 fw5 tc pointer _7aa1ee94" role="presentation"><a class="_38ce9a85 link db ph4 fw6" href="https://www.npmjs.com/package/antdv-pro-layout?activeTab=code" aria-selected="false" role="tab" aria-controls="tabpanel-explore" id="package-tab-code" tabindex="-1"><span><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="file-archive" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><path fill="currentColor" d="M377 105L279.1 7c-4.5-4.5-10.6-7-17-7H256v128h128v-6.1c0-6.3-2.5-12.4-7-16.9zM128.4 336c-17.9 0-32.4 12.1-32.4 27 0 15 14.6 27 32.5 27s32.4-12.1 32.4-27-14.6-27-32.5-27zM224 136V0h-63.6v32h-32V0H24C10.7 0 0 10.7 0 24v464c0 13.3 10.7 24 24 24h336c13.3 0 24-10.7 24-24V160H248c-13.2 0-24-10.8-24-24zM95.9 32h32v32h-32zm32.3 384c-33.2 0-58-30.4-51.4-62.9L96.4 256v-32h32v-32h-32v-32h32v-32h-32V96h32V64h32v32h-32v32h32v32h-32v32h32v32h-32v32h22.1c5.7 0 10.7 4.1 11.8 9.7l17.3 87.7c6.4 32.4-18.4 62.6-51.4 62.6z"></path></svg>Code <span class="a17280e0"><span class="Label-sc-6dyj7v-0 dlKCNe _22665c13">Beta</span></span></span></a></li><li class="_8055e658 f5 fw5 tc pointer c1f85151" role="presentation"><a class="_38ce9a85 link db ph4 fw6" href="https://www.npmjs.com/package/antdv-pro-layout?activeTab=dependencies" aria-selected="false" role="tab" aria-controls="tabpanel-dependencies" id="package-tab-dependencies" tabindex="-1"><span><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="cube" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M239.1 6.3l-208 78c-18.7 7-31.1 25-31.1 45v225.1c0 18.2 10.3 34.8 26.5 42.9l208 104c13.5 6.8 29.4 6.8 42.9 0l208-104c16.3-8.1 26.5-24.8 26.5-42.9V129.3c0-20-12.4-37.9-31.1-44.9l-208-78C262 2.2 250 2.2 239.1 6.3zM256 68.4l192 72v1.1l-192 78-192-78v-1.1l192-72zm32 356V275.5l160-65v133.9l-160 80z"></path></svg>0 Dependencies</span></a></li><li class="_8055e658 f5 fw5 tc pointer _7cec0316" role="presentation"><a class="_38ce9a85 link db ph4 fw6" href="https://www.npmjs.com/package/antdv-pro-layout?activeTab=dependents" aria-selected="false" role="tab" aria-controls="tabpanel-dependents" id="package-tab-dependents" tabindex="-1"><span><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="cubes" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M488.6 250.2L392 214V105.5c0-15-9.3-28.4-23.4-33.7l-100-37.5c-8.1-3.1-17.1-3.1-25.3 0l-100 37.5c-14.1 5.3-23.4 18.7-23.4 33.7V214l-96.6 36.2C9.3 255.5 0 268.9 0 283.9V394c0 13.6 7.7 26.1 19.9 32.2l100 50c10.1 5.1 22.1 5.1 32.2 0l103.9-52 103.9 52c10.1 5.1 22.1 5.1 32.2 0l100-50c12.2-6.1 19.9-18.6 19.9-32.2V283.9c0-15-9.3-28.4-23.4-33.7zM358 214.8l-85 31.9v-68.2l85-37v73.3zM154 104.1l102-38.2 102 38.2v.6l-102 41.4-102-41.4v-.6zm84 291.1l-85 42.5v-79.1l85-38.8v75.4zm0-112l-102 41.4-102-41.4v-.6l102-38.2 102 38.2v.6zm240 112l-85 42.5v-79.1l85-38.8v75.4zm0-112l-102 41.4-102-41.4v-.6l102-38.2 102 38.2v.6z"></path></svg>0 Dependents</span></a></li><li class="_8055e658 f5 fw5 tc pointer b4fcfd19" role="presentation"><a class="_38ce9a85 link db ph4 fw6" href="https://www.npmjs.com/package/antdv-pro-layout?activeTab=versions" aria-selected="false" role="tab" aria-controls="tabpanel-versions" id="package-tab-versions" tabindex="-1"><span><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="tags" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><path fill="currentColor" d="M497.941 225.941L286.059 14.059A48 48 0 0 0 252.118 0H48C21.49 0 0 21.49 0 48v204.118a48 48 0 0 0 14.059 33.941l211.882 211.882c18.744 18.745 49.136 18.746 67.882 0l204.118-204.118c18.745-18.745 18.745-49.137 0-67.882zM112 160c-26.51 0-48-21.49-48-48s21.49-48 48-48 48 21.49 48 48-21.49 48-48 48zm513.941 133.823L421.823 497.941c-18.745 18.745-49.137 18.745-67.882 0l-.36-.36L527.64 323.522c16.999-16.999 26.36-39.6 26.36-63.64s-9.362-46.641-26.36-63.64L331.397 0h48.721a48 48 0 0 1 33.941 14.059l211.882 211.882c18.745 18.745 18.745 49.137 0 67.882z"></path></svg>17 Versions</span></a></li></ul><div class="_6620a4fd mw8-l mw-100 w-100 w-two-thirds-l ph3-m pt2 pl0-ns pl2"><span><section class="e22ba268 ph2 ph0-ns ml0-ns mr3-ns black-80" id="tabpanel-readme" aria-labelledby="package-tab-readme" role="tabpanel" data-attribute=""><div class=""><article><div id="readme" class="_704c034e _6d9832ac pr4-ns pl0-ns ph1-m pr3-m pr2"><div class="markdown-heading"><h1 class="heading-element">Ant Design Vue Pro Layout</h1><a id="user-content-ant-design-vue-pro-layout" class="anchor" aria-label="Permalink: Ant Design Vue Pro Layout" href="https://www.npmjs.com/package/antdv-pro-layout#ant-design-vue-pro-layout"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p>Ant Design Pro Vue 布局，易于使用专业脚手架。</p>
+<p><a href="https://www.npmjs.com/package/package.json"><img src="./antdv-pro-layout - npm_files/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f737570706f72742d567565332d677265656e3f7374796c653d666c6174" alt="Vue Support" data-canonical-src="https://img.shields.io/badge/support-Vue3-green?style=flat" style="max-width: 100%;"></a>
+<a href="https://www.npmjs.com/package/antdv-pro-layout" rel="nofollow"><img src="./antdv-pro-layout - npm_files/68747470733a2f2f696d672e736869656c64732e696f2f6e706d2f762f616e7464762d70726f2d6c61796f75742f6c61746573743f7374796c653d666c6174" alt="NPM version" data-canonical-src="https://img.shields.io/npm/v/antdv-pro-layout/latest?style=flat" style="max-width: 100%;"></a>
+<a href="https://www.npmjs.com/package/antdv-pro-layout" rel="nofollow"><img src="./antdv-pro-layout - npm_files/68747470733a2f2f696d672e736869656c64732e696f2f6e706d2f646d2f616e7464762d70726f2d6c61796f75742e7376673f7374796c653d666c6174" alt="NPM downloads" data-canonical-src="https://img.shields.io/npm/dm/antdv-pro-layout.svg?style=flat" style="max-width: 100%;"></a>
+<a target="_blank" rel="noopener noreferrer nofollow" href="./antdv-pro-layout - npm_files/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d626c75652e737667"><img src="./antdv-pro-layout - npm_files/68747470733a2f2f696d672e736869656c64732e696f2f62616467652f4c6963656e73652d4d49542d626c75652e737667" alt="License MIT" data-canonical-src="https://img.shields.io/badge/License-MIT-blue.svg" style="max-width: 100%;"></a></p>
+<p><a href="https://www.npmjs.com/package/README.md">中文</a> | <a href="https://www.npmjs.com/package/README.en.md">English</a></p>
+<div class="markdown-heading"><h2 class="heading-element">安装 Install</h2><a id="user-content-安装-install" class="anchor" aria-label="Permalink: 安装 Install" href="https://www.npmjs.com/package/antdv-pro-layout#%E5%AE%89%E8%A3%85-install"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell"><pre tabindex="0">npm i antdv-pro-layout</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">简单使用 Simple Usage</h2><a id="user-content-简单使用-simple-usage" class="anchor" aria-label="Permalink: 简单使用 Simple Usage" href="https://www.npmjs.com/package/antdv-pro-layout#%E7%AE%80%E5%8D%95%E4%BD%BF%E7%94%A8-simple-usage"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p>首先，您应该将所需的 <code>antdv-pro-layout</code> 添加到库中。</p>
+<div class="highlight highlight-source-js"><pre tabindex="0"><span class="pl-c">// main.[js|ts]</span>
+<span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-s1">createApp</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">"vue"</span><span class="pl-kos">;</span>
+<span class="pl-k">import</span> <span class="pl-v">App</span> <span class="pl-k">from</span> <span class="pl-s">"./App.vue"</span><span class="pl-kos">;</span>
+
+<span class="pl-k">import</span> <span class="pl-s">"ant-design-vue/dist/reset.css"</span><span class="pl-kos">;</span>
+<span class="pl-k">import</span> <span class="pl-v">Antd</span> <span class="pl-k">from</span> <span class="pl-s">"ant-design-vue"</span><span class="pl-kos">;</span>
+
+<span class="pl-k">import</span> <span class="pl-s">"antdv-pro-layout/dist/style.css"</span><span class="pl-kos">;</span>
+<span class="pl-k">import</span> <span class="pl-kos">{</span> <span class="pl-v">ProLayout</span><span class="pl-kos">,</span> <span class="pl-v">PageContainer</span> <span class="pl-kos">}</span> <span class="pl-k">from</span> <span class="pl-s">"antdv-pro-layout"</span><span class="pl-kos">;</span>
+
+<span class="pl-k">const</span> <span class="pl-s1">app</span> <span class="pl-c1">=</span> <span class="pl-en">createApp</span><span class="pl-kos">(</span><span class="pl-v">App</span><span class="pl-kos">)</span><span class="pl-kos">;</span>
+
+<span class="pl-s1">app</span><span class="pl-kos">.</span><span class="pl-en">use</span><span class="pl-kos">(</span><span class="pl-v">Antd</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">use</span><span class="pl-kos">(</span><span class="pl-v">ProLayout</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">use</span><span class="pl-kos">(</span><span class="pl-v">PageContainer</span><span class="pl-kos">)</span><span class="pl-kos">.</span><span class="pl-en">mount</span><span class="pl-kos">(</span><span class="pl-s">"#app"</span><span class="pl-kos">)</span><span class="pl-kos">;</span></pre></div>
+<p>之后，您可以在 Vue 组件中使用专业布局，如下所示：</p>
+<div class="highlight highlight-text-html-vue"><pre tabindex="0">&lt;<span class="pl-ent">template</span>&gt;
+  &lt;<span class="pl-ent">pro-layout</span>
+    <span class="pl-e">:locale</span>=<span class="pl-s"><span class="pl-pds">"</span>locale<span class="pl-pds">"</span></span>
+    <span class="pl-e">:menu-data</span>=<span class="pl-s"><span class="pl-pds">"</span>menuData<span class="pl-pds">"</span></span>
+    <span class="pl-e">v-bind</span>=<span class="pl-s"><span class="pl-pds">"</span>layoutConf<span class="pl-pds">"</span></span>
+    <span class="pl-e">v-model:openKeys</span>=<span class="pl-s"><span class="pl-pds">"</span>state.openKeys<span class="pl-pds">"</span></span>
+    <span class="pl-e">v-model:collapsed</span>=<span class="pl-s"><span class="pl-pds">"</span>state.collapsed<span class="pl-pds">"</span></span>
+    <span class="pl-e">v-model:selectedKeys</span>=<span class="pl-s"><span class="pl-pds">"</span>state.selectedKeys<span class="pl-pds">"</span></span>
+  &gt;
+    &lt;<span class="pl-ent">router-view</span> /&gt;
+  &lt;/<span class="pl-ent">pro-layout</span>&gt;
+&lt;/<span class="pl-ent">template</span>&gt;
+
+&lt;<span class="pl-ent">script</span> setup lang="ts"&gt;<span class="pl-s1"></span>
+<span class="pl-s1"><span class="pl-k">import</span> { <span class="pl-smi">reactive</span>, <span class="pl-smi">useRouter</span> } <span class="pl-k">from</span> <span class="pl-s"><span class="pl-pds">"</span>vue<span class="pl-pds">"</span></span>;</span>
+<span class="pl-s1"><span class="pl-k">import</span> {</span>
+<span class="pl-s1">  <span class="pl-smi">getMenuData</span>,</span>
+<span class="pl-s1">  <span class="pl-smi">clearMenuItem</span>,</span>
+<span class="pl-s1">  <span class="pl-k">type</span> <span class="pl-smi">MenuDataItem</span>,</span>
+<span class="pl-s1">} <span class="pl-k">from</span> <span class="pl-s"><span class="pl-pds">"</span>antdv-pro-layout<span class="pl-pds">"</span></span>;</span>
+<span class="pl-s1"></span>
+<span class="pl-s1"><span class="pl-k"><span class="pl-k">const</span></span> locale <span class="pl-k">=</span> (<span class="pl-v">menuData</span><span class="pl-k">:</span> <span class="pl-en">MenuDataItem</span>) <span class="pl-k">=&gt;</span> <span class="pl-smi">menuData</span>.<span class="pl-smi">meta</span>?.<span class="pl-c1">title</span>;</span>
+<span class="pl-s1"><span class="pl-k"><span class="pl-k">const</span></span> router <span class="pl-k">=</span> <span class="pl-en">useRouter</span>();</span>
+<span class="pl-s1"></span>
+<span class="pl-s1"><span class="pl-k"><span class="pl-k">const</span></span> { menuData } <span class="pl-k">=</span> <span class="pl-en">getMenuData</span>(<span class="pl-en">clearMenuItem</span>(<span class="pl-smi">router</span>.<span class="pl-en">getRoutes</span>()));</span>
+<span class="pl-s1"></span>
+<span class="pl-s1"><span class="pl-k"><span class="pl-k">const</span></span> state <span class="pl-k">=</span> <span class="pl-en">reactive</span>({</span>
+<span class="pl-s1">  collapsed: <span class="pl-c1">false</span>, <span class="pl-c"><span class="pl-c">//</span> default value</span></span>
+<span class="pl-s1">  openKeys: [<span class="pl-s"><span class="pl-pds">"</span>/dashboard<span class="pl-pds">"</span></span>], <span class="pl-c"><span class="pl-c">//</span> defualt openKeys</span></span>
+<span class="pl-s1">  selectedKeys: [<span class="pl-s"><span class="pl-pds">"</span>/welcome<span class="pl-pds">"</span></span>], <span class="pl-c"><span class="pl-c">//</span> default selectedKeys</span></span>
+<span class="pl-s1">});</span>
+<span class="pl-s1"></span>
+<span class="pl-s1"><span class="pl-k"><span class="pl-k">const</span></span> layoutConf <span class="pl-k">=</span> <span class="pl-en">reactive</span>({</span>
+<span class="pl-s1">  layout: <span class="pl-s"><span class="pl-pds">"</span>side<span class="pl-pds">"</span></span>,</span>
+<span class="pl-s1">  theme: <span class="pl-s"><span class="pl-pds">"</span>light<span class="pl-pds">"</span></span>, <span class="pl-c"><span class="pl-c">//</span> "dark" | "light",</span></span>
+<span class="pl-s1">  menuTheme: <span class="pl-s"><span class="pl-pds">"</span>light<span class="pl-pds">"</span></span>, <span class="pl-c"><span class="pl-c">//</span> "dark" | "light",</span></span>
+<span class="pl-s1">  fixedHeader: <span class="pl-c1">true</span>,</span>
+<span class="pl-s1">  fixSiderbar: <span class="pl-c1">true</span>,</span>
+<span class="pl-s1">  splitMenus: <span class="pl-c1">true</span>,</span>
+<span class="pl-s1">});</span>
+<span class="pl-s1"></span>&lt;/<span class="pl-ent">script</span>&gt;</pre></div>
+<div class="markdown-heading"><h2 class="heading-element">库功能支持 API</h2><a id="user-content-库功能支持-api" class="anchor" aria-label="Permalink: 库功能支持 API" href="https://www.npmjs.com/package/antdv-pro-layout#%E5%BA%93%E5%8A%9F%E8%83%BD%E6%94%AF%E6%8C%81-api"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading"><h3 class="heading-element">函数布局 ProLayout</h3><a id="user-content-函数布局-prolayout" class="anchor" aria-label="Permalink: 函数布局 ProLayout" href="https://www.npmjs.com/package/antdv-pro-layout#%E5%87%BD%E6%95%B0%E5%B8%83%E5%B1%80-prolayout"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<ul>
+<li>
+<code>MediaQueryEnum</code> 屏幕尺寸媒体查询枚举对象</li>
+<li>
+<code>getMediaScreen</code> 屏幕尺寸</li>
+<li>
+<code>useMediaScreen</code> 屏幕尺寸 ref 响应监听</li>
+<li>
+<code>PrefersColorSchemeEnum</code> 媒体主题颜色模式枚举对象</li>
+<li>
+<code>getPrefersColorScheme</code> 媒体主题颜色模式偏好</li>
+<li>
+<code>usePrefersColorScheme</code> 媒体主题颜色模式偏好 ref 响应监听</li>
+<li>
+<code>viewTransitionTheme</code> 主题切换视图过渡</li>
+<li>
+<code>getMenuData</code> 路由表转出系统菜单</li>
+<li>
+<code>clearMenuItem</code> 清除菜单项，属性排除!name 和 meta 隐藏标记</li>
+</ul>
+<div class="markdown-heading"><h3 class="heading-element">组件布局 ProLayout</h3><a id="user-content-组件布局-prolayout" class="anchor" aria-label="Permalink: 组件布局 ProLayout" href="https://www.npmjs.com/package/antdv-pro-layout#%E7%BB%84%E4%BB%B6%E5%B8%83%E5%B1%80-prolayout"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+<th>类型</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>title</td>
+<td>布局 LOGO 右侧文本</td>
+<td>string</td>
+<td><code>'Ant Design Pro'</code></td>
+</tr>
+<tr>
+<td>logo</td>
+<td>布局 LOGO 图链接</td>
+<td>string</td>
+<td>-</td>
+</tr>
+<tr>
+<td>logoStyle</td>
+<td>布局 LOGO 图样式</td>
+<td>object</td>
+<td>-</td>
+</tr>
+<tr>
+<td>loading</td>
+<td>布局内容区加载等待状态</td>
+<td>boolean</td>
+<td>false</td>
+</tr>
+<tr>
+<td>layout</td>
+<td>菜单布局</td>
+<td>'side' | 'top' | 'mix'</td>
+<td><code>'side'</code></td>
+</tr>
+<tr>
+<td>breadcrumb</td>
+<td>布局内容左上角面包屑</td>
+<td>Object</td>
+<td>-</td>
+</tr>
+<tr>
+<td>theme</td>
+<td>全局主题色</td>
+<td>'light' |'dark'</td>
+<td><code>'light'</code></td>
+</tr>
+<tr>
+<td>menuTheme</td>
+<td>菜单导航主题色</td>
+<td>'light' |'dark'</td>
+<td><code>'light'</code></td>
+</tr>
+<tr>
+<td>menuData</td>
+<td>菜单项数据 <a href="https://www.npmjs.com/package/dist%5Ctypes%5Ctypings%5Cindex.d.ts"><code>MenuDataItem[]</code></a>
+</td>
+<td>Array</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td>collapsed</td>
+<td>菜单左侧时收起展开</td>
+<td>boolean</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td>collapsedWidth</td>
+<td>菜单左侧时收起宽度大小</td>
+<td>number</td>
+<td>48</td>
+</tr>
+<tr>
+<td>siderWidth</td>
+<td>菜单左侧时展开宽度大小</td>
+<td>number</td>
+<td>200</td>
+</tr>
+<tr>
+<td>selectedKeys</td>
+<td>菜单选择高亮 keys</td>
+<td>string[]</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td>openKeys</td>
+<td>菜单选择打开展开 keys</td>
+<td>string[]</td>
+<td><code>[]</code></td>
+</tr>
+<tr>
+<td>fixSiderbar</td>
+<td>菜单左侧列表固定</td>
+<td>boolean</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>splitMenus</td>
+<td>菜单布局<code>mix</code>分割二级菜单到左侧</td>
+<td>boolean</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>menuHeaderRender</td>
+<td>渲染菜单头 logo 和标题区域</td>
+<td>v-slot | VNode | (props: BasicLayoutProps) =&gt; VNode | false</td>
+<td>-</td>
+</tr>
+<tr>
+<td>menuHeaderExtraRender</td>
+<td>渲染菜单头拓展区域</td>
+<td>v-slot | VNode | (props: BasicLayoutProps) =&gt; VNode | false</td>
+<td>-</td>
+</tr>
+<tr>
+<td>menuFooterRender</td>
+<td>渲染菜单底脚区域</td>
+<td>v-slot | VNode | (props: BasicLayoutProps) =&gt; VNode | false</td>
+<td>-</td>
+</tr>
+<tr>
+<td>menuItemRender</td>
+<td>渲染菜单项 Menu.Item</td>
+<td>v-slot#menuItemRender="menuItem"</td>
+<td>-</td>
+</tr>
+<tr>
+<td>menuSubItemRender</td>
+<td>渲染菜单嵌套子项 Menu.SubItem</td>
+<td>v-slot#menuSubItemRender="menuItem"</td>
+<td>-</td>
+</tr>
+<tr>
+<td>collapsedButtonRender</td>
+<td>渲染菜单收起按钮区域</td>
+<td>v-slot#collapsedButtonRender="collapsed"</td>
+<td>-</td>
+</tr>
+<tr>
+<td>fixedHeader</td>
+<td>顶部区域固定</td>
+<td>boolean</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>headerHeight</td>
+<td>顶部区域高度</td>
+<td>number</td>
+<td>48</td>
+</tr>
+<tr>
+<td>headerRender</td>
+<td>渲染顶部区域</td>
+<td>v-slot | VNode | (props: BasicLayoutProps) =&gt; VNode</td>
+<td>-</td>
+</tr>
+<tr>
+<td>headerContentRender</td>
+<td>渲染顶部内容区域，仅布局<code>side</code>有效</td>
+<td>v-slot | (props: BasicLayoutProps) =&gt; VNode</td>
+<td>-</td>
+</tr>
+<tr>
+<td>headerContentRightRender</td>
+<td>渲染顶部内容右端区域</td>
+<td>v-slot | (props: BasicLayoutProps) =&gt; VNode</td>
+<td>-</td>
+</tr>
+<tr>
+<td>footerRender</td>
+<td>渲染底部区域</td>
+<td>v-slot | ({ width, ...props }) =&gt; VNode</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>tabRender</td>
+<td>渲染顶部标签页区域</td>
+<td>v-slot | ({ width, ...props }) =&gt; VNode</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>breadcrumbRender</td>
+<td>渲染面包屑导航区域</td>
+<td>v-slot | ({ route, params, routes, paths, h }) =&gt; VNode[]</td>
+<td>-</td>
+</tr>
+<tr>
+<td>locale</td>
+<td>菜单名国际化函数处理</td>
+<td>Function(menuDataItem?: MenuDataItem) =&gt; string | <code>false</code>
+</td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>collapse</td>
+<td>菜单左侧收起展开触发函数处理</td>
+<td>Function(collapsed: boolean) =&gt; void</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>菜单数据可通过提供的 <code>getMenuData</code> 和 <code>clearMenuItem</code> 函数转换<br>
+例如 <code>const { menuData } = getMenuData(clearMenuItem(routes))</code></p>
+</blockquote>
+<div class="markdown-heading"><h4 class="heading-element">插槽渲染 Custom Render</h4><a id="user-content-插槽渲染-custom-render" class="anchor" aria-label="Permalink: 插槽渲染 Custom Render" href="https://www.npmjs.com/package/antdv-pro-layout#%E6%8F%92%E6%A7%BD%E6%B8%B2%E6%9F%93-custom-render"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="markdown-heading"><h5 class="heading-element">渲染顶部内容区域 headerContentRender</h5><a id="user-content-渲染顶部内容区域-headercontentrender" class="anchor" aria-label="Permalink: 渲染顶部内容区域 headerContentRender" href="https://www.npmjs.com/package/antdv-pro-layout#%E6%B8%B2%E6%9F%93%E9%A1%B6%E9%83%A8%E5%86%85%E5%AE%B9%E5%8C%BA%E5%9F%9F-headercontentrender"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-text-html-vue"><pre tabindex="0">&lt;<span class="pl-ent">template</span> #<span class="pl-e">headerContentRender</span>&gt;
+  &lt;<span class="pl-ent">div</span> <span class="pl-e">style</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-s1"><span class="pl-c1"><span class="pl-c1">background-color</span></span>: <span class="pl-c1">#ff7875</span></span><span class="pl-pds">"</span></span>&gt;headerContentRender&lt;/<span class="pl-ent">div</span>&gt;
+&lt;/<span class="pl-ent">template</span>&gt;
+&lt;<span class="pl-ent">template</span> #<span class="pl-e">headerContentRightRender</span>&gt;
+  &lt;<span class="pl-ent">a-avatar</span> <span class="pl-e">shape</span>=<span class="pl-s"><span class="pl-pds">"</span>square<span class="pl-pds">"</span></span> <span class="pl-e">size</span>=<span class="pl-s"><span class="pl-pds">"</span>small<span class="pl-pds">"</span></span>&gt; Avatar &lt;/<span class="pl-ent">a-avatar</span>&gt;
+&lt;/<span class="pl-ent">template</span>&gt;</pre></div>
+<div class="markdown-heading"><h5 class="heading-element">渲染菜单项 menuItemRender Menu.Item</h5><a id="user-content-渲染菜单项-menuitemrender-menuitem" class="anchor" aria-label="Permalink: 渲染菜单项 menuItemRender Menu.Item" href="https://www.npmjs.com/package/antdv-pro-layout#%E6%B8%B2%E6%9F%93%E8%8F%9C%E5%8D%95%E9%A1%B9-menuitemrender-menuitem"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-text-html-vue"><pre tabindex="0">&lt;<span class="pl-ent">template</span> #<span class="pl-e">menuItemRender</span>=<span class="pl-pds">"</span><span class="pl-s1">{ <span class="pl-smi">path</span>, <span class="pl-smi">meta</span> }</span><span class="pl-pds">"</span>&gt;
+  &lt;<span class="pl-ent">a-menu-item</span>
+    <span class="pl-e">:key</span>=<span class="pl-s"><span class="pl-pds">"</span>path<span class="pl-pds">"</span></span>
+    <span class="pl-e">:disabled</span>=<span class="pl-s"><span class="pl-pds">"</span>meta?.disabled<span class="pl-pds">"</span></span>
+    <span class="pl-e">:danger</span>=<span class="pl-s"><span class="pl-pds">"</span>meta?.danger<span class="pl-pds">"</span></span>
+    <span class="pl-e">:icon</span>=<span class="pl-s"><span class="pl-pds">"</span>meta?.icon<span class="pl-pds">"</span></span>
+  &gt;
+    &lt;<span class="pl-ent">router-link</span> <span class="pl-e">:to</span>=<span class="pl-s"><span class="pl-pds">"</span>path<span class="pl-pds">"</span></span>&gt;
+      &lt;<span class="pl-ent">span</span> <span class="pl-e">class</span>=<span class="pl-s"><span class="pl-pds">"</span>ant-pro-menu-item<span class="pl-pds">"</span></span>&gt;
+        &lt;<span class="pl-ent">a-badge</span> <span class="pl-e">count</span>=<span class="pl-s"><span class="pl-pds">"</span>5<span class="pl-pds">"</span></span> <span class="pl-e">dot</span>&gt;
+          &lt;<span class="pl-ent">span</span> <span class="pl-e">class</span>=<span class="pl-s"><span class="pl-pds">"</span>ant-pro-menu-item-title<span class="pl-pds">"</span></span>&gt;{{ meta?.title }}&lt;/<span class="pl-ent">span</span>&gt;
+        &lt;/<span class="pl-ent">a-badge</span>&gt;
+      &lt;/<span class="pl-ent">span</span>&gt;
+    &lt;/<span class="pl-ent">router-link</span>&gt;
+  &lt;/<span class="pl-ent">a-menu-item</span>&gt;
+&lt;/<span class="pl-ent">template</span>&gt;</pre></div>
+<div class="markdown-heading"><h5 class="heading-element">渲染顶部头区域 breadcrumbRender</h5><a id="user-content-渲染顶部头区域-breadcrumbrender" class="anchor" aria-label="Permalink: 渲染顶部头区域 breadcrumbRender" href="https://www.npmjs.com/package/antdv-pro-layout#%E6%B8%B2%E6%9F%93%E9%A1%B6%E9%83%A8%E5%A4%B4%E5%8C%BA%E5%9F%9F-breadcrumbrender"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-text-html-vue"><pre tabindex="0">&lt;<span class="pl-ent">template</span> #<span class="pl-e">breadcrumbRender</span>=<span class="pl-pds">"</span><span class="pl-s1">{ <span class="pl-smi">route</span>, <span class="pl-smi">params</span>, <span class="pl-smi">routes</span> }</span><span class="pl-pds">"</span>&gt;
+  &lt;<span class="pl-ent">span</span> <span class="pl-e">v-if</span>=<span class="pl-s"><span class="pl-pds">"</span>routes.indexOf(route) === routes.length - 1<span class="pl-pds">"</span></span>&gt;
+    {{ route.breadcrumbName }}
+  &lt;/<span class="pl-ent">span</span>&gt;
+  &lt;<span class="pl-ent">RouterLink</span> <span class="pl-e">v-else</span> <span class="pl-e">:to</span>=<span class="pl-s"><span class="pl-pds">"</span>{ path: route.path, params }<span class="pl-pds">"</span></span>&gt;
+    {{ route.breadcrumbName }}
+  &lt;/<span class="pl-ent">RouterLink</span>&gt;
+&lt;/<span class="pl-ent">template</span>&gt;</pre></div>
+<div class="markdown-heading"><h5 class="heading-element">渲染顶部标签页区域 tabRender</h5><a id="user-content-渲染顶部标签页区域-tabrender" class="anchor" aria-label="Permalink: 渲染顶部标签页区域 tabRender" href="https://www.npmjs.com/package/antdv-pro-layout#%E6%B8%B2%E6%9F%93%E9%A1%B6%E9%83%A8%E6%A0%87%E7%AD%BE%E9%A1%B5%E5%8C%BA%E5%9F%9F-tabrender"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-text-html-vue"><pre tabindex="0">&lt;<span class="pl-ent">template</span> #<span class="pl-e">tabRender</span>=<span class="pl-pds">"</span><span class="pl-s1">{ <span class="pl-smi">width</span>, <span class="pl-smi">fixedHeader</span> }</span><span class="pl-pds">"</span>&gt;
+  &lt;<span class="pl-ent">div</span>&gt;
+    &lt;<span class="pl-ent">header</span>
+      <span class="pl-e">class</span>=<span class="pl-s"><span class="pl-pds">"</span>ant-layout-header<span class="pl-pds">"</span></span>
+      <span class="pl-e">style</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-s1"><span class="pl-c1"><span class="pl-c1">height</span></span>: <span class="pl-c1">36<span class="pl-k">px</span></span>; <span class="pl-c1"><span class="pl-c1">line-height</span></span>: <span class="pl-c1">36<span class="pl-k">px</span></span>; <span class="pl-c1"><span class="pl-c1">background</span></span>: <span class="pl-c1">transparent</span></span><span class="pl-pds">"</span></span>
+      <span class="pl-e">v-if</span>=<span class="pl-s"><span class="pl-pds">"</span>fixedHeader<span class="pl-pds">"</span></span>
+    &gt;&lt;/<span class="pl-ent">header</span>&gt;
+    &lt;<span class="pl-ent">div</span>
+      <span class="pl-e">:style</span>=<span class="pl-s"><span class="pl-pds">"</span>{</span>
+<span class="pl-s">        margin: '0',</span>
+<span class="pl-s">        height: '36px',</span>
+<span class="pl-s">        lineHeight: '36px',</span>
+<span class="pl-s">        right: '0px',</span>
+<span class="pl-s">        top: '48px',</span>
+<span class="pl-s">        position: fixedHeader ? 'fixed' : 'unset',</span>
+<span class="pl-s">        width: fixedHeader ? width : '100%',</span>
+<span class="pl-s">        overflow: 'hidden',</span>
+<span class="pl-s">        zIndex: 14,</span>
+<span class="pl-s">        padding: '4px 16px',</span>
+<span class="pl-s">        background: '#fff',</span>
+<span class="pl-s">        boxShadow: '0 1px 4px #0015291f',</span>
+<span class="pl-s">        transition: 'background 0.3s, width 0.2s',</span>
+<span class="pl-s">      }<span class="pl-pds">"</span></span>
+    &gt;
+      tabRender fixedHeader：{{ fixedHeader }} width：{{ width }}
+    &lt;/<span class="pl-ent">div</span>&gt;
+  &lt;/<span class="pl-ent">div</span>&gt;
+&lt;/<span class="pl-ent">template</span>&gt;</pre></div>
+<div class="markdown-heading"><h5 class="heading-element">渲染底部区域 footerRender</h5><a id="user-content-渲染底部区域-footerrender" class="anchor" aria-label="Permalink: 渲染底部区域 footerRender" href="https://www.npmjs.com/package/antdv-pro-layout#%E6%B8%B2%E6%9F%93%E5%BA%95%E9%83%A8%E5%8C%BA%E5%9F%9F-footerrender"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-text-html-vue"><pre tabindex="0">&lt;<span class="pl-ent">template</span> #<span class="pl-e">footerRender</span>=<span class="pl-pds">"</span><span class="pl-s1">{ <span class="pl-smi">width</span>, <span class="pl-smi">fixedHeader</span> }</span><span class="pl-pds">"</span>&gt;
+  &lt;<span class="pl-ent">div</span>&gt;
+    &lt;<span class="pl-ent">footer</span>
+      <span class="pl-e">class</span>=<span class="pl-s"><span class="pl-pds">"</span>ant-layout-footer<span class="pl-pds">"</span></span>
+      <span class="pl-e">style</span>=<span class="pl-s"><span class="pl-pds">"</span><span class="pl-s1"><span class="pl-c1"><span class="pl-c1">height</span></span>: <span class="pl-c1">48<span class="pl-k">px</span></span>; <span class="pl-c1"><span class="pl-c1">line-height</span></span>: <span class="pl-c1">48<span class="pl-k">px</span></span>; <span class="pl-c1"><span class="pl-c1">background</span></span>: <span class="pl-c1">transparent</span></span><span class="pl-pds">"</span></span>
+      <span class="pl-e">v-if</span>=<span class="pl-s"><span class="pl-pds">"</span>fixedHeader<span class="pl-pds">"</span></span>
+    &gt;&lt;/<span class="pl-ent">footer</span>&gt;
+    &lt;<span class="pl-ent">GlobalFooter</span>
+      <span class="pl-e">:style</span>=<span class="pl-s"><span class="pl-pds">"</span>{</span>
+<span class="pl-s">        margin: '0',</span>
+<span class="pl-s">        height: '48px',</span>
+<span class="pl-s">        lineHeight: '48px',</span>
+<span class="pl-s">        right: '0px',</span>
+<span class="pl-s">        bottom: '0px',</span>
+<span class="pl-s">        position: fixedHeader ? 'fixed' : 'unset',</span>
+<span class="pl-s">        width: fixedHeader ? width : '100%',</span>
+<span class="pl-s">        overflow: 'hidden',</span>
+<span class="pl-s">        zIndex: 14,</span>
+<span class="pl-s">        background: '#fff',</span>
+<span class="pl-s">        boxShadow: '0 1px 4px #0015291f',</span>
+<span class="pl-s">        transition: 'background 0.3s, width 0.2s',</span>
+<span class="pl-s">      }<span class="pl-pds">"</span></span>
+      <span class="pl-e">:links</span>=<span class="pl-s"><span class="pl-pds">"</span>[</span>
+<span class="pl-s">        {</span>
+<span class="pl-s">          blankTarget: true,</span>
+<span class="pl-s">          title: 'Link 1',</span>
+<span class="pl-s">          href: '#',</span>
+<span class="pl-s">        },</span>
+<span class="pl-s">        {</span>
+<span class="pl-s">          blankTarget: false,</span>
+<span class="pl-s">          title: 'Link 2',</span>
+<span class="pl-s">          href: 'https://gitee.com/TsMask/',</span>
+<span class="pl-s">        },</span>
+<span class="pl-s">        {</span>
+<span class="pl-s">          blankTarget: true,</span>
+<span class="pl-s">          title: 'Link 3',</span>
+<span class="pl-s">          href: '#',</span>
+<span class="pl-s">        },</span>
+<span class="pl-s">      ]<span class="pl-pds">"</span></span>
+      <span class="pl-e">copyright</span>=<span class="pl-s"><span class="pl-pds">"</span>Copyright <span class="pl-c1">&amp;<span class="pl-en">copy</span>;</span> 2023 Gitee For TsMask<span class="pl-pds">"</span></span>
+    &gt;
+    &lt;/<span class="pl-ent">GlobalFooter</span>&gt;
+  &lt;/<span class="pl-ent">div</span>&gt;
+&lt;/<span class="pl-ent">template</span>&gt;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">组件页脚 GlobalFooter</h3><a id="user-content-组件页脚-globalfooter" class="anchor" aria-label="Permalink: 组件页脚 GlobalFooter" href="https://www.npmjs.com/package/antdv-pro-layout#%E7%BB%84%E4%BB%B6%E9%A1%B5%E8%84%9A-globalfooter"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+<th>类型</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>links</td>
+<td>必填，链接跳转</td>
+<td>Array&lt;{ key?: string; title: string; href: string; blankTarget?: boolean; }&gt;</td>
+<td>-</td>
+</tr>
+<tr>
+<td>copyright</td>
+<td>版权声明区域</td>
+<td>v-slot | VNode | (props: BasicLayoutProps) =&gt; VNode | false</td>
+<td>undefined</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight highlight-text-html-vue"><pre tabindex="0">&lt;<span class="pl-ent">GlobalFooter</span>
+  :<span class="pl-e">links</span>=<span class="pl-pds">"</span><span class="pl-s1">[</span>
+<span class="pl-s1">    {</span>
+<span class="pl-s1">      blankTarget: <span class="pl-c1">true</span>,</span>
+<span class="pl-s1">      title: <span class="pl-s"><span class="pl-pds">'</span>Link 1<span class="pl-pds">'</span></span>,</span>
+<span class="pl-s1">      href: <span class="pl-s"><span class="pl-pds">'</span>#<span class="pl-pds">'</span></span>,</span>
+<span class="pl-s1">    },</span>
+<span class="pl-s1">    {</span>
+<span class="pl-s1">      blankTarget: <span class="pl-c1">false</span>,</span>
+<span class="pl-s1">      title: <span class="pl-s"><span class="pl-pds">'</span>Link 2<span class="pl-pds">'</span></span>,</span>
+<span class="pl-s1">      href: <span class="pl-s"><span class="pl-pds">'</span>https://gitee.com/TsMask/<span class="pl-pds">'</span></span>,</span>
+<span class="pl-s1">    },</span>
+<span class="pl-s1">    {</span>
+<span class="pl-s1">      blankTarget: <span class="pl-c1">true</span>,</span>
+<span class="pl-s1">      title: <span class="pl-s"><span class="pl-pds">'</span>Link 3<span class="pl-pds">'</span></span>,</span>
+<span class="pl-s1">      href: <span class="pl-s"><span class="pl-pds">'</span>#<span class="pl-pds">'</span></span>,</span>
+<span class="pl-s1">    },</span>
+<span class="pl-s1">  ]</span><span class="pl-pds">"</span>
+  copyright="Copyright &amp;copy; 2023 Gitee For TsMask"
+&gt;&lt;/<span class="pl-ent">GlobalFooter</span>&gt;</pre></div>
+<div class="markdown-heading"><h3 class="heading-element">组件内容页 PageContainer</h3><a id="user-content-组件内容页-pagecontainer" class="anchor" aria-label="Permalink: 组件内容页 PageContainer" href="https://www.npmjs.com/package/antdv-pro-layout#%E7%BB%84%E4%BB%B6%E5%86%85%E5%AE%B9%E9%A1%B5-pagecontainer"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p>包含 antdv 组件 API 属性: <a href="https://www.antdv.com/components/page-header-cn#api" rel="nofollow">PageHeader 页头</a>、<a href="https://www.antdv.com/components/affix-cn#api" rel="nofollow">Affix 固钉</a></p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+<th>类型</th>
+<th>默认值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>loading</td>
+<td>加载状态</td>
+<td>boolean</td>
+<td>false</td>
+</tr>
+<tr>
+<td>disableMargin</td>
+<td>布局内容禁用外边距 <code>24px</code>
+</td>
+<td>boolean</td>
+<td>false</td>
+</tr>
+<tr>
+<td>flex</td>
+<td>内容布局充满，默认固定宽度 1200px</td>
+<td>boolean</td>
+<td>false</td>
+</tr>
+<tr>
+<td>fixed-header</td>
+<td>固定 PageHeader 到顶部</td>
+<td>boolean</td>
+<td>false</td>
+</tr>
+<tr>
+<td>affixProps</td>
+<td>固钉的配置</td>
+<td><a href="https://www.antdv.com/components/affix-cn#api" rel="nofollow">affix</a></td>
+<td>{offsetTop: 48}</td>
+</tr>
+<tr>
+<td>pageFooter</td>
+<td>渲染页脚插槽</td>
+<td>VNode | v-slot</td>
+<td>-</td>
+</tr>
+<tr>
+<td>pageHeader</td>
+<td>渲染页头替换 PageHeader 组件插槽</td>
+<td>VNode | v-slot</td>
+<td>-</td>
+</tr>
+<tr>
+<td>...</td>
+<td>PageHeader 属性</td>
+<td><a href="https://www.antdv.com/components/page-header-cn#api" rel="nofollow">PageHeader 页头 API</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>breadcrumb</td>
+<td>PageHeader 面包屑的配置,{}配置不显示</td>
+<td><a href="https://www.antdv.com/components/breadcrumb-cn/" rel="nofollow">breadcrumb</a></td>
+<td>-</td>
+</tr>
+<tr>
+<td>content</td>
+<td>PageHeader 默认插槽</td>
+<td>VNode | v-slot</td>
+<td>-</td>
+</tr>
+<tr>
+<td>contentExtra</td>
+<td>PageHeader 默认插槽右侧空间</td>
+<td>VNode | v-slot</td>
+<td>-</td>
+</tr>
+<tr>
+<td>tab-list</td>
+<td>PageHeader 插槽 footer 无时，显示标签列表</td>
+<td><code>Array&lt;{key: string, tab: any}&gt;</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td>tab-active-key</td>
+<td>标签列表当前激活 key</td>
+<td>string</td>
+<td>-</td>
+</tr>
+<tr>
+<td>tab-change</td>
+<td>标签列表 tab 被点击的回调</td>
+<td>(key) =&gt; void</td>
+<td>-</td>
+</tr>
+<tr>
+<td>tab-props</td>
+<td>标签列表标签页属性</td>
+<td><a href="https://www.antdv.com/components/tabs-cn" rel="nofollow">tabs</a></td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<div class="markdown-heading"><h2 class="heading-element">基本使用示例 Basic Usage</h2><a id="user-content-基本使用示例-basic-usage" class="anchor" aria-label="Permalink: 基本使用示例 Basic Usage" href="https://www.npmjs.com/package/antdv-pro-layout#%E5%9F%BA%E6%9C%AC%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B-basic-usage"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p>项目目录下 <a href="https://www.npmjs.com/package/playground/">演示测试</a> or <a href="https://gitee.com/TsMask/mask_vue3_antd" rel="nofollow">项目引用示例</a></p>
+<p>测试<a href="https://stackblitz.com/edit/vitejs-vite-kvjk61?file=package.json,src%2Fmain.ts,src%2FApp.vue,src%2Fcomponents%2FHelloWorld.vue&amp;terminal=dev" rel="nofollow">stackblitz</a></p>
+<div class="markdown-heading"><h2 class="heading-element">源项目仓库分支 Branch</h2><a id="user-content-源项目仓库分支-branch" class="anchor" aria-label="Permalink: 源项目仓库分支 Branch" href="https://www.npmjs.com/package/antdv-pro-layout#%E6%BA%90%E9%A1%B9%E7%9B%AE%E4%BB%93%E5%BA%93%E5%88%86%E6%94%AF-branch"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<p>来自 <a href="https://github.com/vueComponent/pro-components">@ant-design-vue/pro-layout</a></p>
+<ul>
+<li>next : Vue3 + <code>ant-design-vue@3.x</code> (latest)</li>
+<li>v3.1 : Vue3 + <code>ant-design-vue@2.2.x</code> (release LTS)</li>
+<li>v2 : Vue2 + <code>ant-design-vue@1.7.x</code>
+</li>
+</ul>
+<p>当前版本，还在持续更新 <a href="https://gitee.com/TsMask/antdv-pro-layout" rel="nofollow">v4</a></p>
+<div class="markdown-heading"><h2 class="heading-element">持续维护 Continuous Maintenance</h2><a id="user-content-持续维护-continuous-maintenance" class="anchor" aria-label="Permalink: 持续维护 Continuous Maintenance" href="https://www.npmjs.com/package/antdv-pro-layout#%E6%8C%81%E7%BB%AD%E7%BB%B4%E6%8A%A4-continuous-maintenance"><svg aria-hidden="true" focusable="false" class="octicon octicon-link" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:middle"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 1.998 1.998 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a1.998 1.998 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 1.998 1.998 0 0 0-2.83 0l-2.5 2.5a1.998 1.998 0 0 0 0 2.83Z"></path></svg></a></div>
+<div class="highlight highlight-source-shell"><pre tabindex="0"><span class="pl-c"><span class="pl-c">#</span> 安装所需依赖</span>
+npm install
+
+<span class="pl-c"><span class="pl-c">#</span> 打包生成dist目录含d.ts文件</span>
+npm run build</pre></div>
+</div></article></div><div class="pv4"><h2 class="c7520c26">Readme</h2><h3 id="user-content-keywords" class="a0dff0b1 mt2 pt2 mb3 pb3 f4 fw6 b--black-10">Keywords</h3><ul class="list pl0"><li class="dib mr2"><a class="_75a5f581 f4 fw6 fl db pv1 ma1 black-70 link hover-black animate" href="https://www.npmjs.com/search?q=keywords:%22Ant%20Design%20Vue%22">Ant Design Vue</a></li><li class="dib mr2"><a class="_75a5f581 f4 fw6 fl db pv1 ma1 black-70 link hover-black animate" href="https://www.npmjs.com/search?q=keywords:vueComponent">vueComponent</a></li><li class="dib mr2"><a class="_75a5f581 f4 fw6 fl db pv1 ma1 black-70 link hover-black animate" href="https://www.npmjs.com/search?q=keywords:vue">vue</a></li><li class="dib mr2"><a class="_75a5f581 f4 fw6 fl db pv1 ma1 black-70 link hover-black animate" href="https://www.npmjs.com/search?q=keywords:antd">antd</a></li><li class="dib mr2"><a class="_75a5f581 f4 fw6 fl db pv1 ma1 black-70 link hover-black animate" href="https://www.npmjs.com/search?q=keywords:antdv">antdv</a></li><li class="dib mr2"><a class="_75a5f581 f4 fw6 fl db pv1 ma1 black-70 link hover-black animate" href="https://www.npmjs.com/search?q=keywords:antdv-pro">antdv-pro</a></li><li class="dib mr2"><a class="_75a5f581 f4 fw6 fl db pv1 ma1 black-70 link hover-black animate" href="https://www.npmjs.com/search?q=keywords:component">component</a></li><li class="dib mr2"><a class="_75a5f581 f4 fw6 fl db pv1 ma1 black-70 link hover-black animate" href="https://www.npmjs.com/search?q=keywords:pro-layout">pro-layout</a></li></ul></div></section><section class="e22ba268 ph2 ph0-ns ml0-ns mr3-ns black-80" id="tabpanel-explore" aria-labelledby="package-tab-explore" role="tabpanel" data-attribute="hidden"></section><section class="e22ba268 ph2 ph0-ns ml0-ns mr3-ns black-80" id="tabpanel-admin" aria-labelledby="package-tab-admin" role="tabpanel" data-attribute="hidden"></section><section class="e22ba268 ph2 ph0-ns ml0-ns mr3-ns black-80" id="tabpanel-dependencies" aria-labelledby="package-tab-dependencies" role="tabpanel" data-attribute="hidden"></section><section class="e22ba268 ph2 ph0-ns ml0-ns mr3-ns black-80" id="tabpanel-dependents" aria-labelledby="package-tab-dependents" role="tabpanel" data-attribute="hidden"></section><div class="e22ba268 ph2 ph0-ns ml0-ns mr3-ns black-80" id="tabpanel-versions" aria-labelledby="package-tab-versions" role="tabpanel" data-attribute="hidden"></div></span><span aria-live="polite"></span></div><aside class="fdbf4038 w-third-l mt3 w-100 ph3 ph4-m pv3 pv0-l" aria-label="Package sidebar"><h2 class="c7520c26">Package Sidebar</h2><h3 class="c84e15be f5 mt2 pt2 mb0">Install</h3><div class="d767adf4 lh-copy truncate ph0 mb3 black-80 b5be2af6 f6 flex flex-row"><svg viewBox="0 0 12.32 9.33" aria-hidden="true"><g><line class="st1" x1="7.6" y1="8.9" x2="7.6" y2="6.9"></line><rect width="1.9" height="1.9"></rect><rect x="1.9" y="1.9" width="1.9" height="1.9"></rect><rect x="3.7" y="3.7" width="1.9" height="1.9"></rect><rect x="1.9" y="5.6" width="1.9" height="1.9"></rect><rect y="7.5" width="1.9" height="1.9"></rect></g></svg><p class="flex-auto truncate db ma0"><span class="a9150b94"><code>npm i <!-- -->antdv-pro-layout</code><button class="fbd04dd1" type="button" aria-label="Copy install command line"><svg aria-hidden="true" focusable="false" data-prefix="far" data-icon="copy" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><path d="M433.941 65.941l-51.882-51.882A48 48 0 0 0 348.118 0H176c-26.51 0-48 21.49-48 48v48H48c-26.51 0-48 21.49-48 48v320c0 26.51 21.49 48 48 48h224c26.51 0 48-21.49 48-48v-48h80c26.51 0 48-21.49 48-48V99.882a48 48 0 0 0-14.059-33.941zM266 464H54a6 6 0 0 1-6-6V150a6 6 0 0 1 6-6h74v224c0 26.51 21.49 48 48 48h96v42a6 6 0 0 1-6 6zm128-96H182a6 6 0 0 1-6-6V54a6 6 0 0 1 6-6h106v88c0 13.255 10.745 24 24 24h88v202a6 6 0 0 1-6 6zm6-256h-64V48h9.632c1.591 0 3.117.632 4.243 1.757l48.368 48.368a6 6 0 0 1 1.757 4.243V112z" fill="#808080"></path></svg></button></span></p></div><div class="_702d723c dib w-50 fl bb b--black-10 pr2 w-100"><h3 id="repository" class="c84e15be f5 mt2 pt2 mb0">Repository</h3><p class="_1a11b8cf fw6 mb3 mt2 black-80 f5"><a aria-labelledby="repository repository-link" class="b2812e30 f2874b88 fw6 mb3 mt2 truncate black-80 f4 no-underline pr1" href="https://gitee.com/TsMask/antdv-pro-layout" target="_blank" rel="noopener noreferrer nofollow"><span class="_513426a8 dib v-mid"><svg width="16" height="16" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><title>Git</title><g fill="currentColor" fill-rule="nonzero"><path d="M15.6981994,7.28744895 L8.71251571,0.3018063 C8.3102891,-0.1006021 7.65784619,-0.1006021 7.25527133,0.3018063 L5.80464367,1.75263572 L7.64478689,3.59281398 C8.07243561,3.44828825 8.56276901,3.5452772 8.90352982,3.88604451 C9.24638012,4.22907547 9.34249661,4.72359725 9.19431703,5.15282127 L10.9679448,6.92630874 C11.3971607,6.77830046 11.8918472,6.8738964 12.2346975,7.21727561 C12.7135387,7.69595181 12.7135387,8.47203759 12.2346975,8.95106204 C11.755508,9.43026062 10.9796112,9.43026062 10.5002476,8.95106204 C10.140159,8.59061834 10.0510075,8.06127108 10.2336636,7.61759448 L8.57948492,5.9635584 L8.57948492,10.3160467 C8.69614805,10.3738569 8.80636859,10.4509954 8.90352982,10.5479843 C9.38237103,11.0268347 9.38237103,11.8027463 8.90352982,12.2822931 C8.42468862,12.7609693 7.64826937,12.7609693 7.16977641,12.2822931 C6.69093521,11.8027463 6.69093521,11.0268347 7.16977641,10.5479843 C7.28818078,10.4297518 7.42521643,10.3402504 7.57148065,10.2803505 L7.57148065,5.88746473 C7.42521643,5.82773904 7.28852903,5.73893407 7.16977641,5.62000506 C6.80707597,5.25747183 6.71983981,4.72499027 6.90597844,4.27957241 L5.09195384,2.465165 L0.301800552,7.25506126 C-0.100600184,7.65781791 -0.100600184,8.31027324 0.301800552,8.71268164 L7.28783254,15.6983243 C7.69005915,16.1005586 8.34232793,16.1005586 8.74507691,15.6983243 L15.6981994,8.74506934 C16.1006002,8.34266094 16.1006002,7.68968322 15.6981994,7.28744895" id="Path"></path></g></svg></span><span id="repository-link" class="bae53307">gitee.com/TsMask/antdv-pro-layout</span></a></p></div><div><div class="_702d723c dib w-50 fl bb b--black-10 pr2 w-100" role="button" tabindex="0" aria-label="Showing weekly downloads"><h3 class="c84e15be f5 mt2 pt2 mb0 _5cfc0900"><svg viewBox="0 0 7.22 11.76" aria-hidden="true"><title>Downloads</title><g><polygon points="4.59 4.94 4.59 0 2.62 0 2.62 4.94 0 4.94 3.28 9.53 7.22 4.94 4.59 4.94" aria-label="Downloads icon"></polygon><rect x="0.11" y="10.76" width="7" height="1"></rect></g></svg>Weekly Downloads</h3><div class="_000ae427 flex flex-row-reverse items-end"><svg class="_418c4939 flex-none" width="200" height="40" stroke-width="3" stroke="#8956FF" fill="rgba(137, 86, 255, .2)" aria-hidden="true"><path class="sparkline--fill" d="M4 33.68 L 4 33.68 L 7.764705882352941 33.01 L 11.529411764705882 27.28 L 15.294117647058822 30.37 L 19.058823529411764 27.5 L 22.823529411764707 32.13 L 26.588235294117645 33.24 L 30.352941176470587 25.74 L 34.11764705882353 32.79 L 37.88235294117647 31.25 L 41.64705882352941 29.04 L 45.411764705882355 32.13 L 49.17647058823529 32.35 L 52.94117647058823 31.47 L 56.705882352941174 31.03 L 60.470588235294116 27.72 L 64.23529411764706 19.78 L 68 25.96 L 71.76470588235294 27.94 L 75.52941176470588 29.04 L 79.29411764705883 17.35 L 83.05882352941177 30.81 L 86.82352941176471 30.81 L 90.58823529411765 29.93 L 94.35294117647058 28.16 L 98.11764705882352 27.5 L 101.88235294117646 30.37 L 105.6470588235294 30.37 L 109.41176470588235 28.16 L 113.17647058823529 30.59 L 116.94117647058823 30.37 L 120.70588235294117 27.72 L 124.47058823529412 29.26 L 128.23529411764707 28.38 L 132 27.94 L 135.76470588235293 29.49 L 139.52941176470588 18.01 L 143.2941176470588 20 L 147.05882352941177 28.82 L 150.8235294117647 29.26 L 154.58823529411765 31.03 L 158.35294117647058 29.49 L 162.11764705882354 31.47 L 165.88235294117646 32.13 L 169.64705882352942 27.94 L 173.41176470588235 31.69 L 177.1764705882353 5 L 180.94117647058823 25.96 L 184.70588235294116 6.1 L 188.47058823529412 7.43 L 192.23529411764704 12.94 L 196 15.81 V 40 L 4 40 Z" stroke="none"></path><path class="sparkline--line" d="M4 33.68 L 4 33.68 L 7.764705882352941 33.01 L 11.529411764705882 27.28 L 15.294117647058822 30.37 L 19.058823529411764 27.5 L 22.823529411764707 32.13 L 26.588235294117645 33.24 L 30.352941176470587 25.74 L 34.11764705882353 32.79 L 37.88235294117647 31.25 L 41.64705882352941 29.04 L 45.411764705882355 32.13 L 49.17647058823529 32.35 L 52.94117647058823 31.47 L 56.705882352941174 31.03 L 60.470588235294116 27.72 L 64.23529411764706 19.78 L 68 25.96 L 71.76470588235294 27.94 L 75.52941176470588 29.04 L 79.29411764705883 17.35 L 83.05882352941177 30.81 L 86.82352941176471 30.81 L 90.58823529411765 29.93 L 94.35294117647058 28.16 L 98.11764705882352 27.5 L 101.88235294117646 30.37 L 105.6470588235294 30.37 L 109.41176470588235 28.16 L 113.17647058823529 30.59 L 116.94117647058823 30.37 L 120.70588235294117 27.72 L 124.47058823529412 29.26 L 128.23529411764707 28.38 L 132 27.94 L 135.76470588235293 29.49 L 139.52941176470588 18.01 L 143.2941176470588 20 L 147.05882352941177 28.82 L 150.8235294117647 29.26 L 154.58823529411765 31.03 L 158.35294117647058 29.49 L 162.11764705882354 31.47 L 165.88235294117646 32.13 L 169.64705882352942 27.94 L 173.41176470588235 31.69 L 177.1764705882353 5 L 180.94117647058823 25.96 L 184.70588235294116 6.1 L 188.47058823529412 7.43 L 192.23529411764704 12.94 L 196 15.81" fill="none"></path><line class="sparkline--cursor" x1="-1000" x2="-1000" y1="0" y2="40" stroke-width="2"></line><circle class="sparkline--spot" cx="-1000" cy="-1000" r="2"></circle><rect width="200" height="40" style="fill: transparent; stroke: transparent" class="sparkline--interaction-layer"></rect></svg><p class="_9ba9a726 f4 tl flex-auto fw6 black-80 ma0 pr2 pb1" aria-live="polite" aria-atomic="true">87</p></div></div></div><div class="_702d723c dib w-50 fl bb b--black-10 pr2"><h3 class="c84e15be f5 mt2 pt2 mb0">Version</h3><div class="abe380b3 flex flex-row items-center"><p class="f2874b88 fw6 mb3 mt2 truncate black-80 f4">4.2.1</p></div></div><div class="_702d723c dib w-50 fl bb b--black-10 pr2"><h3 class="c84e15be f5 mt2 pt2 mb0">License</h3><p class="f2874b88 fw6 mb3 mt2 truncate black-80 f4">MIT</p></div><div class="_702d723c dib w-50 fl bb b--black-10 pr2 w-100"><h3 class="c84e15be f5 mt2 pt2 mb0">Last publish</h3><p class="f2874b88 fw6 mb3 mt2 truncate black-80 f4"><time datetime="2026-04-21T09:44:24.986Z" title="4/21/2026, 9:44:24 AM">a month ago</time></p></div><div class="_702d723c dib w-50 fl bb b--black-10 pr2 bb-0 w-100"><h3 id="collaborators" class="c84e15be f5 mt2 pt2 mb0">Collaborators</h3><ul aria-labelledby="collaborators" class="list pl0 cf"><li class="_426b8533 fl dib mr2 mb2 a03d8d59"><div><a href="https://www.npmjs.com/~tsmask" tabindex="0"><img src="./antdv-pro-layout - npm_files/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdmF0YXJVUkwiOiJodHRwczovL3MuZ3JhdmF0YXIuY29tL2F2YXRhci83YjVkNjlkNGU0MDNhM2M5NDJmMDlhMjIzNmU4YzhjMD9zaXplPTEwMCZkZWZhdWx.Yhauor4mvsnVhGBZQS6YD_CmKqc-c5fmumVVellJ33M" style="width:42px;height:42px;min-width:42px;border-radius:4%" alt="tsmask" title="tsmask"></a></div><div class="_405dc045" role="tooltip" aria-hidden="true">tsmask</div></li></ul></div><div class="_33c89934 w-100"><a class="_24a1e9c7 dab9924c br2 pv2 ph3 fw5 f5 tc button button-reset pointer ma2 truncate ml0 no-underline mt2 dib w-100" rel="noopener noreferrer nofollow" href="https://socket.dev/npm/package/antdv-pro-layout" target="_blank"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="shield-alt" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M466.5 83.7l-192-80a48.15 48.15 0 0 0-36.9 0l-192 80C27.7 91.1 16 108.6 16 128c0 198.5 114.5 335.7 221.5 380.3 11.8 4.9 25.1 4.9 36.9 0C360.1 472.6 496 349.3 496 128c0-19.4-11.7-36.9-29.5-44.3zM256.1 446.3l-.1-381 175.9 73.3c-3.3 151.4-82.1 261.1-175.8 307.7z"></path></svg><strong>Analyze security</strong> with Socket</a><a class="_24a1e9c7 dab9924c br2 pv2 ph3 fw5 f5 tc button button-reset pointer ma2 truncate ml0 no-underline mt2 dib w-100" rel="noopener noreferrer nofollow" href="https://bundlephobia.com/package/antdv-pro-layout" target="_blank"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="cubes" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M488.6 250.2L392 214V105.5c0-15-9.3-28.4-23.4-33.7l-100-37.5c-8.1-3.1-17.1-3.1-25.3 0l-100 37.5c-14.1 5.3-23.4 18.7-23.4 33.7V214l-96.6 36.2C9.3 255.5 0 268.9 0 283.9V394c0 13.6 7.7 26.1 19.9 32.2l100 50c10.1 5.1 22.1 5.1 32.2 0l103.9-52 103.9 52c10.1 5.1 22.1 5.1 32.2 0l100-50c12.2-6.1 19.9-18.6 19.9-32.2V283.9c0-15-9.3-28.4-23.4-33.7zM358 214.8l-85 31.9v-68.2l85-37v73.3zM154 104.1l102-38.2 102 38.2v.6l-102 41.4-102-41.4v-.6zm84 291.1l-85 42.5v-79.1l85-38.8v75.4zm0-112l-102 41.4-102-41.4v-.6l102-38.2 102 38.2v.6zm240 112l-85 42.5v-79.1l85-38.8v75.4zm0-112l-102 41.4-102-41.4v-.6l102-38.2 102 38.2v.6z"></path></svg><strong>Check bundle size</strong></a><a class="_24a1e9c7 dab9924c br2 pv2 ph3 fw5 f5 tc button button-reset pointer ma2 truncate ml0 no-underline mt2 dib w-100" rel="noopener noreferrer nofollow" href="https://snyk.io/advisor/npm-package/antdv-pro-layout" target="_blank"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="bug" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M511.988 288.9c-.478 17.43-15.217 31.1-32.653 31.1H424v16c0 21.864-4.882 42.584-13.6 61.145l60.228 60.228c12.496 12.497 12.496 32.758 0 45.255-12.498 12.497-32.759 12.496-45.256 0l-54.736-54.736C345.886 467.965 314.351 480 280 480V236c0-6.627-5.373-12-12-12h-24c-6.627 0-12 5.373-12 12v244c-34.351 0-65.886-12.035-90.636-32.108l-54.736 54.736c-12.498 12.497-32.759 12.496-45.256 0-12.496-12.497-12.496-32.758 0-45.255l60.228-60.228C92.882 378.584 88 357.864 88 336v-16H32.666C15.23 320 .491 306.33.013 288.9-.484 270.816 14.028 256 32 256h56v-58.745l-46.628-46.628c-12.496-12.497-12.496-32.758 0-45.255 12.498-12.497 32.758-12.497 45.256 0L141.255 160h229.489l54.627-54.627c12.498-12.497 32.758-12.497 45.256 0 12.496 12.497 12.496 32.758 0 45.255L424 197.255V256h56c17.972 0 32.484 14.816 31.988 32.9zM257 0c-61.856 0-112 50.144-112 112h224C369 50.144 318.856 0 257 0z"></path></svg><strong>View package health</strong></a><a class="_24a1e9c7 dab9924c br2 pv2 ph3 fw5 f5 tc button button-reset pointer ma2 truncate ml0 no-underline mt2 dib w-100" rel="noopener noreferrer nofollow" href="https://npmgraph.js.org/?q=antdv-pro-layout" target="_blank"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="chart-bar" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M332.8 320h38.4c6.4 0 12.8-6.4 12.8-12.8V172.8c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v134.4c0 6.4 6.4 12.8 12.8 12.8zm96 0h38.4c6.4 0 12.8-6.4 12.8-12.8V76.8c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v230.4c0 6.4 6.4 12.8 12.8 12.8zm-288 0h38.4c6.4 0 12.8-6.4 12.8-12.8v-70.4c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v70.4c0 6.4 6.4 12.8 12.8 12.8zm96 0h38.4c6.4 0 12.8-6.4 12.8-12.8V108.8c0-6.4-6.4-12.8-12.8-12.8h-38.4c-6.4 0-12.8 6.4-12.8 12.8v198.4c0 6.4 6.4 12.8 12.8 12.8zM496 384H64V80c0-8.84-7.16-16-16-16H16C7.16 64 0 71.16 0 80v336c0 17.67 14.33 32 32 32h464c8.84 0 16-7.16 16-16v-32c0-8.84-7.16-16-16-16z"></path></svg><strong>Explore dependencies</strong></a></div><div class="_33c89934 w-100"><a class="_4a3f8f21 _24a1e9c7 dab9924c br2 pv2 ph3 fw5 f5 tc button button-reset pointer ma2 truncate ml0 no-underline mt2 dib w-100" href="https://www.npmjs.com/support?inquire=security&amp;security-inquire=malware&amp;package=antdv-pro-layout&amp;version=4.2.1"><svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="flag" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><path fill="currentColor" d="M349.565 98.783C295.978 98.783 251.721 64 184.348 64c-24.955 0-47.309 4.384-68.045 12.013a55.947 55.947 0 0 0 3.586-23.562C118.117 24.015 94.806 1.206 66.338.048 34.345-1.254 8 24.296 8 56c0 19.026 9.497 35.825 24 45.945V488c0 13.255 10.745 24 24 24h16c13.255 0 24-10.745 24-24v-94.4c28.311-12.064 63.582-22.122 114.435-22.122 53.588 0 97.844 34.783 165.217 34.783 48.169 0 86.667-16.294 122.505-40.858C506.84 359.452 512 349.571 512 339.045v-243.1c0-23.393-24.269-38.87-45.485-29.016-34.338 15.948-76.454 31.854-116.95 31.854z"></path></svg><strong>Report</strong> malware</a></div></aside></div> </main><footer class="cd2827bb bt b--black-10 mt4"><h2 class="e13b5dae">Footer</h2><div id="footer" class="center mw9 pa3 flex flex-column flex-wrap-m flex-row-ns"><div class="flex-auto pa4-ns pa3 w-100 w-10-l"><div class="_802b5507 pt3"><a target="_blank" rel="noopener noreferrer nofollow" href="https://github.com/npm" aria-label="Visit npm GitHub page"><svg viewBox="0 0 27.23 27.23" aria-hidden="true"><rect fill="#333333" width="27.23" height="27.23" rx="2"></rect><polygon fill="#fff" points="5.8 21.75 13.66 21.75 13.67 9.98 17.59 9.98 17.58 21.76 21.51 21.76 21.52 6.06 5.82 6.04 5.8 21.75"></polygon></svg></a></div><div class="_802b5507 pt3"><a target="_blank" rel="noopener noreferrer nofollow" href="https://github.com/" aria-label="GitHub"><svg aria-hidden="true" focusable="false" class="octicon octicon-mark-github" viewBox="0 0 24 24" width="50" height="50" fill="currentColor" display="inline-block" overflow="visible" style="vertical-align:top"><path d="M10.303 16.652c-2.837-.344-4.835-2.385-4.835-5.028 0-1.074.387-2.235 1.031-3.008-.279-.709-.236-2.214.086-2.837.86-.107 2.02.344 2.708.967.816-.258 1.676-.386 2.728-.386 1.053 0 1.913.128 2.686.365.666-.602 1.848-1.053 2.708-.946.3.581.344 2.085.064 2.815.688.817 1.053 1.913 1.053 3.03 0 2.643-1.998 4.641-4.877 5.006.73.473 1.224 1.504 1.224 2.686v2.235c0 .644.537 1.01 1.182.752 3.889-1.483 6.94-5.372 6.94-10.185 0-6.081-4.942-11.044-11.022-11.044-6.081 0-10.98 4.963-10.98 11.044a10.84 10.84 0 0 0 7.112 10.206c.58.215 1.139-.172 1.139-.752v-1.719a2.768 2.768 0 0 1-1.032.215c-1.418 0-2.256-.773-2.857-2.213-.237-.58-.495-.924-.989-.988-.258-.022-.344-.129-.344-.258 0-.258.43-.451.86-.451.623 0 1.16.386 1.719 1.181.43.623.881.903 1.418.903.537 0 .881-.194 1.375-.688.365-.365.645-.687.903-.902Z"></path></svg></a></div></div><div class="flex-auto pa4-ns pa3 w-30-ns w-50-m"><h3 id="support" class="_1b8c0a9f">Support</h3><ul class="list pl0" aria-labelledby="support"><li class="pv1"><a class="df995acb no-underline pr1" href="https://docs.npmjs.com/">Help</a></li><li class="pv1"><a class="df995acb no-underline pr1" href="https://github.com/advisories">Advisories</a></li><li class="pv1"><a class="df995acb no-underline pr1" href="http://status.npmjs.org/">Status</a></li><li class="pv1"><a class="df995acb no-underline pr1" href="https://www.npmjs.com/support" target="_self">Contact npm</a></li></ul></div><div class="flex-auto pa4-ns pa3 w-30-ns w-50-m"><h3 id="company" class="_1b8c0a9f">Company</h3><ul class="list pl0" aria-labelledby="company"><li class="pv1"><a class="df995acb no-underline pr1" href="https://www.npmjs.com/about" target="_self">About</a></li><li class="pv1"><a class="df995acb no-underline pr1" href="https://github.blog/tag/npm/">Blog</a></li><li class="pv1"><a class="df995acb no-underline pr1" href="https://www.npmjs.com/press">Press</a></li></ul></div><div class="flex-auto pa4-ns pa3 w-30-ns w-50-m"><h3 id="terms" class="_1b8c0a9f">Terms &amp; Policies</h3><ul class="list pl0" aria-labelledby="terms"><li class="pv1"><a class="df995acb no-underline pr1" href="https://www.npmjs.com/policies/">Policies</a></li><li class="pv1"><a class="df995acb no-underline pr1" href="https://www.npmjs.com/policies/terms">Terms of Use</a></li><li class="pv1"><a class="df995acb no-underline pr1" href="https://www.npmjs.com/policies/conduct">Code of Conduct</a></li><li class="pv1"><a class="df995acb no-underline pr1" href="https://www.npmjs.com/policies/privacy">Privacy</a></li></ul></div></div></footer></div><div class="_8a62ca63 fixed top-0 left-0 z-999" style="opacity:0;transform:scaleX(1);-webkit-transform:scaleX(1);-moz-transform:scaleX(1)"></div></div></div><script integrity="sha512-LOCjSzpRnt98pTKKCeQwO8vRWO3RmldqsZovw+cWpL7Qx17SK83hZ33ba4xWY/6+lclM9+Ri7i/kGuqSXQ7Y7A==">window.__context__ = {"context":{"notifications":[],"csrftoken":"qBe4helGtPscrY5bPahD9DmcdBiQTX49Q4Mj6DUHPPs","userEmailVerified":null,"stagedPublishingEnabled":true,"darkThemeEnabled":true,"auditLogEnabled":false,"user":null,"documentContext":{"readme.data":"readme"},"undefined":true,"readme":{"ref":"readme","data":null},"versionsDownloads":{"4.0.3":1,"4.0.4":1,"3.2.6":7,"4.1.9":1,"4.2.1":60,"4.1.4":1,"4.0.1":1,"3.3.5":1,"3.2.5":1,"4.1.3":1,"4.0.8":1,"4.0.5":1,"4.2.0":6,"4.1.7":1,"4.1.8":1,"4.0.0":1,"4.1.0":1},"starAction":"/package/antdv-pro-layout/star","provenance":{"enabled":false,"feedbackUrl":" https://github.com/npm/feedback"},"isSecurityPlaceholder":false,"private":false,"devDeps":["@ant-design/icons-vue","@types/node","@vitejs/plugin-vue","@vitejs/plugin-vue-jsx","ant-design-vue","typescript","vite","vite-plugin-dts","vue","vue-router","vue-tsc"],"deps":[],"packument":{"description":"Ant Design Pro Layout of Vue, easy to use pro scaffolding.","repository":"https://gitee.com/TsMask/antdv-pro-layout","distTags":{"latest":"4.2.1","legacy":"3.3.5"},"keywords":["Ant Design Vue","vueComponent","vue","antd","antdv","antdv-pro","component","pro-layout"],"maintainers":[{"name":"tsmask","avatars":{"small":"/npm-avatar/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdmF0YXJVUkwiOiJodHRwczovL3MuZ3JhdmF0YXIuY29tL2F2YXRhci83YjVkNjlkNGU0MDNhM2M5NDJmMDlhMjIzNmU4YzhjMD9zaXplPTUwJmRlZmF1bHQ9cmV0cm8ifQ.Ghx3tjExhPIuIPxW3KReZ2EhZ4VK37UgGUnSEey1yfo","medium":"/npm-avatar/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdmF0YXJVUkwiOiJodHRwczovL3MuZ3JhdmF0YXIuY29tL2F2YXRhci83YjVkNjlkNGU0MDNhM2M5NDJmMDlhMjIzNmU4YzhjMD9zaXplPTEwMCZkZWZhdWx0PXJldHJvIn0.Yhauor4mvsnVhGBZQS6YD_CmKqc-c5fmumVVellJ33M","large":"/npm-avatar/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdmF0YXJVUkwiOiJodHRwczovL3MuZ3JhdmF0YXIuY29tL2F2YXRhci83YjVkNjlkNGU0MDNhM2M5NDJmMDlhMjIzNmU4YzhjMD9zaXplPTQ5NiZkZWZhdWx0PXJldHJvIn0.W3tcyrQFVbdiE7A_i-NYz4Wl2i2MInUkMaguWT-i45g"}}],"name":"antdv-pro-layout","license":"MIT","version":"4.2.1","versions":[{"version":"4.2.1","date":{"ts":1776764664986,"rel":"a month ago"},"dist":{}},{"version":"4.2.0","date":{"ts":1733579278007,"rel":"a year ago"},"dist":{}},{"version":"4.1.9","date":{"ts":1730690181336,"rel":"2 years ago"},"dist":{}},{"version":"4.1.8","date":{"ts":1729677589119,"rel":"2 years ago"},"dist":{}},{"version":"3.3.5","date":{"ts":1717315932159,"rel":"2 years ago"},"dist":{}},{"version":"4.1.7","date":{"ts":1716717374516,"rel":"2 years ago"},"dist":{}},{"version":"4.1.4","date":{"ts":1716110821816,"rel":"2 years ago"},"dist":{}},{"version":"4.1.3","date":{"ts":1715874813174,"rel":"2 years ago"},"dist":{}},{"version":"4.1.0","date":{"ts":1715512309214,"rel":"2 years ago"},"dist":{}},{"version":"4.0.8","date":{"ts":1714225703648,"rel":"2 years ago"},"dist":{}},{"version":"4.0.5","date":{"ts":1712411124091,"rel":"2 years ago"},"dist":{}},{"version":"4.0.4","date":{"ts":1709475222615,"rel":"2 years ago"},"dist":{}},{"version":"4.0.3","date":{"ts":1709376669392,"rel":"2 years ago"},"dist":{}},{"version":"4.0.1","date":{"ts":1708957082840,"rel":"2 years ago"},"dist":{}},{"version":"4.0.0","date":{"ts":1708956426708,"rel":"2 years ago"},"dist":{}},{"version":"3.2.6","date":{"ts":1698680379716,"rel":"3 years ago"},"dist":{}},{"version":"3.2.5","date":{"ts":1698678285928,"rel":"3 years ago"},"dist":{}}],"deprecations":[]},"packageVersion":{"name":"antdv-pro-layout","license":"MIT","version":"4.2.1","dependencies":{},"devDependencies":{"vue":"^3.5.13","vite":"^6.0.3","vue-tsc":"~2.1.10","typescript":"~5.6.3","vue-router":"^4.5.0","@types/node":"^18.0.0","ant-design-vue":"4.2.6","vite-plugin-dts":"^4.3.0","@vitejs/plugin-vue":"^5.2.1","@ant-design/icons-vue":"7.0.1","@vitejs/plugin-vue-jsx":"^4.1.1"},"deprecated":false,"types":"./dist/types"},"packageUrl":"/package/antdv-pro-layout","packageLinkingCallToActionHref":null,"package":"antdv-pro-layout","linkingAllowedForPackage":false,"isStarred":false,"downloads":[{"downloads":6,"label":"2025-05-29 to 2025-06-04"},{"downloads":9,"label":"2025-06-05 to 2025-06-11"},{"downloads":35,"label":"2025-06-12 to 2025-06-18"},{"downloads":21,"label":"2025-06-19 to 2025-06-25"},{"downloads":34,"label":"2025-06-26 to 2025-07-02"},{"downloads":13,"label":"2025-07-03 to 2025-07-09"},{"downloads":8,"label":"2025-07-10 to 2025-07-16"},{"downloads":42,"label":"2025-07-17 to 2025-07-23"},{"downloads":10,"label":"2025-07-24 to 2025-07-30"},{"downloads":17,"label":"2025-07-31 to 2025-08-06"},{"downloads":27,"label":"2025-08-07 to 2025-08-13"},{"downloads":13,"label":"2025-08-14 to 2025-08-20"},{"downloads":12,"label":"2025-08-21 to 2025-08-27"},{"downloads":16,"label":"2025-08-28 to 2025-09-03"},{"downloads":18,"label":"2025-09-04 to 2025-09-10"},{"downloads":33,"label":"2025-09-11 to 2025-09-17"},{"downloads":69,"label":"2025-09-18 to 2025-09-24"},{"downloads":41,"label":"2025-09-25 to 2025-10-01"},{"downloads":32,"label":"2025-10-02 to 2025-10-08"},{"downloads":27,"label":"2025-10-09 to 2025-10-15"},{"downloads":80,"label":"2025-10-16 to 2025-10-22"},{"downloads":19,"label":"2025-10-23 to 2025-10-29"},{"downloads":19,"label":"2025-10-30 to 2025-11-05"},{"downloads":23,"label":"2025-11-06 to 2025-11-12"},{"downloads":31,"label":"2025-11-13 to 2025-11-19"},{"downloads":34,"label":"2025-11-20 to 2025-11-26"},{"downloads":21,"label":"2025-11-27 to 2025-12-03"},{"downloads":21,"label":"2025-12-04 to 2025-12-10"},{"downloads":31,"label":"2025-12-11 to 2025-12-17"},{"downloads":20,"label":"2025-12-18 to 2025-12-24"},{"downloads":21,"label":"2025-12-25 to 2025-12-31"},{"downloads":33,"label":"2026-01-01 to 2026-01-07"},{"downloads":26,"label":"2026-01-08 to 2026-01-14"},{"downloads":30,"label":"2026-01-15 to 2026-01-21"},{"downloads":32,"label":"2026-01-22 to 2026-01-28"},{"downloads":25,"label":"2026-01-29 to 2026-02-04"},{"downloads":77,"label":"2026-02-05 to 2026-02-11"},{"downloads":68,"label":"2026-02-12 to 2026-02-18"},{"downloads":28,"label":"2026-02-19 to 2026-02-25"},{"downloads":26,"label":"2026-02-26 to 2026-03-04"},{"downloads":18,"label":"2026-03-05 to 2026-03-11"},{"downloads":25,"label":"2026-03-12 to 2026-03-18"},{"downloads":16,"label":"2026-03-19 to 2026-03-25"},{"downloads":13,"label":"2026-03-26 to 2026-04-01"},{"downloads":32,"label":"2026-04-02 to 2026-04-08"},{"downloads":15,"label":"2026-04-09 to 2026-04-15"},{"downloads":136,"label":"2026-04-16 to 2026-04-22"},{"downloads":41,"label":"2026-04-23 to 2026-04-29"},{"downloads":131,"label":"2026-04-30 to 2026-05-06"},{"downloads":125,"label":"2026-05-07 to 2026-05-13"},{"downloads":100,"label":"2026-05-14 to 2026-05-20"},{"downloads":87,"label":"2026-05-21 to 2026-05-27"}],"dependents":{"dependentsCount":"0","dependentsTruncated":[]},"capsule":{"name":"antdv-pro-layout","description":"Ant Design Pro Layout of Vue, easy to use pro scaffolding.","maintainers":["tsmask"],"dist-tags":{"legacy":"3.3.5","latest":"4.2.1"},"lastPublish":{"maintainer":"tsmask","time":"2026-04-21T09:44:24.986Z"},"types":{"typescript":{"bundled":"./dist/types"}}},"canEditPackage":false},"chunks":{"commons":["commons.074f67d9c856acd3ff9f.js","commons.074f67d9c856acd3ff9f.js.map"],"styles":["styles.8aad8d25b3a77ed32e74.css","minicssextractbug.b4c5a947686f801ee09e.js","styles.8aad8d25b3a77ed32e74.css.map","minicssextractbug.b4c5a947686f801ee09e.js.map"],"acceptance/acceptance":["acceptance/acceptance.d2827cafb27fdeb25057.js","acceptance/acceptance.d2827cafb27fdeb25057.js.map"],"audit-logs/actions/common/auditLogContainer":["audit-logs/actions/common/auditLogContainer.232c301df7b1cec3e6f2.js","audit-logs/actions/common/auditLogContainer.232c301df7b1cec3e6f2.js.map"],"audit-logs/actions/common/dot":["audit-logs/actions/common/dot.ff6e7a0300634a69958a.js","audit-logs/actions/common/dot.ff6e7a0300634a69958a.js.map"],"audit-logs/actions/common/filterActions":["audit-logs/actions/common/filterActions.63102103313f2b84b7a9.js","audit-logs/actions/common/filterActions.63102103313f2b84b7a9.js.map"],"audit-logs/actions/common/spaceGap":["audit-logs/actions/common/spaceGap.7eb9c796dcc5830ac3f5.js","audit-logs/actions/common/spaceGap.7eb9c796dcc5830ac3f5.js.map"],"audit-logs/actions/orgAddUser":["audit-logs/actions/orgAddUser.d104888693e76a048cd8.js","audit-logs/actions/orgAddUser.d104888693e76a048cd8.js.map"],"audit-logs/actions/orgCreateTeam":["audit-logs/actions/orgCreateTeam.b3ae5f1e87a120de1a14.js","audit-logs/actions/orgCreateTeam.b3ae5f1e87a120de1a14.js.map"],"audit-logs/actions/orgDeleteTeam":["audit-logs/actions/orgDeleteTeam.876f1cd30b020efdda51.js","audit-logs/actions/orgDeleteTeam.876f1cd30b020efdda51.js.map"],"audit-logs/actions/orgRemoveUser":["audit-logs/actions/orgRemoveUser.7b203e2aa2f01852e13d.js","audit-logs/actions/orgRemoveUser.7b203e2aa2f01852e13d.js.map"],"audit-logs/actions/packageAddDistTag":["audit-logs/actions/packageAddDistTag.cbaece45e44a3b22ef7d.js","audit-logs/actions/packageAddDistTag.cbaece45e44a3b22ef7d.js.map"],"audit-logs/actions/packageDeprecate":["audit-logs/actions/packageDeprecate.bc08657b82d3fa0dea37.js","audit-logs/actions/packageDeprecate.bc08657b82d3fa0dea37.js.map"],"audit-logs/actions/packagePublish":["audit-logs/actions/packagePublish.94327dd8a58291f012fe.js","audit-logs/actions/packagePublish.94327dd8a58291f012fe.js.map"],"audit-logs/actions/packageRemoveDistTag":["audit-logs/actions/packageRemoveDistTag.0790f4b3386607f4e3a3.js","audit-logs/actions/packageRemoveDistTag.0790f4b3386607f4e3a3.js.map"],"audit-logs/actions/packageUnpublish":["audit-logs/actions/packageUnpublish.dffc8767b64f1404aff9.js","audit-logs/actions/packageUnpublish.dffc8767b64f1404aff9.js.map"],"audit-logs/actions/packageUpdateAccess":["audit-logs/actions/packageUpdateAccess.5f7307aee0d5e254f344.js","audit-logs/actions/packageUpdateAccess.5f7307aee0d5e254f344.js.map"],"audit-logs/actions/teamAddPackage":["audit-logs/actions/teamAddPackage.3d4e1cab6224f7a68817.js","audit-logs/actions/teamAddPackage.3d4e1cab6224f7a68817.js.map"],"audit-logs/actions/teamAddUser":["audit-logs/actions/teamAddUser.ffed4f637e696cc063f8.js","audit-logs/actions/teamAddUser.ffed4f637e696cc063f8.js.map"],"audit-logs/actions/teamRemovePackage":["audit-logs/actions/teamRemovePackage.a8d3348282ec84912e29.js","audit-logs/actions/teamRemovePackage.a8d3348282ec84912e29.js.map"],"audit-logs/actions/teamRemoveUser":["audit-logs/actions/teamRemoveUser.90193f0d91f0fbe9b239.js","audit-logs/actions/teamRemoveUser.90193f0d91f0fbe9b239.js.map"],"audit-logs/actions/teamUpdatePackageAccess":["audit-logs/actions/teamUpdatePackageAccess.c1a781fbb964cfcf8433.js","audit-logs/actions/teamUpdatePackageAccess.c1a781fbb964cfcf8433.js.map"],"audit-logs/audit-logs":["audit-logs/audit-logs.8d10910bf53f87becd1b.js","audit-logs/audit-logs.8d10910bf53f87becd1b.js.map"],"audit-logs/audit-search-input":["audit-logs/audit-search-input.4d4d9a7307cc3654050d.js","audit-logs/audit-search-input.4d4d9a7307cc3654050d.js.map"],"audit-logs/list":["audit-logs/list.b4626f5101dcc62c0d0e.js","audit-logs/list.b4626f5101dcc62c0d0e.js.map"],"audit-logs/no-logs":["audit-logs/no-logs.0929baedb4e37986a206.js","audit-logs/no-logs.0929baedb4e37986a206.js.map"],"audit-logs/no-logs-with-query":["audit-logs/no-logs-with-query.cccbecd3c5d17fdb30f8.js","audit-logs/no-logs-with-query.cccbecd3c5d17fdb30f8.js.map"],"auth/account-recovery-message":["auth/account-recovery-message.565e8d2dd1c83070909a.js","auth/account-recovery-message.565e8d2dd1c83070909a.js.map"],"auth/authentication-successful":["auth/authentication-successful.9480afd8d4ac65f6ded6.js","auth/authentication-successful.9480afd8d4ac65f6ded6.js.map"],"auth/email-otp":["auth/email-otp.77e53d5c7fc9fbc73772.js","auth/email-otp.77e53d5c7fc9fbc73772.js.map"],"auth/escalate":["auth/escalate.f8f000d5f0fee57ba3f0.js","auth/escalate.f8f000d5f0fee57ba3f0.js.map"],"auth/forgot":["auth/forgot.32f65e58d7a40cbe063d.js","auth/forgot.32f65e58d7a40cbe063d.js.map"],"auth/forgot-sent":["auth/forgot-sent.c0535aa1a9c5600f91c8.js","auth/forgot-sent.c0535aa1a9c5600f91c8.js.map"],"auth/forgot-sent-anonymized":["auth/forgot-sent-anonymized.66a8da4f979d41c2255a.js","auth/forgot-sent-anonymized.66a8da4f979d41c2255a.js.map"],"auth/invite-signup":["auth/invite-signup.682f41074dd79686f895.js","auth/invite-signup.682f41074dd79686f895.js.map"],"auth/liminal-login-footer":["auth/liminal-login-footer.c26fe479f56c22050ad6.js","auth/liminal-login-footer.c26fe479f56c22050ad6.js.map"],"auth/login":["auth/login.8cd1dd2cb261d0778e35.js","auth/login.8cd1dd2cb261d0778e35.js.map"],"auth/otp":["auth/otp.5f719b5db86216628732.js","auth/otp.5f719b5db86216628732.js.map"],"auth/password":["auth/password.12f748799fd998b1b007.js","auth/password.12f748799fd998b1b007.js.map"],"auth/recovery-code":["auth/recovery-code.2986bb1a77eabb82e28c.js","auth/recovery-code.2986bb1a77eabb82e28c.js.map"],"auth/recovery-email-otp":["auth/recovery-email-otp.0c2a376d423a45acd918.js","auth/recovery-email-otp.0c2a376d423a45acd918.js.map"],"auth/reset-password":["auth/reset-password.eb7b54a1e7fd89a1ae20.js","auth/reset-password.eb7b54a1e7fd89a1ae20.js.map"],"auth/signup":["auth/signup.b5463f4f61f60fc2e983.js","auth/signup.b5463f4f61f60fc2e983.js.map"],"auth/test/email-otp-test":["auth/test/email-otp-test.dd719fad8ef2877a9f51.js","auth/test/email-otp-test.dd719fad8ef2877a9f51.js.map"],"auth/test/escalate-test":["auth/test/escalate-test.b98e3da67a8664b56445.js","auth/test/escalate-test.b98e3da67a8664b56445.js.map"],"auth/test/otp-test":["auth/test/otp-test.c1348cde47742e2afe56.js","auth/test/otp-test.c1348cde47742e2afe56.js.map"],"auth/test/webauthn-login-test":["auth/test/webauthn-login-test.4b3d17742ff5e77d5eac.js","auth/test/webauthn-login-test.4b3d17742ff5e77d5eac.js.map"],"auth/webauthn-cli-login":["auth/webauthn-cli-login.c526b0b071bb6757192d.js","auth/webauthn-cli-login.c526b0b071bb6757192d.js.map"],"auth/webauthn-login":["auth/webauthn-login.d0dfd30f0b215d703807.js","auth/webauthn-login.d0dfd30f0b215d703807.js.map"],"billing/delete-org":["billing/delete-org.20d0fb6fab38b2037e5d.js","billing/delete-org.20d0fb6fab38b2037e5d.js.map"],"billing/detail":["billing/detail.bab5b4bf6518c7ecbf44.js","billing/detail.bab5b4bf6518c7ecbf44.js.map"],"billing/downgrade":["billing/downgrade.a0efac3ae298f9f88b80.js","billing/downgrade.a0efac3ae298f9f88b80.js.map"],"billing/upgrade":["billing/upgrade.19e2e9ad52290469bdfa.js","billing/upgrade.19e2e9ad52290469bdfa.js.map"],"contact/contact":["contact/contact.e54847c542c4c1fde174.js","contact/contact.e54847c542c4c1fde174.js.map"],"contact/recovery-support-v1":["contact/recovery-support-v1.afe26b45c48113bccfe6.js","contact/recovery-support-v1.afe26b45c48113bccfe6.js.map"],"contact/recovery-support-v2":["contact/recovery-support-v2.63e9f651a783fd760856.js","contact/recovery-support-v2.63e9f651a783fd760856.js.map"],"contact/sidebar":["contact/sidebar.ce7f2b6fa93c6d434157.js","contact/sidebar.ce7f2b6fa93c6d434157.js.map"],"debug/badstatus":["debug/badstatus.c441896efac416c44042.js","debug/badstatus.c441896efac416c44042.js.map"],"debug/detail":["debug/detail.f46c2f4703dba616f7c5.js","debug/detail.f46c2f4703dba616f7c5.js.map"],"debug/failcomponent":["debug/failcomponent.5a2444f078a44f9ffb5f.js","debug/failcomponent.5a2444f078a44f9ffb5f.js.map"],"dev/choose-template":["dev/choose-template.313ad2de57bc91d95b24.js","dev/choose-template.313ad2de57bc91d95b24.js.map"],"dsr/dsr-export":["dsr/dsr-export.ea26e07dc0ebde8a16a2.js","dsr/dsr-export.ea26e07dc0ebde8a16a2.js.map"],"egg/egg":["egg/egg.a894150c7785b536ca52.js","egg/egg.a894150c7785b536ca52.js.map"],"errors/bad-request":["errors/bad-request.2d2c4484a522e430bcaf.js","errors/bad-request.2d2c4484a522e430bcaf.js.map"],"errors/not-found":["errors/not-found.103b3568f551dd6c10e1.js","errors/not-found.103b3568f551dd6c10e1.js.map"],"errors/server":["errors/server.6b7aab7befa0937d633f.js","errors/server.6b7aab7befa0937d633f.js.map"],"errors/tea-pot":["errors/tea-pot.96f327c8416b3dcc1c33.js","errors/tea-pot.96f327c8416b3dcc1c33.js.map"],"errors/template":["errors/template.abedf821d470203f62c1.js","errors/template.abedf821d470203f62c1.js.map"],"flatpage/flatpage":["flatpage/flatpage.9393b50e9dadea951188.js","flatpage/flatpage.9393b50e9dadea951188.js.map"],"homepage/homepage":["homepage/homepage.5a6add639d787021d984.js","homepage/homepage.5a6add639d787021d984.js.map"],"homepage/homepage-logged-in":["homepage/homepage-logged-in.cbc061aef58cc54c1639.js","homepage/homepage-logged-in.cbc061aef58cc54c1639.js.map"],"orgs/create":["orgs/create.2d71025a4fcb48618852.js","orgs/create.2d71025a4fcb48618852.js.map"],"orgs/detail":["orgs/detail.ddc4731b372c1d695ec9.js","orgs/detail.ddc4731b372c1d695ec9.js.map"],"orgs/invite":["orgs/invite.6c913f2e1896acee7ae1.js","orgs/invite.6c913f2e1896acee7ae1.js.map"],"orgs/tfa-enforced":["orgs/tfa-enforced.17f49ea68d2a3767dcef.js","orgs/tfa-enforced.17f49ea68d2a3767dcef.js.map"],"orgs/upgrade":["orgs/upgrade.839048759f10890179de.js","orgs/upgrade.839048759f10890179de.js.map"],"package-list/package-list":["package-list/package-list.ae2f56b5af1397830d71.js","package-list/package-list.ae2f56b5af1397830d71.js.map"],"package/delete-package":["package/delete-package.df73a022ba950fbf6181.js","package/delete-package.df73a022ba950fbf6181.js.map"],"package/deprecate-package":["package/deprecate-package.a55bf9e03fda364f99dd.js","package/deprecate-package.a55bf9e03fda364f99dd.js.map"],"package/error-message-package":["package/error-message-package.dab1632464c6a5252e15.js","package/error-message-package.dab1632464c6a5252e15.js.map"],"package/package":["package/package.aa3edc77df4b9a270d20.js","package/package.aa3edc77df4b9a270d20.js.map"],"profile/profile":["profile/profile.df8ed0f9b5f9782c15e2.js","profile/profile.df8ed0f9b5f9782c15e2.js.map"],"recovery-codes/show":["recovery-codes/show.0b3bfd832f213283d1d5.js","recovery-codes/show.0b3bfd832f213283d1d5.js.map"],"search/search":["search/search.a0466ce332210562df75.js","search/search.a0466ce332210562df75.js.map"],"searchv2/search":["searchv2/search.7d76c476858cd9be32ec.js","searchv2/search.7d76c476858cd9be32ec.js.map"],"settings/change-password":["settings/change-password.a2d178412417244e591d.js","settings/change-password.a2d178412417244e591d.js.map"],"settings/delete-account":["settings/delete-account.0ba73089ceedb221ae77.js","settings/delete-account.0ba73089ceedb221ae77.js.map"],"settings/email":["settings/email.a9396db96ba4e6919e1a.js","settings/email.a9396db96ba4e6919e1a.js.map"],"settings/memberships":["settings/memberships.3b328b411dacc8de7099.js","settings/memberships.3b328b411dacc8de7099.js.map"],"settings/packages":["settings/packages.ad0077c147bc25ce789c.js","settings/packages.ad0077c147bc25ce789c.js.map"],"settings/profile":["settings/profile.f9cf34198f973d547fac.js","settings/profile.f9cf34198f973d547fac.js.map"],"staged-packages/staged-packages":["staged-packages/staged-packages.9f7655f62379359b79a0.js","staged-packages/staged-packages.9f7655f62379359b79a0.js.map"],"teams/create":["teams/create.f2128a8ae6fc548c5984.js","teams/create.f2128a8ae6fc548c5984.js.map"],"teams/detail":["teams/detail.53b7ecf5216efcc9c246.js","teams/detail.53b7ecf5216efcc9c246.js.map"],"teams/list":["teams/list.38ade9077911cf282479.js","teams/list.38ade9077911cf282479.js.map"],"teams/packages":["teams/packages.cf2b66564ea9c4c2d2d5.js","teams/packages.cf2b66564ea9c4c2d2d5.js.map"],"teams/users":["teams/users.e27721acf23ae77d6fa1.js","teams/users.e27721acf23ae77d6fa1.js.map"],"tfa/additional-options":["tfa/additional-options.3d5be982448e94123f29.js","tfa/additional-options.3d5be982448e94123f29.js.map"],"tfa/enable":["tfa/enable.930e7917cfae7d6e0a1c.js","tfa/enable.930e7917cfae7d6e0a1c.js.map"],"tfa/list":["tfa/list.f4fef2163fb974f02c75.js","tfa/list.f4fef2163fb974f02c75.js.map"],"tfa/recovery-codes":["tfa/recovery-codes.549a14f9e5215d7a127b.js","tfa/recovery-codes.549a14f9e5215d7a127b.js.map"],"tfa/security-key-list":["tfa/security-key-list.d264f092385fa3e37555.js","tfa/security-key-list.d264f092385fa3e37555.js.map"],"tfa/showTFAQRCode":["tfa/showTFAQRCode.8c091566f47185a7b74d.js","tfa/showTFAQRCode.8c091566f47185a7b74d.js.map"],"tfa/showTFASuccess":["tfa/showTFASuccess.ae70365d9c5be5fdcd6d.js","tfa/showTFASuccess.ae70365d9c5be5fdcd6d.js.map"],"tfa/tfa-disable":["tfa/tfa-disable.befe373a8ae94869ce5a.js","tfa/tfa-disable.befe373a8ae94869ce5a.js.map"],"tfa/tfa-mode-selection":["tfa/tfa-mode-selection.df10d04d8e4e5d5954dd.js","tfa/tfa-mode-selection.df10d04d8e4e5d5954dd.js.map"],"tfa/tfa-password-entry":["tfa/tfa-password-entry.581462187b9ddce6435d.js","tfa/tfa-password-entry.581462187b9ddce6435d.js.map"],"tfa/totp":["tfa/totp.f256a27806ab0df9e615.js","tfa/totp.f256a27806ab0df9e615.js.map"],"tokens/create-gat":["tokens/create-gat.3ae636413160fee0fee8.js","tokens/create-gat.3ae636413160fee0fee8.js.map"],"tokens/gat-details":["tokens/gat-details.25104df1e129c2f46454.js","tokens/gat-details.25104df1e129c2f46454.js.map"],"tokens/gat/allowed-ip-ranges-input":["tokens/gat/allowed-ip-ranges-input.3d0937e86ac84a7692e3.js","tokens/gat/allowed-ip-ranges-input.3d0937e86ac84a7692e3.js.map"],"tokens/gat/constants":["tokens/gat/constants.ff06e7cc84fbe56b6615.js","tokens/gat/constants.ff06e7cc84fbe56b6615.js.map"],"tokens/gat/divider":["tokens/gat/divider.bddffe6f7cc6ee9db75e.js","tokens/gat/divider.bddffe6f7cc6ee9db75e.js.map"],"tokens/gat/expiration-days-input":["tokens/gat/expiration-days-input.76e4f3423b3b857129fc.js","tokens/gat/expiration-days-input.76e4f3423b3b857129fc.js.map"],"tokens/gat/gat-expiration":["tokens/gat/gat-expiration.bee84f6defa2e64660cf.js","tokens/gat/gat-expiration.bee84f6defa2e64660cf.js.map"],"tokens/gat/gat-input":["tokens/gat/gat-input.17452cb371b7af609231.js","tokens/gat/gat-input.17452cb371b7af609231.js.map"],"tokens/gat/organizations-input":["tokens/gat/organizations-input.2a5d50cac73395c449f4.js","tokens/gat/organizations-input.2a5d50cac73395c449f4.js.map"],"tokens/gat/organizations-section":["tokens/gat/organizations-section.01e9f5f1bcc368560b64.js","tokens/gat/organizations-section.01e9f5f1bcc368560b64.js.map"],"tokens/gat/packages-and-scopes-input":["tokens/gat/packages-and-scopes-input.1ec22b635999c66e5528.js","tokens/gat/packages-and-scopes-input.1ec22b635999c66e5528.js.map"],"tokens/gat/packages-and-scopes-section":["tokens/gat/packages-and-scopes-section.8a47f35f094b75cfb88c.js","tokens/gat/packages-and-scopes-section.8a47f35f094b75cfb88c.js.map"],"tokens/gat/permissions-input":["tokens/gat/permissions-input.6d5cc1d20f480b3d11c5.js","tokens/gat/permissions-input.6d5cc1d20f480b3d11c5.js.map"],"tokens/gat/section":["tokens/gat/section.6e60abcfa77d630d2cd3.js","tokens/gat/section.6e60abcfa77d630d2cd3.js.map"],"tokens/gat/section-heading":["tokens/gat/section-heading.d79fc14fc33748b5f351.js","tokens/gat/section-heading.d79fc14fc33748b5f351.js.map"],"tokens/gat/selected-items":["tokens/gat/selected-items.c83be80a5113bc52db35.js","tokens/gat/selected-items.c83be80a5113bc52db35.js.map"],"tokens/gat/utils":["tokens/gat/utils.2250730550ccb3763584.js","tokens/gat/utils.2250730550ccb3763584.js.map"],"tokens/generate-token":["tokens/generate-token.1a328145ad9ff11a1bae.js","tokens/generate-token.1a328145ad9ff11a1bae.js.map"],"tokens/list":["tokens/list.38114d67a6e354092328.js","tokens/list.38114d67a6e354092328.js.map"],"vouchers/view":["vouchers/view.f6b69c891ba10e5970b4.js","vouchers/view.f6b69c891ba10e5970b4.js.map"]},"hash":"074f67d9c856acd3ff9f","name":"package/package","containerId":"app","headerName":"x-spiferack","publicPath":"https://static-production.npmjs.com/"}</script><script crossorigin="anonymous" src="./antdv-pro-layout - npm_files/commons.074f67d9c856acd3ff9f.js.下载"></script>
+<script crossorigin="anonymous" src="./antdv-pro-layout - npm_files/minicssextractbug.b4c5a947686f801ee09e.js.下载"></script>
+<script crossorigin="anonymous" src="./antdv-pro-layout - npm_files/package.aa3edc77df4b9a270d20.js.下载"></script>
+  
+
+<div aria-live="polite" style="position: absolute; width: 1px; height: 1px; padding: 0px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); overflow-wrap: normal; border: 0px;">Viewing antdv-pro-layout version 4.2.1</div></body><div id="immersive-translate-browser-popup" style="all: initial"><template shadowrootmode="open"><style>/** 基础色阶定义 **/
+:root,
+#mount[data-theme="light"],
+#mount:not([data-theme="dark"]) {
+  /* 中性灰阶（light） */
+  --c-00: #000000;
+  --c-22: #222222;
+  --c-33: #333333;
+  --c-66: #666666;
+  --c-83: #838383;
+  --c-99: #999999;
+  --c-c7: #c7c7c7;
+  --c-cc: #cccccc;
+  --c-e6: #e6e6e6;
+  --c-f5: #f5f5f5;
+  --c-ff: #ffffff;
+  /* 品牌主色阶（light） */
+  --p-main: #ea4c89;
+  --p-hover: #ec5e95;
+  --p-active: #e34a85;
+  --p-special: #ee71a2;
+  --p-disabled: #f4a5c4;
+  --p-text-disabled: #f9c9dc;
+  --p-weak: #fdedf3;
+  /* Surface 层级（light，TC 填充-1） */
+  --s-1: #f3f5f6;
+  --s-1-hover: #f6f8f9;
+  --s-1-active: #edf1f2;
+  --s-1-weak: #fafbfb;
+  /* 输入/边框（light，TC 填充-2） */
+  --input-bg-base: #fafbfc;
+  --input-border: #ecf0f7;
+  --input-border-strong: #e0e0e6;
+  --input-bg-strong: #fafdff;
+}
+
+:root[data-theme="dark"],
+[data-theme="dark"] {
+  /* 中性灰阶（dark） */
+  --c-00: #ffffff;
+  --c-22: #dbdbdb;
+  --c-33: #dbdbdb;
+  --c-66: #b3b3b3;
+  --c-83: #838383;
+  --c-99: #707070;
+  --c-c7: #666666;
+  --c-cc: #5c5c5c;
+  --c-e6: #3b3b3b;
+  --c-f5: #262626;
+  --c-ff: #222222;
+  /* 品牌主色阶（dark） */
+  --p-main: #e23c7c;
+  --p-hover: #ea4c89;
+  --p-active: #d5467d;
+  --p-special: #a93a65;
+  --p-disabled: #7e2f4d;
+  --p-text-disabled: #522335;
+  --p-weak: #26171d;
+  /* Surface 层级（dark，TC 填充-1） */
+  --s-1: #2d2e2f;
+  --s-1-hover: #323434;
+  --s-1-active: #202121;
+  --s-1-weak: #262627;
+  /* 输入/边框（dark，TC 填充-2） */
+  --input-bg-base: #2b2d30;
+  --input-border: #3e434b;
+  --input-border-strong: #43474b;
+  --input-bg-strong: #1f2123;
+}
+
+:root,
+#mount [data-theme] {
+  /* 业务/通用变量引用色阶（全局可见，含 Shadow DOM） */
+  --primary: var(--p-main);
+  --primary-hover: var(--p-hover);
+  --primary-inverse: #fff;
+  --modal-background: var(--s-1);
+  --modal-border: var(--input-border);
+  --modal-text: var(--c-22);
+  --modal-text-secondary: var(--c-66);
+  --modal-error: var(--p-main);
+  --modal-required: #f53f3f;
+  --modal-success: #68cd52;
+  --modal-button-background: var(--p-main);
+  --modal-button-text: var(--c-ff);
+  --modal-input-background: var(--input-bg-base);
+  --modal-check-color: var(--p-main);
+  --background-color: var(--c-ff);
+  --background-light-green: var(--s-1-weak, #f5f7f9);
+  --text-black-2: var(--c-22);
+  --text-gray-2: var(--c-22);
+  --text-gray-6: var(--c-66);
+  --text-gray-9: var(--c-99);
+  --text-gray-c2: var(--c-c7);
+  --switch-background-color: var(--c-c7, hsl(205deg, 16%, 77%));
+  --float-ball-more-button-border-color: var(--c-f5, #f6f6f6);
+  --float-ball-more-button-background-color: var(--c-ff);
+  --float-ball-more-button-hover-color: var(--p-weak);
+  --float-ball-more-button-svg-color: #6c6f73;
+  --service-bg-hover: var(--s-1-hover, #f7faff);
+  --service-bg: var(--s-1-weak, #fafbfb);
+}
+
+#mount {
+  --font-family: system-ui, -apple-system, "Segoe UI", "Roboto", "Ubuntu",
+    "Cantarell", "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  /* PC/H5 兼容的字号、间距、圆角、阴影变量 */
+  --f-12: 12px;
+  --f-14: 14px;
+  --f-15: 15px;
+  --f-16: 16px;
+  --f-18: 18px;
+  --f-20: 20px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-24: 24px;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --control-height-lg: 44px;
+  --width-28: 28px;
+  --width-24: 24px;
+  --width-20: 20px;
+  --width-18: 18px;
+  --width-16: 16px;
+  --width-label-md: 56px;
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.12);
+
+  /* 常规变量 */
+  --line-height: 1.5;
+  --font-weight: 400;
+  --font-size: 16px;
+  --border-radius: 4px;
+  --border-width: 2px;
+  --outline-width: 3px;
+  --spacing: 16px;
+  --typography-spacing-vertical: 24px;
+  --block-spacing-vertical: calc(var(--spacing) * 2);
+  --block-spacing-horizontal: var(--spacing);
+  --grid-spacing-vertical: 0;
+  --grid-spacing-horizontal: var(--spacing);
+  --form-element-spacing-vertical: 12px;
+  --form-element-spacing-horizontal: 16px;
+  --nav-element-spacing-vertical: 16px;
+  --nav-element-spacing-horizontal: 8px;
+  --nav-link-spacing-vertical: 8px;
+  --nav-link-spacing-horizontal: 8px;
+  --form-label-font-weight: var(--font-weight);
+  --transition: 0.2s ease-in-out;
+  --modal-overlay-backdrop-filter: blur(4px);
+  --switch-color: var(--primary-inverse);
+  --switch-checked-background-color: var(--primary);
+  --icon-xia: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTYiIGhlaWdodD0iMTYiIHZpZXdCb3g9IjAgMCAxNiAxNiIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgaWQ9IkZyYW1lIj4KPHBhdGggaWQ9IlZlY3RvciIgZD0iTTguMDAyOTEgOS42Nzk4M0wzLjgzMzM5IDUuNTEyMjFMMy4wMjUzOSA2LjMxOTgzTDguMDAzMjkgMTEuMjk1MUwxMi45NzYyIDYuMzE5ODNMMTIuMTY3OSA1LjUxMjIxTDguMDAyOTEgOS42Nzk4M1oiIGZpbGw9IiM4MzgzODMiLz4KPC9nPgo8L3N2Zz4K");
+  /* 兼容旧变量：主色直接引用品牌主色阶 */
+  --primary: var(--p-main);
+  --primary-hover: var(--p-hover);
+  --primary-inverse: #fff;
+  /* Modal 业务变量引用色阶 */
+  --modal-background: var(--s-1);
+  --modal-border: var(--input-border);
+  --modal-text: var(--c-22);
+  --modal-text-secondary: var(--c-66);
+  --modal-error: var(--p-main);
+  --modal-required: #f53f3f;
+  --modal-success: #68cd52;
+  --modal-button-background: var(--p-main);
+  --modal-button-text: var(--c-ff);
+  --modal-input-background: var(--input-bg-base);
+  --modal-check-color: var(--p-main);
+  --background-color: var(--c-ff);
+  --background-light-green: var(--s-1-weak, #f5f7f9);
+  --text-black-2: var(--c-22);
+  --text-gray-2: var(--c-22);
+  --text-gray-6: var(--c-66);
+  --text-gray-9: var(--c-99);
+  --text-gray-c2: var(--c-c7);
+  --switch-background-color: var(--c-c7, hsl(205deg, 16%, 77%));
+  --float-ball-more-button-border-color: var(--c-f5, #f6f6f6);
+  --float-ball-more-button-background-color: var(--c-ff);
+  --float-ball-more-button-hover-color: var(--p-weak);
+  --float-ball-more-button-svg-color: #6c6f73;
+  --service-bg-hover: var(--s-1-hover, #f7faff);
+  --service-bg: var(--s-1-weak, #fafbfb);
+  line-height: var(--line-height);
+  font-family: var(--font-family);
+  font-size: var(--font-size);
+}
+
+@media (max-width: 480px) {
+  :root,
+  #mount {
+    --f-12: 10px;
+    --f-14: 12px;
+    --f-15: 13px;
+    --f-16: 14px;
+    --f-18: 16px;
+    --f-20: 18px;
+    --space-4: 4px;
+    --space-6: 4px;
+    --space-8: 6px;
+    --space-12: 8px;
+    --space-16: 12px;
+    --space-18: 14px;
+    --space-24: 18px;
+    --radius-8: 6px;
+    --radius-12: 10px;
+    --radius-16: 12px;
+    --control-height-lg: 38px;
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.1);
+    --width-28: 24px;
+    --width-24: 20px;
+    --width-20: 16px;
+    --width-18: 14px;
+    --width-16: 12px;
+    --width-label-md: 52px;
+  }
+}
+
+#mount * {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:where(#mount) a,
+:where(#mount) [role="link"] {
+  --color: var(--primary);
+  --background-color: transparent;
+  outline: none;
+  background-color: var(--background-color);
+  color: var(--color);
+  -webkit-text-decoration: var(--text-decoration);
+  text-decoration: var(--text-decoration);
+  transition: background-color var(--transition), color var(--transition),
+    box-shadow var(--transition), -webkit-text-decoration var(--transition);
+  transition: background-color var(--transition), color var(--transition),
+    text-decoration var(--transition), box-shadow var(--transition);
+  transition: background-color var(--transition), color var(--transition),
+    text-decoration var(--transition), box-shadow var(--transition),
+    -webkit-text-decoration var(--transition);
+}
+:where(#mount) a:is([aria-current], :hover, :active, :focus),
+:where(#mount) [role="link"]:is([aria-current], :hover, :active, :focus) {
+  --color: var(--primary-hover);
+  --text-decoration: underline;
+}
+
+:where(#mount) label {
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--text-gray-2, #222222);
+}
+
+:where(#mount) button {
+  width: 100%;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.3;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 0 14px;
+  border: none;
+  background-color: var(--primary, #ea4c89);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+:where(#mount) button:hover {
+  background-color: var(--primary-hover, #f082ac);
+}
+
+:where(#mount) button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+:where(#mount) select,
+:where(#mount) input,
+:where(#mount) textarea {
+  font-family: inherit;
+  color: var(--text-gray-2, #222222);
+}
+
+:where(#mount) select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  font-family: inherit;
+  color: var(--text-gray-2, inherit);
+  font-size: 13px;
+  line-height: 1.3;
+  outline: none;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 12px;
+  background-color: var(--popup-item-background-color, transparent);
+  background-image: var(--icon-xia, none);
+  background-repeat: no-repeat;
+  background-position: center right 12px;
+  background-size: 16px auto;
+  cursor: pointer;
+}
+
+:where(#mount) input[type="checkbox"] {
+  accent-color: var(--primary, #ea4c89);
+}
+
+[type="checkbox"],
+[type="radio"] {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  width: 1.25em;
+  height: 1.25em;
+  margin-top: -0.125em;
+  margin-right: 0.375em;
+  margin-left: 0;
+  -webkit-margin-start: 0;
+  margin-inline-start: 0;
+  -webkit-margin-end: 0.375em;
+  margin-inline-end: 0.375em;
+  border-width: var(--border-width);
+  font-size: inherit;
+  vertical-align: middle;
+  cursor: pointer;
+}
+[type="checkbox"]::-ms-check,
+[type="radio"]::-ms-check {
+  display: none;
+}
+[type="checkbox"]:checked,
+[type="checkbox"]:checked:active,
+[type="checkbox"]:checked:focus,
+[type="radio"]:checked,
+[type="radio"]:checked:active,
+[type="radio"]:checked:focus {
+  --background-color: var(--primary);
+  --border-color: var(--primary);
+  background-image: var(--icon-checkbox);
+  background-position: center;
+  background-size: 0.75em auto;
+  background-repeat: no-repeat;
+}
+[type="checkbox"] ~ label,
+[type="radio"] ~ label {
+  display: inline-block;
+  margin-right: 0.375em;
+  margin-bottom: 0;
+  cursor: pointer;
+}
+
+[type="checkbox"]:indeterminate {
+  --background-color: var(--primary);
+  --border-color: var(--primary);
+  background-image: var(--icon-minus);
+  background-position: center;
+  background-size: 0.75em auto;
+  background-repeat: no-repeat;
+}
+
+[type="radio"] {
+  border-radius: 50%;
+}
+[type="radio"]:checked,
+[type="radio"]:checked:active,
+[type="radio"]:checked:focus {
+  --background-color: var(--primary-inverse);
+  border-width: 0.35em;
+  background-image: none;
+}
+
+:where(#mount) [type="checkbox"][role="switch"] {
+  --background-color: var(--switch-background-color);
+  --border-color: var(--switch-background-color);
+  --color: var(--switch-color);
+  width: 2.25em;
+  height: 1.25em;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: 1.25em;
+  background-color: var(--background-color);
+  line-height: 1.25em;
+}
+:where(#mount) [type="checkbox"][role="switch"]:focus {
+  --background-color: var(--switch-background-color);
+  --border-color: var(--switch-background-color);
+}
+:where(#mount) [type="checkbox"][role="switch"]:checked {
+  --background-color: var(--switch-checked-background-color);
+  --border-color: var(--switch-checked-background-color);
+}
+:where(#mount) [type="checkbox"][role="switch"]:before {
+  display: block;
+  width: calc(1.25em - (var(--border-width) * 2));
+  height: 100%;
+  border-radius: 50%;
+  background-color: var(--color);
+  content: "";
+  transition: margin 0.1s ease-in-out;
+}
+:where(#mount) [type="checkbox"][role="switch"]:checked {
+  background-image: none;
+}
+:where(#mount) [type="checkbox"][role="switch"]:checked::before {
+  margin-left: calc(1.125em - var(--border-width));
+  -webkit-margin-start: calc(1.125em - var(--border-width));
+  margin-inline-start: calc(1.125em - var(--border-width));
+}
+
+:where(#mount) [type="checkbox"][aria-invalid="false"],
+:where(#mount) [type="checkbox"]:checked[aria-invalid="false"],
+:where(#mount) [type="radio"][aria-invalid="false"],
+:where(#mount) [type="radio"]:checked[aria-invalid="false"],
+:where(#mount) [type="checkbox"][role="switch"][aria-invalid="false"],
+:where(#mount) [type="checkbox"][role="switch"]:checked[aria-invalid="false"] {
+  --border-color: var(--form-element-valid-border-color);
+}
+:where(#mount) [type="checkbox"][aria-invalid="true"],
+:where(#mount) [type="checkbox"]:checked[aria-invalid="true"],
+:where(#mount) [type="radio"][aria-invalid="true"],
+:where(#mount) [type="radio"]:checked[aria-invalid="true"],
+:where(#mount) [type="checkbox"][role="switch"][aria-invalid="true"],
+:where(#mount) [type="checkbox"][role="switch"]:checked[aria-invalid="true"] {
+  --border-color: var(--form-element-invalid-border-color);
+}
+
+.text-black {
+  color: var(--text-black-2);
+}
+
+.text-gray-2 {
+  color: var(--text-gray-2);
+}
+
+.text-gray-6 {
+  color: var(--text-gray-6);
+}
+
+.text-gray-9 {
+  color: var(--text-gray-9);
+}
+
+.text-gray-c2 {
+  color: var(--text-gray-c2);
+}
+
+.pt-4 {
+  padding-top: 16px;
+}
+
+.p-2 {
+  padding: 8px;
+}
+
+.pl-5 {
+  padding-left: 48px;
+}
+
+.p-0 {
+  padding: 0;
+}
+
+.pl-2 {
+  padding-left: 8px;
+}
+
+.pl-4 {
+  padding-left: 24px;
+}
+
+.pt-2 {
+  padding-top: 8px;
+}
+
+.pb-2 {
+  padding-bottom: 8px;
+}
+
+.pb-4 {
+  padding-bottom: 16px;
+}
+
+.pb-5 {
+  padding-bottom: 20px;
+}
+
+.pr-5 {
+  padding-right: 48px;
+}
+
+.text-sm {
+  font-size: 13px;
+}
+
+.text-base {
+  font-size: 16px;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.flex {
+  display: flex;
+}
+
+.flex-row {
+  flex-direction: row;
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.flex-end {
+  justify-content: flex-end;
+}
+
+.flex-grow {
+  flex-grow: 1;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.mb-0 {
+  margin-bottom: 0px;
+}
+
+.mb-2 {
+  margin-bottom: 8px;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+.mb-3 {
+  margin-bottom: 12px;
+}
+
+.inline-block {
+  display: inline-block;
+}
+
+.py-2 {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.py-2-5 {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.mt-0 {
+  margin-top: 0;
+}
+
+.mt-2 {
+  margin-top: 8px;
+}
+
+.mt-3 {
+  margin-top: 12px;
+}
+
+.mt-4 {
+  margin-top: 16px;
+}
+
+.mt-5 {
+  margin-top: 20px;
+}
+
+.mt-6 {
+  margin-top: 24px;
+}
+
+.mb-1 {
+  margin-bottom: 4px;
+}
+
+.ml-4 {
+  margin-left: 24px;
+}
+
+.ml-3 {
+  margin-left: 16px;
+}
+
+.ml-2 {
+  margin-left: 8px;
+}
+
+.ml-1 {
+  margin-left: 4px;
+}
+
+.mr-1 {
+  margin-right: 4px;
+}
+
+.mr-2 {
+  margin-right: 8px;
+}
+
+.mr-3 {
+  margin-right: 16px;
+}
+
+.mx-2 {
+  margin-left: 8px;
+  margin-right: 8px;
+}
+
+.pl-3 {
+  padding-left: 12px;
+}
+
+.pr-3 {
+  padding-right: 12px;
+}
+
+.p-3 {
+  padding: 12px;
+}
+
+.px-1 {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.px-3 {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.pt-3 {
+  padding-top: 12px;
+}
+
+.px-6 {
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+.px-4 {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.pt-6 {
+  padding-top: 20px;
+}
+
+.py-3 {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.py-0 {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.left-auto {
+  left: auto !important;
+}
+
+.max-h-28 {
+  max-height: 112px;
+}
+
+.max-h-30 {
+  max-height: 120px;
+}
+
+.overflow-y-scroll {
+  overflow-y: scroll;
+}
+
+.text-xs {
+  font-size: 12px;
+}
+
+.inline-flex {
+  display: inline-flex;
+}
+
+.flex-1 {
+  flex: 1;
+}
+
+.flex-3 {
+  flex: 3;
+}
+
+.flex-4 {
+  flex: 4;
+}
+
+.flex-2 {
+  flex: 2;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.max-content {
+  width: max-content;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.items-end {
+  align-items: flex-end;
+}
+
+.items-baseline {
+  align-items: baseline;
+}
+
+.my-5 {
+  margin-top: 48px;
+  margin-bottom: 48px;
+}
+
+.my-4 {
+  margin-top: 24px;
+  margin-bottom: 24px;
+}
+
+.my-3 {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+.pt-3 {
+  padding-top: 12px;
+}
+
+.px-3 {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.pt-2 {
+  padding-top: 8px;
+}
+
+.px-2 {
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.pt-1 {
+  padding-top: 4px;
+}
+
+.px-1 {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+.pb-2 {
+  padding-bottom: 8px;
+}
+
+.justify-end {
+  justify-content: flex-end;
+}
+
+.w-auto {
+  width: auto;
+}
+
+.shrink-0 {
+  flex-shrink: 0;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.close {
+  cursor: pointer;
+  width: 16px;
+  height: 16px;
+  background-image: var(--icon-close);
+  background-position: center;
+  background-size: auto 1rem;
+  background-repeat: no-repeat;
+  opacity: 0.5;
+  transition: opacity var(--transition);
+}
+
+.padding-two-column {
+  padding-left: 40px;
+  padding-right: 40px;
+}
+
+.muted {
+  color: #999;
+}
+
+.text-label {
+  color: #666;
+}
+
+.display-none {
+  display: none;
+}
+
+/* dark use #18232c */
+@media (prefers-color-scheme: dark) {
+  .text-label {
+    color: #9ca3af;
+  }
+}
+
+.text-decoration-none {
+  text-decoration: none;
+}
+
+.text-decoration-none:is([aria-current], :hover, :active, :focus),
+[role="link"]:is([aria-current], :hover, :active, :focus) {
+  --text-decoration: none !important;
+  background-color: transparent !important;
+}
+
+.text-overflow-ellipsis {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.max-w-20 {
+  max-width: 180px;
+  white-space: nowrap;
+}
+
+[data-theme="light"],
+#mount:not([data-theme="dark"]) {
+  --popup-footer-background-color: #e8eaeb;
+  --popup-content-background-color: #ffffff;
+  --popup-item-background-color: #f3f5f6;
+  --popup-item-hover-background-color: #eaeced;
+  --popup-trial-pro-background-color: #f9fbfc;
+  --service-select-content-shadow: 0px 2px 12px 0px rgba(75, 76, 77, 0.2);
+  --service-select-border-color: #fafafa;
+  --service-select-selected-background-color: #f3f5f6;
+  --download-app-background: #f3f5f6;
+  --translate-language-background-color: #f3f5f6;
+  --translate-language-icon-color: #666666;
+  --translate-language-text-color: #222222;
+  --translate-language-hover-background-color: #fdedf3;
+  --translate-language-hover-icon-color: #e95d93;
+  --error-bg: #fdedf3;
+  --error-text: #222;
+  --error-link: #ea4c89;
+}
+
+[data-theme="dark"] {
+  --popup-footer-background-color: #0d0d0d;
+  --popup-content-background-color: #191919;
+  --popup-item-background-color: #272727;
+  --popup-item-hover-background-color: #333333;
+  --popup-trial-pro-background-color: #222222;
+  --service-select-content-shadow: 0px 2px 12px 0px rgba(0, 0, 0, 0.9);
+  --service-select-border-color: #2c2c2c;
+  --service-select-selected-background-color: #333333;
+  --download-app-background: #333;
+  --translate-language-background-color: #2d2e2f;
+  --translate-language-icon-color: #b3b3b3;
+  --translate-language-text-color: #b3b3b3;
+  --translate-language-hover-background-color: #a97b8c;
+  --translate-language-hover-icon-color: rgba(255, 255, 255, 0.9);
+  --error-bg: #26171d;
+  --error-text: #dbdbdb;
+  --error-link: #ea4c89;
+}
+
+#mount {
+  min-width: 268px;
+}
+
+body {
+  padding: 0;
+  margin: 0 auto;
+  min-width: 268px;
+  border-radius: 10px;
+}
+
+.popup-container {
+  font-size: 16px;
+  --font-size: 16px;
+  color: #666;
+  background-color: var(--popup-footer-background-color);
+  width: 316px;
+  min-width: 316px;
+  position: relative;
+  overflow: hidden;
+}
+
+.popup-content {
+  background-color: var(--popup-content-background-color);
+  border-radius: 0px 0px 12px 12px;
+  padding: 16px 20px;
+}
+
+.popup-userscript-three-feature-layout {
+  background-color: var(--popup-footer-background-color);
+  width: 350px;
+  min-width: 350px;
+}
+
+.popup-userscript-three-feature-layout .popup-content {
+  padding-bottom: 20px;
+  border-radius: 0 0 12px 12px;
+}
+
+.popup-userscript-three-feature-layout .popup-footer {
+  border-radius: 0;
+}
+
+.immersive-translate-popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+  touch-action: none;
+}
+
+.immersive-translate-popup-wrapper {
+  background: var(--background-color);
+  border-radius: 10px;
+  border: 1px solid var(--muted-border-color);
+}
+
+.main-button {
+  font-size: 16px;
+  font-weight: 700;
+  vertical-align: middle;
+  border-radius: 12px;
+  padding: unset;
+  height: 48px;
+  line-height: 48px;
+  flex: 1;
+}
+
+select.translate-service,
+select.min-select {
+  --form-element-spacing-horizontal: 0;
+  margin-bottom: 0px;
+  max-width: unset;
+  flex: 1;
+  overflow: hidden;
+  font-size: 13px;
+  border: none;
+  border-radius: 8px;
+  padding-right: 30px;
+  padding-left: 0px;
+  background-position: center right 12px;
+  background-size: 16px auto;
+  background-image: var(--icon-xia);
+  text-overflow: ellipsis;
+  color: var(--text-gray-2);
+  background-color: transparent;
+  box-shadow: unset !important;
+  cursor: pointer;
+}
+
+select.more {
+  background-position: center right;
+  padding-right: 20px;
+}
+
+select.translate-service {
+  color: var(--text-black-2);
+  background-image: url("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOCIgaGVpZ2h0PSI4IiB2aWV3Qm94PSIwIDAgOCA4IiBmaWxsPSJub25lIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxnIG9wYWNpdHk9IjAuOCI+PHBhdGggZD0iTTMuNDc5NzMgNi4zODY0M0wwLjcyOTI5NyAzLjMyMjE2QzAuNjE2ODggMy4xOTY5NCAwLjU1NDY5NSAzLjAzNDU5IDAuNTU0Njg4IDIuODY2M0MwLjU1NDY4OCAyLjQ4OTI0IDAuODYwNTQ3IDIuMTgzNTkgMS4yMzc4NCAyLjE4MzU5SDYuNzM4NzFDNi45MDcwNyAyLjE4MzU4IDcuMDY5NTEgMi4yNDU3MiA3LjE5NDg4IDIuMzU4MDlDNy40NzU3NCAyLjYwOTg2IDcuNDk5MTkgMy4wNDE0OCA3LjI0NzI2IDMuMzIyMTZMNC40OTY4MiA2LjM4NjQ0QzQuNDgwMzIgNi40MDQ4MiA0LjQ2MjgzIDYuNDIyMjkgNC40NDQ0NCA2LjQzODc4QzQuMTYzNTggNi42OTA1NSAzLjczMTY2IDYuNjY3MTEgMy40Nzk3MyA2LjM4NjQzWiIgZmlsbD0iIzk5OTk5OSIvPjwvZz48L3N2Zz4K");
+  background-size: 8px auto;
+}
+
+.min-select-container.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.popup-footer {
+  background-color: var(--popup-footer-background-color);
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+/* Footer 三栏布局样式 */
+.footer-link-btn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-width: 72px;
+}
+
+.footer-icon-btn {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-icon-btn svg {
+  color: #999999;
+}
+
+[data-theme="dark"] .footer-icon-btn svg {
+  color: #707070;
+}
+
+.footer-link-text {
+  font-size: 12px;
+  line-height: 18px;
+  color: #666666;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .footer-link-text {
+  color: #b3b3b3;
+}
+
+.footer-link-btn-right {
+  justify-content: flex-end;
+}
+
+.footer-center-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #999999;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.footer-center-text.is-overflowing {
+  justify-content: flex-start;
+}
+
+.footer-center-text.is-overflowing .footer-center-content {
+  animation: footer-scroll-text 12s linear infinite;
+}
+
+@keyframes footer-scroll-text {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.footer-center-content {
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-scroll-gap {
+  display: inline-block;
+  width: 80px;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .footer-center-text {
+  color: #707070;
+}
+
+.footer-text-content {
+  display: inline-block;
+}
+
+.footer-privacy-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer-version-inline-text {
+  font-size: 12px;
+  color: #999999;
+  line-height: 1;
+  border-bottom: 1px solid transparent;
+}
+
+[data-theme="dark"] .footer-version-inline-text {
+  color: #707070;
+}
+
+.footer-version-inline-text:hover {
+  border-bottom-color: #999999;
+}
+
+[data-theme="dark"] .footer-version-inline-text:hover {
+  border-bottom-color: #707070;
+}
+
+.translate-language-row {
+  gap: 4px;
+}
+
+.translate-language-exchange {
+  width: 36px;
+  height: 48px;
+  background-color: var(--translate-language-background-color);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--translate-language-icon-color);
+  flex-shrink: 0;
+  cursor: pointer;
+  margin-right: 8px;
+}
+
+.translate-language-exchange:hover {
+  color: var(--translate-language-hover-icon-color);
+}
+
+.translate-language-exchange-active {
+  background-color: var(--translate-language-hover-background-color);
+  color: var(--translate-language-hover-icon-color);
+}
+
+.translate-language-exchange-active:hover {
+  background-color: var(--translate-language-hover-background-color);
+  color: var(--translate-language-hover-icon-color);
+}
+
+.translate-language-arrow {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.translation-service-container {
+  background-color: var(--popup-item-background-color);
+  border-radius: 12px;
+}
+
+.translation-service-primary-field {
+  position: relative;
+}
+
+.translation-service-guide-hitbox {
+  position: absolute;
+  right: 46px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: auto;
+}
+
+.min-select-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 44px;
+  background-color: var(--popup-item-background-color);
+  padding-left: 16px;
+}
+
+.min-select-container:first-child {
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+
+.min-select-container:last-child {
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+.min-select-container:only-child {
+  border-radius: 10px;
+}
+
+.popup-ai-context-label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  flex: 1;
+  min-width: 60px;
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+.popup-ai-context-switch {
+  align-self: center;
+  margin: 0;
+  margin-inline-end: 12px;
+}
+
+.translate-mode {
+  width: 36px;
+  height: 48px;
+  border-radius: 12px;
+  background-color: var(--translate-language-background-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  color: var(--translate-language-text-color);
+  margin-right: 8px;
+}
+
+/* 快捷操作设置标题栏 */
+.widgets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 4px;
+  margin-top: 20px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.widgets-header-title {
+  color: #999999;
+}
+
+.widgets-header-action {
+  color: #999999;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.widgets-header-action:hover {
+  color: #666666;
+}
+
+.widgets-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 8px;
+}
+
+.popup-userscript-three-feature-layout .widgets-container-compact-monkey {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+}
+
+.widgets-container.widgets-single-item {
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 12px;
+}
+
+.widgets-container.widgets-single-item .widget-item {
+  max-width: none;
+}
+
+/* 当只有两个小组件时的样式优化 */
+.widgets-container.widgets-two-items {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.widgets-container.widgets-two-items .widget-item {
+  max-width: none;
+}
+
+.widget-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  background-color: transparent;
+  border: 1px solid #eef0f2;
+  box-sizing: border-box;
+  font-size: 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  padding: 0 14px;
+  text-align: left;
+  gap: 6px;
+}
+
+.widget-item.widget-item-single {
+  flex: 1 1 auto;
+  flex-direction: row;
+  justify-content: center;
+  border: 1px solid #eef0f2;
+  border-radius: 16px;
+  padding: 0 14px;
+  background: transparent;
+}
+
+.popup-userscript-three-feature-layout .widget-item-compact {
+  min-height: 60px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 12px;
+}
+
+.widget-item svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+
+.widget-icon-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--c-66, #666666);
+  font-size: 14px;
+  line-height: 21px;
+  text-align: left;
+  word-break: keep-all;
+}
+
+.popup-userscript-three-feature-layout .widget-item-compact .widget-icon-text {
+  white-space: nowrap;
+  overflow: visible;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.widget-item.widget-item-single .widget-icon-text {
+  white-space: nowrap;
+  text-align: left;
+  color: var(--c-66, #666666);
+}
+
+[data-theme="dark"] .widget-item,
+[data-theme="dark"] .widget-item.widget-item-single {
+  border-color: #2e2e2e;
+}
+
+[data-theme="dark"] .widget-icon-text,
+[data-theme="dark"] .widget-item.widget-item-single .widget-icon-text {
+  color: var(--c-66, #666666);
+}
+
+[data-theme="dark"] .more-settings-icon {
+  fill: #191919;
+}
+
+.share-button-container {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 2px 3px 0 8px;
+}
+
+.share-button-container svg {
+  fill: var(--text-gray-9);
+}
+
+.min-select-container:hover,
+.widget-item:hover {
+  background-color: var(--popup-item-hover-background-color);
+}
+
+.main-button:hover {
+  background-color: #f5508f;
+}
+
+.share-button-container:hover {
+  background-color: var(--popup-item-background-color);
+  border-radius: 6px;
+}
+
+.error-boundary {
+  background: #fff2f0;
+  border: 1px solid #ffccc7;
+  display: flex;
+  padding: 12px;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.88);
+  word-break: break-all;
+  margin: 12px;
+  border-radius: 12px;
+  flex-direction: column;
+}
+
+.upgrade-pro {
+  border-radius: 11px;
+  background: linear-gradient(57deg, #272727 19.8%, #696969 82.2%);
+  padding: 2px 8px;
+  transform: scale(0.85);
+}
+
+.upgrade-pro span {
+  background: linear-gradient(180deg, #ffeab4 17.65%, #f8c235 85.29%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-size: 12px;
+  margin-left: 4px;
+}
+
+.upgrade-pro svg {
+  margin-top: -2px;
+}
+
+.upgrade-pro:hover {
+  background: linear-gradient(57deg, #3d3d3d 19.8%, #949494 82.2%);
+}
+
+.border-bottom-radius-0 {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.trial-pro-container {
+  border-radius: 0px 0px 12px 12px;
+  background: var(--popup-trial-pro-background-color);
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding-left: 16px;
+  padding-right: 12px;
+  font-size: 12px;
+}
+
+.trial-pro-container label {
+  line-height: 13px;
+  color: var(--text-black-2);
+}
+
+.trial-pro-container img {
+  margin-left: 5px;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.upgrade-pro-discount-act {
+  height: 25px;
+  display: flex;
+  padding: 0 4px;
+  align-items: center;
+  border-radius: 15px;
+  background: linear-gradient(
+    90deg,
+    #cefbfa 11.33%,
+    #d7f56f 63.75%,
+    #fccd5e 100%
+  );
+  transform: scale(0.9);
+  box-shadow: 0px 1.8px 3.6px 0px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+}
+
+.upgrade-pro-discount-act span {
+  font-size: 12px;
+  font-weight: 700;
+  margin-left: 4px;
+  color: #222222;
+}
+
+.upgrade-pro-discount-act:hover {
+  text-decoration: unset;
+  background: linear-gradient(
+    90deg,
+    #e2fffe 11.33%,
+    #e6ff91 63.75%,
+    #ffdf93 100%
+  );
+}
+
+.custom-select-container {
+  width: 200px;
+  position: relative;
+  flex: 1;
+}
+
+#translation-service-select {
+  padding-right: 12px;
+}
+
+.custom-select-content {
+  border-radius: 12px;
+  background: var(--popup-content-background-color);
+  box-shadow: var(--service-select-content-shadow);
+  border: 1px solid var(--service-select-border-color);
+  padding: 8px;
+  position: absolute;
+  left: -68px;
+  right: 0;
+  z-index: 100;
+  overflow-y: auto;
+}
+
+.custom-select-item.default {
+  width: 100%;
+  padding: 0;
+}
+
+.custom-select-item {
+  font-size: 14px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--text-black-2);
+  width: auto;
+  overflow: hidden;
+  height: 30px;
+  line-height: 30px;
+}
+
+.custom-select-item-img {
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .custom-select-item-img {
+    margin-right: 6px;
+  }
+}
+
+.custom-select-content .custom-select-item.selected,
+.custom-select-content .custom-select-item:hover {
+  background: var(--service-select-selected-background-color);
+}
+
+.custom-select-item > span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.custom-select-item-pro {
+  font-size: 12px;
+  margin-left: 6px;
+  display: flex;
+}
+
+.custom-select-item-pro img {
+  margin: 0 3px;
+  width: 20px;
+  flex-shrink: 0;
+}
+
+.service-select-inline-sponsor-container {
+  width: 50px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.service-select-inline-sponsor-marquee {
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  column-gap: 12px;
+  animation: service-select-inline-sponsor-scroll 10s linear infinite;
+}
+
+.service-select-inline-sponsor-track {
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@keyframes service-select-inline-sponsor-scroll {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(calc(-50% - 6px));
+  }
+}
+
+.custom-select-group-header {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-gray-9);
+  padding: 8px 8px 6px;
+  margin-top: 2px;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.custom-select-group-header--recommendation {
+  color: #beb3a0;
+  font-weight: 400;
+  letter-spacing: 0;
+  padding-top: 4px;
+}
+
+.custom-select-group-header-tip {
+  display: inline-flex;
+  align-items: center;
+  color: #bcbcbc;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.more-container {
+  position: relative;
+}
+
+.new-menu-indicator {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background-color: #ef3434;
+  border-radius: 50%;
+  right: 18px;
+  top: 4px;
+}
+
+.download-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 8px;
+  background: var(--download-app-background);
+  padding: 4px 8px;
+  color: var(--text-gray-6);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+/* Popup 动画效果 */
+@keyframes popup-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popup-fade-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+}
+
+.popup-generic-content {
+  animation: popup-fade-in 0.2s ease-out;
+}
+
+.popup-generic-content.hiding {
+  animation: popup-fade-out 0.15s ease-in;
+}
+
+select.min-select {
+  --form-element-spacing-horizontal: 0;
+  max-width: 128px;
+  overflow: hidden;
+  color: var(--primary);
+  font-size: 13px;
+  border: none;
+  padding: 0;
+  padding-right: 20px;
+  text-overflow: ellipsis;
+  color: var(--color);
+}
+select.min-select-secondary {
+  color: var(--color);
+}
+select.min-select:focus {
+  outline: none;
+  border: none;
+  --box-shadow: none;
+}
+
+select.min-select-left {
+  padding-right: 0px;
+  /* padding-left: 24px; */
+  /* background-position: center left 0; */
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+select.transform-padding-left {
+  padding-left: 12px;
+  transform: translateX(-12px);
+  background-position: center right 0px;
+}
+
+select.text-gray-6 {
+  color: var(--text-gray-6);
+}
+
+/* dark use black, for windows */
+@media (prefers-color-scheme: dark) {
+  select.translate-service option,
+  select.min-select option {
+    background-color: #666666;
+  }
+}
+
+select.min-select-no-arrow {
+  background-image: none;
+  padding-right: 0;
+}
+
+.activity-tips {
+  border-radius: 8px;
+  padding: 0px 8px;
+  height: 26px;
+  background: linear-gradient(
+    83deg,
+    #faccde -0.87%,
+    #fce7ef 43.13%,
+    #fbd6e4 72.08%,
+    #ffb3d1 96.34%
+  );
+  color: #333;
+  cursor: pointer;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.activity-tips-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.countdown-container {
+  min-width: 50px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+
+.activity-tips-text {
+  font-weight: 600;
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 非会员升级提示 */
+.upgrade-tips {
+  padding: 0px 6px 0px 4px;
+  height: 18px;
+  color: #ea4c89;
+  cursor: pointer;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.upgrade-tips svg:first-child {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  filter: drop-shadow(0px 4px 4px rgba(236, 76, 140, 0.2));
+}
+
+.upgrade-tips-text {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.upgrade-tips-switch {
+  position: relative;
+  width: 30px;
+  height: 18px;
+  border-radius: 24px;
+  background: #cccccc;
+  flex-shrink: 0;
+}
+
+.upgrade-tips-switch-thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  top: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* 抽屉组件样式 */
+.drawer-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.drawer-overlay.drawer-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.drawer-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  border-radius: 12px 12px 0 0;
+  z-index: 101;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.drawer-visible .drawer-panel {
+  transform: translateY(0);
+}
+
+[data-theme="dark"] .drawer-panel {
+  background: #222222;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  flex-shrink: 0;
+}
+
+.drawer-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #333333;
+}
+
+[data-theme="dark"] .drawer-title {
+  color: #e0e0e0;
+}
+
+.drawer-close {
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #999999;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+
+.drawer-close:hover {
+  background-color: #f3f5f6;
+}
+
+[data-theme="dark"] .drawer-close:hover {
+  background-color: #333333;
+}
+
+.drawer-body {
+  padding: 16px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.drawer-body.drawer-body-hover {
+  padding: 0 20px 20px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.drawer-body.drawer-body-more-settings {
+  padding-top: 0;
+}
+
+.drawer-footer {
+  padding: 12px 20px;
+  border-top: 1px solid #eef0f2;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+[data-theme="dark"] .drawer-footer {
+  border-top: 1px solid #2e2e2e;
+}
+
+.drawer-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.drawer-footer-actions-single {
+  justify-content: center;
+}
+
+.drawer-footer-text {
+  font-size: 12px;
+  cursor: pointer;
+  color: #999999;
+  text-decoration: none;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.drawer-footer-actions-single .drawer-footer-text {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+
+.drawer-footer-text:hover {
+  text-decoration: underline;
+}
+
+/* 抽屉内容区域样式 */
+.drawer-section {
+  margin-bottom: 16px;
+}
+
+.drawer-section:last-child {
+  margin-bottom: 0;
+}
+
+.drawer-section-highlight {
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+[data-theme="dark"] .drawer-section-highlight {
+  background-color: #2a2a2a;
+}
+
+.drawer-section-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #666666;
+  margin-bottom: 12px;
+}
+
+[data-theme="dark"] .drawer-section-title {
+  color: #999999;
+}
+
+.drawer-section-divider {
+  height: 1px;
+  background-color: #eef0f2;
+  margin: 16px 0;
+}
+
+/* ========== 通用抽屉组件样式 ========== */
+.popup-drawer-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.popup-drawer-card {
+  background: #f3f5f6;
+  border-radius: 12px;
+  padding: 12px 12px 16px;
+}
+
+[data-theme="dark"] .popup-drawer-card {
+  background: #2a2a2a;
+}
+
+.popup-drawer-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 21px;
+  gap: 12px;
+}
+
+.popup-drawer-card-header input[type="checkbox"][role="switch"] {
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.popup-drawer-card-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #222222;
+  line-height: 21px;
+}
+
+[data-theme="dark"] .popup-drawer-card-title {
+  color: #e0e0e0;
+}
+
+.popup-drawer-card-divider {
+  height: 1px;
+  width: calc(100% + 24px);
+  background-color: #ffffff;
+  margin: 12px -12px 16px;
+}
+
+[data-theme="dark"] .popup-drawer-card-divider {
+  background-color: #333333;
+}
+
+.popup-drawer-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.popup-drawer-demo-region-fixed {
+  height: 51px;
+  max-height: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-drawer-demo-region-min {
+  min-height: 51px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-drawer-demo-selection {
+  width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.popup-drawer-demo-icon {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-drawer-demo-plus,
+.popup-drawer-demo-equal {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px;
+  color: #333333;
+}
+
+[data-theme="dark"] .popup-drawer-demo-plus,
+[data-theme="dark"] .popup-drawer-demo-equal {
+  color: #e0e0e0;
+}
+
+.popup-drawer-demo-logo {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-drawer-demo-logo img {
+  width: 28px;
+  height: 28px;
+  display: block;
+  filter: drop-shadow(0 4px 12px rgba(255, 166, 201, 0.5));
+}
+
+.popup-drawer-demo-result {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #333333;
+}
+
+.popup-drawer-demo-result-ellipsis {
+  min-width: 0;
+  max-width: calc(100% - 72px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-theme="dark"] .popup-drawer-demo-result {
+  color: #e0e0e0;
+}
+
+.popup-drawer-trigger {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.popup-drawer-trigger-label {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #999999;
+  padding-left: 4px;
+}
+
+.popup-drawer-trigger-options {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.popup-drawer-trigger-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #eef0f2;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #333333;
+  background: #ffffff;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.popup-drawer-trigger-option-disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.popup-drawer-trigger-option:not(.popup-drawer-trigger-option-selected):hover {
+  border-color: #d0d3d6;
+}
+
+.popup-drawer-trigger-option-selected {
+  border: 0.5px solid #ea4c89;
+  background: #fdedf3;
+  box-shadow: 0px 4px 12px rgba(255, 166, 201, 0.5);
+}
+
+[data-theme="dark"] .popup-drawer-trigger-option {
+  background: #1f1f1f;
+  border-color: #333333;
+  color: #e0e0e0;
+}
+
+[data-theme="dark"]
+  .popup-drawer-trigger-option:not(
+    .popup-drawer-trigger-option-selected
+  ):hover {
+  border-color: #444444;
+}
+
+[data-theme="dark"] .popup-drawer-trigger-option-selected {
+  background: rgba(233, 76, 137, 0.2);
+  border-color: #ea4c89;
+  box-shadow: 0 4px 12px 0 rgba(255, 166, 201, 0.3);
+}
+
+.popup-drawer-trigger-option-with-icon {
+  gap: 8px;
+}
+
+/* ========== 通用抽屉演示区域样式 ========== */
+/* 键帽样式 */
+.popup-drawer-demo-keycap {
+  min-width: 72px;
+  padding: 9px;
+  height: auto;
+  box-sizing: border-box;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  color: #ffffff;
+  background:
+    radial-gradient(
+      60px 36px at 85% 100%,
+      rgba(208, 208, 208, 0.2),
+      rgba(255, 255, 255, 0)
+    ),
+    radial-gradient(72px 36px at 50% 0%, #101010 0%, #242424 100%);
+  box-shadow:
+    2px 2px 3.5px rgba(0, 0, 0, 0.4),
+    inset 0.5px 0.7px 0.4px rgba(255, 255, 255, 0.5),
+    inset -0.5px -0.5px 0.2px rgba(0, 0, 0, 0.6);
+}
+
+.popup-drawer-demo-keycap-text {
+  max-width: 50px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 小圆点样式 */
+.popup-drawer-demo-mini-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ea4c89;
+  flex-shrink: 0;
+  align-self: center;
+  box-shadow: 0 4px 12px rgba(255, 166, 201, 0.5);
+}
+
+[data-theme="dark"] .drawer-section-divider {
+  background-color: #333333;
+}
+
+/* 开关行 */
+.drawer-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.drawer-switch-row.drawer-row-border {
+  border-bottom: 1px solid #eef0f2;
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+}
+
+[data-theme="dark"] .drawer-switch-row.drawer-row-border {
+  border-bottom-color: #333333;
+}
+
+.drawer-switch-label {
+  font-size: 14px;
+  color: #222222;
+}
+
+[data-theme="dark"] .drawer-switch-label {
+  color: #e0e0e0;
+}
+
+/* 链接行 */
+.drawer-link-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  cursor: pointer;
+  border-bottom: 1px solid #eef0f2;
+  font-size: 14px;
+  color: #222222;
+}
+
+.drawer-link-row:last-child {
+  border-bottom: none;
+}
+
+[data-theme="dark"] .drawer-link-row {
+  border-bottom-color: #333333;
+  color: #e0e0e0;
+}
+
+.drawer-link-row:hover {
+  color: #ea4c89;
+}
+
+/* 演示区域 */
+.drawer-demo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.drawer-demo-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #eef0f2;
+}
+
+[data-theme="dark"] .drawer-demo-icon {
+  background-color: #333333;
+  border-color: #444444;
+}
+
+.drawer-demo-plus,
+.drawer-demo-equal {
+  font-size: 16px;
+  color: #999999;
+}
+
+.drawer-demo-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.drawer-demo-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.drawer-demo-result {
+  font-size: 14px;
+  color: #222222;
+  padding: 8px 12px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #eef0f2;
+}
+
+[data-theme="dark"] .drawer-demo-result {
+  background-color: #333333;
+  border-color: #444444;
+  color: #e0e0e0;
+}
+
+/* 触发方式选项 */
+.drawer-options {
+  display: flex;
+  gap: 8px;
+}
+
+.drawer-options-wrap {
+  flex-wrap: wrap;
+}
+
+.drawer-option {
+  padding: 8px 16px;
+  font-size: 14px;
+  color: #666666;
+  background-color: #f3f5f6;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+}
+
+[data-theme="dark"] .drawer-option {
+  background-color: #333333;
+  color: #b3b3b3;
+}
+
+.drawer-option:hover {
+  background-color: #eaeced;
+}
+
+[data-theme="dark"] .drawer-option:hover {
+  background-color: #3a3a3a;
+}
+
+.drawer-option-selected {
+  border-color: #ea4c89;
+  background-color: #fdedf3;
+  color: #ea4c89;
+  box-shadow: 0px 4px 12px rgba(255, 166, 201, 0.5);
+}
+
+[data-theme="dark"] .drawer-option-selected {
+  background-color: rgba(234, 76, 137, 0.2);
+}
+
+.drawer-body.drawer-body-selection {
+  padding: 0 20px 20px 20px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+/* ========== 更多设置抽屉样式 ========== */
+.more-settings-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.more-settings-quick-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.more-settings-feature-card {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  background-color: #f3f5f6;
+  transition: background-color 0.2s ease;
+}
+
+.more-settings-feature-card:hover {
+  background-color: #e8eaec;
+}
+
+.more-settings-feature-card:active {
+  background-color: #dde0e2;
+}
+
+.more-settings-feature-card-label {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: #666666;
+  white-space: nowrap;
+}
+
+.more-settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.more-settings-switch-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  min-height: 21px;
+  gap: 12px;
+}
+
+.more-settings-switch-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: #222222;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.more-settings-switch-row input[type="checkbox"] {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+[data-theme="dark"] .more-settings-switch-label {
+  color: #e0e0e0;
+}
+
+[data-theme="dark"] .more-settings-feature-card {
+  background-color: #2a2a2a;
+}
+
+[data-theme="dark"] .more-settings-feature-card:hover {
+  background-color: #333333;
+}
+
+[data-theme="dark"] .more-settings-feature-card:active {
+  background-color: #3a3a3a;
+}
+
+[data-theme="dark"] .more-settings-feature-card-label {
+  color: #e0e0e0;
+}
+
+/* 动作按钮样式 */
+.more-settings-action-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  color: #222222;
+  background-color: #f3f5f6;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.more-settings-action-button:hover {
+  background-color: #e8eaec;
+}
+
+.more-settings-action-button:active {
+  background-color: #dde0e2;
+}
+
+.more-settings-action-button-label {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: inherit;
+  text-align: center;
+}
+
+[data-theme="dark"] .more-settings-action-button {
+  color: #e0e0e0;
+  background-color: #2a2a2a;
+}
+
+[data-theme="dark"] .more-settings-action-button:hover {
+  background-color: #333333;
+}
+
+[data-theme="dark"] .more-settings-action-button:active {
+  background-color: #3a3a3a;
+}
+
+[data-theme="dark"] .more-settings-action-button-label {
+  color: #e0e0e0;
+}
+
+/* 错误消息组件样式 */
+.error-message-container {
+  display: flex;
+  align-items: flex-start;
+  padding: 12px 16px;
+  margin-top: 6px;
+  margin-bottom: -14px;
+  border: 1px solid #f53f3f;
+  border-radius: 12px;
+  background-color: var(--error-bg);
+}
+
+.error-message-icon-wrapper {
+  width: 21px;
+  height: 21px;
+  min-width: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 4px;
+}
+
+.error-message-icon {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #f53f3f;
+}
+
+.error-message-text {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: var(--error-text);
+}
+
+.error-message-text a {
+  color: var(--error-link);
+  text-decoration: underline;
+}
+
+.ad-banner-container {
+  margin-top: 16px;
+  margin-bottom: 20px;
+}
+
+html {
+  font-size: 17px;
+}
+
+@media print {
+  .imt-fb-container {
+    display: none !important;
+  }
+}
+
+#mount {
+  position: absolute;
+  display: none;
+  min-width: 250px;
+  height: auto;
+  --font-size: 17px;
+  font-size: 17px;
+}
+
+/* float-ball */
+.imt-fb-container {
+  position: fixed;
+  padding: 0;
+  top: 335px;
+  width: fit-content;
+  display: flex;
+  flex-direction: column;
+  display: none;
+  direction: ltr;
+  background-color: transparent !important;
+}
+
+.imt-fb-container:hover .imt-manga-button {
+  opacity: 1;
+}
+
+.imt-fb-container.left {
+  align-items: flex-start;
+  left: 0;
+}
+
+.imt-fb-container.right {
+  align-items: flex-end;
+  right: 0;
+}
+
+.imt-fb-btn {
+  cursor: pointer;
+  background: var(--float-ball-more-button-background-color);
+  height: 36px;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.08);
+}
+
+.imt-fb-btn.left {
+  border-top-right-radius: 36px;
+  border-bottom-right-radius: 36px;
+  padding-left: 3px;
+}
+
+.imt-fb-btn.right {
+  border-top-left-radius: 36px;
+  border-bottom-left-radius: 36px;
+  padding-right: 3px;
+}
+
+.imt-fb-btn.mini.left {
+  transform: translateX(-22px);
+}
+
+.imt-fb-btn.mini.right {
+  transform: translateX(22px);
+}
+
+.imt-fb-btn.mini.active {
+  transform: translateX(0);
+}
+
+.imt-fb-btn div {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.imt-fb-btn .imt-fb-hit-area {
+  position: absolute;
+  top: 0;
+  height: 36px;
+  bottom: -6px;
+  left: -6px;
+  right: -6px;
+  background: transparent;
+}
+
+.imt-fb-btn.mini.right .imt-fb-hit-area {
+  left: -10px;
+}
+
+.imt-fb-btn.mini.left .imt-fb-hit-area {
+  right: -10px;
+}
+
+.imt-fb-btn.left div {
+  border-top-right-radius: 34px;
+  border-bottom-right-radius: 34px;
+  justify-content: flex-end;
+}
+
+.imt-fb-btn.right div {
+  border-top-left-radius: 34px;
+  border-bottom-left-radius: 34px;
+}
+
+.imt-fb-logo-img {
+  width: 20px;
+  height: 20px;
+  margin: 0 10px;
+}
+
+.imt-fb-logo-img-big-bg {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  background-color: #ed6d8f;
+  border-radius: 50%;
+  margin: 0 5px;
+}
+
+.imt-float-ball-translated {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  bottom: 4px;
+  right: 4px;
+}
+
+.btn-animate {
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+  -webkit-transition: -webkit-transform ease-out 250ms;
+  transition: -webkit-transform ease-out 250ms;
+  transition: transform ease-out 250ms;
+  transition: transform ease-out 250ms, -webkit-transform ease-out 250ms;
+}
+
+.imt-fb-setting-btn {
+  margin-right: 18px;
+  width: 28px;
+  height: 28px;
+}
+
+.immersive-translate-popup-wrapper {
+  background: var(--background-color);
+  border-radius: 20px;
+  box-shadow: 2px 10px 24px 0px #0e121614;
+  border: none;
+}
+
+.popup-container {
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.popup-content {
+  border-radius: 20px 20px 12px 12px;
+}
+.popup-footer {
+  border-radius: 20px;
+}
+
+.popup-userscript-three-feature-layout {
+  border-radius: 20px;
+}
+
+.popup-userscript-three-feature-layout .popup-content {
+  border-radius: 20px 20px 12px 12px;
+}
+
+.popup-userscript-three-feature-layout .popup-footer {
+  border-radius: 0;
+}
+
+.imt-fb-close-button {
+  cursor: pointer;
+  position: absolute;
+  left: -10px;
+  bottom: -20px;
+}
+.imt-fb-container.left .imt-fb-close-button {
+  left: auto;
+  right: -10px;
+}
+
+.imt-fb-close-content {
+  padding: 22px;
+  width: 320px;
+  pointer-events: all;
+}
+
+.imt-fb-close-title {
+  font-weight: 500;
+  color: var(--text-black-2);
+}
+
+.imt-fb-close-radio-content {
+  background-color: var(--background-light-green);
+  padding: 8px 20px;
+}
+
+.imt-fb-radio-sel,
+.imt-fb-radio-nor {
+  width: 16px;
+  height: 16px;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.imt-fb-radio-sel {
+  border: 2px solid var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imt-fb-radio-sel div {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background-color: var(--primary);
+}
+
+.imt-fb-radio-nor {
+  border: 2px solid var(--input-border-strong);
+}
+
+.imt-fb-primary-btn {
+  background-color: var(--primary);
+  width: 72px;
+  height: 32px;
+  color: white;
+  border-radius: 8px;
+  text-align: center;
+  line-height: 32px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.imt-fb-default-btn {
+  border: 1px solid var(--primary);
+  width: 72px;
+  height: 32px;
+  border-radius: 8px;
+  color: var(--primary);
+  line-height: 32px;
+  text-align: center;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.imt-fb-guide-container {
+  width: 312px;
+  transform: translateY(-45%);
+}
+
+.imt-fb-guide-bg {
+  position: absolute;
+  left: 30px;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  height: 100%;
+  width: 90%;
+}
+
+.imt-fb-guide-bg.left {
+  transform: scaleX(-1);
+}
+
+.imt-fb-guide-content {
+  margin: 16px -30px 80px 0px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.imt-fb-guide-content.left {
+  margin: 16px 21px 60px 32px;
+}
+
+.imt-fb-guide-img {
+  width: 220px;
+  height: 112px;
+}
+
+.imt-fb-guide-message {
+  font-size: 14px;
+  line-height: 28px;
+  color: #333333;
+  white-space: pre-wrap;
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+.imt-manga-guide-message {
+  font-size: 16px;
+  line-height: 24px;
+  color: #333333;
+  text-align: center;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.imt-fb-guide-button {
+  margin-top: 16px;
+  line-height: 40px;
+  height: 40px;
+  padding: 0 20px;
+  width: unset;
+}
+
+.imt-fb-side {
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: all;
+  position: relative;
+}
+
+.imt-fb-side {
+  margin: 10px 0;
+}
+
+.imt-fb-side::before,
+.imt-manga-button::before,
+.imt-fb-round-button::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  left: 2px;
+  border-radius: 50%;
+  background-color: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.imt-fb-side:hover::before,
+.imt-manga-button:hover::before,
+.imt-fb-round-button:hover::before {
+  background-color: var(--float-ball-more-button-hover-color);
+}
+
+.imt-fb-new-badge {
+  width: 26px;
+  height: 14px;
+  padding: 3px;
+  background-color: #f53f3f;
+  border-radius: 4px;
+  position: absolute;
+  top: -5px;
+  right: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imt-fb-side * {
+  pointer-events: all;
+}
+
+.imt-fb-pin-icon {
+  position: absolute;
+  left: -16px;
+  bottom: -12px;
+  opacity: 0;
+  cursor: pointer;
+}
+.imt-fb-container.left .imt-fb-pin-icon {
+  left: auto;
+  right: -16px;
+}
+
+.imt-fb-side:hover .imt-fb-pin-icon {
+  opacity: 1;
+}
+
+.imt-fb-more-button {
+  width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+/* Sheet.css */
+.immersive-translate-sheet {
+  position: fixed;
+  transform: translateY(100%);
+  /* Start off screen */
+  left: 0;
+  right: 0;
+  background-color: var(--background-color);
+  transition: transform 0.3s ease-out;
+  /* Smooth slide transition */
+  box-shadow: 0px -2px 10px rgba(0, 0, 0, 0.1);
+  /* Ensure it's above other content */
+  bottom: 0;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  overflow: hidden;
+}
+
+.immersive-translate-sheet.visible {
+  transform: translateY(0);
+}
+
+.immersive-translate-sheet-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+
+.immersive-translate-sheet-backdrop.visible {
+  opacity: 1;
+}
+
+.popup-container-sheet {
+  max-width: 100vw;
+  width: 100vw;
+}
+
+.imt-no-events svg * {
+  pointer-events: none !important;
+}
+
+.imt-manga-button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  pointer-events: all;
+  margin: 0 0 10px 0;
+  background-color: var(--float-ball-more-button-background-color);
+  border-radius: 50%;
+  box-shadow: 0 2px 10px 0 rgba(0, 0, 0, 0.08);
+  right: 8px;
+}
+
+.imt-manga-feedback {
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.imt-fb-round-button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  background: var(--float-ball-more-button-background-color);
+  border-radius: 50%;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.08);
+  position: relative;
+}
+
+.imt-fb-round-button > svg {
+  z-index: 1;
+}
+
+.imt-fb-upgrade-button {
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.imt-fb-power-user-card {
+  position: absolute;
+  bottom: -130px;
+  width: 266px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 2px 10px 24px 0 rgba(14, 18, 22, 0.08);
+  border: 1px solid rgba(250, 251, 251, 1);
+  pointer-events: all;
+  z-index: 2;
+  background: linear-gradient(172deg, rgba(255, 255, 255, 0.30) 4.36%, #FFF 35.98%), linear-gradient(0deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.40) 100%), radial-gradient(39.95% 47.41% at -0.53% 55.22%, #E0C4F7 0%, rgba(224, 196, 247, 0.00) 100%), radial-gradient(56.37% 54.27% at 86.17% 0%, #E0C4F6 0%, rgba(224, 196, 246, 0.00) 100%), radial-gradient(42.04% 37.43% at -0.53% 3.75%, #AED5FF 0%, rgba(174, 213, 255, 0.00) 100%), radial-gradient(66.88% 52.09% at 36.81% 19.55%, #757ED8 0%, #6B6AC0 100%), #FFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.imt-fb-power-user-card.right {
+  right: 60px;
+}
+
+.imt-fb-power-user-card.right::after {
+  content: '';
+  position: absolute;
+  right: -10px;
+  top: 130px;
+  border-width: 10px 0 10px 10px;
+  border-style: solid;
+  border-color: transparent transparent transparent #fff;
+  filter: drop-shadow(2px 0 2px rgba(14, 18, 22, 0.06));
+}
+
+.imt-fb-power-user-card.left {
+  left: 60px;
+}
+
+.imt-fb-power-user-card.left::after {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 130px;
+  border-width: 10px 10px 10px 0;
+  border-style: solid;
+  border-color: transparent #fff transparent transparent;
+  filter: drop-shadow(-2px 0 2px rgba(14, 18, 22, 0.06));
+}
+
+.imt-fb-power-user-card-banner {
+  display: block;
+  width: 128px;
+  height: auto;
+  margin-top: 8px;
+  border-radius: 8px 8px 0 0;
+}
+
+.imt-fb-power-user-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 16px 24px 0;
+  box-sizing: border-box;
+}
+
+.imt-fb-power-user-card-title {
+  color: #333;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+
+.imt-fb-power-user-card-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.imt-fb-power-user-card-body {
+  padding: 12px 24px 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.imt-fb-power-user-card-desc {
+  color: #333;
+  font-size: 14px;
+  line-height: 22px;
+  text-align: center;
+}
+
+.imt-fb-power-user-card-primary {
+  margin-top: 16px;
+  height: 37px;
+  border-radius: 8px;
+  background: linear-gradient(110deg, #F497BC 17.37%, #EC4C8C 89.68%);
+  color: var(--ZX-FFFFFF, #FFF);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21px; /* 150% */
+  display: flex;
+  padding: 8px;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  flex: 1 0 0;
+}
+
+.imt-manga-translated {
+  position: absolute;
+  left: 24px;
+  top: 20px;
+}
+
+.imt-float-ball-loading {
+  animation: imt-loading-animation 0.6s infinite linear !important;
+}
+
+.imt-manga-guide-bg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 100%;
+  transform: translateY(-50%);
+}
+.imt-manga-guide-content {
+  position: absolute;
+  top: 15px;
+  left: 0;
+  right: 0;
+  margin: 0 40px 0;
+}
+
+.img-manga-guide-button {
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.img-manga-close {
+  position: absolute;
+  bottom: -200px;
+  width: 32px;
+  height: 32px;
+  left: 0;
+  right: 0;
+  margin: auto;
+  cursor: pointer;
+}
+
+.imt-fb-container.dragging .imt-manga-button,
+.imt-fb-container.dragging .btn-animate:not(.imt-fb-btn) {
+  display: none !important;
+}
+
+.imt-fb-container.dragging .imt-fb-btn {
+  border-radius: 50% !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  cursor: move !important;
+}
+
+.imt-fb-container.dragging .imt-fb-btn div {
+  border-radius: 50% !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+
+.imt-fb-container.dragging .imt-fb-btn.left,
+.imt-fb-container.dragging .imt-fb-btn.right {
+  border-radius: 50% !important;
+}
+
+.imt-fb-container.dragging .imt-fb-btn.left div,
+.imt-fb-container.dragging .imt-fb-btn.right div {
+  border-radius: 50% !important;
+}
+
+.imt-fb-container.dragging .imt-fb-logo-img {
+  margin: 0 !important;
+}
+
+.imt-fb-container.dragging .imt-float-ball-translated {
+  right: 2px !important;
+  bottom: 2px !important;
+}
+
+@-webkit-keyframes imt-loading-animation {
+  from {
+    -webkit-transform: rotate(0deg);
+  }
+
+  to {
+    -webkit-transform: rotate(359deg);
+  }
+}
+
+@keyframes imt-loading-animation {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(359deg);
+  }
+}
+
+.imt-fb-icon {
+  color: #666666;
+}
+
+[data-theme="dark"] .imt-fb-icon {
+  color: #b3b3b3;
+}
+
+[data-theme="light"] .imt-fb-icon {
+  color: #666666;
+}
+
+/* 悬浮球设置弹窗样式 */
+.imt-fb-setting-wrapper {
+  border-radius: 12px;
+  box-shadow: 2px 10px 24px 0px rgba(0, 0, 0, 0.06);
+}
+
+.imt-fb-setting-content {
+  padding: 16px;
+  width: 350px;
+  pointer-events: all;
+}
+
+.imt-fb-setting-title {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--text-black-2);
+}
+
+.imt-fb-setting-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 24px 0;
+}
+
+.imt-fb-preview-wrapper {
+  display: flex;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.imt-fb-preview-item {
+  width: 99px;
+  height: 57px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+}
+
+.imt-fb-preview-item.light {
+  background-color: #f3f5f6;
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+}
+
+.imt-fb-preview-item.dark {
+  background-color: #444;
+  border-top-right-radius: 12px;
+  border-bottom-right-radius: 12px;
+}
+
+.imt-fb-preview-ball {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.08);
+  transition: all 0.2s ease;
+}
+
+.imt-fb-preview-ball.light {
+  background-color: #fff;
+  border-top-left-radius: 36px;
+  border-bottom-left-radius: 36px;
+}
+
+.imt-fb-preview-ball.dark {
+  background-color: #111;
+  border-top-left-radius: 36px;
+  border-bottom-left-radius: 36px;
+}
+
+.imt-fb-preview-ball.full {
+  width: 41px;
+  justify-content: center;
+}
+
+.imt-fb-preview-ball.mini {
+  width: 41px;
+  justify-content: center;
+  transform: translateX(21px);
+}
+
+.imt-fb-preview-ball .imt-fb-preview-logo {
+  flex-shrink: 0;
+}
+
+/* 选项区域 */
+.imt-fb-setting-options {
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.imt-fb-setting-option-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 4px;
+}
+
+.imt-fb-setting-option-label {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 21px;
+  color: var(--text-black-2);
+}
+
+/* Toggle 开关样式 */
+.imt-fb-toggle {
+  width: 30px;
+  height: 18px;
+  background-color: var(--switch-background-color);
+  border-radius: 24px;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.imt-fb-toggle.checked {
+  background-color: var(--primary);
+}
+
+.imt-fb-toggle.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.imt-fb-toggle-thumb {
+  width: 14px;
+  height: 14px;
+  background-color: var(--switch-color);
+  border-radius: 50%;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s ease;
+  box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.08);
+}
+
+.imt-fb-toggle.checked .imt-fb-toggle-thumb {
+  transform: translateX(12px);
+}
+
+.imt-fb-setting-hide-options {
+  background-color: var(--background-light-green);
+  padding: 8px 20px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.imt-fb-setting-save-btn {
+  background-color: var(--primary);
+  color: white;
+  border-radius: 8px;
+  text-align: center;
+  line-height: 45px;
+  height: 45px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: opacity 0.2s ease;
+}
+
+.imt-fb-setting-save-btn:hover {
+  opacity: 0.9;
+}
+
+.imt-fb-setting-save-btn:active {
+  opacity: 0.8;
+}
+</style><div id="mount" style="display: block;"><div hidden="" id="immersive-translate-popup-overlay" class="immersive-translate-popup-overlay" style="z-index: 2147483647; background-color: rgba(0, 0, 0, 0.5);"><div class="immersive-translate-popup-wrapper" style="position: fixed; top: 50%; left: 50%; transform: translateX(-50%) translateY(-50%);"></div></div></div></template></div></html>

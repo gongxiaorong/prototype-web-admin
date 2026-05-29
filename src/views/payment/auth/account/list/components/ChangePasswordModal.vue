@@ -1,5 +1,5 @@
 <template>
-  <a-modal :visible="modelValue" title="修改密码" @cancel="handleCancel">
+  <a-modal :open="modelValue" title="修改密码" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="新密码" required>
         <a-input-password placeholder="请输入新密码" />

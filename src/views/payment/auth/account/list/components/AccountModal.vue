@@ -1,5 +1,5 @@
 <template>
-  <a-modal :visible="modelValue" :title="account ? '编辑账号' : '新增账号'" @cancel="handleCancel">
+  <a-modal :open="modelValue" :title="account ? '编辑账号' : '新增账号'" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="用户名" required>
         <a-input placeholder="请输入" :disabled="account" />

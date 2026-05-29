@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     title="权限配置"
     width="1000px"
     @cancel="handleCancel"

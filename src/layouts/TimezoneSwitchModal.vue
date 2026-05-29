@@ -1,6 +1,6 @@
 <template>
   <a-modal
-    :visible="modelValue"
+    :open="modelValue"
     title="切换时区"
     width="600px"
     @cancel="handleCancel"

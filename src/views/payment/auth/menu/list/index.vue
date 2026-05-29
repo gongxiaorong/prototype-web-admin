@@ -1,5 +1,5 @@
 <template>
-  <div class="menu-list p-5">
+  <div class="page-list p-5">
     <a-card title="菜单管理" class="mb-4">
       <a-form>
         <a-row :gutter="16">
@@ -93,10 +93,10 @@
       </a-table>
     </a-card>
     <!-- 菜单配置弹窗 -->
-    <menu-modal v-model:visible="modalVisible" :menu="currentMenu" />
+    <menu-modal v-model:open="modalVisible" :menu="currentMenu" />
     <!-- 权限配置弹窗 -->
     <permission-modal
-      v-model:visible="permissionModalVisible"
+      v-model:open="permissionModalVisible"
       :menu="currentPermissionMenu"
       @save="handleSavePermission"
     />

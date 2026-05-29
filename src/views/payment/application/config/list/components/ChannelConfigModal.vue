@@ -1,5 +1,5 @@
 <template>
-  <a-modal :visible="modelValue" title="渠道配置" width="600px" @cancel="handleCancel">
+  <a-modal :open="modelValue" title="渠道配置" width="600px" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="交易渠道" name="channelId" required>
         <a-select placeholder="请选择">
