@@ -6,7 +6,6 @@
     v-model:openKeys="state.openKeys"
     :loading="loading"
     :menu-data="menuData"
-    disable-content-margin
     style="min-height: 100vh"
     iconfont-url="//at.alicdn.com/t/font_2804900_2sp8hxw3ln8.js"
   >
