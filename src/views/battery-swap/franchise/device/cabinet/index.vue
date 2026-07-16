@@ -193,7 +193,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, h } from 'vue'
 import { message } from 'ant-design-vue'
 
 const searchForm = ref({
@@ -230,11 +230,11 @@ const slotList = ref([
 const slotColumns = [
   { title: '仓位号', dataIndex: 'slotNo', key: 'slotNo', width: 100 },
   { title: '电池编号', dataIndex: 'batteryCode', key: 'batteryCode', width: 160 },
-  { title: '电量', dataIndex: 'soc', key: 'soc', width: 100, customRender: ({ value }) => <a-progress percent={value} size="small" /> },
+  { title: '电量', dataIndex: 'soc', key: 'soc', width: 100, customRender: ({ value }) => h('a-progress', { percent: value, size: 'small' }) },
   { title: '状态', key: 'status', width: 100, customRender: ({ record }) => {
     const colors = { EMPTY: 'default', CHARGING: 'blue', FULL: 'green' }
     const texts = { EMPTY: '空闲', CHARGING: '充电中', FULL: '满电' }
-    return <a-tag color={colors[record.status]}>{texts[record.status]}</a-tag>
+    return h('a-tag', { color: colors[record.status] }, texts[record.status])
   } },
 ]
 
