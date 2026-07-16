@@ -91,7 +91,7 @@
       </a-table>
     </a-card>
     <!-- 菜单配置弹窗 -->
-    <menu-modal v-model:open="modalVisible" :menu="currentMenu" />
+    <menu-modal v-model="modalVisible" :menu="currentMenu" :menu-list="menuList" />
     <!-- 权限配置弹窗 -->
     <permission-modal
       v-model:open="permissionModalVisible"
