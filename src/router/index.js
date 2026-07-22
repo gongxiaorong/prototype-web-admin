@@ -18,9 +18,16 @@ const router = createRouter({
       redirect: () => ({ name: 'payment-application-project' }),
       children: [
         {
-          path: '/payment/application',
-          name: 'payment-application',
-          meta: { title: '应用管理', icon: 'icon-tuijian', flat: true },
+          path: '/payment',
+          name: 'payment',
+          meta: { title: '支付系统', icon: 'icon-tuijian', flat: true },
+          component: BlankLayout,
+          redirect: () => ({ name: 'payment-application-project' }),
+          children: [
+            {
+              path: '/payment/application',
+              name: 'payment-application',
+              meta: { title: '应用管理', icon: 'icon-tuijian', flat: true },
           component: BlankLayout,
           redirect: () => ({ name: 'payment-application-project' }),
           children: [
@@ -150,6 +157,8 @@ const router = createRouter({
               meta: { title: '菜单管理' },
               component: () => import('@/views/payment/auth/menu/list/index.vue'),
             },
+          ],
+        },
           ],
         },
         {
@@ -738,6 +747,21 @@ const router = createRouter({
                   component: () => import('@/views/car-rental/vehicle/list/index.vue'),
                 },
               ],
+            },
+          ],
+        },
+        {
+          path: '/app-center',
+          name: 'app-center',
+          meta: { title: 'APP管理中心', icon: 'icon-tuijian', flat: true },
+          component: BlankLayout,
+          redirect: () => ({ name: 'app-center-system-client' }),
+          children: [
+            {
+              path: '/app-center/system/client',
+              name: 'app-center-system-client',
+              meta: { title: 'APP应用管理' },
+              component: () => import('@/views/app-center/system/client/index.vue'),
             },
           ],
         },

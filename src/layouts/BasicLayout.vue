@@ -61,7 +61,7 @@ const loading = ref(false)
 const proConfig = ref({
   title: '管理系统',
   logo: 'https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg',
-  layout: 'side',
+  layout: 'mix',
   theme: 'light',
   menuTheme: 'dark',
   fixedHeader: true,
