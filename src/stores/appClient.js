@@ -5,9 +5,9 @@ import { ref, computed } from 'vue'
 // 所有端类型动态维护，页面下拉数据源全部来自本 store，无硬编码枚举
 const now = () => new Date().toLocaleString('zh-CN')
 
-// 系统平台枚举（仅安卓 / iOS 两类）
+// 系统平台枚举（仅 Android / iOS 两类）
 export const PLATFORM_OPTIONS = [
-  { value: 1, label: '安卓', color: 'green' },
+  { value: 1, label: 'Android', color: 'green' },
   { value: 2, label: 'iOS', color: 'blue' },
 ]
 
@@ -26,9 +26,9 @@ export const useAppClientStore = defineStore('appClient', () => {
   const clients = ref([
     {
       id: 1,
-      clientCode: 'user_rental',
-      clientName: '用户租车端',
-      remark: '租客用户租车APP',
+      clientCode: 'user',
+      clientName: '用户端',
+      remark: '用户租车APP',
       sort: 1,
       status: 1,
       createTime: '2026-01-10 09:00:00',
@@ -39,43 +39,17 @@ export const useAppClientStore = defineStore('appClient', () => {
       ],
     },
     {
-      id: 3,
+      id: 2,
       clientCode: 'merchant',
-      clientName: '商户管理端',
+      clientName: '商户端',
       remark: '线下门店商户后台APP',
-      sort: 3,
-      status: 1,
-      createTime: '2026-01-10 09:00:00',
-      updateTime: '2026-01-10 09:00:00',
-      children: [
-        { platform: 1 },
-      ],
-    },
-    {
-      id: 4,
-      clientCode: 'op',
-      clientName: '运维端',
-      remark: '运维外勤APP',
-      sort: 4,
+      sort: 2,
       status: 1,
       createTime: '2026-01-10 09:00:00',
       updateTime: '2026-01-10 09:00:00',
       children: [
         { platform: 1 },
         { platform: 2 },
-      ],
-    },
-    {
-      id: 6,
-      clientCode: 'control_pad',
-      clientName: '车辆中控平板端',
-      remark: '车载中控设备APK（安卓平板定制）',
-      sort: 6,
-      status: 1,
-      createTime: '2026-01-10 09:00:00',
-      updateTime: '2026-01-10 09:00:00',
-      children: [
-        { platform: 1 },
       ],
     },
   ])

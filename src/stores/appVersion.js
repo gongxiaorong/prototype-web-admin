@@ -3,185 +3,205 @@ import { ref } from 'vue'
 import { useAppClientStore } from './appClient'
 
 // APP 版本记录表（对应文档表 app_version）
-// platform: 1=安卓APK 2=iOS Plist
-// status: 0=停用 1=线上生效；同一「客户端+平台」仅允许 1 条生效版本
+// 每条记录 = 客户端 + 平台 + 版本号，同一版本号在安卓/iOS 是两条独立记录
+// platform: 1=安卓APK 2=iOS（iOS 走 App Store 分发，无下载地址）
+// status: draft=草稿 active=已发布 offline=已下线；同一「客户端+平台」仅允许 1 条已发布版本
+// updatePolicy: silent=静默更新 suggest=建议更新(可关闭) force=强制更新(阻断使用)
 const now = () => new Date().toLocaleString('zh-CN')
+
+// 平台常量
+export const PLATFORM_ANDROID = 1
+export const PLATFORM_IOS = 2
+export const PLATFORM_LABEL = { 1: 'Android', 2: 'iOS' }
+
+// 版本号语义化比较：返回 1 表示 a>b，-1 表示 a<b，0 相等
+// 支持 "3.4.2" / "3.10.0" 等多段点分版本号，避免字符串字典序比较错误
+export const compareVersions = (a, b) => {
+  const pa = String(a ?? '0').split('.').map(Number)
+  const pb = String(b ?? '0').split('.').map(Number)
+  const len = Math.max(pa.length, pb.length)
+  for (let i = 0; i < len; i++) {
+    const na = pa[i] || 0
+    const nb = pb[i] || 0
+    if (na > nb) return 1
+    if (na < nb) return -1
+  }
+  return 0
+}
+
+// 版本生命周期状态枚举（页面下拉、标签颜色统一从这里取，无硬编码枚举）
+export const VERSION_STATUS_OPTIONS = [
+  { value: 'draft', label: '草稿', color: 'default', desc: '新建未发布，仅后台可见，不对用户生效' },
+  { value: 'active', label: '已发布', color: 'green', desc: '线上生效，用户可收到更新提示' },
+  { value: 'offline', label: '已下线', color: 'orange', desc: '不再对外提供升级，记录保留' },
+]
+
+export const statusLabel = (v) =>
+  VERSION_STATUS_OPTIONS.find((s) => s.value === v)?.label || '-'
+export const statusColor = (v) =>
+  VERSION_STATUS_OPTIONS.find((s) => s.value === v)?.color || 'default'
+
+// 更新提示策略枚举（页面下拉、标签颜色统一从这里取，无硬编码枚举）
+export const UPDATE_POLICY_OPTIONS = [
+  { value: 'silent', label: '静默更新', color: 'default', desc: '后台自动下载安装，不打扰用户' },
+  { value: 'suggest', label: '建议更新', color: 'blue', desc: '进入 APP 弹窗提示，用户可取消' },
+  { value: 'force', label: '强制更新', color: 'red', desc: '弹窗不可关闭，不更新将无法继续使用' },
+]
+
+export const updatePolicyLabel = (v) =>
+  UPDATE_POLICY_OPTIONS.find((p) => p.value === v)?.label || '-'
+export const updatePolicyColor = (v) =>
+  UPDATE_POLICY_OPTIONS.find((p) => p.value === v)?.color || 'default'
 
 export const useAppVersionStore = defineStore('appVersion', () => {
   const versions = ref([
+    // ===================== 用户端（clientId=1）=====================
+    // 安卓 3.4.2 · 已发布
     {
       id: 1,
-      clientId: 4,
+      clientId: 1,
       platform: 1,
-      versionName: '2.1.0',
-      minCompatibleVersion: '2.0.0',
-      updateTitle: '运维APP体验优化',
-      updateContent: '1. 优化地图加载速度\n2. 修复工单提交偶现失败问题\n3. 新增离线巡检模式',
-      isForce: 0,
-      downloadUrl: 'https://oss.example.com/app/op_android_2.1.0.apk',
-      fileSize: '48.6 MB',
-      grayWhiteList: '',
-      status: 1,
-      createTime: '2026-03-01 10:20:00',
-      updateTime: '2026-03-01 10:20:00',
+      versionName: '3.4.2',
+      updateTitle: '租车流程体验优化',
+      updateContent:
+        '1. 新增免押租车快捷入口\n2. 优化还车计费展示，费用明细更清晰\n3. 修复地图定位偶现偏移问题\n4. 提升首页加载速度',
+      updatePolicy: 'suggest',
+      downloadUrl: 'https://oss.example.com/app/user_android_3.4.2.apk',
+      status: 'active',
+      createTime: '2026-04-12 14:00:00',
+      updateTime: '2026-04-12 14:00:00',
+      publishTime: '2026-04-12 14:00:00',
     },
+    // iOS 3.4.2 · 已发布（与安卓同版本）
     {
       id: 2,
-      clientId: 4,
-      platform: 1,
-      versionName: '2.0.0',
-      minCompatibleVersion: '1.9.0',
-      updateTitle: '旧版稳定包',
-      updateContent: '历史版本，已停用',
-      isForce: 0,
-      downloadUrl: 'https://oss.example.com/app/op_android_2.0.0.apk',
-      fileSize: '47.1 MB',
-      grayWhiteList: '',
-      status: 0,
-      createTime: '2026-01-15 10:20:00',
-      updateTime: '2026-03-01 10:20:00',
+      clientId: 1,
+      platform: 2,
+      versionName: '3.4.2',
+      updateTitle: '租车流程体验优化',
+      updateContent:
+        '1. 适配 iOS 18 系统\n2. 修复推送偶现异常\n3. 优化还车计费展示\n4. 新增免押租车快捷入口',
+      updatePolicy: 'suggest',
+      downloadUrl: '',
+      status: 'active',
+      createTime: '2026-04-12 15:00:00',
+      updateTime: '2026-04-12 15:00:00',
+      publishTime: '2026-04-12 15:00:00',
     },
+    // 安卓 3.5.0 · 草稿
     {
       id: 3,
       clientId: 1,
       platform: 1,
-      versionName: '3.4.2',
-      minCompatibleVersion: '3.2.0',
-      updateTitle: '租车流程优化',
-      updateContent: '1. 新增免押租车快捷入口\n2. 优化还车计费展示',
-      isForce: 1,
-      downloadUrl: 'https://oss.example.com/app/user_rental_3.4.2.apk',
-      fileSize: '62.3 MB',
-      grayWhiteList: 'DEVICE0001,DEVICE0002',
-      status: 1,
-      createTime: '2026-04-12 14:00:00',
-      updateTime: '2026-04-12 14:00:00',
+      versionName: '3.5.0',
+      updateTitle: '全新首页改版',
+      updateContent:
+        '1. 全新首页视觉改版，换电入口更醒目\n2. 优化换电站地图展示\n3. 新增历史行程统计',
+      updatePolicy: 'suggest',
+      downloadUrl: 'https://oss.example.com/app/user_android_3.5.0.apk',
+      status: 'draft',
+      createTime: '2026-05-20 15:30:00',
+      updateTime: '2026-05-20 15:30:00',
+      publishTime: '',
     },
+    // iOS 3.5.0 · 草稿
+    {
+      id: 4,
+      clientId: 1,
+      platform: 2,
+      versionName: '3.5.0',
+      updateTitle: '全新首页改版',
+      updateContent:
+        '1. 全新首页视觉改版，换电入口更醒目\n2. 优化换电站地图展示\n3. 新增历史行程统计',
+      updatePolicy: 'suggest',
+      downloadUrl: '',
+      status: 'draft',
+      createTime: '2026-05-20 16:00:00',
+      updateTime: '2026-05-20 16:00:00',
+      publishTime: '',
+    },
+    // 安卓 3.4.0 · 已下线（历史）
+    {
+      id: 5,
+      clientId: 1,
+      platform: 1,
+      versionName: '3.4.0',
+      updateTitle: '历史稳定包',
+      updateContent: '历史版本，已被 3.4.2 替代下线',
+      updatePolicy: 'silent',
+      downloadUrl: 'https://oss.example.com/app/user_android_3.4.0.apk',
+      status: 'offline',
+      createTime: '2026-03-02 10:20:00',
+      updateTime: '2026-04-12 14:00:00',
+      publishTime: '2026-03-02 10:20:00',
+    },
+    // iOS 3.4.0 · 已下线（历史）
     {
       id: 6,
       clientId: 1,
       platform: 2,
       versionName: '3.4.0',
-      minCompatibleVersion: '3.2.0',
-      updateTitle: 'iOS企业版更新',
-      updateContent: '1. 适配 iOS 18 系统\n2. 修复推送异常\n3. 优化还车计费展示',
-      isForce: 0,
-      downloadUrl: 'https://oss.example.com/app/user_rental_3.4.0.plist',
-      fileSize: '60.0 MB',
-      grayWhiteList: '',
-      status: 1,
-      createTime: '2026-04-15 11:00:00',
-      updateTime: '2026-04-15 11:00:00',
-    },
-    {
-      id: 4,
-      clientId: 4,
-      platform: 2,
-      versionName: '1.8.0',
-      minCompatibleVersion: '1.6.0',
-      updateTitle: 'iOS企业版维护更新',
-      updateContent: '适配 iOS 18 系统，修复推送异常',
-      isForce: 0,
-      downloadUrl: 'https://oss.example.com/app/op_ios_1.8.0.plist',
-      fileSize: '55.0 MB',
-      grayWhiteList: '',
-      status: 1,
-      createTime: '2026-02-20 09:30:00',
-      updateTime: '2026-02-20 09:30:00',
-    },
-    {
-      id: 5,
-      clientId: 6,
-      platform: 1,
-      versionName: '1.2.1',
-      minCompatibleVersion: '1.0.0',
-      updateTitle: '中控平板稳定性修复',
-      updateContent: '1. 修复低温环境偶现重启\n2. 优化定位精度',
-      isForce: 0,
-      downloadUrl: 'https://oss.example.com/app/control_pad_1.2.1.apk',
-      fileSize: '120.5 MB',
-      grayWhiteList: '',
-      status: 1,
-      createTime: '2026-05-08 16:10:00',
-      updateTime: '2026-05-08 16:10:00',
+      updateTitle: 'iOS 历史稳定包',
+      updateContent: '历史版本，已被 3.4.2 替代下线',
+      updatePolicy: 'silent',
+      downloadUrl: '',
+      status: 'offline',
+      createTime: '2026-03-02 11:00:00',
+      updateTime: '2026-04-12 14:00:00',
+      publishTime: '2026-03-02 11:00:00',
     },
   ])
 
-  // 灰度策略字段默认值 & 演示数据（贴近大厂 百分比渐进 + 多维命中 形态）
-  versions.value.forEach((v) => {
-    if (v.grayMode === undefined) v.grayMode = 'all'
-    if (v.grayPercent === undefined) v.grayPercent = 100
-    if (v.grayRules === undefined) v.grayRules = { regions: [], models: [], osVersions: [] }
-  })
-  const demoPercent = versions.value.find((v) => v.id === 1)
-  if (demoPercent) {
-    demoPercent.grayMode = 'percent'
-    demoPercent.grayPercent = 20
-    demoPercent.grayRules = { regions: ['华东'], models: ['HUAWEI'], osVersions: [] }
-  }
-  const demoWhite = versions.value.find((v) => v.id === 3)
-  if (demoWhite) demoWhite.grayMode = 'whitelist'
-
-  // 灰度策略摘要文案（供列表展示）
-  const formatGray = (v) => {
-    if (!v) return '全量发布'
-    if (v.grayMode === 'all') return '全量发布'
-    if (v.grayMode === 'whitelist') {
-      const n = (v.grayWhiteList || '')
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean).length
-      return n ? `白名单 ${n} 台` : '白名单（空）'
-    }
-    if (v.grayMode === 'percent') {
-      const parts = []
-      if (v.grayRules?.regions?.length) parts.push(`地域:${v.grayRules.regions.join('/')}`)
-      if (v.grayRules?.models?.length) parts.push(`机型:${v.grayRules.models.join('/')}`)
-      if (v.grayRules?.osVersions?.length) parts.push(`系统:${v.grayRules.osVersions.join('/')}`)
-      return `灰度 ${v.grayPercent}%${parts.length ? ' | ' + parts.join(' ') : ''}`
-    }
-    return '全量发布'
-  }
-
-  // 同一「客户端+平台」下、除指定 id 外的所有生效版本置为停用
+  // 同一「客户端+平台」下、除指定 id 外的所有已发布版本置为已下线
   const disableOthers = (clientId, platform, excludeId = null) => {
     versions.value.forEach((v) => {
       if (
         v.clientId === clientId &&
         v.platform === platform &&
         v.id !== excludeId &&
-        v.status === 1
+        v.status === 'active'
       ) {
-        v.status = 0
+        v.status = 'offline'
         v.updateTime = now()
       }
     })
   }
 
-  // 新增/编辑版本：若设为生效，自动停掉同端同平台旧生效版本，保证线上仅一条
+  // 新增/编辑版本：新版本默认草稿；若设为已发布，自动下线同端同平台其他已发布版本
   const saveVersion = (record, isEdit) => {
     if (isEdit) {
       const index = versions.value.findIndex((v) => v.id === record.id)
       if (index !== -1) {
-        if (record.status === 1) disableOthers(record.clientId, record.platform, record.id)
+        if (record.status === 'active') disableOthers(record.clientId, record.platform, record.id)
         versions.value[index] = { ...versions.value[index], ...record, updateTime: now() }
       }
     } else {
-      if (record.status === 1) disableOthers(record.clientId, record.platform)
+      if (record.status === 'active') disableOthers(record.clientId, record.platform)
       const id = versions.value.length ? Math.max(...versions.value.map((v) => v.id)) + 1 : 1
       versions.value.push({ ...record, id, createTime: now(), updateTime: now() })
     }
   }
 
-  // 启停：启用时自动停掉同端同平台其他生效版本
-  const toggleStatus = (id) => {
+  // 发布：仅草稿可发布；已下线版本因不符合市场合规，禁止重新发布
+  const publishVersion = (id) => {
+    const index = versions.value.findIndex((v) => v.id === id)
+    if (index === -1) return false
+    if (versions.value[index].status !== 'draft') return false
+    disableOthers(versions.value[index].clientId, versions.value[index].platform, id)
+    versions.value[index] = {
+      ...versions.value[index],
+      status: 'active',
+      updateTime: now(),
+      publishTime: now(),
+    }
+    return true
+  }
+
+  // 下线：已发布 → 已下线（回滚/下架，不再对外提供升级）
+  const offlineVersion = (id) => {
     const index = versions.value.findIndex((v) => v.id === id)
     if (index === -1) return
-    const next = versions.value[index].status === 1 ? 0 : 1
-    if (next === 1) {
-      disableOthers(versions.value[index].clientId, versions.value[index].platform, id)
-    }
-    versions.value[index] = { ...versions.value[index], status: next, updateTime: now() }
+    versions.value[index] = { ...versions.value[index], status: 'offline', updateTime: now() }
   }
 
   const removeVersion = (id) => {
@@ -193,6 +213,17 @@ export const useAppVersionStore = defineStore('appVersion', () => {
   const countByClientId = (clientId) =>
     versions.value.filter((v) => v.clientId === clientId).length
 
+  // 查询某「客户端+平台」下已存在的最大版本号（排除指定 id，供新增/编辑校验递增）
+  const maxVersionOf = (clientId, platform, excludeId = null) => {
+    let max = ''
+    versions.value.forEach((v) => {
+      if (v.clientId === clientId && v.platform === platform && v.id !== excludeId) {
+        if (!max || compareVersions(v.versionName, max) > 0) max = v.versionName
+      }
+    })
+    return max
+  }
+
   // 移动端更新校验模拟（对应文档 /api/app-version/check）
   const getEnabledByClientPlatform = (clientCode, platform) => {
     const clientStore = useAppClientStore()
@@ -200,7 +231,7 @@ export const useAppVersionStore = defineStore('appVersion', () => {
     if (!client) return null
     return (
       versions.value.find(
-        (v) => v.clientId === client.id && v.platform === platform && v.status === 1,
+        (v) => v.clientId === client.id && v.platform === platform && v.status === 'active',
       ) || null
     )
   }
@@ -208,10 +239,14 @@ export const useAppVersionStore = defineStore('appVersion', () => {
   return {
     versions,
     saveVersion,
-    toggleStatus,
+    publishVersion,
+    offlineVersion,
     removeVersion,
     countByClientId,
+    maxVersionOf,
     getEnabledByClientPlatform,
-    formatGray,
   }
 })
+
+// 更新提示策略格式化（供列表/详情复用）
+export const formatPolicy = (v) => (v ? updatePolicyLabel(v) : '建议更新')

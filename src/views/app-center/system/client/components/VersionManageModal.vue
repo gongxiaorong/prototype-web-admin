@@ -1,7 +1,7 @@
 <template>
   <a-modal
     :open="modelValue"
-    :title="`APP版本管理 · ${client?.clientName || ''}`"
+    :title="`版本管理 · ${client?.clientName || ''}${platformName ? ' · ' + platformName : ''}`"
     width="1500px"
     :footer="null"
     @update:open="(v) => emit('update:modelValue', v)"
@@ -12,7 +12,7 @@
         <a-row :gutter="16">
           <a-col :span="8">
             <a-form-item label="版本号" :style="{ marginBottom: 0 }">
-              <a-input v-model:value="versionKeyword" placeholder="模糊搜索版本号" allow-clear />
+              <a-input v-model:value="versionKeyword" placeholder="请输入版本号" allow-clear />
             </a-form-item>
           </a-col>
           <a-col :span="8">
@@ -40,34 +40,51 @@
         size="small"
       >
         <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'platform'">
-            <a-tag :color="record.platform === 1 ? 'green' : 'blue'">
-              {{ record.platform === 1 ? '安卓' : 'iOS' }}
-            </a-tag>
-          </template>
-          <template v-else-if="column.key === 'isForce'">
-            <a-tag :color="record.isForce === 1 ? 'red' : 'default'">
-              {{ record.isForce === 1 ? '强制更新' : '非强制' }}
+          <template v-if="column.key === 'isForce'">
+            <a-tag :color="updatePolicyColor(record.updatePolicy)">
+              {{ updatePolicyLabel(record.updatePolicy) }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'status'">
-            <a-tag :color="record.status === 1 ? 'green' : 'default'">
-              {{ record.status === 1 ? '线上生效' : '停用' }}
-            </a-tag>
+            <a-tag :color="statusColor(record.status)">{{ statusLabel(record.status) }}</a-tag>
+          </template>
+          <template v-else-if="column.key === 'publishTime'">
+            {{ record.publishTime || '-' }}
           </template>
           <template v-else-if="column.key === 'downloadUrl'">
-            <a :href="record.downloadUrl" target="_blank" class="text-blue-500">{{
-              record.downloadUrl
-            }}</a>
+            <div v-if="record.downloadUrl" class="flex items-center gap-1">
+              <a
+                :href="record.downloadUrl"
+                target="_blank"
+                class="text-blue-500 truncate"
+                style="max-width: 180px"
+              >{{ record.downloadUrl }}</a>
+              <a
+                class="text-gray-500 hover:text-blue-500"
+                title="复制链接"
+                @click="handleCopy(record)"
+              >
+                <copy-outlined />
+              </a>
+            </div>
+            <span v-else class="text-gray-500">走 App Store</span>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
-              <a @click="handleEdit(record)">编辑</a>
-              <a @click="handleToggle(record)">
-                {{ record.status === 1 ? '停用' : '启用' }}
-              </a>
-              <a @click="handleCopy(record)">复制链接</a>
-              <a-popconfirm title="确定删除该版本记录吗？" @confirm="handleDelete(record)">
+              <!-- 仅草稿状态可编辑 -->
+              <a v-if="record.status === 'draft'" @click="handleEdit(record)">编辑</a>
+              <!-- 草稿可发布；发布时自动下线同端同平台其他已发布版本，无需手动下线 -->
+              <a
+                v-if="record.status === 'draft'"
+                @click="handlePublish(record)"
+                :style="{ color: '#52c41a' }"
+              >发布</a>
+              <!-- 仅草稿状态可删除 -->
+              <a-popconfirm
+                v-if="record.status === 'draft'"
+                title="确定删除该版本记录吗？"
+                @confirm="handleDelete(record)"
+              >
                 <a :style="{ color: '#f5222d' }">删除</a>
               </a-popconfirm>
             </a-space>
@@ -81,7 +98,7 @@
       :is-edit="isEdit"
       :record="currentRecord"
       :default-client-id="client?.id"
-      :default-platform="platformFilter"
+      :default-platform="defaultPlatform"
       @save="handleSave"
     />
   </a-modal>
@@ -90,10 +107,16 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { message, Modal } from 'ant-design-vue'
-import { PlusOutlined } from '@ant-design/icons-vue'
+import { PlusOutlined, CopyOutlined } from '@ant-design/icons-vue'
 import { storeToRefs } from 'pinia'
-import { useAppVersionStore } from '@/stores/appVersion'
-import { platformColor, platformLabel } from '@/stores/appClient'
+import {
+  useAppVersionStore,
+  updatePolicyLabel,
+  updatePolicyColor,
+  statusLabel,
+  statusColor,
+  PLATFORM_LABEL,
+} from '@/stores/appVersion'
 import VersionModal from '@/views/app-center/system/version/components/VersionModal.vue'
 
 const props = defineProps({
@@ -106,11 +129,13 @@ const emit = defineEmits(['update:modelValue'])
 const versionStore = useAppVersionStore()
 const { versions } = storeToRefs(versionStore)
 
-const platformFilter = ref(undefined)
 const versionKeyword = ref('')
 const loading = ref(false)
 
 const clientId = computed(() => props.client?.id)
+const platformName = computed(() =>
+  props.defaultPlatform !== undefined ? PLATFORM_LABEL[props.defaultPlatform] || '' : '',
+)
 
 const dataSource = computed(() => {
   const kw = versionKeyword.value.trim().toLowerCase()
@@ -118,12 +143,19 @@ const dataSource = computed(() => {
     .filter((v) => {
       const matchClient = clientId.value === undefined || v.clientId === clientId.value
       const matchPlatform =
-        platformFilter.value === undefined || v.platform === platformFilter.value
+        props.defaultPlatform === undefined || v.platform === props.defaultPlatform
       const matchKw = !kw || v.versionName.toLowerCase().includes(kw)
       return matchClient && matchPlatform && matchKw
     })
+    .sort((a, b) => toTime(b.createTime) - toTime(a.createTime))
     .map((v) => ({ ...v }))
 })
+
+const toTime = (t) => {
+  if (!t) return 0
+  const n = new Date(String(t).replace(/-/g, '/')).getTime()
+  return Number.isNaN(n) ? 0 : n
+}
 
 const pagination = ref({
   current: 1,
@@ -137,20 +169,15 @@ const pagination = ref({
 })
 
 const columns = [
-  { title: '系统平台', key: 'platform', width: 90 },
   { title: '版本号', dataIndex: 'versionName', key: 'versionName', width: 100 },
-  {
-    title: '最低兼容版本',
-    dataIndex: 'minCompatibleVersion',
-    key: 'minCompatibleVersion',
-    width: 120,
-  },
-  { title: '更新标题', dataIndex: 'updateTitle', key: 'updateTitle', width: 140 },
-  { title: '强制更新	', key: 'isForce', width: 100 },
-  { title: '安装包大小', dataIndex: 'fileSize', key: 'fileSize', width: 100 },
-  { title: '下载地址', key: 'downloadUrl', width: 200, ellipsis: true },
-  { title: '线上状态', key: 'status', width: 100 },
-  { title: '操作', key: 'action', width: 180, fixed: 'right' },
+  { title: '更新标题', dataIndex: 'updateTitle', key: 'updateTitle', width: 150 },
+  { title: '更新策略', key: 'isForce', width: 110 },
+  { title: '下载地址', key: 'downloadUrl', width: 220, ellipsis: true },
+  { title: '当前状态', key: 'status', width: 100 },
+  { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
+  { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 170 },
+  { title: '发布时间', key: 'publishTime', width: 170 },
+  { title: '操作', key: 'action', width: 200, fixed: 'right' },
 ]
 
 const editVisible = ref(false)
@@ -164,6 +191,10 @@ const handleAdd = () => {
 }
 
 const handleEdit = (record) => {
+  if (record.status !== 'draft') {
+    message.error('仅草稿状态的版本可以编辑')
+    return
+  }
   isEdit.value = true
   currentRecord.value = { ...record }
   editVisible.value = true
@@ -172,46 +203,58 @@ const handleEdit = (record) => {
 const handleSave = (record) => {
   if (isEdit.value) {
     versionStore.saveVersion(record, true)
-    message.success('版本已更新，已自动将同端同平台旧生效版本置为停用')
+    message.success(record.status === 'active' ? '版本已更新，已自动将同端同平台旧已发布版本置为已下线' : '版本已更新')
   } else {
     versionStore.saveVersion(record, false)
-    message.success('版本已新增，已自动将同端同平台旧生效版本置为停用')
+    message.success(record.status === 'active' ? '版本已新增，已自动将同端同平台旧已发布版本置为已下线' : '版本已新增，默认草稿，可稍后发布')
   }
 }
 
-const handleToggle = (record) => {
-  const next = record.status === 1 ? '停用' : '启用'
+const handlePublish = (record) => {
   Modal.confirm({
-    title: `${next}版本`,
-    content:
-      record.status === 1
-        ? `确定停用版本「${record.versionName}」吗？`
-        : `确定启用版本「${record.versionName}」吗？启用后同端同平台其他生效版本将自动停用。`,
+    title: '发布版本',
+    content: `确定发布版本「${record.versionName}」吗？发布后同端同平台其他已发布版本将自动下线。`,
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      versionStore.toggleStatus(record.id)
-      message.success(`已${next}`)
+      const ok = versionStore.publishVersion(record.id)
+      if (ok) {
+        message.success('版本已发布')
+      } else {
+        message.error('仅草稿状态的版本可以发布，已下线版本不可重新发布')
+      }
     },
   })
 }
 
+
 const handleCopy = async (record) => {
+  const url = record.downloadUrl || ''
   try {
-    await navigator.clipboard.writeText(record.downloadUrl)
+    await navigator.clipboard.writeText(url)
     message.success('下载链接已复制到剪贴板')
   } catch {
-    message.info(record.downloadUrl)
+    message.info(url)
   }
 }
 
 const handleDelete = (record) => {
+  if (record.status !== 'draft') {
+    message.error('仅草稿状态的版本可以删除')
+    return
+  }
   versionStore.removeVersion(record.id)
   message.success('删除成功')
 }
 
+// 筛选结果变化时同步分页总数
+watch(dataSource, (list) => {
+  pagination.value.total = list.length
+})
+
 const loadData = () => {
   loading.value = true
+  pagination.value.current = 1
   setTimeout(() => {
     loading.value = false
   }, 200)
@@ -219,15 +262,15 @@ const loadData = () => {
 
 const resetFilter = () => {
   versionKeyword.value = ''
+  pagination.value.current = 1
 }
 
-// 打开弹窗时重置筛选，若指定了默认平台则预选
 watch(
   () => props.modelValue,
   (open) => {
     if (open) {
-      platformFilter.value = props.defaultPlatform
       versionKeyword.value = ''
+      pagination.value.current = 1
     }
   },
 )

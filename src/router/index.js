@@ -875,14 +875,14 @@ const router = createRouter({
         {
           path: '/app-center',
           name: 'app-center',
-          meta: { title: 'APP管理中心', icon: 'icon-tuijian', flat: true },
+          meta: { title: 'APP发布管理', icon: 'icon-tuijian', flat: true },
           component: BlankLayout,
           redirect: () => ({ name: 'app-center-system-client' }),
           children: [
             {
               path: '/app-center/system/client',
               name: 'app-center-system-client',
-              meta: { title: 'APP应用管理' },
+              meta: { title: '应用列表' },
               component: () => import('@/views/app-center/system/client/index.vue'),
             },
           ],
