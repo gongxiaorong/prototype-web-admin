@@ -5,10 +5,21 @@
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="品牌/代理商/门店">
-              <a-select v-model:value="queryParams.shopId" placeholder="请选择" allow-clear>
-                <a-select-option value="1">雅迪总店</a-select-option>
-                <a-select-option value="2">雅迪代理商A</a-select-option>
-                <a-select-option value="3">雅迪门店B</a-select-option>
+              <a-cascader
+                v-model:value="queryParams.cascaderValue"
+                :options="cascaderOptions"
+                placeholder="请选择"
+                allow-clear
+                @change="handleCascaderChange"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="车型">
+              <a-select v-model:value="queryParams.modelId" placeholder="请选择" allow-clear>
+                <a-select-option v-for="item in modelOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -18,20 +29,10 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="中控类型">
-              <a-select v-model:value="queryParams.protocolType" placeholder="请选择" allow-clear>
-                <a-select-option value="HTTP">HTTP</a-select-option>
-                <a-select-option value="TCP">TCP</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="中控编号">
               <a-input v-model:value="queryParams.controllerNo" placeholder="请输入" allow-clear />
             </a-form-item>
           </a-col>
-        </a-row>
-        <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="绑定状态">
               <a-select v-model:value="queryParams.bindStatus" placeholder="请选择" allow-clear>
@@ -45,7 +46,9 @@
               <a-range-picker v-model:value="queryParams.bindTime" style="width: 100%" />
             </a-form-item>
           </a-col>
-          <a-col :span="6" style="text-align: right">
+        </a-row>
+        <a-row justify="end">
+          <a-col>
             <a-space>
               <a-button type="primary" @click="handleSearch">搜索</a-button>
               <a-button @click="handleReset">重置</a-button>
@@ -66,7 +69,10 @@
         :pagination="pagination"
       >
         <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'bindStatus'">
+          <template v-if="column.key === 'controllerNo'">
+            {{ record.controllerNo || '-' }}
+          </template>
+          <template v-else-if="column.key === 'bindStatus'">
             <a-tag :color="record.bindStatus === 1 ? 'green' : 'default'">
               {{ record.bindStatus === 1 ? '已绑定' : '未绑定' }}
             </a-tag>
@@ -93,45 +99,49 @@
         :wrapper-col="{ span: 16 }"
       >
         <a-form-item label="门店" name="shopId">
-          <a-select v-model:value="formData.shopId" placeholder="请选择" :disabled="!!formData.id">
-            <a-select-option value="1">雅迪总店</a-select-option>
-            <a-select-option value="2">雅迪代理商A</a-select-option>
-            <a-select-option value="3">雅迪门店B</a-select-option>
+          <a-select
+            v-model:value="formData.shopId"
+            placeholder="请选择"
+            :disabled="!!formData.id"
+            @change="handleShopChange"
+          >
+            <a-select-option v-for="item in shopOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="车型" name="modelId">
-          <a-select v-model:value="formData.modelId" placeholder="请选择">
-            <a-select-option value="1">电动两轮-标准版</a-select-option>
-            <a-select-option value="2">电动两轮-高配版</a-select-option>
+          <a-select
+            v-model:value="formData.modelId"
+            placeholder="请先选择门店"
+            :disabled="!formData.shopId"
+            allow-clear
+          >
+            <a-select-option v-for="item in formModelOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
           </a-select>
         </a-form-item>
         <a-form-item label="车架号" name="vin">
-          <a-input v-model:value="formData.vin" placeholder="请输入" />
-        </a-form-item>
-        <a-form-item label="中控类型" name="protocolType">
-          <a-select v-model:value="formData.protocolType" placeholder="请选择" allow-clear>
-            <a-select-option value="HTTP">HTTP</a-select-option>
-            <a-select-option value="TCP">TCP</a-select-option>
-          </a-select>
+          <a-input
+            v-model:value="formData.vin"
+            placeholder="请输入"
+            :maxlength="17"
+            show-count
+          />
         </a-form-item>
         <a-form-item
-          v-if="formData.protocolType === 'TCP'"
+          v-if="selectedModelProtocol === 'TCP'"
           label="中控编号"
           name="controllerNo"
-          :required="formData.protocolType === 'TCP'"
+          :required="selectedModelProtocol === 'TCP'"
         >
-          <a-input v-model:value="formData.controllerNo" placeholder="请输入" />
-        </a-form-item>
-        <a-form-item
-          v-if="formData.protocolType === 'HTTP'"
-          label="启动方式"
-          name="startMode"
-          :required="formData.protocolType === 'HTTP'"
-        >
-          <a-select v-model:value="formData.startMode" placeholder="请选择">
-            <a-select-option value="oneKey">一键启动</a-select-option>
-            <a-select-option value="knobUnlock">解旋钮锁</a-select-option>
-          </a-select>
+          <a-input
+            v-model:value="formData.controllerNo"
+            placeholder="请输入"
+            :maxlength="15"
+            show-count
+          />
         </a-form-item>
       </a-form>
     </a-modal>
@@ -142,10 +152,110 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { message } from 'ant-design-vue'
 
+// 车型中控类型映射（实际应从接口获取）
+const modelProtocolMap = {
+  1: 'HTTP',
+  2: 'TCP',
+}
+
+// 品牌/代理商/门店 级联选项
+const cascaderOptions = [
+  {
+    label: '雅迪',
+    value: '1',
+    children: [
+      {
+        label: '雅迪华北代理',
+        value: '101',
+        children: [
+          { label: '雅迪北京店', value: '1001' },
+          { label: '雅迪天津店', value: '1002' },
+        ],
+      },
+      {
+        label: '雅迪华东代理',
+        value: '102',
+        children: [{ label: '雅迪上海店', value: '1003' }],
+      },
+    ],
+  },
+  {
+    label: '爱玛',
+    value: '2',
+    children: [
+      {
+        label: '爱玛总代理',
+        value: '201',
+        children: [{ label: '爱玛旗舰店', value: '2001' }],
+      },
+    ],
+  },
+]
+
+// 车型选项（根据门店联动）
+const allModelOptions = {
+  1001: [
+    { label: '电动两轮-标准版', value: '1' },
+    { label: '电动两轮-高配版', value: '2' },
+  ],
+  1002: [{ label: '电动两轮-标准版', value: '1' }],
+  1003: [{ label: '电动两轮-高配版', value: '2' }],
+  2001: [{ label: '爱玛经典款', value: '3' }],
+}
+
+const modelOptions = ref([])
+
+const handleCascaderChange = (value) => {
+  queryParams.modelId = undefined
+  if (value && value.length === 3) {
+    modelOptions.value = allModelOptions[value[2]] || []
+  } else {
+    modelOptions.value = []
+  }
+}
+
+// 表单：门店选项
+const shopOptions = [
+  { label: '雅迪总店', value: '1' },
+  { label: '雅迪代理商A', value: '2' },
+  { label: '雅迪门店B', value: '3' },
+]
+
+// 表单：门店 → 车型选项
+const formShopModels = {
+  1: [
+    { label: '电动两轮-标准版', value: '1' },
+    { label: '电动两轮-高配版', value: '2' },
+  ],
+  2: [
+    { label: '电动两轮-标准版', value: '1' },
+    { label: '电动两轮-高配版', value: '2' },
+  ],
+  3: [
+    { label: '电动两轮-标准版', value: '1' },
+    { label: '电动两轮-高配版', value: '2' },
+  ],
+}
+
+// 车型 id → 名称映射
+const modelNameMap = {
+  1: '电动两轮-标准版',
+  2: '电动两轮-高配版',
+}
+
+// 表单：当前门店可选车型
+const formModelOptions = ref([])
+
+// 门店变化时联动车型选项并清空已选车型
+const handleShopChange = (val) => {
+  formModelOptions.value = val ? formShopModels[val] || [] : []
+  formData.modelId = undefined
+}
+
 const queryParams = reactive({
-  shopId: undefined,
+  cascaderValue: undefined,
+  modelId: undefined,
   vin: '',
-  protocolType: undefined,
   controllerNo: '',
   bindStatus: undefined,
   bindTime: null,
@@ -169,23 +279,22 @@ const formData = reactive({
   shopId: undefined,
   modelId: undefined,
   vin: '',
-  protocolType: undefined,
   controllerNo: '',
-  startMode: undefined,
+})
+
+// 当前选中车型的中控类型
+const selectedModelProtocol = computed(() => {
+  if (!formData.modelId) return undefined
+  return modelProtocolMap[formData.modelId]
 })
 
 const formRules = computed(() => ({
   shopId: [{ required: true, message: '请选择门店', trigger: 'change' }],
   modelId: [{ required: true, message: '请选择车型', trigger: 'change' }],
   vin: [{ required: true, message: '请输入车架号', trigger: 'blur' }],
-  protocolType: [{ required: true, message: '请选择中控类型', trigger: 'change' }],
   controllerNo:
-    formData.protocolType === 'TCP'
+    selectedModelProtocol.value === 'TCP'
       ? [{ required: true, message: '请输入中控编号', trigger: 'blur' }]
-      : [],
-  startMode:
-    formData.protocolType === 'HTTP'
-      ? [{ required: true, message: '请选择启动方式', trigger: 'change' }]
       : [],
 }))
 
@@ -193,11 +302,11 @@ const loading = ref(false)
 const dataList = ref([
   {
     id: 1,
+    modelId: '1',
+    modelName: '电动两轮-标准版',
     vin: 'L12345678901234567',
-    protocolType: 'HTTP',
-    startMode: 'oneKey',
-    startModeText: '一键启动',
     controllerNo: '',
+    shopId: '1',
     shopName: '雅迪总店',
     bindStatus: 1,
     bindTime: '2026-07-15 10:30:00',
@@ -205,11 +314,11 @@ const dataList = ref([
   },
   {
     id: 2,
+    modelId: '2',
+    modelName: '电动两轮-高配版',
     vin: 'L98765432109876543',
-    protocolType: 'TCP',
-    startMode: '',
-    startModeText: '-',
-    controllerNo: 'CTRL-2026-002',
+    controllerNo: 'KZ-2026-0012',
+    shopId: '2',
     shopName: '雅迪代理商A',
     bindStatus: 0,
     bindTime: '-',
@@ -217,11 +326,11 @@ const dataList = ref([
   },
   {
     id: 3,
+    modelId: '1',
+    modelName: '电动两轮-标准版',
     vin: 'L55556666777788889',
-    protocolType: 'HTTP',
-    startMode: 'knobUnlock',
-    startModeText: '解旋钮锁',
     controllerNo: '',
+    shopId: '3',
     shopName: '雅迪门店B',
     bindStatus: 1,
     bindTime: '2026-07-20 14:20:00',
@@ -230,10 +339,10 @@ const dataList = ref([
 ])
 
 const columns = [
+  { title: '车辆ID', dataIndex: 'id', key: 'id', width: 100 },
+  { title: '车型', dataIndex: 'modelName', key: 'modelName', width: 160 },
   { title: '车架号', dataIndex: 'vin', key: 'vin', width: 200 },
-  { title: '中控类型', dataIndex: 'protocolType', key: 'protocolType', width: 120 },
-  { title: '启动方式', dataIndex: 'startModeText', key: 'startMode', width: 120 },
-  { title: '中控编号', dataIndex: 'controllerNo', key: 'controllerNo', width: 180 },
+  { title: '中控编号', dataIndex: 'controllerNo', key: 'controllerNo', width: 140 },
   { title: '门店', dataIndex: 'shopName', key: 'shopName', width: 160 },
   { title: '绑定状态', dataIndex: 'bindStatus', key: 'bindStatus', width: 100 },
   { title: '绑定时间', dataIndex: 'bindTime', key: 'bindTime', width: 180 },
@@ -241,34 +350,37 @@ const columns = [
   { title: '操作', key: 'action', width: 80, fixed: 'right' },
 ]
 
-watch(
-  () => formData.protocolType,
-  (val) => {
-    if (val === 'HTTP') {
-      formData.controllerNo = ''
-    } else if (val === 'TCP') {
-      formData.startMode = undefined
-    }
-  },
-)
-
 const defaultForm = () => ({
   id: null,
   shopId: undefined,
   modelId: undefined,
   vin: '',
-  protocolType: undefined,
   controllerNo: '',
-  startMode: undefined,
 })
 
+// 切换车型时清空中控编号
+watch(
+  () => formData.modelId,
+  () => {
+    formData.controllerNo = ''
+  },
+)
+
 const handleEdit = (record) => {
-  Object.assign(formData, defaultForm(), { ...record })
+  Object.assign(formData, defaultForm(), {
+    id: record.id,
+    shopId: record.shopId,
+    modelId: record.modelId,
+    vin: record.vin,
+    controllerNo: record.controllerNo,
+  })
+  formModelOptions.value = record.shopId ? formShopModels[record.shopId] || [] : []
   modalVisible.value = true
 }
 
 const handleAdd = () => {
   Object.assign(formData, defaultForm())
+  formModelOptions.value = []
   modalVisible.value = true
 }
 
@@ -278,11 +390,9 @@ const handleModalOk = async () => {
   } catch {
     return
   }
-  const startModeMap = { oneKey: '一键启动', knobUnlock: '解旋钮锁' }
   const submitData = {
     ...formData,
-    startModeText: formData.startMode ? startModeMap[formData.startMode] : '-',
-    controllerNo: formData.protocolType === 'HTTP' ? '' : formData.controllerNo,
+    modelName: modelNameMap[formData.modelId] || '',
   }
   if (formData.id) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
@@ -318,13 +428,14 @@ const handleSearch = () => {
 
 const handleReset = () => {
   Object.assign(queryParams, {
-    shopId: undefined,
+    cascaderValue: undefined,
+    modelId: undefined,
     vin: '',
-    protocolType: undefined,
     controllerNo: '',
     bindStatus: undefined,
     bindTime: null,
   })
+  modelOptions.value = []
   handleSearch()
 }
 

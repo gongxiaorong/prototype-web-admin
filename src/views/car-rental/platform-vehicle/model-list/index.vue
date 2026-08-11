@@ -4,8 +4,25 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
+            <a-form-item label="所属品牌">
+              <a-select v-model:value="queryParams.brandId" placeholder="请选择" allow-clear>
+                <a-select-option v-for="item in brandOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="车型名称">
               <a-input v-model:value="queryParams.modelName" placeholder="请输入" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="中控类型">
+              <a-select v-model:value="queryParams.protocolType" placeholder="请选择" allow-clear>
+                <a-select-option value="HTTP">HTTP</a-select-option>
+                <a-select-option value="TCP">TCP</a-select-option>
+              </a-select>
             </a-form-item>
           </a-col>
         </a-row>
@@ -24,13 +41,26 @@
       <template #extra>
         <a-button type="primary" @click="handleAdd">新增车型</a-button>
       </template>
-      <a-table :columns="columns" :data-source="dataList" :loading="loading" :pagination="pagination" row-key="id">
+      <a-table
+        :columns="columns"
+        :data-source="dataList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'modelImage'">
-            <a-image :src="record.modelImage" :width="60" style="object-fit: cover; border-radius: 4px" />
+            <a-image
+              :src="record.modelImage"
+              :width="40"
+              style="object-fit: cover; border-radius: 4px"
+            />
           </template>
           <template v-else-if="column.key === 'thumbnailImage'">
-            <a-image :src="record.thumbnailImage" :width="60" style="object-fit: cover; border-radius: 4px" />
+            <a-image
+              :src="record.thumbnailImage"
+              :width="40"
+              style="object-fit: cover; border-radius: 4px"
+            />
           </template>
           <template v-else-if="column.key === 'action'">
             <a @click="handleEdit(record)">编辑</a>
@@ -47,9 +77,20 @@
       @ok="handleModalOk"
       @cancel="handleModalCancel"
     >
-      <a-form ref="formRef" :model="formData" :rules="rules" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+      <a-form
+        ref="formRef"
+        :model="formData"
+        :rules="rules"
+        :label-col="{ span: 6 }"
+        :wrapper-col="{ span: 16 }"
+      >
         <a-form-item label="车型名称" name="modelName">
-          <a-input v-model:value="formData.modelName" placeholder="请输入车型名称" />
+          <a-input
+            v-model:value="formData.modelName"
+            placeholder="请输入车型名称"
+            :maxlength="50"
+            show-count
+          />
         </a-form-item>
         <a-form-item label="车型主图" name="modelImage">
           <a-upload
@@ -84,11 +125,34 @@
           </a-upload>
           <div class="upload-tip">
             <p>尺寸：170px × 170px</p>
-            <p>格式：PNG 透明底，大小：不超过 512KB</p>
+            <p>格式：PNG 透明底，大小：不超过 1MB</p>
           </div>
         </a-form-item>
+        <a-form-item label="中控类型" name="protocolType">
+          <a-select v-model:value="formData.protocolType" placeholder="请选择" allow-clear>
+            <a-select-option value="HTTP">HTTP</a-select-option>
+            <a-select-option value="TCP">TCP</a-select-option>
+          </a-select>
+        </a-form-item>
+        <a-form-item
+          v-if="formData.protocolType === 'HTTP'"
+          label="启动方式"
+          name="startMode"
+          :required="formData.protocolType === 'HTTP'"
+        >
+          <a-select v-model:value="formData.startMode" placeholder="请选择">
+            <a-select-option value="oneKey">一键启动</a-select-option>
+            <a-select-option value="knobUnlock">解旋钮锁</a-select-option>
+          </a-select>
+        </a-form-item>
         <a-form-item label="车型介绍" name="modelIntro">
-          <a-textarea v-model:value="formData.modelIntro" placeholder="请输入车型介绍" :rows="3" :maxlength="255" show-count />
+          <a-textarea
+            v-model:value="formData.modelIntro"
+            placeholder="请输入车型介绍"
+            :rows="3"
+            :maxlength="255"
+            show-count
+          />
         </a-form-item>
       </a-form>
     </a-modal>
@@ -96,12 +160,21 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 
+// 品牌选项（实际应从接口获取）
+const brandOptions = [
+  { label: '雅迪', value: '1' },
+  { label: '爱玛', value: '2' },
+  { label: '台铃', value: '3' },
+]
+
 const queryParams = reactive({
+  brandId: undefined,
   modelName: '',
+  protocolType: undefined,
 })
 
 const columns = [
@@ -109,6 +182,8 @@ const columns = [
   { title: '车型名称', dataIndex: 'modelName', key: 'modelName', width: 180 },
   { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 100 },
   { title: '车型缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
+  { title: '中控类型', dataIndex: 'protocolType', key: 'protocolType', width: 120 },
+  { title: '启动方式', dataIndex: 'startModeText', key: 'startMode', width: 120 },
   { title: '车型介绍', dataIndex: 'modelIntro', key: 'modelIntro', ellipsis: true },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
@@ -123,6 +198,9 @@ const dataList = ref([
     modelName: '电动两轮-标准版',
     modelImage: 'https://placehold.co/454x454/1677ff/fff?text=Model-001',
     thumbnailImage: 'https://placehold.co/170x170/1677ff/thumb-001',
+    protocolType: 'HTTP',
+    startMode: 'oneKey',
+    startModeText: '一键启动',
     modelIntro: '标准版电动两轮车，适合城市日常通勤',
     createTime: '2026-07-15 10:30:00',
     updateTime: '2026-07-28 09:15:00',
@@ -133,6 +211,9 @@ const dataList = ref([
     modelName: '电动两轮-高配版',
     modelImage: 'https://placehold.co/454x454/52c41a/fff?text=Model-002',
     thumbnailImage: 'https://placehold.co/170x170/52c41a/thumb-002',
+    protocolType: 'TCP',
+    startMode: '',
+    startModeText: '-',
     modelIntro: '高配版电动两轮车，续航更长，动力更强',
     createTime: '2026-07-20 14:20:00',
     updateTime: '2026-07-30 16:40:00',
@@ -158,7 +239,9 @@ const fetchData = () => {
 }
 
 const handleReset = () => {
+  queryParams.brandId = undefined
   queryParams.modelName = ''
+  queryParams.protocolType = undefined
   fetchData()
 }
 
@@ -173,13 +256,28 @@ const formData = reactive({
   modelImage: '',
   thumbnailImage: '',
   modelIntro: '',
+  protocolType: undefined,
+  startMode: undefined,
 })
 
 const rules = {
   modelName: [{ required: true, message: '请输入车型名称', trigger: 'blur' }],
   modelImage: [{ required: true, message: '请上传车型主图', trigger: 'change' }],
-
+  protocolType: [{ required: true, message: '请选择中控类型', trigger: 'change' }],
+  startMode:
+    formData.protocolType === 'HTTP'
+      ? [{ required: true, message: '请选择启动方式', trigger: 'change' }]
+      : [],
 }
+
+watch(
+  () => formData.protocolType,
+  (val) => {
+    if (val === 'TCP') {
+      formData.startMode = undefined
+    }
+  },
+)
 
 const beforeUpload = (file) => {
   const isPng = file.type === 'image/png'
@@ -221,9 +319,9 @@ const beforeThumbnailUpload = (file) => {
     message.error('请上传 PNG 格式图片')
     return false
   }
-  const isLt512K = file.size / 1024 < 512
-  if (!isLt512K) {
-    message.error('图片大小不能超过 512KB')
+  const isLt1M = file.size / 1024 / 1024 < 1
+  if (!isLt1M) {
+    message.error('图片大小不能超过 1MB')
     return false
   }
   const reader = new FileReader()
@@ -233,12 +331,13 @@ const beforeThumbnailUpload = (file) => {
     img.src = e.target.result
     img.onload = () => {
       if (img.width !== 170 || img.height !== 170) {
-        message.error('图片尺寸必须为 170px × 170px')
+        message.error('缩略图尺寸必须为 170px × 170px')
         return
       }
-      thumbnailFileList.value = [{ uid: file.uid, name: file.name, status: 'done', url: e.target.result }]
+      thumbnailFileList.value = [
+        { uid: file.uid, name: file.name, status: 'done', url: e.target.result },
+      ]
       formData.thumbnailImage = e.target.result
-      formRef.value?.clearValidate('thumbnailImage')
     }
   }
   return false
@@ -258,6 +357,8 @@ const handleAdd = () => {
     modelImage: '',
     thumbnailImage: '',
     modelIntro: '',
+    protocolType: undefined,
+    startMode: undefined,
   })
   modalVisible.value = true
 }
@@ -268,7 +369,7 @@ const handleEdit = (record) => {
     ? [{ uid: '-1', name: 'model.png', status: 'done', url: record.modelImage }]
     : []
   thumbnailFileList.value = record.thumbnailImage
-    ? [{ uid: '-2', name: 'thumbnail.png', status: 'done', url: record.thumbnailImage }]
+    ? [{ uid: '-2', name: 'thumb.png', status: 'done', url: record.thumbnailImage }]
     : []
   modalVisible.value = true
 }
@@ -279,14 +380,19 @@ const handleModalOk = async () => {
   } catch {
     return
   }
+  const startModeMap = { oneKey: '一键启动', knobUnlock: '解旋钮锁' }
+  const submitData = {
+    ...formData,
+    startModeText: formData.startMode ? startModeMap[formData.startMode] : '-',
+  }
   if (formData.id) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
     if (index !== -1) {
-      dataList.value[index] = { ...dataList.value[index], ...formData }
+      dataList.value[index] = { ...dataList.value[index], ...submitData }
     }
     message.success('编辑成功')
   } else {
-    dataList.value.push({ ...formData, id: Date.now() })
+    dataList.value.push({ ...submitData, id: Date.now() })
     message.success('新增成功')
   }
   modalVisible.value = false

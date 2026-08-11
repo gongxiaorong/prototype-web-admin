@@ -115,7 +115,12 @@
         <a-row :gutter="16">
           <a-col :span="12">
             <a-form-item label="套餐名称" name="packageName">
-              <a-input v-model:value="formData.packageName" placeholder="请输入套餐名称" />
+              <a-input
+                v-model:value="formData.packageName"
+                placeholder="请输入套餐名称"
+                :maxlength="50"
+                show-count
+              />
             </a-form-item>
           </a-col>
           <a-col :span="12">

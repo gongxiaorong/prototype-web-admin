@@ -4,50 +4,24 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="品牌/代理商/门店">
+            <a-form-item label="所属门店">
               <a-select v-model:value="queryParams.shopId" placeholder="请选择" allow-clear>
-                <a-select-option value="1">雅迪总店</a-select-option>
-                <a-select-option value="2">雅迪代理商A</a-select-option>
-                <a-select-option value="3">雅迪门店B</a-select-option>
+                <a-select-option v-for="item in shopOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="车架号">
-              <a-input v-model:value="queryParams.vin" placeholder="请输入" allow-clear />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="中控类型">
-              <a-select v-model:value="queryParams.protocolType" placeholder="请选择" allow-clear>
-                <a-select-option value="HTTP">HTTP</a-select-option>
-                <a-select-option value="TCP">TCP</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="中控编号">
-              <a-input v-model:value="queryParams.controllerNo" placeholder="请输入" allow-clear />
+            <a-form-item label="车型名称">
+              <a-input v-model:value="queryParams.modelName" placeholder="请输入" />
             </a-form-item>
           </a-col>
         </a-row>
-        <a-row :gutter="16">
-          <a-col :span="6">
-            <a-form-item label="绑定状态">
-              <a-select v-model:value="queryParams.bindStatus" placeholder="请选择" allow-clear>
-                <a-select-option :value="1">已绑定</a-select-option>
-                <a-select-option :value="0">未绑定</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="绑定时间">
-              <a-range-picker v-model:value="queryParams.bindTime" style="width: 100%" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6" style="text-align: right">
+        <a-row justify="end">
+          <a-col>
             <a-space>
-              <a-button type="primary" @click="handleSearch">搜索</a-button>
+              <a-button type="primary" @click="fetchData">搜索</a-button>
               <a-button @click="handleReset">重置</a-button>
             </a-space>
           </a-col>
@@ -55,10 +29,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="车辆列表">
-      <template #extra>
-        <a-button type="primary" @click="handleAdd">新增车辆</a-button>
-      </template>
+    <a-card title="车型列表">
       <a-table
         :columns="columns"
         :data-source="dataList"
@@ -66,95 +37,239 @@
         :pagination="pagination"
       >
         <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'bindStatus'">
-            <a-tag :color="record.bindStatus === 1 ? 'green' : 'default'">
-              {{ record.bindStatus === 1 ? '已绑定' : '未绑定' }}
-            </a-tag>
+          <template v-if="column.key === 'modelImage'">
+            <a-image
+              :src="record.modelImage"
+              :width="40"
+              style="object-fit: cover; border-radius: 4px"
+            />
+          </template>
+          <template v-else-if="column.key === 'thumbnailImage'">
+            <a-image
+              :src="record.thumbnailImage"
+              :width="40"
+              style="object-fit: cover; border-radius: 4px"
+            />
+          </template>
+          <template v-else-if="column.key === 'rentalPeriod'">
+            {{ formatRentalPeriod(record.rentalPeriod) }}
+          </template>
+          <template v-else-if="column.key === 'baseHourPrice'">
+            {{ formatPrice(record.baseHourPrice) }}
+          </template>
+          <template v-else-if="column.key === 'baseDayPrice'">
+            {{ formatPrice(record.baseDayPrice) }}
+          </template>
+          <template v-else-if="column.key === 'baseWeekPrice'">
+            {{ formatPrice(record.baseWeekPrice) }}
+          </template>
+          <template v-else-if="column.key === 'baseMonthPrice'">
+            {{ formatPrice(record.baseMonthPrice) }}
+          </template>
+          <template v-else-if="column.key === 'deposit'">
+            {{ formatPrice(record.deposit) }}
           </template>
           <template v-else-if="column.key === 'action'">
-            <a @click="handleEdit(record)">编辑</a>
+            <a-space>
+              <a @click="handleDetail(record)">详情</a>
+              <a @click="handleEdit(record)">编辑</a>
+            </a-space>
           </template>
         </template>
       </a-table>
     </a-card>
-    <!-- 新增/编辑弹窗 -->
+
+    <!-- 编辑弹窗 -->
     <a-modal
       v-model:open="modalVisible"
-      :title="formData.id ? '编辑车辆' : '新增车辆'"
-      width="600px"
+      title="编辑车型"
+      width="800px"
       @ok="handleModalOk"
       @cancel="handleModalCancel"
     >
-      <a-form
-        ref="formRef"
-        :model="formData"
-        :rules="formRules"
-        :label-col="{ span: 6 }"
-        :wrapper-col="{ span: 16 }"
-      >
-        <a-form-item label="门店" name="shopId">
-          <a-select v-model:value="formData.shopId" placeholder="请选择">
-            <a-select-option value="1">雅迪总店</a-select-option>
-            <a-select-option value="2">雅迪代理商A</a-select-option>
-            <a-select-option value="3">雅迪门店B</a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item label="车型" name="modelId">
-          <a-select v-model:value="formData.modelId" placeholder="请选择">
-            <a-select-option value="1">电动两轮-标准版</a-select-option>
-            <a-select-option value="2">电动两轮-高配版</a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item label="车架号" name="vin">
-          <a-input v-model:value="formData.vin" placeholder="请输入" />
-        </a-form-item>
-        <a-form-item label="中控类型" name="protocolType">
-          <a-select v-model:value="formData.protocolType" placeholder="请选择" allow-clear>
-            <a-select-option value="HTTP">HTTP</a-select-option>
-            <a-select-option value="TCP">TCP</a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item
-          v-if="formData.protocolType === 'TCP'"
-          label="中控编号"
-          name="controllerNo"
-          :required="formData.protocolType === 'TCP'"
-        >
-          <a-input v-model:value="formData.controllerNo" placeholder="请输入" />
-        </a-form-item>
-        <a-form-item
-          v-if="formData.protocolType === 'HTTP'"
-          label="启动方式"
-          name="startMode"
-          :required="formData.protocolType === 'HTTP'"
-        >
-          <a-select v-model:value="formData.startMode" placeholder="请选择">
-            <a-select-option value="oneKey">一键启动</a-select-option>
-            <a-select-option value="knobUnlock">解旋钮锁</a-select-option>
-          </a-select>
-        </a-form-item>
+      <a-form ref="formRef" :model="formData" :rules="rules" layout="vertical">
+        <a-row :gutter="16">
+          <a-col :span="24">
+            <a-form-item label="支持租期" required>
+              <a-checkbox-group v-model:value="formData.rentalPeriod">
+                <a-checkbox value="hour">时租</a-checkbox>
+                <a-checkbox value="day">日租</a-checkbox>
+                <a-checkbox value="week">周租</a-checkbox>
+                <a-checkbox value="month">月租</a-checkbox>
+              </a-checkbox-group>
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item name="baseHourPrice" :required="formData.rentalPeriod.includes('hour')">
+              <template #label>
+                时租
+                <a-tooltip title="按小时计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
+              <a-input-number
+                v-model:value="formData.baseHourPrice"
+                style="width: 100%"
+                :min="0"
+                :precision="2"
+                :addon-before="getCurrencySymbol('IDR')"
+                :controls="false"
+                placeholder="请输入"
+                :disabled="!formData.rentalPeriod.includes('hour')"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item
+              label="日租"
+              name="baseDayPrice"
+              :required="formData.rentalPeriod.includes('day')"
+            >
+              <a-input-number
+                v-model:value="formData.baseDayPrice"
+                style="width: 100%"
+                :min="0"
+                :precision="2"
+                :addon-before="getCurrencySymbol('IDR')"
+                :controls="false"
+                placeholder="请输入"
+                :disabled="!formData.rentalPeriod.includes('day')"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item name="baseWeekPrice" :required="formData.rentalPeriod.includes('week')">
+              <template #label>
+                周租
+                <a-tooltip title="按 7 天计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
+              <a-input-number
+                v-model:value="formData.baseWeekPrice"
+                style="width: 100%"
+                :min="0"
+                :precision="2"
+                :addon-before="getCurrencySymbol('IDR')"
+                :controls="false"
+                placeholder="请输入"
+                :disabled="!formData.rentalPeriod.includes('week')"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item name="baseMonthPrice" :required="formData.rentalPeriod.includes('month')">
+              <template #label>
+                月租
+                <a-tooltip title="按 30 天计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
+              <a-input-number
+                v-model:value="formData.baseMonthPrice"
+                style="width: 100%"
+                :min="0"
+                :precision="2"
+                :addon-before="getCurrencySymbol('IDR')"
+                :controls="false"
+                placeholder="请输入"
+                :disabled="!formData.rentalPeriod.includes('month')"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="押金" name="deposit">
+              <a-input-number
+                v-model:value="formData.deposit"
+                style="width: 100%"
+                :min="0"
+                :precision="2"
+                :addon-before="getCurrencySymbol('IDR')"
+                :controls="false"
+                placeholder="请输入"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="排序" name="sort">
+              <a-input-number
+                v-model:value="formData.sort"
+                style="width: 100%"
+                :min="0"
+                :precision="0"
+                placeholder="请输入排序值"
+              />
+            </a-form-item>
+          </a-col>
+        </a-row>
       </a-form>
     </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
+import { vehicleModelList } from '../mock.js'
+import { QuestionCircleOutlined } from '@ant-design/icons-vue'
+import { getCurrencySymbol } from '@/utils/utils'
+
+const router = useRouter()
+const route = useRoute()
+
+const formatPrice = (price) => {
+  if (price == null || isNaN(price)) return '-'
+  return `Rp ${Number(price).toFixed(2)}`
+}
+
+const rentalPeriodMap = {
+  hour: '时租',
+  day: '日租',
+  week: '周租',
+  month: '月租',
+}
+
+const formatRentalPeriod = (periods) => {
+  if (!periods || !periods.length) return '-'
+  return periods.map((p) => rentalPeriodMap[p] || p).join('、')
+}
+
+// 门店选项（实际应从接口获取）
+const shopOptions = [
+  { label: '雅迪中心店', value: '1' },
+  { label: '爱玛旗舰店', value: '2' },
+  { label: '台铃体验店', value: '3' },
+]
 
 const queryParams = reactive({
   shopId: undefined,
-  vin: '',
-  protocolType: undefined,
-  controllerNo: '',
-  bindStatus: undefined,
-  bindTime: null,
+  modelName: '',
 })
+
+const columns = [
+  { title: '车型名称', dataIndex: 'modelName', key: 'modelName', width: 180 },
+  { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 100 },
+  { title: '车型缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
+  { title: '车辆数量', dataIndex: 'vehicleCount', key: 'vehicleCount', width: 100 },
+  { title: '支持租期', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
+  { title: '时租（IDR）', dataIndex: 'baseHourPrice', key: 'baseHourPrice', width: 150 },
+  { title: '日租（IDR）', dataIndex: 'baseDayPrice', key: 'baseDayPrice', width: 150 },
+  { title: '周租（IDR）', dataIndex: 'baseWeekPrice', key: 'baseWeekPrice', width: 150 },
+  { title: '月租（IDR）', dataIndex: 'baseMonthPrice', key: 'baseMonthPrice', width: 150 },
+  { title: '押金（IDR）', dataIndex: 'deposit', key: 'deposit', width: 150 },
+  { title: '排序', dataIndex: 'sort', key: 'sort', width: 100 },
+  { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
+  { title: '操作', key: 'action', width: 120, fixed: 'right' },
+]
+
+const loading = ref(false)
+const dataList = ref(vehicleModelList)
 
 const pagination = ref({
   current: 1,
   pageSize: 10,
-  total: 0,
+  total: dataList.value.length,
   position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
@@ -162,113 +277,127 @@ const pagination = ref({
   showTotal: (total) => `共 ${total} 条`,
 })
 
-const formRef = ref(null)
-const modalVisible = ref(false)
-const formData = reactive({
-  id: null,
-  shopId: undefined,
-  modelId: undefined,
-  vin: '',
-  protocolType: undefined,
-  controllerNo: '',
-  startMode: undefined,
-})
-
-const formRules = computed(() => ({
-  shopId: [{ required: true, message: '请选择门店', trigger: 'change' }],
-  modelId: [{ required: true, message: '请选择车型', trigger: 'change' }],
-  vin: [{ required: true, message: '请输入车架号', trigger: 'blur' }],
-  protocolType: [{ required: true, message: '请选择中控类型', trigger: 'change' }],
-  controllerNo:
-    formData.protocolType === 'TCP'
-      ? [{ required: true, message: '请输入中控编号', trigger: 'blur' }]
-      : [],
-  startMode:
-    formData.protocolType === 'HTTP'
-      ? [{ required: true, message: '请选择启动方式', trigger: 'change' }]
-      : [],
-}))
-
-const loading = ref(false)
-const dataList = ref([
-  {
-    id: 1,
-    vin: 'L12345678901234567',
-    protocolType: 'HTTP',
-    startMode: 'oneKey',
-    startModeText: '一键启动',
-    controllerNo: '',
-    shopName: '雅迪总店',
-    bindStatus: 1,
-    bindTime: '2026-07-15 10:30:00',
-    bindAccount: 'user001',
-  },
-  {
-    id: 2,
-    vin: 'L98765432109876543',
-    protocolType: 'TCP',
-    startMode: '',
-    startModeText: '-',
-    controllerNo: 'CTRL-2026-002',
-    shopName: '雅迪代理商A',
-    bindStatus: 0,
-    bindTime: '-',
-    bindAccount: '-',
-  },
-  {
-    id: 3,
-    vin: 'L55556666777788889',
-    protocolType: 'HTTP',
-    startMode: 'knobUnlock',
-    startModeText: '解旋钮锁',
-    controllerNo: '',
-    shopName: '雅迪门店B',
-    bindStatus: 1,
-    bindTime: '2026-07-20 14:20:00',
-    bindAccount: 'user002',
-  },
-])
-
-const columns = [
-  { title: '车架号', dataIndex: 'vin', key: 'vin', width: 200 },
-  { title: '中控类型', dataIndex: 'protocolType', key: 'protocolType', width: 120 },
-  { title: '启动方式', dataIndex: 'startModeText', key: 'startMode', width: 120 },
-  { title: '中控编号', dataIndex: 'controllerNo', key: 'controllerNo', width: 180 },
-  { title: '门店', dataIndex: 'shopName', key: 'shopName', width: 160 },
-  { title: '绑定状态', dataIndex: 'bindStatus', key: 'bindStatus', width: 100 },
-  { title: '绑定时间', dataIndex: 'bindTime', key: 'bindTime', width: 180 },
-  { title: '绑定账号', dataIndex: 'bindAccount', key: 'bindAccount', width: 140 },
-  { title: '操作', key: 'action', width: 80, fixed: 'right' },
-]
-
-watch(
-  () => formData.protocolType,
-  (val) => {
-    if (val === 'HTTP') {
-      formData.controllerNo = ''
-    } else if (val === 'TCP') {
-      formData.startMode = undefined
-    }
-  },
-)
-
-const defaultForm = () => ({
-  id: null,
-  shopId: undefined,
-  modelId: undefined,
-  vin: '',
-  protocolType: undefined,
-  controllerNo: '',
-  startMode: undefined,
-})
-
-const handleEdit = (record) => {
-  Object.assign(formData, defaultForm(), { ...record })
-  modalVisible.value = true
+const fetchData = () => {
+  loading.value = true
+  setTimeout(() => {
+    loading.value = false
+  }, 300)
 }
 
-const handleAdd = () => {
-  Object.assign(formData, defaultForm())
+const handleReset = () => {
+  queryParams.shopId = undefined
+  queryParams.modelName = ''
+  fetchData()
+}
+
+const handleDetail = (record) => {
+  router.push({ name: 'car-rental-vehicle-detail', query: { id: record.id } })
+}
+
+onMounted(() => {
+  if (route.query.edit === '1' && route.query.id) {
+    const target = dataList.value.find((item) => String(item.id) === String(route.query.id))
+    if (target) handleEdit(target)
+    router.replace({ name: 'car-rental-vehicle-list' })
+  }
+})
+
+const modalVisible = ref(false)
+const formRef = ref()
+
+const formData = reactive({
+  id: null,
+  sort: 0,
+  rentalPeriod: ['hour', 'day', 'week', 'month'],
+  baseHourPrice: null,
+  baseDayPrice: null,
+  baseWeekPrice: null,
+  baseMonthPrice: null,
+  deposit: null,
+})
+
+const rules = {
+  sort: [{ required: true, message: '请输入排序值', trigger: 'blur' }],
+  baseHourPrice: [
+    {
+      validator: (_rule, value, callback) => {
+        if (formData.rentalPeriod.includes('hour')) {
+          if (value == null || value === '') {
+            callback(new Error('请输入时租'))
+          } else if (value < 0) {
+            callback(new Error('时租不能小于 0'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
+  baseDayPrice: [
+    {
+      validator: (_rule, value, callback) => {
+        if (formData.rentalPeriod.includes('day')) {
+          if (value == null || value === '') {
+            callback(new Error('请输入日租'))
+          } else if (value < 0) {
+            callback(new Error('日租不能小于 0'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
+  baseWeekPrice: [
+    {
+      validator: (_rule, value, callback) => {
+        if (formData.rentalPeriod.includes('week')) {
+          if (value == null || value === '') {
+            callback(new Error('请输入周租'))
+          } else if (value < 0) {
+            callback(new Error('周租不能小于 0'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
+  baseMonthPrice: [
+    {
+      validator: (_rule, value, callback) => {
+        if (formData.rentalPeriod.includes('month')) {
+          if (value == null || value === '') {
+            callback(new Error('请输入月租'))
+          } else if (value < 0) {
+            callback(new Error('月租不能小于 0'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
+  deposit: [
+    { required: true, message: '请输入押金', trigger: 'blur' },
+    { type: 'number', min: 0, message: '押金不能小于 0', trigger: 'blur' },
+  ],
+}
+
+const handleEdit = (record) => {
+  Object.assign(formData, { ...record })
   modalVisible.value = true
 }
 
@@ -278,55 +407,28 @@ const handleModalOk = async () => {
   } catch {
     return
   }
-  const startModeMap = { oneKey: '一键启动', knobUnlock: '解旋钮锁' }
   const submitData = {
     ...formData,
-    startModeText: formData.startMode ? startModeMap[formData.startMode] : '-',
-    controllerNo: formData.protocolType === 'HTTP' ? '' : formData.controllerNo,
   }
-  if (formData.id) {
-    const index = dataList.value.findIndex((item) => item.id === formData.id)
-    if (index !== -1) {
-      dataList.value[index] = { ...dataList.value[index], ...submitData }
+  const index = dataList.value.findIndex((item) => item.id === formData.id)
+  if (index !== -1) {
+    dataList.value[index] = {
+      ...dataList.value[index],
+      ...submitData,
+      updateTime: new Date().toLocaleString(),
     }
-    message.success('编辑成功')
-  } else {
-    dataList.value.push({ ...submitData, id: Date.now() })
-    message.success('新增成功')
   }
+  message.success('编辑成功')
   modalVisible.value = false
 }
 
 const handleModalCancel = () => {
-  Object.assign(formData, defaultForm())
   modalVisible.value = false
 }
-
-const fetchData = async () => {
-  loading.value = true
-  try {
-    pagination.value.total = dataList.value.length
-  } finally {
-    loading.value = false
-  }
-}
-
-const handleSearch = () => {
-  pagination.value.current = 1
-  fetchData()
-}
-
-const handleReset = () => {
-  Object.assign(queryParams, {
-    shopId: undefined,
-    vin: '',
-    protocolType: undefined,
-    controllerNo: '',
-    bindStatus: undefined,
-    bindTime: null,
-  })
-  handleSearch()
-}
-
-fetchData()
 </script>
+
+<style scoped>
+:deep(.ml-1) {
+  margin-left: 4px;
+}
+</style>

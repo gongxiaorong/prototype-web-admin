@@ -91,7 +91,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol()"
+                :addonBefore="getCurrencySymbol('IDR')"
                 placeholder="0.00"
               />
             </a-form-item>
@@ -103,7 +103,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol()"
+                :addonBefore="getCurrencySymbol('IDR')"
                 placeholder="0.00"
               />
             </a-form-item>
@@ -115,7 +115,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol()"
+                :addonBefore="getCurrencySymbol('IDR')"
                 placeholder="0.00"
               />
             </a-form-item>
@@ -127,7 +127,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol()"
+                :addonBefore="getCurrencySymbol('IDR')"
                 placeholder="0.00"
               />
             </a-form-item>
@@ -171,19 +171,7 @@
 import { ref, reactive } from 'vue'
 import { message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
-
-const currencyConfig = {
-  CNY: { symbol: '¥', name: '人民币', code: 'CNY' },
-  IDR: { symbol: 'Rp', name: '印尼盾', code: 'IDR' },
-  USD: { symbol: '$', name: '美元', code: 'USD' },
-  EUR: { symbol: '€', name: '欧元', code: 'EUR' },
-}
-
-const currentCurrency = ref('IDR')
-
-const getCurrencySymbol = () => {
-  return currencyConfig[currentCurrency.value].symbol
-}
+import { getCurrencySymbol } from '@/utils/utils'
 
 const getTypeName = (type) => {
   const map = {

@@ -750,6 +750,13 @@ const router = createRouter({
                     import('@/views/car-rental/operation-vehicle/model-list/index.vue'),
                 },
                 {
+                  path: '/car-rental/vehicle/detail',
+                  name: 'car-rental-vehicle-detail',
+                  meta: { title: '车型详情', hideInMenu: true },
+                  component: () =>
+                    import('@/views/car-rental/operation-vehicle/model-detail/index.vue'),
+                },
+                {
                   path: '/car-rental/vehicle/vehicle-list',
                   name: 'car-rental-vehicle-list-detail',
                   meta: { title: '车辆列表' },
@@ -768,8 +775,14 @@ const router = createRouter({
                 {
                   path: '/car-rental/battery/model/list',
                   name: 'car-rental-battery-model-list',
-                  meta: { title: '型号列表' },
+                  meta: { title: '电池型号' },
                   component: () => import('@/views/car-rental/battery/model/list/index.vue'),
+                },
+                {
+                  path: '/car-rental/battery/model/detail',
+                  name: 'battery-model-detail',
+                  meta: { title: '电池型号详情', hideInMenu: true },
+                  component: () => import('@/views/car-rental/battery/model/detail/index.vue'),
                 },
                 {
                   path: '/car-rental/battery/list',
@@ -794,27 +807,27 @@ const router = createRouter({
                 },
               ],
             },
-            {
-              path: '/car-rental/strategy',
-              name: 'car-rental-strategy',
-              meta: { title: '定价管理', icon: 'icon-tuijian', flat: true },
-              component: BlankLayout,
-              redirect: () => ({ name: 'car-rental-strategy-list' }),
-              children: [
-                {
-                  path: '/car-rental/strategy/list',
-                  name: 'car-rental-strategy-list',
-                  meta: { title: '车型定价策略' },
-                  component: () => import('@/views/car-rental/strategy/list/index.vue'),
-                },
-                {
-                  path: '/car-rental/insurance/list',
-                  name: 'car-rental-insurance-list',
-                  meta: { title: '保险定价策略' },
-                  component: () => import('@/views/car-rental/insurance/list/index.vue'),
-                },
-              ],
-            },
+            // {
+            //   path: '/car-rental/strategy',
+            //   name: 'car-rental-strategy',
+            //   meta: { title: '定价管理', icon: 'icon-tuijian', flat: true },
+            //   component: BlankLayout,
+            //   redirect: () => ({ name: 'car-rental-strategy-list' }),
+            //   children: [
+            //     {
+            //       path: '/car-rental/strategy/list',
+            //       name: 'car-rental-strategy-list',
+            //       meta: { title: '车型定价策略' },
+            //       component: () => import('@/views/car-rental/strategy/list/index.vue'),
+            //     },
+            //     {
+            //       path: '/car-rental/insurance/list',
+            //       name: 'car-rental-insurance-list',
+            //       meta: { title: '保险定价策略' },
+            //       component: () => import('@/views/car-rental/insurance/list/index.vue'),
+            //     },
+            //   ],
+            // },
           ],
         },
         {

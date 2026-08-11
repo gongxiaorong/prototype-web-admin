@@ -41,13 +41,26 @@
       <template #extra>
         <a-button type="primary" @click="handleAdd">新增车型</a-button>
       </template>
-      <a-table :columns="columns" :data-source="dataList" :loading="loading" :pagination="pagination">
+      <a-table
+        :columns="columns"
+        :data-source="dataList"
+        :loading="loading"
+        :pagination="pagination"
+      >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'modelImage'">
-            <a-image :src="record.modelImage" :width="60" style="object-fit: cover; border-radius: 4px" />
+            <a-image
+              :src="record.modelImage"
+              :width="40"
+              style="object-fit: cover; border-radius: 4px"
+            />
           </template>
           <template v-else-if="column.key === 'thumbnailImage'">
-            <a-image :src="record.thumbnailImage" :width="60" style="object-fit: cover; border-radius: 4px" />
+            <a-image
+              :src="record.thumbnailImage"
+              :width="40"
+              style="object-fit: cover; border-radius: 4px"
+            />
           </template>
           <template v-else-if="column.key === 'action'">
             <a @click="handleEdit(record)">编辑</a>
@@ -64,7 +77,13 @@
       @ok="handleModalOk"
       @cancel="handleModalCancel"
     >
-      <a-form ref="formRef" :model="formData" :rules="rules" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+      <a-form
+        ref="formRef"
+        :model="formData"
+        :rules="rules"
+        :label-col="{ span: 6 }"
+        :wrapper-col="{ span: 16 }"
+      >
         <a-form-item label="车型名称" name="modelName">
           <a-input v-model:value="formData.modelName" placeholder="请输入车型名称" />
         </a-form-item>
@@ -104,7 +123,13 @@
           </a-select>
         </a-form-item>
         <a-form-item label="车型介绍" name="modelIntro">
-          <a-textarea v-model:value="formData.modelIntro" placeholder="请输入车型介绍" :rows="3" :maxlength="255" show-count />
+          <a-textarea
+            v-model:value="formData.modelIntro"
+            placeholder="请输入车型介绍"
+            :rows="3"
+            :maxlength="255"
+            show-count
+          />
         </a-form-item>
       </a-form>
     </a-modal>

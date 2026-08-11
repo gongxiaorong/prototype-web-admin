@@ -352,7 +352,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol()"
+                :addonBefore="getCurrencySymbol('IDR')"
                 :controls="false"
               />
             </a-form-item>
@@ -395,24 +395,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { message } from 'ant-design-vue'
-
-const currencyConfig = {
-  CNY: { symbol: '¥', name: '人民币', code: 'CNY' },
-  IDR: { symbol: 'Rp', name: '印尼盾', code: 'IDR' },
-  USD: { symbol: '$', name: '美元', code: 'USD' },
-  EUR: { symbol: '€', name: '欧元', code: 'EUR' },
-}
-
-const currentCurrency = ref('IDR')
-
-const formatPrice = (price) => {
-  const config = currencyConfig[currentCurrency.value]
-  return `${config.symbol} ${price.toFixed(2)}`
-}
-
-const getCurrencySymbol = () => {
-  return currencyConfig[currentCurrency.value].symbol
-}
+import { getCurrencySymbol, formatPrice } from '@/utils/utils'
 
 const columns = [
   { title: '策略名称', dataIndex: 'strategyName', key: 'strategyName', width: 120 },

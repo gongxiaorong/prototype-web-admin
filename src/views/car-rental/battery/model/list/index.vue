@@ -4,13 +4,19 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="型号名称">
-              <a-input v-model:value="queryParams.modelName" placeholder="请输入" />
+            <a-form-item label="所属门店">
+              <a-select
+                v-model:value="queryParams.shopId"
+                placeholder="请选择"
+                allow-clear
+                :options="shopOptions"
+                style="width: 100%"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="排序">
-              <a-input-number v-model:value="queryParams.sort" placeholder="请输入" style="width: 100%" :min="0" />
+            <a-form-item label="型号名称">
+              <a-input v-model:value="queryParams.modelName" placeholder="请输入" />
             </a-form-item>
           </a-col>
         </a-row>
@@ -25,12 +31,9 @@
       </a-form>
     </a-card>
 
-    <a-card title="型号列表">
+    <a-card title="电池型号">
       <template #extra>
-        <a-button type="primary" @click="handleAdd">
-          <template #icon><PlusOutlined /></template>
-          新增型号
-        </a-button>
+        <a-button type="primary" @click="handleAdd"> 新增型号 </a-button>
       </template>
       <a-table
         :columns="columns"
@@ -41,11 +44,7 @@
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'mainImage'">
-            <a-image
-              :src="record.mainImage"
-              :preview-src-list="[record.mainImage]"
-              :width="40"
-            />
+            <a-image :src="record.mainImage" :preview-src-list="[record.mainImage]" :width="40" />
           </template>
           <template v-else-if="column.key === 'thumbnailImage'">
             <a-image
@@ -74,6 +73,7 @@
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
+              <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
               <a-popconfirm title="确认删除该型号？" @confirm="handleDelete(record)">
                 <a class="danger-text">删除</a>
@@ -96,30 +96,44 @@
         <a-row :gutter="16">
           <a-col :span="12">
             <a-form-item label="型号名称" name="modelName">
-              <a-input v-model:value="formData.modelName" placeholder="请输入型号名称" />
+              <a-input
+                v-model:value="formData.modelName"
+                placeholder="请输入型号名称"
+                show-count
+                :maxlength="50"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="12">
             <a-form-item label="排序" name="sort">
-              <a-input-number v-model:value="formData.sort" style="width: 100%" :min="0" placeholder="请输入排序值" />
+              <a-input-number
+                v-model:value="formData.sort"
+                style="width: 100%"
+                :min="0"
+                placeholder="请输入排序值"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="电压（V）" name="voltage">
+            <a-form-item label="电压" name="voltage">
               <a-input-number
                 v-model:value="formData.voltage"
                 style="width: 100%"
                 :min="0"
+                :max="96"
+                addon-after="V"
                 placeholder="请输入"
               />
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="容量（Ah）" name="capacity">
+            <a-form-item label="容量" name="capacity">
               <a-input-number
                 v-model:value="formData.capacity"
                 style="width: 100%"
                 :min="0"
+                :max="100"
+                addon-after="Ah"
                 placeholder="请输入"
               />
             </a-form-item>
@@ -175,17 +189,19 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item
-              label="时租"
-              name="baseHourPrice"
-              :required="formData.rentalPeriod.includes('hour')"
-            >
+            <a-form-item name="baseHourPrice" :required="formData.rentalPeriod.includes('hour')">
+              <template #label>
+                时租
+                <a-tooltip title="按小时计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
               <a-input-number
                 v-model:value="formData.baseHourPrice"
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol('IDR')"
                 :controls="false"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('hour')"
@@ -193,17 +209,19 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item
-              label="日租"
-              name="baseDayPrice"
-              :required="formData.rentalPeriod.includes('day')"
-            >
+            <a-form-item name="baseDayPrice" :required="formData.rentalPeriod.includes('day')">
+              <template #label>
+                日租
+                <a-tooltip title="按天计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
               <a-input-number
                 v-model:value="formData.baseDayPrice"
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol('IDR')"
                 :controls="false"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('day')"
@@ -211,18 +229,19 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item
-              label="周租"
-              name="baseWeekPrice"
-              extra="按 7 天计算"
-              :required="formData.rentalPeriod.includes('week')"
-            >
+            <a-form-item name="baseWeekPrice" :required="formData.rentalPeriod.includes('week')">
+              <template #label>
+                周租
+                <a-tooltip title="按 7 天计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
               <a-input-number
                 v-model:value="formData.baseWeekPrice"
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol('IDR')"
                 :controls="false"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('week')"
@@ -230,18 +249,19 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item
-              label="月租"
-              name="baseMonthPrice"
-              extra="按 30 天计算"
-              :required="formData.rentalPeriod.includes('month')"
-            >
+            <a-form-item name="baseMonthPrice" :required="formData.rentalPeriod.includes('month')">
+              <template #label>
+                月租
+                <a-tooltip title="按 30 天计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
               <a-input-number
                 v-model:value="formData.baseMonthPrice"
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol('IDR')"
                 :controls="false"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('month')"
@@ -255,15 +275,21 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol('IDR')"
                 :controls="false"
                 placeholder="请输入"
               />
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item label="备注" name="remark">
-              <a-textarea v-model:value="formData.remark" placeholder="请输入备注" :rows="3" />
+            <a-form-item label="电池介绍" name="remark">
+              <a-textarea
+                v-model:value="formData.remark"
+                placeholder="请输入电池介绍"
+                :rows="3"
+                show-count
+                :maxlength="255"
+              />
             </a-form-item>
           </a-col>
         </a-row>
@@ -273,9 +299,15 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
-import { PlusOutlined } from '@ant-design/icons-vue'
+import { PlusOutlined, QuestionCircleOutlined } from '@ant-design/icons-vue'
+import { batteryModelList } from '../mock.js'
+import { getCurrencySymbol } from '@/utils/utils'
+
+const route = useRoute()
+const router = useRouter()
 
 const formatPrice = (price) => {
   if (price == null || isNaN(price)) return '-'
@@ -297,7 +329,7 @@ const formatRentalPeriod = (periods) => {
 const columns = [
   { title: '型号名称', dataIndex: 'modelName', key: 'modelName' },
   { title: '电池主图', dataIndex: 'mainImage', key: 'mainImage' },
-  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage' },
+  { title: '电池缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage' },
   { title: '电压（V）', dataIndex: 'voltage', key: 'voltage', width: 120 },
   { title: '容量（Ah）', dataIndex: 'capacity', key: 'capacity', width: 120 },
   { title: '电池数量', dataIndex: 'batteryCount', key: 'batteryCount', width: 100 },
@@ -309,56 +341,28 @@ const columns = [
   { title: '押金（IDR）', dataIndex: 'deposit', key: 'deposit', width: 150 },
   { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
+  { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
   { title: '操作', key: 'action', width: 150, fixed: 'right' },
 ]
 
 const queryParams = reactive({
+  shopId: undefined,
   modelName: '',
-  sort: null,
 })
 
+const shopOptions = [
+  { label: '雅迪中心店', value: '1' },
+  { label: '雅迪城东店', value: '2' },
+  { label: '雅迪城西店', value: '3' },
+]
+
 const loading = ref(false)
-const dataList = ref([
-  {
-    id: 1,
-    modelName: 'YD-BAT-001',
-    mainImage: 'https://placehold.co/454x454/1677ff/fff?text=YD-BAT-001',
-    thumbnailImage: 'https://placehold.co/170x170/1677ff/fff?text=YD-BAT-001',
-    voltage: 48,
-    capacity: 20,
-    batteryCount: 100,
-    sort: 1,
-    rentalPeriod: ['hour', 'day', 'week', 'month'],
-    baseHourPrice: 3,
-    baseDayPrice: 20,
-    baseWeekPrice: 120,
-    baseMonthPrice: 400,
-    deposit: 150,
-    createTime: '2024-01-10 09:00:00',
-  },
-  {
-    id: 2,
-    modelName: 'YD-BAT-002',
-    mainImage: 'https://placehold.co/454x454/52c41a/fff?text=YD-BAT-002',
-    thumbnailImage: 'https://placehold.co/170x170/52c41a/fff?text=YD-BAT-002',
-    voltage: 60,
-    capacity: 24,
-    batteryCount: 50,
-    sort: 2,
-    rentalPeriod: ['day', 'week', 'month'],
-    baseHourPrice: null,
-    baseDayPrice: 30,
-    baseWeekPrice: 180,
-    baseMonthPrice: 600,
-    deposit: 300,
-    createTime: '2024-02-15 14:30:00',
-  },
-])
+const dataList = ref(batteryModelList)
 
 const pagination = ref({
   current: 1,
   pageSize: 10,
-  total: 2,
+  total: dataList.value.length,
   position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
@@ -372,7 +376,7 @@ const formRef = ref()
 const fileList = ref([])
 const thumbnailFileList = ref([])
 
-// 主图上传校验
+// 电池主图上传校验
 const beforeUpload = (file) => {
   const isPng = file.type === 'image/png'
   if (!isPng) {
@@ -415,7 +419,7 @@ const handleRemove = () => {
   formRef.value?.clearValidate('mainImage')
 }
 
-// 缩略图上传校验
+// 电池缩略图上传校验
 const beforeThumbnailUpload = (file) => {
   const isPng = file.type === 'image/png'
   if (!isPng) {
@@ -582,9 +586,21 @@ const handleSearch = () => {
   fetchData()
 }
 
+const handleDetail = (record) => {
+  router.push({ name: 'battery-model-detail', query: { id: record.id } })
+}
+
+onMounted(() => {
+  if (route.query.edit === '1' && route.query.id) {
+    const target = dataList.value.find((item) => String(item.id) === String(route.query.id))
+    if (target) handleEdit(target)
+    router.replace({ name: 'car-rental-battery-model-list' })
+  }
+})
+
 const handleReset = () => {
+  queryParams.shopId = undefined
   queryParams.modelName = ''
-  queryParams.sort = null
   pagination.value.current = 1
   fetchData()
 }
@@ -618,7 +634,7 @@ const handleEdit = (record) => {
     ...record,
     rentalPeriod: record.rentalPeriod || ['hour', 'day', 'week', 'month'],
   })
-  // 编辑时回显主图
+  // 编辑时回显电池主图
   if (record.mainImage) {
     fileList.value = [
       {
@@ -631,7 +647,7 @@ const handleEdit = (record) => {
   } else {
     fileList.value = []
   }
-  // 编辑时回显缩略图
+  // 编辑时回显电池缩略图
   if (record.thumbnailImage) {
     thumbnailFileList.value = [
       {
@@ -677,6 +693,9 @@ const handleModalOk = async () => {
 <style scoped>
 .danger-text {
   color: #ff4d4f;
+}
+:deep(.ml-1) {
+  margin-left: 4px;
 }
 .upload-tip {
   margin-top: 8px;
