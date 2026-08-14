@@ -10,7 +10,12 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="关联车型">
-              <a-select v-model:value="queryParams.vehicleId" placeholder="请选择" style="width: 100%" allow-clear>
+              <a-select
+                v-model:value="queryParams.vehicleId"
+                placeholder="请选择"
+                style="width: 100%"
+                allow-clear
+              >
                 <a-select-option v-for="item in vehicleOptions" :key="item.id" :value="item.id">
                   {{ item.vehicleName }}
                 </a-select-option>
@@ -19,10 +24,28 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="关联电池">
-              <a-select v-model:value="queryParams.batteryId" placeholder="请选择" style="width: 100%" allow-clear>
+              <a-select
+                v-model:value="queryParams.batteryId"
+                placeholder="请选择"
+                style="width: 100%"
+                allow-clear
+              >
                 <a-select-option v-for="item in batteryOptions" :key="item.id" :value="item.id">
                   {{ item.modelName }}
                 </a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="状态">
+              <a-select
+                v-model:value="queryParams.status"
+                placeholder="请选择"
+                style="width: 100%"
+                allow-clear
+              >
+                <a-select-option value="ENABLE">上架</a-select-option>
+                <a-select-option value="DISABLE">下架</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -40,10 +63,7 @@
 
     <a-card title="套餐列表">
       <template #extra>
-        <a-button type="primary" @click="handleAdd">
-          <template #icon><PlusOutlined /></template>
-          新增套餐
-        </a-button>
+        <a-button type="primary" @click="handleAdd"> 新增套餐 </a-button>
       </template>
       <a-table
         :columns="columns"
@@ -53,12 +73,13 @@
         row-key="id"
       >
         <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'mainImage'">
-            <a-image
-              :src="record.mainImage"
-              :preview-src-list="[record.mainImage]"
-              :width="40"
-            />
+          <template v-if="column.key === 'status'">
+            <a-tag :color="getPackageStatusColor(record.status)">
+              {{ getPackageStatusText(record.status) }}
+            </a-tag>
+          </template>
+          <template v-else-if="column.key === 'mainImage'">
+            <a-image :src="record.mainImage" :preview-src-list="[record.mainImage]" :width="40" />
           </template>
           <template v-else-if="column.key === 'thumbnailImage'">
             <a-image
@@ -93,8 +114,16 @@
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
+              <a @click="handleView(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
-              <a-popconfirm title="确认删除该套餐？" @confirm="handleDelete(record)">
+              <a @click="handleToggleStatus(record)">
+                {{ record.status === 'ENABLE' ? '下架' : '上架' }}
+              </a>
+              <a-popconfirm
+                v-if="record.status === 'DISABLE'"
+                title="确认删除该套餐？"
+                @confirm="handleDelete(record)"
+              >
                 <a class="danger-text">删除</a>
               </a-popconfirm>
             </a-space>
@@ -118,14 +147,19 @@
               <a-input
                 v-model:value="formData.packageName"
                 placeholder="请输入套餐名称"
-                :maxlength="50"
+                :maxlength="64"
                 show-count
               />
             </a-form-item>
           </a-col>
           <a-col :span="12">
             <a-form-item label="排序" name="sort">
-              <a-input-number v-model:value="formData.sort" style="width: 100%" :min="0" placeholder="请输入排序值" />
+              <a-input-number
+                v-model:value="formData.sort"
+                style="width: 100%"
+                :min="0"
+                placeholder="请输入排序值"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="12">
@@ -187,7 +221,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item label="支持租期" required>
+            <a-form-item label="租赁方案" required>
               <a-checkbox-group v-model:value="formData.rentalPeriod">
                 <a-checkbox value="hour">时租</a-checkbox>
                 <a-checkbox value="day">日租</a-checkbox>
@@ -197,11 +231,13 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item
-              label="时租"
-              name="baseHourPrice"
-              :required="formData.rentalPeriod.includes('hour')"
-            >
+            <a-form-item name="baseHourPrice" :required="formData.rentalPeriod.includes('hour')">
+              <template #label>
+                时租
+                <a-tooltip title="按小时计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
               <a-input-number
                 v-model:value="formData.baseHourPrice"
                 style="width: 100%"
@@ -215,11 +251,13 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item
-              label="日租"
-              name="baseDayPrice"
-              :required="formData.rentalPeriod.includes('day')"
-            >
+            <a-form-item name="baseDayPrice" :required="formData.rentalPeriod.includes('day')">
+              <template #label>
+                日租
+                <a-tooltip title="按天计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
               <a-input-number
                 v-model:value="formData.baseDayPrice"
                 style="width: 100%"
@@ -233,12 +271,13 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item
-              label="周租"
-              name="baseWeekPrice"
-              extra="按 7 天计算"
-              :required="formData.rentalPeriod.includes('week')"
-            >
+            <a-form-item name="baseWeekPrice" :required="formData.rentalPeriod.includes('week')">
+              <template #label>
+                周租
+                <a-tooltip title="按 7 天计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
               <a-input-number
                 v-model:value="formData.baseWeekPrice"
                 style="width: 100%"
@@ -252,12 +291,13 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item
-              label="月租"
-              name="baseMonthPrice"
-              extra="按 30 天计算"
-              :required="formData.rentalPeriod.includes('month')"
-            >
+            <a-form-item name="baseMonthPrice" :required="formData.rentalPeriod.includes('month')">
+              <template #label>
+                月租
+                <a-tooltip title="按 30 天计算">
+                  <question-circle-outlined class="ml-1" />
+                </a-tooltip>
+              </template>
               <a-input-number
                 v-model:value="formData.baseMonthPrice"
                 style="width: 100%"
@@ -283,9 +323,23 @@
               />
             </a-form-item>
           </a-col>
+          <a-col :span="12">
+            <a-form-item label="状态" name="status">
+              <a-radio-group v-model:value="formData.status">
+                <a-radio value="ENABLE">上架</a-radio>
+                <a-radio value="DISABLE">下架</a-radio>
+              </a-radio-group>
+            </a-form-item>
+          </a-col>
           <a-col :span="24">
             <a-form-item label="备注" name="remark">
-              <a-textarea v-model:value="formData.remark" placeholder="请输入备注" :rows="3" />
+              <a-textarea
+                v-model:value="formData.remark"
+                placeholder="请输入备注"
+                :rows="3"
+                :maxlength="255"
+                show-count
+              />
             </a-form-item>
           </a-col>
         </a-row>
@@ -296,8 +350,13 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
-import { message } from 'ant-design-vue'
-import { PlusOutlined } from '@ant-design/icons-vue'
+import { useRouter } from 'vue-router'
+import { message, Modal } from 'ant-design-vue'
+import { PlusOutlined, QuestionCircleOutlined } from '@ant-design/icons-vue'
+import { getPackageStatusText, getPackageStatusColor } from '@/utils/utils'
+import { mockData } from './mock'
+
+const router = useRouter()
 
 const formatPrice = (price) => {
   if (price == null || isNaN(price)) return '-'
@@ -344,60 +403,28 @@ const columns = [
   { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage' },
   { title: '关联车型', dataIndex: 'vehicleId', key: 'vehicleId', width: 160 },
   { title: '关联电池', dataIndex: 'batteryId', key: 'batteryId', width: 140 },
-  { title: '支持租期', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
+  { title: '租赁方案', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
   { title: '时租（IDR）', dataIndex: 'baseHourPrice', key: 'baseHourPrice', width: 150 },
   { title: '日租（IDR）', dataIndex: 'baseDayPrice', key: 'baseDayPrice', width: 150 },
   { title: '周租（IDR）', dataIndex: 'baseWeekPrice', key: 'baseWeekPrice', width: 150 },
   { title: '月租（IDR）', dataIndex: 'baseMonthPrice', key: 'baseMonthPrice', width: 150 },
   { title: '押金（IDR）', dataIndex: 'deposit', key: 'deposit', width: 150 },
+  { title: '状态', dataIndex: 'status', key: 'status', width: 100 },
   { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
-  { title: '操作', key: 'action', width: 150, fixed: 'right' },
+  { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
+  { title: '操作', key: 'action', width: 220, fixed: 'right' },
 ]
 
 const queryParams = reactive({
   packageName: '',
   vehicleId: null,
   batteryId: null,
+  status: null,
 })
 
 const loading = ref(false)
-const dataList = ref([
-  {
-    id: 1,
-    packageName: '标准套餐',
-    mainImage: 'https://placehold.co/454x454/1677ff/fff?text=Package-01',
-    thumbnailImage: 'https://placehold.co/170x170/1677ff/fff?text=Package-01',
-    vehicleId: 1,
-    batteryId: 1,
-    sort: 1,
-    rentalPeriod: ['hour', 'day', 'week', 'month'],
-    baseHourPrice: 8,
-    baseDayPrice: 50,
-    baseWeekPrice: 300,
-    baseMonthPrice: 1000,
-    deposit: 350,
-    remark: '标准车型+标准电池组合',
-    createTime: '2024-03-01 10:00:00',
-  },
-  {
-    id: 2,
-    packageName: '高配套餐',
-    mainImage: 'https://placehold.co/454x454/52c41a/fff?text=Package-02',
-    thumbnailImage: 'https://placehold.co/170x170/52c41a/fff?text=Package-02',
-    vehicleId: 2,
-    batteryId: 2,
-    sort: 2,
-    rentalPeriod: ['day', 'week', 'month'],
-    baseHourPrice: null,
-    baseDayPrice: 80,
-    baseWeekPrice: 460,
-    baseMonthPrice: 1500,
-    deposit: 800,
-    remark: '高配车型+高配电池组合',
-    createTime: '2024-03-05 14:30:00',
-  },
-])
+const dataList = ref([...mockData])
 
 const pagination = ref({
   current: 1,
@@ -415,6 +442,11 @@ const isEdit = ref(false)
 const formRef = ref()
 const fileList = ref([])
 const thumbnailFileList = ref([])
+
+// 详情跳转（独立详情页，与车型/电池 model-detail 一致）
+const handleView = (record) => {
+  router.push({ name: 'car-rental-package-detail', query: { id: record.id } })
+}
 
 // 主图上传校验
 const beforeUpload = (file) => {
@@ -508,6 +540,7 @@ const formData = reactive({
   vehicleId: null,
   batteryId: null,
   sort: null,
+  status: 'ENABLE',
   mainImage: '',
   thumbnailImage: '',
   rentalPeriod: ['hour', 'day', 'week', 'month'],
@@ -520,10 +553,14 @@ const formData = reactive({
 })
 
 const rules = {
-  packageName: [{ required: true, message: '请输入套餐名称', trigger: 'blur' }],
+  packageName: [
+    { required: true, message: '请输入套餐名称', trigger: 'blur' },
+    { max: 64, message: '套餐名称最多64位', trigger: 'blur' },
+  ],
   vehicleId: [{ required: true, message: '请选择关联车型', trigger: 'change' }],
   batteryId: [{ required: true, message: '请选择关联电池', trigger: 'change' }],
   sort: [{ required: true, message: '请输入排序值', trigger: 'blur' }],
+  status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   mainImage: [
     {
       required: true,
@@ -630,6 +667,7 @@ const handleReset = () => {
   queryParams.packageName = ''
   queryParams.vehicleId = null
   queryParams.batteryId = null
+  queryParams.status = null
   pagination.value.current = 1
   fetchData()
 }
@@ -644,6 +682,7 @@ const handleAdd = () => {
     vehicleId: null,
     batteryId: null,
     sort: null,
+    status: 'ENABLE',
     mainImage: '',
     thumbnailImage: '',
     rentalPeriod: ['hour', 'day', 'week', 'month'],
@@ -697,6 +736,23 @@ const handleDelete = (record) => {
   message.success('删除成功')
 }
 
+const handleToggleStatus = (record) => {
+  const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
+  Modal.confirm({
+    title: `${newStatus === 'ENABLE' ? '上架' : '下架'}套餐`,
+    content: `确定要${newStatus === 'ENABLE' ? '上架' : '下架'}套餐 ${record.packageName} 吗？`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      const target = dataList.value.find((item) => item.id === record.id)
+      if (target) {
+        target.status = newStatus
+        message.success(`套餐 ${record.packageName} 已${newStatus === 'ENABLE' ? '上架' : '下架'}`)
+      }
+    },
+  })
+}
+
 const handleModalOk = async () => {
   try {
     await formRef.value.validate()
@@ -706,13 +762,18 @@ const handleModalOk = async () => {
   if (isEdit.value) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
     if (index !== -1) {
-      dataList.value[index] = { ...formData }
+      dataList.value[index] = { ...formData, updateTime: new Date().toLocaleString() }
     }
     message.success('编辑成功')
   } else {
     const ids = dataList.value.map((item) => item.id)
     const newId = (ids.length ? Math.max(...ids) : 0) + 1
-    dataList.value.push({ ...formData, id: newId, createTime: new Date().toLocaleString() })
+    dataList.value.push({
+      ...formData,
+      id: newId,
+      createTime: new Date().toLocaleString(),
+      updateTime: new Date().toLocaleString(),
+    })
     message.success('新增成功')
   }
   modalVisible.value = false
@@ -722,6 +783,9 @@ const handleModalOk = async () => {
 <style scoped>
 .danger-text {
   color: #ff4d4f;
+}
+:deep(.ml-1) {
+  margin-left: 4px;
 }
 .upload-tip {
   margin-top: 8px;

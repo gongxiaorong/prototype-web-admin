@@ -90,7 +90,7 @@
       <a-form ref="formRef" :model="formData" :rules="rules" layout="vertical">
         <a-row :gutter="16">
           <a-col :span="24">
-            <a-form-item label="支持租期" required>
+            <a-form-item label="租赁方案" required>
               <a-checkbox-group v-model:value="formData.rentalPeriod">
                 <a-checkbox value="hour">时租</a-checkbox>
                 <a-checkbox value="day">日租</a-checkbox>
@@ -252,7 +252,7 @@ const columns = [
   { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 100 },
   { title: '车型缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
   { title: '车辆数量', dataIndex: 'vehicleCount', key: 'vehicleCount', width: 100 },
-  { title: '支持租期', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
+  { title: '租赁方案', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
   { title: '时租（IDR）', dataIndex: 'baseHourPrice', key: 'baseHourPrice', width: 150 },
   { title: '日租（IDR）', dataIndex: 'baseDayPrice', key: 'baseDayPrice', width: 150 },
   { title: '周租（IDR）', dataIndex: 'baseWeekPrice', key: 'baseWeekPrice', width: 150 },

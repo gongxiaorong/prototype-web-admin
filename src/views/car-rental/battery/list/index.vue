@@ -182,7 +182,7 @@
             <a-input
               v-model:value="formData.batteryNo"
               placeholder="请输入电池编号"
-              :maxlength="50"
+              :maxlength="64"
               show-count
             />
           </a-form-item>
@@ -314,7 +314,10 @@ const formData = reactive({
 })
 
 const rules = {
-  batteryNo: [{ required: true, message: '请输入电池编号', trigger: 'blur' }],
+  batteryNo: [
+    { required: true, message: '请输入电池编号', trigger: 'blur' },
+    { max: 64, message: '电池编号最多64位', trigger: 'blur' },
+  ],
   modelId: [{ required: true, message: '请选择所属型号', trigger: 'change' }],
 }
 

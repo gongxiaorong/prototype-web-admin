@@ -14,8 +14,11 @@ const router = createRouter({
       path: '/',
       name: 'index',
       meta: { title: 'Home' },
+      component: () => import('@/views/system-portal/index.vue'),
+    },
+    {
+      path: '/system',
       component: () => import('@/layouts/BasicLayout.vue'),
-      redirect: () => ({ name: 'payment-application-project' }),
       children: [
         {
           path: '/payment',
@@ -805,6 +808,57 @@ const router = createRouter({
                   meta: { title: '套餐列表' },
                   component: () => import('@/views/car-rental/package/list/index.vue'),
                 },
+                {
+                  path: '/car-rental/package/detail',
+                  name: 'car-rental-package-detail',
+                  meta: { title: '套餐详情', hideInMenu: true },
+                  component: () => import('@/views/car-rental/package/detail/index.vue'),
+                },
+              ],
+            },
+            {
+              path: '/car-rental/order',
+              name: 'car-rental-order',
+              meta: { title: '订单管理', icon: 'icon-xiaoxi', flat: true },
+              component: BlankLayout,
+              redirect: () => ({ name: 'car-rental-order-list' }),
+              children: [
+                {
+                  path: '/car-rental/order/list',
+                  name: 'car-rental-order-list',
+                  meta: { title: '租车订单' },
+                  component: () => import('@/views/car-rental/order/list/index.vue'),
+                  },
+                  {
+                  path: '/car-rental/order/detail',
+                  name: 'car-rental-order-detail',
+                  meta: { title: '订单详情', hideInMenu: true },
+                  component: () => import('@/views/car-rental/order/detail/index.vue'),
+                  },
+                  {
+                    path: '/car-rental/order/battery/list',
+                    name: 'car-rental-order-battery-list',
+                    meta: { title: '电池订单' },
+                    component: () => import('@/views/car-rental/order/battery/list/index.vue'),
+                  },
+                  {
+                    path: '/car-rental/order/battery/detail',
+                    name: 'car-rental-order-battery-detail',
+                    meta: { title: '电池订单详情', hideInMenu: true },
+                    component: () => import('@/views/car-rental/order/battery/detail/index.vue'),
+                  },
+                  {
+                    path: '/car-rental/order/package/list',
+                    name: 'car-rental-order-package-list',
+                    meta: { title: '套餐订单' },
+                    component: () => import('@/views/car-rental/order/package/list/index.vue'),
+                  },
+                  {
+                    path: '/car-rental/order/package/detail',
+                    name: 'car-rental-order-package-detail',
+                    meta: { title: '套餐订单详情', hideInMenu: true },
+                    component: () => import('@/views/car-rental/order/package/detail/index.vue'),
+                  },
               ],
             },
             // {

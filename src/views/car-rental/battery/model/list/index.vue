@@ -100,7 +100,7 @@
                 v-model:value="formData.modelName"
                 placeholder="请输入型号名称"
                 show-count
-                :maxlength="50"
+                :maxlength="64"
               />
             </a-form-item>
           </a-col>
@@ -179,7 +179,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item label="支持租期" required>
+            <a-form-item label="租赁方案" required>
               <a-checkbox-group v-model:value="formData.rentalPeriod">
                 <a-checkbox value="hour">时租</a-checkbox>
                 <a-checkbox value="day">日租</a-checkbox>
@@ -333,7 +333,7 @@ const columns = [
   { title: '电压（V）', dataIndex: 'voltage', key: 'voltage', width: 120 },
   { title: '容量（Ah）', dataIndex: 'capacity', key: 'capacity', width: 120 },
   { title: '电池数量', dataIndex: 'batteryCount', key: 'batteryCount', width: 100 },
-  { title: '支持租期', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
+  { title: '租赁方案', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
   { title: '时租（IDR）', dataIndex: 'baseHourPrice', key: 'baseHourPrice', width: 150 },
   { title: '日租（IDR）', dataIndex: 'baseDayPrice', key: 'baseDayPrice', width: 150 },
   { title: '周租（IDR）', dataIndex: 'baseWeekPrice', key: 'baseWeekPrice', width: 150 },
@@ -480,7 +480,10 @@ const formData = reactive({
 })
 
 const rules = {
-  modelName: [{ required: true, message: '请输入型号名称', trigger: 'blur' }],
+  modelName: [
+    { required: true, message: '请输入型号名称', trigger: 'blur' },
+    { max: 64, message: '型号名称最多64位', trigger: 'blur' },
+  ],
   voltage: [{ required: true, message: '请输入电压', trigger: 'blur' }],
   capacity: [{ required: true, message: '请输入容量', trigger: 'blur' }],
   sort: [{ required: true, message: '请输入排序值', trigger: 'blur' }],

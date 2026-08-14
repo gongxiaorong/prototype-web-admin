@@ -1,0 +1,41 @@
+// 系统清单：用于门户首页卡片墙与布局内「系统切换」下拉
+// path 为各系统根路由，进入后会自动 redirect 到该系统默认子页
+export const systems = [
+  {
+    key: 'payment',
+    title: '支付系统',
+    path: '/payment',
+    description: '应用管理、交易处理、对账与渠道配置',
+    icon: 'CreditCardOutlined',
+  },
+  {
+    key: 'battery-swap',
+    title: '换电系统',
+    path: '/battery-swap',
+    description: '平台、品牌与加盟商换电业务运营',
+    icon: 'ThunderboltOutlined',
+  },
+  {
+    key: 'car-rental',
+    title: '租车系统',
+    path: '/car-rental',
+    description: '车型、车辆、电池与套餐运营管理',
+    icon: 'CarOutlined',
+  },
+  {
+    key: 'car-rental-old',
+    title: '租车系统-旧',
+    path: '/car-rental-old',
+    description: '租车系统旧版（过渡保留）',
+    icon: 'HistoryOutlined',
+  },
+  {
+    key: 'app-center',
+    title: 'APP发布管理',
+    path: '/app-center',
+    description: '客户端与系统版本发布管理',
+    icon: 'AppstoreOutlined',
+  },
+]
+
+export default systems

@@ -16,7 +16,7 @@
           <a-link class="view-link" @click="handlePreview(detailData?.thumbnailImage, '车型缩略图')">查看</a-link>
         </a-col>
         <a-col :span="8">数量：{{ detailData?.vehicleCount ?? '-' }}辆</a-col>
-        <a-col :span="8">支持租期：{{ formatRentalPeriod(detailData?.rentalPeriod) }}</a-col>
+        <a-col :span="8">租赁方案：{{ formatRentalPeriod(detailData?.rentalPeriod) }}</a-col>
         <a-col :span="8">
           时租：{{ formatPrice(detailData?.baseHourPrice) }}
           <a-tooltip title="按小时计算">

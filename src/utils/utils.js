@@ -411,6 +411,28 @@ export const getPermissionSystemText = (isSystem) => {
   return permissionSystemMap[isSystem] || isSystem
 }
 
+// 套餐状态映射
+export const packageStatusMap = {
+  ENABLE: '上架',
+  DISABLE: '下架',
+}
+
+// 套餐状态颜色映射
+export const packageStatusColorMap = {
+  ENABLE: 'green',
+  DISABLE: 'default',
+}
+
+// 获取套餐状态文本
+export const getPackageStatusText = (status) => {
+  return packageStatusMap[status] || status
+}
+
+// 获取套餐状态颜色
+export const getPackageStatusColor = (status) => {
+  return packageStatusColorMap[status] || 'default'
+}
+
 // ============ 租车系统相关函数 ============
 
 // 获取保险类型文本

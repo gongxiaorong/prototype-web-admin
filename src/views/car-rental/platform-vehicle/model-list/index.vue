@@ -88,7 +88,7 @@
           <a-input
             v-model:value="formData.modelName"
             placeholder="请输入车型名称"
-            :maxlength="50"
+            :maxlength="64"
             show-count
           />
         </a-form-item>
@@ -261,7 +261,10 @@ const formData = reactive({
 })
 
 const rules = {
-  modelName: [{ required: true, message: '请输入车型名称', trigger: 'blur' }],
+  modelName: [
+    { required: true, message: '请输入车型名称', trigger: 'blur' },
+    { max: 64, message: '车型名称最多64位', trigger: 'blur' },
+  ],
   modelImage: [{ required: true, message: '请上传车型主图', trigger: 'change' }],
   protocolType: [{ required: true, message: '请选择中控类型', trigger: 'change' }],
   startMode:

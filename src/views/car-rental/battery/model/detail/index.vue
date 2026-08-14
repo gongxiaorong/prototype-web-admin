@@ -22,7 +22,7 @@
         <a-col :span="8">电池数量：{{ detailData?.batteryCount ?? '-' }}块</a-col>
         <a-col :span="8">电压：{{ detailData?.voltage ?? '-' }}V</a-col>
         <a-col :span="8">容量：{{ detailData?.capacity ?? '-' }}Ah</a-col>
-        <a-col :span="8">支持租期：{{ formatRentalPeriod(detailData?.rentalPeriod) }}</a-col>
+        <a-col :span="8">租赁方案：{{ formatRentalPeriod(detailData?.rentalPeriod) }}</a-col>
         <a-col :span="8">
           时租：{{ formatPrice(detailData?.baseHourPrice) }}
           <a-tooltip title="按小时计算">
@@ -44,6 +44,7 @@
         </a-col>
         <a-col :span="8">押金：{{ formatPrice(detailData?.deposit) }}</a-col>
         <a-col :span="8">排序：{{ detailData?.sort ?? '-' }}</a-col>
+        <a-col :span="8">创建时间：{{ detailData?.createTime || '-' }}</a-col>
         <a-col :span="8">更新时间：{{ detailData?.updateTime || '-' }}</a-col>
       </a-row>
     </a-card>
