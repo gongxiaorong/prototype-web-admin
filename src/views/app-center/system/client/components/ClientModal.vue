@@ -13,7 +13,7 @@
           <a-form-item label="应用编码" required name="clientCode">
             <a-input
               v-model:value="formState.clientCode"
-              placeholder="请输入应用编码，仅英文与下划线"
+              placeholder="请输入应用编码"
               :disabled="isEdit"
               maxlength="32"
               show-count

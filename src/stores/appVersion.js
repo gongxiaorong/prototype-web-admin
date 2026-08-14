@@ -17,8 +17,12 @@ export const PLATFORM_LABEL = { 1: 'Android', 2: 'iOS' }
 // 版本号语义化比较：返回 1 表示 a>b，-1 表示 a<b，0 相等
 // 支持 "3.4.2" / "3.10.0" 等多段点分版本号，避免字符串字典序比较错误
 export const compareVersions = (a, b) => {
-  const pa = String(a ?? '0').split('.').map(Number)
-  const pb = String(b ?? '0').split('.').map(Number)
+  const pa = String(a ?? '0')
+    .split('.')
+    .map(Number)
+  const pb = String(b ?? '0')
+    .split('.')
+    .map(Number)
   const len = Math.max(pa.length, pb.length)
   for (let i = 0; i < len; i++) {
     const na = pa[i] || 0
@@ -36,14 +40,12 @@ export const VERSION_STATUS_OPTIONS = [
   { value: 'offline', label: '已下线', color: 'orange', desc: '不再对外提供升级，记录保留' },
 ]
 
-export const statusLabel = (v) =>
-  VERSION_STATUS_OPTIONS.find((s) => s.value === v)?.label || '-'
+export const statusLabel = (v) => VERSION_STATUS_OPTIONS.find((s) => s.value === v)?.label || '-'
 export const statusColor = (v) =>
   VERSION_STATUS_OPTIONS.find((s) => s.value === v)?.color || 'default'
 
 // 更新提示策略枚举（页面下拉、标签颜色统一从这里取，无硬编码枚举）
 export const UPDATE_POLICY_OPTIONS = [
-  { value: 'silent', label: '静默更新', color: 'default', desc: '后台自动下载安装，不打扰用户' },
   { value: 'suggest', label: '建议更新', color: 'blue', desc: '进入 APP 弹窗提示，用户可取消' },
   { value: 'force', label: '强制更新', color: 'red', desc: '弹窗不可关闭，不更新将无法继续使用' },
 ]
@@ -210,8 +212,7 @@ export const useAppVersionStore = defineStore('appVersion', () => {
   }
 
   // 统计某客户端已关联的版本数量（供删除客户端时模拟外键约束）
-  const countByClientId = (clientId) =>
-    versions.value.filter((v) => v.clientId === clientId).length
+  const countByClientId = (clientId) => versions.value.filter((v) => v.clientId === clientId).length
 
   // 查询某「客户端+平台」下已存在的最大版本号（排除指定 id，供新增/编辑校验递增）
   const maxVersionOf = (clientId, platform, excludeId = null) => {
