@@ -63,7 +63,10 @@
             />
           </template>
           <template v-else-if="column.key === 'action'">
-            <a @click="handleEdit(record)">编辑</a>
+            <a-space>
+              <a @click="handleEdit(record)">编辑</a>
+              <a @click="handleConfig(record)">功能配置</a>
+            </a-space>
           </template>
         </template>
       </a-table>
@@ -156,11 +159,59 @@
         </a-form-item>
       </a-form>
     </a-modal>
+
+    <!-- 功能配置弹窗 -->
+    <a-modal
+      v-model:open="configVisible"
+      title="功能配置"
+      width="720px"
+      :footer="null"
+      @cancel="handleConfigCancel"
+    >
+      <a-table
+        :columns="configColumns"
+        :data-source="configData"
+        :pagination="false"
+        :show-header="true"
+        :custom-row="configCustomRow"
+      >
+        <template #bodyCell="{ column, record }">
+          <template v-if="record.isGroupHeader">
+            <template v-if="column.key === 'group'">
+              <span class="group-name">{{ record.groupName }}</span>
+            </template>
+            <template v-else-if="column.key === 'selectAll'">
+              <span class="comm-cell">
+                <span class="comm-label">全选</span>
+                <a-checkbox
+                  :checked="record.groupAllSelected"
+                  @change="toggleGroupAll(record.groupKey)"
+                />
+              </span>
+            </template>
+          </template>
+          <template v-else>
+            <template v-if="column.key === 'featureName'">
+              {{ record.name }}
+            </template>
+            <template v-else-if="column.key === 'action'">
+              {{ record.action }}
+            </template>
+            <template v-else-if="column.key === 'commType'">
+              <span class="comm-cell">
+                <span class="comm-label">网络</span>
+                <a-checkbox :checked="record.enabled" @change="toggleFeature(record)" />
+              </span>
+            </template>
+          </template>
+        </template>
+      </a-table>
+    </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, watch } from 'vue'
+import { ref, reactive, watch, computed } from 'vue'
 import { message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 
@@ -187,7 +238,7 @@ const columns = [
   { title: '车型介绍', dataIndex: 'modelIntro', key: 'modelIntro', ellipsis: true },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
-  { title: '操作', key: 'action', width: 80, fixed: 'right' },
+  { title: '操作', key: 'action', width: 200, fixed: 'right' },
 ]
 
 const loading = ref(false)
@@ -404,6 +455,80 @@ const handleModalOk = async () => {
 const handleModalCancel = () => {
   modalVisible.value = false
 }
+
+const configVisible = ref(false)
+const configRecord = ref(null)
+
+const configColumns = [
+  { title: '分组', dataIndex: 'groupName', key: 'group' },
+  { title: '功能名称', dataIndex: 'name', key: 'featureName' },
+  { title: '功能操作', dataIndex: 'action', key: 'action' },
+  { title: '通信方式', dataIndex: 'commType', key: 'commType' },
+  { title: '', dataIndex: 'selectAll', key: 'selectAll' },
+]
+
+const featureGroups = reactive([
+  {
+    key: 'smartControl',
+    name: '智能控制',
+    features: [
+      { key: 'powerLock', name: '车辆启停', action: '开锁、关锁', enabled: true },
+      { key: 'findCar', name: '寻车', action: '寻车', enabled: true },
+      { key: 'antiTheft', name: '防盗报警', action: '设防、解除设防', enabled: true },
+      { key: 'reportLost', name: '报失模式', action: '报失、解除报失', enabled: true },
+    ],
+  },
+])
+
+const configData = computed(() => {
+  const rows = []
+  featureGroups.forEach((group) => {
+    rows.push({
+      groupKey: group.key,
+      groupName: group.name,
+      isGroupHeader: true,
+      groupAllSelected: group.features.every((item) => item.enabled),
+    })
+    group.features.forEach((feature) => {
+      rows.push({
+        ...feature,
+        groupKey: group.key,
+        isGroupHeader: false,
+      })
+    })
+  })
+  return rows
+})
+
+const toggleGroupAll = (groupKey) => {
+  const group = featureGroups.find((item) => item.key === groupKey)
+  if (!group) return
+  const allSelected = group.features.every((item) => item.enabled)
+  group.features.forEach((item) => {
+    item.enabled = !allSelected
+  })
+}
+
+const toggleFeature = (record) => {
+  const group = featureGroups.find((item) => item.key === record.groupKey)
+  const feature = group?.features.find((item) => item.key === record.key)
+  if (feature) {
+    feature.enabled = !feature.enabled
+  }
+}
+
+const configCustomRow = (record) => {
+  return record.isGroupHeader ? { class: 'group-header-row' } : {}
+}
+
+const handleConfig = (record) => {
+  configRecord.value = record
+  configVisible.value = true
+}
+
+const handleConfigCancel = () => {
+  configVisible.value = false
+}
 </script>
 
 <style scoped>
@@ -415,5 +540,20 @@ const handleModalCancel = () => {
 }
 .upload-tip p {
   margin: 0;
+}
+.group-name {
+  font-weight: 600;
+  font-size: 15px;
+}
+.group-header-row {
+  background-color: #f0f5ff;
+}
+.comm-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.comm-label {
+  white-space: nowrap;
 }
 </style>
