@@ -110,7 +110,7 @@
             <p>格式：PNG 透明底，大小：不超过 1MB</p>
           </div>
         </a-form-item>
-        <a-form-item label="车型缩略图" name="thumbnailImage">
+        <a-form-item label="缩略图" name="thumbnailImage">
           <a-upload
             v-model:file-list="thumbnailFileList"
             list-type="picture-card"
@@ -181,7 +181,7 @@ const columns = [
   { title: '所属品牌', dataIndex: 'brandName', key: 'brandName', width: 120 },
   { title: '车型名称', dataIndex: 'modelName', key: 'modelName', width: 180 },
   { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 100 },
-  { title: '车型缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
+  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
   { title: '中控类型', dataIndex: 'protocolType', key: 'protocolType', width: 120 },
   { title: '启动方式', dataIndex: 'startModeText', key: 'startMode', width: 120 },
   { title: '车型介绍', dataIndex: 'modelIntro', key: 'modelIntro', ellipsis: true },

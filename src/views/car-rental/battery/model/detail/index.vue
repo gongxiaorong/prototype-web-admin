@@ -14,8 +14,8 @@
           >
         </a-col>
         <a-col :span="8">
-          电池缩略图：
-          <a-link class="view-link" @click="handlePreview(detailData?.thumbnailImage, '电池缩略图')"
+          缩略图：
+          <a-link class="view-link" @click="handlePreview(detailData?.thumbnailImage, '缩略图')"
             >查看</a-link
           >
         </a-col>

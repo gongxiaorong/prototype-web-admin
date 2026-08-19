@@ -9,55 +9,108 @@
         </a-tag>
       </template>
       <template #extra>
-        <a-button type="primary" @click="handleReturn">归还电池</a-button>
+        <a-space>
+          <a-button
+            v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
+            danger
+            @click="handleOpenCancelModal"
+            >取消订单</a-button
+          >
+          <a-button v-if="orderDetail.orderStatus === 'READY'" @click="handleAssignBattery"
+            >分配电池</a-button
+          >
+          <a-button
+            v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE'"
+            type="primary"
+            @click="handleConfirmPay"
+            >线下支付</a-button
+          >
+          <a-button
+            v-if="
+              orderDetail.orderStatus === 'IN_USE' ||
+              orderDetail.orderStatus === 'TO_RETURN' ||
+              orderDetail.orderStatus === 'OVERDUE' ||
+              orderDetail.orderStatus === 'BREACH'
+            "
+            danger
+            @click="handleOpenEndModal"
+            >结束订单</a-button
+          >
+          <a-button
+            v-if="orderDetail.orderStatus === 'COMPLETED'"
+            danger
+            @click="handleOpenRefundModal"
+            >退款</a-button
+          >
+          <a-button
+            v-if="
+              orderDetail.orderStatus === 'COMPLETED' || orderDetail.orderStatus === 'CANCELLED'
+            "
+            @click="handleRefundRecord"
+            >退款记录</a-button
+          >
+        </a-space>
       </template>
-      <a-descriptions :column="4">
+      <a-descriptions title="基础信息" :column="4">
         <a-descriptions-item label="所属门店">{{
           orderDetail.storeName || '-'
         }}</a-descriptions-item>
         <a-descriptions-item label="订单编号">{{ orderDetail.orderNo || '-' }}</a-descriptions-item>
         <a-descriptions-item label="租赁方案">{{
-          orderDetail.rentTypeText || '-'
+          getRentTypeText(orderDetail.rentType, orderDetail.rentCount) || '-'
         }}</a-descriptions-item>
-        <a-descriptions-item label="租期">
+        <a-descriptions-item label="租赁时间">
           {{ orderDetail.rentStart || '-' }} ~ {{ orderDetail.rentEnd || '-' }}
         </a-descriptions-item>
         <a-descriptions-item label="创建时间">{{
           orderDetail.createTime || '-'
         }}</a-descriptions-item>
         <a-descriptions-item label="支付渠道">{{
-          orderDetail.payChannel || '-'
+          getPayChannelText(orderDetail.payChannel) || '-'
         }}</a-descriptions-item>
         <a-descriptions-item label="支付状态">
-          <a-tag :color="getPayStatusColor(orderDetail.payStatus)">
-            {{ getPayStatusText(orderDetail.payStatus) }}
+          <a-tag :color="getPayStatusColor(orderDetail.payStatus, orderDetail.orderStatus)">
+            {{ getPayStatusText(orderDetail.payStatus, orderDetail.orderStatus) }}
           </a-tag>
         </a-descriptions-item>
-        <a-descriptions-item label="支付时间">{{ orderDetail.payTime || '-' }}</a-descriptions-item>
+        <a-descriptions-item v-if="orderDetail.orderStatus !== 'CREATED'" label="支付时间">{{
+          orderDetail.payTime || '-'
+        }}</a-descriptions-item>
+        <a-descriptions-item v-if="orderDetail.orderStatus === 'CANCELLED'" label="取消时间">{{
+          orderDetail.cancelTime || '-'
+        }}</a-descriptions-item>
+        <a-descriptions-item v-if="orderDetail.orderStatus === 'COMPLETED'" label="完成时间">{{
+          orderDetail.completeTime || '-'
+        }}</a-descriptions-item>
       </a-descriptions>
-    </a-card>
-
-    <!-- 用户信息 -->
-    <a-card title="用户信息" class="mb-4">
-      <a-descriptions :column="4">
+      <a-descriptions title="用户信息" :column="4">
         <a-descriptions-item label="账号">{{ orderDetail.account || '-' }}</a-descriptions-item>
         <a-descriptions-item label="手机号">{{ orderDetail.phone || '-' }}</a-descriptions-item>
         <a-descriptions-item label="邮箱">{{ orderDetail.email || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="关联车型">{{
-          orderDetail.carModel || '-'
-        }}</a-descriptions-item>
       </a-descriptions>
-    </a-card>
-
-    <!-- 费用信息 -->
-    <a-card title="费用信息" class="mb-4">
-      <template #extra>
-        <a-button @click="handleRefundRecord">退款记录</a-button>
-      </template>
-      <a-descriptions :column="4">
-        <a-descriptions-item label="租金">{{ orderDetail.rentFeeText || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="押金">{{ orderDetail.depositText || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="合计">{{ orderDetail.totalFeeText || '-' }}</a-descriptions-item>
+      <a-descriptions title="费用明细" :column="4">
+        <a-descriptions-item label="租金"
+          >{{ getCurrencySymbol() }} {{ orderDetail.rentFee }}</a-descriptions-item
+        >
+        <a-descriptions-item label="押金"
+          >{{ getCurrencySymbol() }} {{ orderDetail.deposit }}</a-descriptions-item
+        >
+        <a-descriptions-item label="合计"
+          >{{ getCurrencySymbol() }}
+          {{ orderDetail.rentFee + orderDetail.deposit }}</a-descriptions-item
+        >
+      </a-descriptions>
+      <a-descriptions
+        v-if="orderDetail.orderStatus === 'COMPLETED' || orderDetail.orderStatus === 'CANCELLED'"
+        title="退款明细"
+        :column="4"
+      >
+        <a-descriptions-item label="租金"
+          >{{ getCurrencySymbol() }} {{ orderDetail.rentRefund || '-' }}</a-descriptions-item
+        >
+        <a-descriptions-item label="押金"
+          >{{ getCurrencySymbol() }} {{ orderDetail.depositRefund || '-' }}</a-descriptions-item
+        >
       </a-descriptions>
     </a-card>
 
@@ -70,29 +123,12 @@
         <a-descriptions-item label="电池编号">{{
           orderDetail.batteryNo || '-'
         }}</a-descriptions-item>
-        <a-descriptions-item label="容量">{{ orderDetail.capacity || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="运营状态">
-          <a-tag :color="getBatteryStatusColor(orderDetail.batteryStatus)">
-            {{ getBatteryStatusText(orderDetail.batteryStatus) }}
-          </a-tag>
-        </a-descriptions-item>
+        <a-descriptions-item
+          v-if="orderDetail.orderStatus !== 'CREATED' && orderDetail.orderStatus !== 'READY'"
+          label="取用时间"
+          >{{ orderDetail.pickupTime || '-' }}</a-descriptions-item
+        >
       </a-descriptions>
-    </a-card>
-
-    <!-- 地图模块 -->
-    <a-card title="电池位置">
-      <template #extra>
-        <a-radio-group v-model:value="mapMode" size="small" button-style="solid">
-          <a-radio-button value="map">地图</a-radio-button>
-          <a-radio-button value="satellite">卫星图像</a-radio-button>
-        </a-radio-group>
-      </template>
-      <div class="map-placeholder" :class="{ satellite: mapMode === 'satellite' }">
-        <div class="map-tag">
-          Google 地图 · 雅加达区域（{{ mapMode === 'map' ? '地图' : '卫星图像' }}）
-        </div>
-        <span class="vehicle-dot" title="当前电池位置"></span>
-      </div>
     </a-card>
 
     <!-- 退款记录弹窗 -->
@@ -103,138 +139,567 @@
       :footer="null"
       @cancel="refundVisible = false"
     >
-      <a-empty v-if="!refundList.length" description="暂无退款记录" />
-      <a-table v-else :columns="refundColumns" :data-source="refundList" size="small" />
+      <a-table :columns="refundColumns" :data-source="refundList" size="small" />
+    </a-modal>
+
+    <!-- 分配电池弹窗 -->
+    <a-modal
+      title="分配电池"
+      :open="assignBatteryVisible"
+      width="600px"
+      @cancel="assignBatteryVisible = false"
+      @ok="handleAssignBatteryConfirm"
+    >
+      <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+        <a-form-item label="电池型号">
+          <span>{{ orderDetail.batteryModel || '-' }}</span>
+        </a-form-item>
+        <a-form-item label="电池编号">
+          <a-select
+            v-model:value="assignBatteryForm.batteryNo"
+            show-search
+            placeholder="请选择电池编号"
+            style="width: 100%"
+            :options="batteryNoOptions"
+          />
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
+    <!-- 结束订单弹窗 -->
+    <a-modal
+      v-model:open="endVisible"
+      title="结束订单"
+      width="640px"
+      @cancel="endVisible = false"
+      @ok="handleEndOrderConfirm"
+    >
+      <a-form
+        ref="endFormRef"
+        :model="endForm"
+        :label-col="{ span: 5 }"
+        :wrapper-col="{ span: 18 }"
+      >
+        <a-form-item
+          label="归还物品"
+          name="returnItems"
+          :rules="[{ type: 'array', required: true, message: '请选择归还物品' }]"
+        >
+          <a-checkbox-group v-model:value="endForm.returnItems">
+            <a-checkbox v-if="orderDetail.batteryNo" value="battery">电池</a-checkbox>
+          </a-checkbox-group>
+        </a-form-item>
+        <a-divider orientation="left" plain>金额核算</a-divider>
+        <a-form-item
+          label="租金"
+          :extra="`可退 ${orderDetail.rentFee.toFixed(2)}${getCurrencySymbol()}`"
+        >
+          <a-input-number
+            v-model:value="endForm.refundRent"
+            :min="0"
+            :max="orderDetail.rentFee"
+            :precision="2"
+            :addon-before="getCurrencySymbol()"
+            placeholder="请输入退款金额"
+            style="width: 100%"
+          />
+        </a-form-item>
+        <a-form-item
+          label="押金"
+          :extra="`可退 ${orderDetail.deposit.toFixed(2)}${getCurrencySymbol()}`"
+        >
+          <a-input-number
+            v-model:value="endForm.refundDeposit"
+            :min="0"
+            :max="orderDetail.deposit"
+            :precision="2"
+            :addon-before="getCurrencySymbol()"
+            placeholder="请输入退款金额"
+            style="width: 100%"
+          />
+        </a-form-item>
+        <a-form-item label="退款原因">
+          <a-textarea
+            v-model:value="endForm.reason"
+            :maxlength="64"
+            :rows="4"
+            show-count
+            placeholder="请输入退款原因"
+          />
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
+    <!-- 退款弹窗 -->
+    <a-modal
+      v-model:open="refundApplyVisible"
+      title="订单退款"
+      width="640px"
+      @cancel="refundApplyVisible = false"
+      @ok="handleRefundConfirm"
+    >
+      <a-form
+        ref="refundFormRef"
+        :model="refundForm"
+        :label-col="{ span: 5 }"
+        :wrapper-col="{ span: 18 }"
+      >
+        <a-form-item
+          label="租金"
+          :extra="`可退 ${orderDetail.rentFee.toFixed(2)}${getCurrencySymbol()}`"
+        >
+          <a-input-number
+            v-model:value="refundForm.refundRent"
+            :min="0"
+            :max="orderDetail.rentFee"
+            :precision="2"
+            :addon-before="getCurrencySymbol()"
+            placeholder="请输入退款金额"
+            style="width: 100%"
+          />
+        </a-form-item>
+        <a-form-item
+          label="押金"
+          :extra="`可退 ${orderDetail.deposit.toFixed(2)}${getCurrencySymbol()}`"
+        >
+          <a-input-number
+            v-model:value="refundForm.refundDeposit"
+            :min="0"
+            :max="orderDetail.deposit"
+            :precision="2"
+            :addon-before="getCurrencySymbol()"
+            placeholder="请输入退款金额"
+            style="width: 100%"
+          />
+        </a-form-item>
+        <a-form-item label="退款原因">
+          <a-textarea
+            v-model:value="refundForm.reason"
+            :maxlength="64"
+            :rows="4"
+            show-count
+            placeholder="请输入退款原因"
+          />
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
+    <!-- 取消订单弹窗 -->
+    <a-modal
+      v-model:open="cancelVisible"
+      title="取消订单"
+      width="480px"
+      @cancel="cancelVisible = false"
+      @ok="handleCancelOrder"
+    >
+      <a-form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
+        <a-form-item v-if="orderDetail.payChannel === 'OFFLINE'" label="线下支付金额">
+          <span class="amount-text"
+            >{{ getCurrencySymbol() }}
+            {{ (orderDetail.rentFee + orderDetail.deposit).toLocaleString() }}</span
+          >
+        </a-form-item>
+        <a-form-item label="支付状态">
+          <a-tag :color="getPayStatusColor(orderDetail.payStatus, orderDetail.orderStatus)">
+            {{ getPayStatusText(orderDetail.payStatus, orderDetail.orderStatus) }}
+          </a-tag>
+        </a-form-item>
+        <a-form-item label="取消原因">
+          <a-textarea
+            v-model:value="cancelForm.reason"
+            :maxlength="64"
+            :rows="4"
+            show-count
+            placeholder="请输入取消原因"
+          />
+        </a-form-item>
+      </a-form>
     </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import { message } from 'ant-design-vue'
+import { ref, reactive } from 'vue'
+import { useRoute } from 'vue-router'
+import { message, Modal } from 'ant-design-vue'
+import { getCurrencySymbol } from '@/utils/utils'
+
+const route = useRoute()
 
 const refundVisible = ref(false)
 const refundList = ref([])
-const mapMode = ref('map')
 const refundColumns = [
-  { title: '退款单号', dataIndex: 'refundNo', key: 'refundNo' },
-  { title: '退款金额', dataIndex: 'amount', key: 'amount' },
-  { title: '退款状态', dataIndex: 'status', key: 'status' },
-  { title: '退款时间', dataIndex: 'time', key: 'time' },
+  { title: '退款时间', dataIndex: 'refundTime', key: 'refundTime' },
+  { title: '租金（Rp）', dataIndex: 'rentAmount', key: 'rentAmount' },
+  { title: '押金（Rp）', dataIndex: 'depositAmount', key: 'depositAmount' },
+  { title: '操作人', dataIndex: 'operator', key: 'operator' },
+  { title: '退款来源', dataIndex: 'refundSource', key: 'refundSource' },
+  { title: '退款原因', dataIndex: 'refundReason', key: 'refundReason' },
+  { title: '退款状态', dataIndex: 'refundStatus', key: 'refundStatus' },
 ]
 
 const orderStatusMap = {
-  PENDING: '待支付',
-  PAID: '已支付',
-  IN_USE: '使用中',
+  CREATED: '已创建',
+  READY: '待取用',
+  IN_USE: '进行中',
+  TO_RETURN: '待归还',
+  OVERDUE: '已超期',
+  BREACH: '已违约',
   COMPLETED: '已完成',
   CANCELLED: '已取消',
 }
 const orderStatusColorMap = {
-  PENDING: 'orange',
-  PAID: 'blue',
-  IN_USE: 'green',
-  COMPLETED: 'default',
-  CANCELLED: 'red',
-}
-const payStatusMap = {
-  UNPAID: '未支付',
-  PAID: '已支付',
-  REFUND: '已退款',
-}
-const payStatusColorMap = {
-  UNPAID: 'orange',
-  PAID: 'green',
-  REFUND: 'red',
-}
-const batteryStatusMap = {
-  ONLINE: '在线',
-  OFFLINE: '离线',
-  FAULT: '故障',
-}
-const batteryStatusColorMap = {
-  ONLINE: 'green',
-  OFFLINE: 'default',
-  FAULT: 'red',
+  CREATED: 'default',
+  READY: 'blue',
+  IN_USE: 'cyan',
+  TO_RETURN: 'purple',
+  OVERDUE: 'red',
+  BREACH: 'volcano',
+  COMPLETED: 'green',
+  CANCELLED: 'default',
 }
 const getOrderStatusText = (s) => orderStatusMap[s] || s
 const getOrderStatusColor = (s) => orderStatusColorMap[s] || 'default'
-const getPayStatusText = (s) => payStatusMap[s] || s
-const getPayStatusColor = (s) => payStatusColorMap[s] || 'default'
-const getBatteryStatusText = (s) => batteryStatusMap[s] || s
-const getBatteryStatusColor = (s) => batteryStatusColorMap[s] || 'default'
-
-const handleReturn = () => {
-  message.success('已提交归还电池操作')
+const getPayStatusText = (status, orderStatus) =>
+  orderStatus === 'CREATED'
+    ? '待支付'
+    : status === 'PAID' && orderStatus !== 'CANCELLED'
+      ? '已支付'
+      : '未支付'
+const getPayStatusColor = (status, orderStatus) =>
+  orderStatus === 'CREATED'
+    ? 'orange'
+    : status === 'PAID' && orderStatus !== 'CANCELLED'
+      ? 'green'
+      : 'orange'
+const rentTypeMap = {
+  hourly: '时租',
+  daily: '日租',
+  weekly: '周租',
+  monthly: '月租',
 }
+const rentTypeUnitMap = {
+  hourly: '小时',
+  daily: '天',
+  weekly: '周',
+  monthly: '月',
+}
+const payChannelMap = {
+  WECHAT: '微信支付',
+  ALIPAY: '支付宝',
+  '2C2P': '2C2P',
+  OFFLINE: '线下支付',
+}
+const getRentTypeText = (type, count) => {
+  const unit = rentTypeUnitMap[type] || ''
+  return `${rentTypeMap[type] || type} × ${count || 1}${unit}`
+}
+const getPayChannelText = (c) => payChannelMap[c] || c || '-'
+
 const handleRefundRecord = () => {
   refundVisible.value = true
 }
 
-// TODO: 接入订单详情接口，当前为模拟数据
-const orderDetail = {
-  orderNo: 'BAT202608130003',
-  orderStatus: 'IN_USE',
-  storeName: '雅迪 Jakarta Pusat 门店',
-  rentTypeText: '月租 × 2月',
-  rentStart: '2026-08-13 09:00:00',
-  rentEnd: '2026-10-13 09:00:00',
-  createTime: '2026-08-13 09:12:33',
-  payChannel: '微信',
-  payStatus: 'PAID',
-  payTime: '2026-08-13 09:13:10',
-  account: 'user_annie',
-  phone: '081234567890',
-  email: 'annie@example.com',
-  carModel: 'YD-E-Bike Pro',
-  rentFeeText: 'IDR 400,000',
-  depositText: 'IDR 200,000',
-  totalFeeText: 'IDR 600,000',
-  batteryModel: 'YD-BAT-001',
-  batteryNo: 'BAT-80003',
-  capacity: '48V 30Ah',
-  batteryStatus: 'ONLINE',
+const endVisible = ref(false)
+const endFormRef = ref()
+const endForm = reactive({
+  returnItems: [],
+  refundRent: 0,
+  refundDeposit: 0,
+  reason: '',
+})
+const refundApplyVisible = ref(false)
+const refundFormRef = ref()
+const refundForm = reactive({
+  refundRent: 0,
+  refundDeposit: 0,
+  reason: '',
+})
+const handleOpenRefundModal = () => {
+  refundForm.refundRent = 0
+  refundForm.refundDeposit = 0
+  refundForm.reason = ''
+  refundApplyVisible.value = true
 }
+const handleRefundConfirm = () => {
+  refundFormRef.value
+    .validate()
+    .then(() => {
+      message.success('退款申请已提交')
+      refundApplyVisible.value = false
+    })
+    .catch(() => {})
+}
+const handleOpenEndModal = () => {
+  endForm.returnItems = orderDetail.batteryNo ? ['battery'] : []
+  endForm.refundRent = 0
+  endForm.refundDeposit = 0
+  endForm.reason = ''
+  endVisible.value = true
+}
+const handleEndOrderConfirm = () => {
+  endFormRef.value
+    .validate()
+    .then(() => {
+      if (endForm.refundRent > orderDetail.rentFee || endForm.refundDeposit > orderDetail.deposit) {
+        message.warning('退款金额不能超过可退金额')
+        return
+      }
+      orderDetail.orderStatus = 'TO_RETURN'
+      const refundParts = []
+      if (endForm.refundRent > 0) refundParts.push(`租金${endForm.refundRent.toFixed(2)}`)
+      if (endForm.refundDeposit > 0) refundParts.push(`押金${endForm.refundDeposit.toFixed(2)}`)
+      message.success(
+        `订单已结束，已归还电池${refundParts.length ? `，退款${refundParts.join('、')}` : ''}`,
+      )
+      endVisible.value = false
+    })
+    .catch(() => {})
+}
+
+const batteryNoOptions = [
+  'BAT-80001',
+  'BAT-80002',
+  'BAT-80003',
+  'BAT-80004',
+  'BAT-80005',
+  'BAT-80006',
+  'BAT-80007',
+  'BAT-80008',
+  'BAT-80009',
+].map((v) => ({ value: v, label: v }))
+
+const assignBatteryVisible = ref(false)
+const assignBatteryForm = reactive({
+  batteryNo: '',
+})
+const handleAssignBattery = () => {
+  assignBatteryForm.batteryNo = orderDetail.batteryNo || ''
+  assignBatteryVisible.value = true
+}
+const handleAssignBatteryConfirm = () => {
+  orderDetail.batteryNo = assignBatteryForm.batteryNo
+  message.success('已分配电池')
+  assignBatteryVisible.value = false
+}
+
+const cancelVisible = ref(false)
+const cancelForm = reactive({
+  reason: '',
+})
+
+const handleOpenCancelModal = () => {
+  cancelForm.reason = ''
+  cancelVisible.value = true
+}
+
+const handleCancelOrder = () => {
+  if (!cancelForm.reason.trim()) {
+    message.warning('请输入取消原因')
+    return
+  }
+  orderDetail.orderStatus = 'CANCELLED'
+  if (orderDetail.payStatus === 'PAID') {
+    orderDetail.payStatus = 'UNPAID'
+  }
+  message.success('订单已取消')
+  cancelVisible.value = false
+}
+
+const handleConfirmPay = () => {
+  Modal.confirm({
+    title: '线下支付',
+    content: '确认用户已完成线下支付？',
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () => {
+      orderDetail.payStatus = 'PAID'
+      orderDetail.orderStatus = 'READY'
+      const d = new Date()
+      const p = (n) => String(n).padStart(2, '0')
+      orderDetail.payTime = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(
+        d.getDate(),
+      )} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+      message.success('已确认收款，订单待取用')
+    },
+  })
+}
+
+// 与列表同构的模拟数据，保证详情与列表展示一致
+const mockOrders = [
+  {
+    orderNo: 'BAT202608160006',
+    account: 'rina_saputri',
+    phone: '081244455566',
+    email: 'rina@example.com',
+    batteryModel: 'YD-BAT-001',
+    batteryNo: '',
+    orderStatus: 'CREATED',
+    rentFee: 20000,
+    deposit: 100000,
+    rentType: 'daily',
+    rentCount: 3,
+    rentStart: '2026-08-16 10:00:00',
+    rentEnd: '2026-08-19 10:00:00',
+    payChannel: '2C2P',
+    createTime: '2026-08-16 09:50:00',
+  },
+  {
+    orderNo: 'BAT202608100001',
+    account: 'budi_santoso',
+    phone: '081277744422',
+    email: 'budi@example.com',
+    batteryModel: 'YD-BAT-001',
+    batteryNo: '',
+    orderStatus: 'READY',
+    rentFee: 20000,
+    deposit: 100000,
+    rentType: 'daily',
+    rentCount: 5,
+    rentStart: '2026-08-10 19:00:00',
+    rentEnd: '2026-08-13 19:00:00',
+    payChannel: '2C2P',
+    createTime: '2026-08-10 19:05:21',
+    payTime: '2026-08-10 19:05:35',
+  },
+  {
+    orderNo: 'BAT202608130003',
+    account: 'user_annie',
+    phone: '081234567890',
+    email: 'annie@example.com',
+    batteryModel: 'YD-BAT-001',
+    batteryNo: 'BAT-80003',
+    orderStatus: 'IN_USE',
+    rentFee: 40000,
+    deposit: 100000,
+    rentType: 'monthly',
+    rentCount: 2,
+    rentStart: '2026-08-13 09:00:00',
+    rentEnd: '2026-10-13 09:00:00',
+    payChannel: '2C2P',
+    createTime: '2026-08-13 09:12:33',
+    payTime: '2026-08-13 09:12:58',
+    pickupTime: '2026-08-13 09:30:00',
+  },
+  {
+    orderNo: 'BAT202608150007',
+    account: 'agus_setiawan',
+    phone: '081266677788',
+    email: 'agus@example.com',
+    batteryModel: 'YD-BAT-002',
+    batteryNo: 'BAT-80007',
+    orderStatus: 'TO_RETURN',
+    rentFee: 40000,
+    deposit: 100000,
+    rentType: 'weekly',
+    rentCount: 1,
+    rentStart: '2026-08-15 13:00:00',
+    rentEnd: '2026-08-22 13:00:00',
+    payChannel: '2C2P',
+    createTime: '2026-08-15 13:10:00',
+    payTime: '2026-08-15 13:10:25',
+    pickupTime: '2026-08-15 14:00:00',
+  },
+  {
+    orderNo: 'BAT202608140008',
+    account: 'dewi_anggraini',
+    phone: '081277788899',
+    email: 'dewi@example.com',
+    batteryModel: 'YD-BAT-003',
+    batteryNo: 'BAT-80008',
+    orderStatus: 'OVERDUE',
+    rentFee: 40000,
+    deposit: 100000,
+    rentType: 'monthly',
+    rentCount: 2,
+    rentStart: '2026-08-14 15:00:00',
+    rentEnd: '2026-10-14 15:00:00',
+    payChannel: '2C2P',
+    createTime: '2026-08-14 15:05:00',
+    payTime: '2026-08-14 15:05:20',
+    pickupTime: '2026-08-14 16:00:00',
+  },
+  {
+    orderNo: 'BAT202608130009',
+    account: 'budi_hartono',
+    phone: '081288899900',
+    email: 'budi2@example.com',
+    batteryModel: 'YD-BAT-001',
+    batteryNo: 'BAT-80009',
+    orderStatus: 'BREACH',
+    rentFee: 20000,
+    deposit: 100000,
+    rentType: 'weekly',
+    rentCount: 2,
+    rentStart: '2026-08-13 10:00:00',
+    rentEnd: '2026-08-27 10:00:00',
+    payChannel: '2C2P',
+    createTime: '2026-08-13 10:15:00',
+    payTime: '2026-08-13 10:15:18',
+    pickupTime: '2026-08-13 11:00:00',
+  },
+  {
+    orderNo: 'BAT202608110004',
+    account: 'siti_nurhaliza',
+    phone: '081255599877',
+    email: 'siti@example.com',
+    batteryModel: 'YD-BAT-003',
+    batteryNo: 'BAT-80004',
+    orderStatus: 'COMPLETED',
+    rentFee: 120000,
+    deposit: 150000,
+    completeTime: '2026-08-18 18:30:00',
+    rentType: 'weekly',
+    rentCount: 1,
+    rentStart: '2026-08-11 08:00:00',
+    rentEnd: '2026-08-18 08:00:00',
+    payChannel: '2C2P',
+    createTime: '2026-08-11 08:30:00',
+    payTime: '2026-08-11 08:30:22',
+    pickupTime: '2026-08-11 09:00:00',
+  },
+  {
+    orderNo: 'BAT202608090005',
+    account: 'maya_putri',
+    cancelTime: '2026-08-09 15:30:00',
+    phone: '081233366699',
+    email: 'maya@example.com',
+    batteryModel: 'YD-BAT-002',
+    batteryNo: 'BAT-80005',
+    orderStatus: 'CANCELLED',
+    rentFee: 40000,
+    deposit: 100000,
+    rentRefund: 40000,
+    depositRefund: 100000,
+    rentType: 'daily',
+    rentCount: 2,
+    rentStart: '2026-08-09 11:00:00',
+    rentEnd: '2026-08-11 11:00:00',
+    payChannel: '2C2P',
+    payStatus: 'UNPAID',
+    createTime: '2026-08-09 11:20:44',
+    payTime: '2026-08-09 11:20:59',
+    pickupTime: '2026-08-09 12:00:00',
+  },
+]
+
+// TODO: 接入订单详情接口，当前取列表同构模拟数据
+const orderDetail = reactive({
+  storeName: '-',
+  rentTypeText: '-',
+  payStatus: 'PAID',
+  payTime: '-',
+  batteryStatus: '-',
+  ...(mockOrders.find((o) => o.orderNo === route.query.orderNo) || mockOrders[0]),
+})
 </script>
 
 <style scoped>
 .ml-2 {
   margin-left: 8px;
 }
-.map-placeholder {
-  position: relative;
-  height: 360px;
-  border-radius: 4px;
-  background:
-    #e8eaed
-      repeating-linear-gradient(0deg, transparent, transparent 39px, #d6d9dd 39px, #d6d9dd 40px),
-    repeating-linear-gradient(90deg, transparent, transparent 39px, #d6d9dd 39px, #d6d9dd 40px);
-  overflow: hidden;
-}
-.map-placeholder.satellite {
-  background: #1f2733;
-  background-image: radial-gradient(circle at 30% 30%, #2c3a4f 0, #1f2733 60%);
-}
-.map-tag {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 2px 10px;
-  font-size: 12px;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.55);
-  border-radius: 4px;
-}
-.vehicle-dot {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  background: #52c41a;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 4px rgba(82, 196, 26, 0.3);
+.amount-text {
+  color: #fa8c16;
+  font-weight: 500;
 }
 </style>

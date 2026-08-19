@@ -64,8 +64,8 @@ watch(
     if (newRecord) {
       formState.value.channelId = props.channelId || ''
       formState.value.merchantId = newRecord.merchantId2c2p || newRecord.appIdTonglian || ''
-      // 这里应该从API获取已配置的币种，暂时使用空数组
-      formState.value.currencies = []
+      // 编辑时回显已配置币种，新增则空数组
+      formState.value.currencies = Array.isArray(newRecord.currencies) ? newRecord.currencies : []
     }
   },
   { immediate: true },

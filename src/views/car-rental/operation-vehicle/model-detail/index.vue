@@ -12,8 +12,8 @@
           <a-link class="view-link" @click="handlePreview(detailData?.modelImage, '车型主图')">查看</a-link>
         </a-col>
         <a-col :span="8">
-          车型缩略图：
-          <a-link class="view-link" @click="handlePreview(detailData?.thumbnailImage, '车型缩略图')">查看</a-link>
+          缩略图：
+          <a-link class="view-link" @click="handlePreview(detailData?.thumbnailImage, '缩略图')">查看</a-link>
         </a-col>
         <a-col :span="8">数量：{{ detailData?.vehicleCount ?? '-' }}辆</a-col>
         <a-col :span="8">租赁方案：{{ formatRentalPeriod(detailData?.rentalPeriod) }}</a-col>

@@ -250,7 +250,7 @@ const queryParams = reactive({
 const columns = [
   { title: '车型名称', dataIndex: 'modelName', key: 'modelName', width: 180 },
   { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 100 },
-  { title: '车型缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
+  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
   { title: '车辆数量', dataIndex: 'vehicleCount', key: 'vehicleCount', width: 100 },
   { title: '租赁方案', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
   { title: '时租（IDR）', dataIndex: 'baseHourPrice', key: 'baseHourPrice', width: 150 },

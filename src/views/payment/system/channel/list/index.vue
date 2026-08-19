@@ -21,14 +21,14 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="6">
+          <!-- <a-col :span="6">
             <a-form-item label="状态">
               <a-select placeholder="请选择">
                 <a-select-option value="1">启用</a-select-option>
                 <a-select-option value="0">禁用</a-select-option>
               </a-select>
             </a-form-item>
-          </a-col>
+          </a-col> -->
         </a-row>
         <a-row justify="end">
           <a-col>
@@ -54,11 +54,11 @@
               {{ record.type === '1' ? '聚合渠道' : '官方渠道' }}
             </a-tag>
           </template>
-          <template v-if="column.key === 'status'">
+          <!-- <template v-if="column.key === 'status'">
             <a-tag :color="record.status === 'ENABLE' ? 'green' : 'red'">
               {{ record.status === 'ENABLE' ? '启用' : '禁用' }}
             </a-tag>
-          </template>
+          </template> -->
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleToggleStatus(record)">
@@ -78,15 +78,6 @@ import { message, Modal } from 'ant-design-vue'
 
 // 表格数据
 const channelList = ref([
-  {
-    id: 1,
-    type: '1',
-    code: '2C2P',
-    name: '2C2P',
-    status: 'ENABLE',
-    createTime: '2023-08-02 12:00:00',
-    updateTime: '2023-08-02 12:00:00',
-  },
   // {
   //   id: 2,
   //   type: '1',
@@ -114,6 +105,24 @@ const channelList = ref([
   //   createTime: '2023-08-02 12:00:00',
   //   updateTime: '2023-08-02 12:00:00',
   // },
+  {
+    id: 5,
+    type: '1',
+    code: '2C2P',
+    name: '2C2P',
+    status: 'ENABLE',
+    createTime: '2023-08-02 12:00:00',
+    updateTime: '2023-08-02 12:00:00',
+  },
+  {
+    id: 6,
+    type: '1',
+    code: 'Antom',
+    name: 'Antom',
+    status: 'ENABLE',
+    createTime: '2023-08-02 12:00:00',
+    updateTime: '2023-08-02 12:00:00',
+  },
 ])
 
 // 加载状态
@@ -170,12 +179,12 @@ const columns = [
     key: 'type',
     width: 120,
   },
-  {
-    title: '状态',
-    dataIndex: 'status',
-    key: 'status',
-    width: 80,
-  },
+  // {
+  //   title: '状态',
+  //   dataIndex: 'status',
+  //   key: 'status',
+  //   width: 80,
+  // },
   // {
   //   title: '创建时间',
   //   dataIndex: 'createTime',

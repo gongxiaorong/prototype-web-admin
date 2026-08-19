@@ -159,7 +159,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="电池缩略图" name="thumbnailImage">
+            <a-form-item label="缩略图" name="thumbnailImage">
               <a-upload
                 v-model:file-list="thumbnailFileList"
                 list-type="picture-card"
@@ -329,7 +329,7 @@ const formatRentalPeriod = (periods) => {
 const columns = [
   { title: '型号名称', dataIndex: 'modelName', key: 'modelName' },
   { title: '电池主图', dataIndex: 'mainImage', key: 'mainImage' },
-  { title: '电池缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage' },
+  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage' },
   { title: '电压（V）', dataIndex: 'voltage', key: 'voltage', width: 120 },
   { title: '容量（Ah）', dataIndex: 'capacity', key: 'capacity', width: 120 },
   { title: '电池数量', dataIndex: 'batteryCount', key: 'batteryCount', width: 100 },
@@ -419,7 +419,7 @@ const handleRemove = () => {
   formRef.value?.clearValidate('mainImage')
 }
 
-// 电池缩略图上传校验
+// 缩略图上传校验
 const beforeThumbnailUpload = (file) => {
   const isPng = file.type === 'image/png'
   if (!isPng) {
@@ -650,7 +650,7 @@ const handleEdit = (record) => {
   } else {
     fileList.value = []
   }
-  // 编辑时回显电池缩略图
+  // 编辑时回显缩略图
   if (record.thumbnailImage) {
     thumbnailFileList.value = [
       {

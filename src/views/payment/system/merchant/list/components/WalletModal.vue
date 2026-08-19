@@ -1,7 +1,7 @@
 <template>
-  <a-modal :open="modelValue" title="商户钱包" width="800px" @cancel="handleCancel">
+  <a-modal v-model:open="visible" title="商户钱包" width="800px" @cancel="handleCancel">
     <a-descriptions :column="3">
-      <a-descriptions-item label="商户ID">{{ record.channelId }}</a-descriptions-item>
+      <a-descriptions-item label="商户ID">{{ wallet.channelId }}</a-descriptions-item>
       <a-descriptions-item label="币种">
         {{ getCurrencyText(wallet.currencyId) }}
       </a-descriptions-item>
@@ -34,12 +34,16 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, watch, computed } from 'vue'
 import { getAmountText, getCurrencyText } from '@/utils/utils'
 import WalletFlowModal from './WalletFlowModal.vue'
 
-defineProps({
+const props = defineProps({
   modelValue: {
+    type: Boolean,
+    default: false,
+  },
+  open: {
     type: Boolean,
     default: false,
   },
@@ -53,7 +57,16 @@ defineProps({
   },
 })
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'update:open'])
+
+// 同时兼容父组件 v-model(modelValue) 与 v-model:open(open) 两种写法
+const visible = computed({
+  get: () => props.open || props.modelValue,
+  set: (val) => {
+    emit('update:open', val)
+    emit('update:modelValue', val)
+  },
+})
 
 // 钱包信息
 const wallet = ref({
@@ -68,6 +81,16 @@ const wallet = ref({
   createTime: '2023-08-01 12:00:00',
   updateTime: '2023-08-01 12:00:00',
 })
+
+// 弹窗打开时根据传入 record 回填商户ID与状态（余额等明细保留原型mock）
+watch(
+  () => visible.value,
+  (open) => {
+    if (!open) return
+    wallet.value.channelId = props.record?.channelId || props.channelId || '2C2P'
+    wallet.value.status = props.record?.status || 'NORMAL'
+  },
+)
 
 // 钱包流水弹窗状态
 const walletFlowModalVisible = ref(false)
@@ -109,6 +132,6 @@ const getStatusColor = (status) => {
 
 // 处理取消
 const handleCancel = () => {
-  emit('update:modelValue', false)
+  visible.value = false
 }
 </script>

@@ -8,17 +8,35 @@
       </a-col>
       <a-col :xs="24" :sm="6">
         <a-card hoverable>
-          <a-statistic title="冻结金额" :value="stats.frozenAmount" prefix="¥" :precision="2" :value-style="{ color: '#faad14' }" />
+          <a-statistic
+            title="冻结金额"
+            :value="stats.frozenAmount"
+            prefix="¥"
+            :precision="2"
+            :value-style="{ color: '#faad14' }"
+          />
         </a-card>
       </a-col>
       <a-col :xs="24" :sm="6">
         <a-card hoverable>
-          <a-statistic title="今日新增押金" :value="stats.todayNew" prefix="¥" :precision="2" :value-style="{ color: '#52c41a' }" />
+          <a-statistic
+            title="今日新增押金"
+            :value="stats.todayNew"
+            prefix="¥"
+            :precision="2"
+            :value-style="{ color: '#52c41a' }"
+          />
         </a-card>
       </a-col>
       <a-col :xs="24" :sm="6">
         <a-card hoverable>
-          <a-statistic title="今日退款" :value="stats.todayRefund" prefix="¥" :precision="2" :value-style="{ color: '#ff4d4f' }" />
+          <a-statistic
+            title="今日退款"
+            :value="stats.todayRefund"
+            prefix="¥"
+            :precision="2"
+            :value-style="{ color: '#ff4d4f' }"
+          />
         </a-card>
       </a-col>
     </a-row>
@@ -28,7 +46,12 @@
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="品牌">
-              <a-select v-model:value="searchForm.brandId" placeholder="请选择品牌" allow-clear show-search>
+              <a-select
+                v-model:value="searchForm.brandId"
+                placeholder="请选择品牌"
+                allow-clear
+                show-search
+              >
                 <a-select-option v-for="brand in brandList" :key="brand.id" :value="brand.id">
                   {{ brand.name }}
                 </a-select-option>
@@ -102,21 +125,37 @@
 
     <a-modal title="押金详情" v-model:visible="detailVisible" :footer="null" width="700px">
       <a-descriptions :column="2" bordered v-if="currentDeposit">
-        <a-descriptions-item label="押金单号" :span="2">{{ currentDeposit.depositNo }}</a-descriptions-item>
+        <a-descriptions-item label="押金单号" :span="2">{{
+          currentDeposit.depositNo
+        }}</a-descriptions-item>
         <a-descriptions-item label="用户手机">{{ currentDeposit.userPhone }}</a-descriptions-item>
         <a-descriptions-item label="用户昵称">{{ currentDeposit.userName }}</a-descriptions-item>
         <a-descriptions-item label="押金类型">
-          <a-tag :color="getTypeColor(currentDeposit.type)">{{ getTypeText(currentDeposit.type) }}</a-tag>
+          <a-tag :color="getTypeColor(currentDeposit.type)">{{
+            getTypeText(currentDeposit.type)
+          }}</a-tag>
         </a-descriptions-item>
         <a-descriptions-item label="状态">
-          <a-tag :color="getStatusColor(currentDeposit.status)">{{ getStatusText(currentDeposit.status) }}</a-tag>
+          <a-tag :color="getStatusColor(currentDeposit.status)">{{
+            getStatusText(currentDeposit.status)
+          }}</a-tag>
         </a-descriptions-item>
-        <a-descriptions-item label="押金金额">¥{{ currentDeposit.amount.toFixed(2) }}</a-descriptions-item>
+        <a-descriptions-item label="押金金额"
+          >¥{{ currentDeposit.amount.toFixed(2) }}</a-descriptions-item
+        >
         <a-descriptions-item label="所属品牌">{{ currentDeposit.brandName }}</a-descriptions-item>
-        <a-descriptions-item label="关联加盟商">{{ currentDeposit.franchiseName }}</a-descriptions-item>
-        <a-descriptions-item label="冻结原因" :span="2">{{ currentDeposit.freezeReason || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="冻结时间">{{ currentDeposit.freezeTime || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="退款时间">{{ currentDeposit.refundTime || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="关联加盟商">{{
+          currentDeposit.franchiseName
+        }}</a-descriptions-item>
+        <a-descriptions-item label="冻结原因" :span="2">{{
+          currentDeposit.freezeReason || '-'
+        }}</a-descriptions-item>
+        <a-descriptions-item label="冻结时间">{{
+          currentDeposit.freezeTime || '-'
+        }}</a-descriptions-item>
+        <a-descriptions-item label="退款时间">{{
+          currentDeposit.refundTime || '-'
+        }}</a-descriptions-item>
         <a-descriptions-item label="创建时间">{{ currentDeposit.createTime }}</a-descriptions-item>
       </a-descriptions>
     </a-modal>
@@ -144,10 +183,10 @@ const brandList = ref([
 ])
 
 const stats = ref({
-  totalBalance: 5680000.00,
-  frozenAmount: 256000.00,
-  todayNew: 12500.00,
-  todayRefund: 3500.00,
+  totalBalance: 5680000.0,
+  frozenAmount: 256000.0,
+  todayNew: 12500.0,
+  todayRefund: 3500.0,
 })
 
 const columns = [
@@ -165,10 +204,66 @@ const columns = [
 ]
 
 const depositList = ref([
-  { id: 1, depositNo: 'DJ20260507001', userPhone: '13800138001', userName: '张三', type: 'NEW', amount: 299.00, status: 'NORMAL', brandName: '速换宝', franchiseName: '新能源驿站', freezeReason: null, freezeTime: null, refundTime: null, createTime: '2026-05-07 10:30:00' },
-  { id: 2, depositNo: 'DJ20260507002', userPhone: '13800138002', userName: '李四', type: 'NEW', amount: 299.00, status: 'FROZEN', brandName: '易换电', franchiseName: '城市换电中心', freezeReason: '涉嫌违规操作', freezeTime: '2026-05-07 10:25:00', refundTime: null, createTime: '2026-05-07 10:20:00' },
-  { id: 3, depositNo: 'DJ20260506001', userPhone: '13800138003', userName: '王五', type: 'REFUND', amount: 299.00, status: 'REFUNDED', brandName: '快换通', franchiseName: '绿色出行站', freezeReason: null, freezeTime: null, refundTime: '2026-05-06 14:30:00', createTime: '2026-05-01 10:15:00' },
-  { id: 4, depositNo: 'DJ20260506002', userPhone: '13800138004', userName: '赵六', type: 'UPGRADE', amount: 499.00, status: 'NORMAL', brandName: '速换宝', franchiseName: '新能源驿站', freezeReason: null, freezeTime: null, refundTime: null, createTime: '2026-05-06 10:10:00' },
+  {
+    id: 1,
+    depositNo: 'DJ20260507001',
+    userPhone: '13800138001',
+    userName: '张三',
+    type: 'NEW',
+    amount: 299.0,
+    status: 'NORMAL',
+    brandName: '速换宝',
+    franchiseName: '新能源驿站',
+    freezeReason: null,
+    freezeTime: null,
+    refundTime: null,
+    createTime: '2026-05-07 10:30:00',
+  },
+  {
+    id: 2,
+    depositNo: 'DJ20260507002',
+    userPhone: '13800138002',
+    userName: '李四',
+    type: 'NEW',
+    amount: 299.0,
+    status: 'FROZEN',
+    brandName: '易换电',
+    franchiseName: '城市换电中心',
+    freezeReason: '涉嫌违规操作',
+    freezeTime: '2026-05-07 10:25:00',
+    refundTime: null,
+    createTime: '2026-05-07 10:20:00',
+  },
+  {
+    id: 3,
+    depositNo: 'DJ20260506001',
+    userPhone: '13800138003',
+    userName: '王五',
+    type: 'REFUND',
+    amount: 299.0,
+    status: 'REFUNDED',
+    brandName: '快换通',
+    franchiseName: '绿色出行站',
+    freezeReason: null,
+    freezeTime: null,
+    refundTime: '2026-05-06 14:30:00',
+    createTime: '2026-05-01 10:15:00',
+  },
+  {
+    id: 4,
+    depositNo: 'DJ20260506002',
+    userPhone: '13800138004',
+    userName: '赵六',
+    type: 'UPGRADE',
+    amount: 499.0,
+    status: 'NORMAL',
+    brandName: '速换宝',
+    franchiseName: '新能源驿站',
+    freezeReason: null,
+    freezeTime: null,
+    refundTime: null,
+    createTime: '2026-05-06 10:10:00',
+  },
 ])
 
 const pagination = ref({
@@ -182,10 +277,14 @@ const pagination = ref({
   showTotal: (total) => `共 ${total} 条`,
 })
 
-const getTypeColor = (type) => ({ NEW: 'blue', UPGRADE: 'orange', REFUND: 'green' }[type] || 'default')
-const getTypeText = (type) => ({ NEW: '新用户押金', UPGRADE: '升级押金', REFUND: '退款' }[type] || type)
-const getStatusColor = (status) => ({ NORMAL: 'green', FROZEN: 'orange', REFUNDED: 'default' }[status] || 'default')
-const getStatusText = (status) => ({ NORMAL: '正常', FROZEN: '已冻结', REFUNDED: '已退款' }[status] || status)
+const getTypeColor = (type) =>
+  ({ NEW: 'blue', UPGRADE: 'orange', REFUND: 'green' })[type] || 'default'
+const getTypeText = (type) =>
+  ({ NEW: '新用户押金', UPGRADE: '升级押金', REFUND: '退款' })[type] || type
+const getStatusColor = (status) =>
+  ({ NORMAL: 'green', FROZEN: 'orange', REFUNDED: 'default' })[status] || 'default'
+const getStatusText = (status) =>
+  ({ NORMAL: '正常', FROZEN: '已冻结', REFUNDED: '已退款' })[status] || status
 
 const handleSearch = () => message.info('搜索功能')
 const handleReset = () => {
@@ -194,7 +293,10 @@ const handleReset = () => {
   searchForm.status = undefined
 }
 const handleExport = () => message.success('导出成功')
-const handleViewDetail = (record) => { currentDeposit.value = record; detailVisible.value = true }
+const handleViewDetail = (record) => {
+  currentDeposit.value = record
+  detailVisible.value = true
+}
 const handleFreeze = (record) => {
   Modal.confirm({
     title: '冻结押金',
@@ -215,8 +317,8 @@ const handleUnfreeze = (record) => {
 }
 const handleRefund = (record) => {
   Modal.confirm({
-    title: '押金退款',
-    content: `确定要为用户 ${record.userPhone} 办理押金退款吗？退款金额：¥${record.amount.toFixed(2)}`,
+    title: '押金',
+    content: `确定要为用户 ${record.userPhone} 办理押金吗？退款金额：¥${record.amount.toFixed(2)}`,
     onOk() {
       message.success('退款申请已提交')
     },

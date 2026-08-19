@@ -32,17 +32,20 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="套餐名称">
-              <a-input placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="关联车型">
-              <a-input placeholder="请输入" />
+              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
+                <a-select-option
+                  v-for="(text, value) in packageNameMap"
+                  :key="value"
+                  :value="value"
+                >
+                  {{ text }}
+                </a-select-option>
+              </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="订单状态">
-              <a-select placeholder="请选择" :allow-clear="true">
+              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
                 <a-select-option
                   v-for="(text, value) in orderStatusMap"
                   :key="value"
@@ -53,16 +56,9 @@
               </a-select>
             </a-form-item>
           </a-col>
-        </a-row>
-        <a-row :gutter="16">
-          <a-col :span="6">
-            <a-form-item label="关联电池">
-              <a-input placeholder="请输入" />
-            </a-form-item>
-          </a-col>
           <a-col :span="6">
             <a-form-item label="支付渠道">
-              <a-select placeholder="请选择" :allow-clear="true">
+              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
                 <a-select-option v-for="(text, value) in payChannelMap" :key="value" :value="value">
                   {{ text }}
                 </a-select-option>
@@ -71,7 +67,7 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="支付状态">
-              <a-select placeholder="请选择" :allow-clear="true">
+              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
                 <a-select-option v-for="(text, value) in payStatusMap" :key="value" :value="value">
                   {{ text }}
                 </a-select-option>
@@ -83,14 +79,14 @@
               <a-range-picker style="width: 100%" placeholder="开始日期" :allow-clear="true" />
             </a-form-item>
           </a-col>
-        </a-row>
-        <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="结束时间">
               <a-range-picker style="width: 100%" placeholder="结束日期" :allow-clear="true" />
             </a-form-item>
           </a-col>
-          <a-col :span="6">
+        </a-row>
+        <a-row justify="end">
+          <a-col>
             <a-form-item>
               <a-space>
                 <a-button type="primary">搜索</a-button>
@@ -102,7 +98,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="套餐订单">
+    <a-card title="车电套餐">
       <a-table
         :columns="columns"
         :data-source="dataList"
@@ -131,48 +127,73 @@
             {{ record.rentStart }} ~ {{ record.rentEnd }}
           </template>
           <template v-else-if="column.key === 'payStatus'">
-            <a-tag :color="getPayStatusColor(record.payStatus)">
-              {{ getPayStatusText(record.payStatus) }}
+            <a-tag :color="getPayStatusColor(record.payStatus, record.orderStatus)">
+              {{ getPayStatusText(record.payStatus, record.orderStatus) }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'action'">
-            <a @click="handleView(record)">订单详情</a>
+            <a-space>
+              <a @click="handleView(record)">订单详情</a>
+            </a-space>
           </template>
         </template>
       </a-table>
     </a-card>
+
+    <a-modal
+      title="分配车辆"
+      :open="assignVehicleVisible"
+      width="600px"
+      @cancel="handleAssignVehicleCancel"
+      @ok="handleAssignVehicleConfirm"
+    >
+      <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+        <a-form-item label="车型">
+          <span>{{ assignVehicleRecord?.carModel || '-' }}</span>
+        </a-form-item>
+        <a-form-item label="车架号">
+          <a-select
+            v-model:value="assignVehicleForm.vin"
+            show-search
+            placeholder="请选择车架号"
+            style="width: 100%"
+            :options="vinOptions"
+          />
+        </a-form-item>
+      </a-form>
+    </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
 
 const orderStatusMap = {
-  PENDING: '待支付',
-  PAID: '已支付',
-  IN_USE: '使用中',
+  CREATED: '已创建',
+  READY: '待取用',
+  IN_USE: '进行中',
+  TO_RETURN: '待归还',
+  OVERDUE: '已超期',
+  BREACH: '已违约',
   COMPLETED: '已完成',
   CANCELLED: '已取消',
 }
 const orderStatusColorMap = {
-  PENDING: 'orange',
-  PAID: 'blue',
-  IN_USE: 'green',
-  COMPLETED: 'default',
-  CANCELLED: 'red',
+  CREATED: 'default',
+  READY: 'blue',
+  IN_USE: 'cyan',
+  TO_RETURN: 'purple',
+  OVERDUE: 'red',
+  BREACH: 'volcano',
+  COMPLETED: 'green',
+  CANCELLED: 'default',
 }
 const payStatusMap = {
-  UNPAID: '未支付',
+  UNPAID: '待支付',
   PAID: '已支付',
-  REFUND: '已退款',
-}
-const payStatusColorMap = {
-  UNPAID: 'orange',
-  PAID: 'green',
-  REFUND: 'red',
 }
 const payChannelMap = {
   '2C2P': '2C2P',
@@ -191,10 +212,15 @@ const rentTypeUnitMap = {
   weekly: '周',
   monthly: '月',
 }
+const packageNameMap = {
+  标准骑行套餐: '标准骑行套餐',
+  长租尊享套餐: '长租尊享套餐',
+  周末畅骑套餐: '周末畅骑套餐',
+}
 const getOrderStatusText = (s) => orderStatusMap[s] || s
 const getOrderStatusColor = (s) => orderStatusColorMap[s] || 'default'
-const getPayStatusText = (s) => payStatusMap[s] || s
-const getPayStatusColor = (s) => payStatusColorMap[s] || 'default'
+const getPayStatusText = (_s, orderStatus) => (orderStatus === 'CREATED' ? '待支付' : '已支付')
+const getPayStatusColor = (_s, orderStatus) => (orderStatus === 'CREATED' ? 'orange' : 'green')
 const getRentTypeText = (t) => rentTypeMap[t] || t
 
 const columns = [
@@ -203,20 +229,18 @@ const columns = [
   { title: '手机号', dataIndex: 'phone', key: 'phone' },
   { title: '邮箱', dataIndex: 'email', key: 'email' },
   { title: '套餐名称', dataIndex: 'packageName', key: 'packageName' },
-  { title: '关联车型', dataIndex: 'carModel', key: 'carModel' },
-  { title: '关联电池', dataIndex: 'batteryModel', key: 'batteryModel' },
   { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus' },
   { title: '租金(IDR)', dataIndex: 'rentFee', key: 'rentFee' },
   { title: '押金(IDR)', dataIndex: 'deposit', key: 'deposit' },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
-  { title: '租期', dataIndex: 'rentStart', key: 'rentStart' },
+  { title: '租赁时间', dataIndex: 'rentStart', key: 'rentStart' },
   { title: '支付渠道', dataIndex: 'payChannel', key: 'payChannel' },
   { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus' },
+  { title: '支付时间', dataIndex: 'payTime', key: 'payTime' },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
-  { title: '操作', key: 'action', fixed: 'right', width: 120 },
+  { title: '操作', key: 'action', fixed: 'right', width: 100 },
 ]
 
-const queryParams = reactive({})
 const pagination = ref({
   current: 1,
   pageSize: 10,
@@ -233,8 +257,27 @@ const dataList = ref([])
 const fetchData = async () => {
   loading.value = true
   try {
-    // TODO: 接入套餐订单列表接口，当前为模拟数据
+    // TODO: 接入车电套餐列表接口，当前为模拟数据
     dataList.value = [
+      {
+        orderNo: 'PKG202608160006',
+        account: 'rina_saputri',
+        phone: '081244455566',
+        email: 'rina@example.com',
+        packageName: '标准骑行套餐',
+        carModel: 'YD-E-Bike Lite',
+        batteryModel: 'YD-BAT-001',
+        orderStatus: 'CREATED',
+        rentFee: 100000,
+        deposit: 100000,
+        rentType: 'daily',
+        rentCount: 3,
+        rentStart: '2026-08-16 10:00:00',
+        rentEnd: '2026-08-19 10:00:00',
+        payChannel: '2C2P',
+        payTime: '-',
+        createTime: '2026-08-16 09:50:00',
+      },
       {
         orderNo: 'PKG202608100001',
         account: 'budi_santoso',
@@ -243,7 +286,7 @@ const fetchData = async () => {
         packageName: '标准骑行套餐',
         carModel: 'YD-E-Bike Lite',
         batteryModel: 'YD-BAT-001',
-        orderStatus: 'PENDING',
+        orderStatus: 'READY',
         rentFee: 100000,
         deposit: 100000,
         rentType: 'daily',
@@ -251,27 +294,8 @@ const fetchData = async () => {
         rentStart: '2026-08-10 19:00:00',
         rentEnd: '2026-08-17 19:00:00',
         payChannel: '2C2P',
-        payStatus: 'UNPAID',
+        payTime: '2026-08-10 19:06:05',
         createTime: '2026-08-10 19:05:21',
-      },
-      {
-        orderNo: 'PKG202608120002',
-        account: 'kevin_wong',
-        phone: '081298765432',
-        email: 'kevin@example.com',
-        packageName: '长租尊享套餐',
-        carModel: 'YD-E-Bike Pro',
-        batteryModel: 'YD-BAT-002',
-        orderStatus: 'PAID',
-        rentFee: 800000,
-        deposit: 300000,
-        rentType: 'monthly',
-        rentCount: 3,
-        rentStart: '2026-08-12 14:00:00',
-        rentEnd: '2026-11-12 14:00:00',
-        payChannel: 'ALIPAY',
-        payStatus: 'PAID',
-        createTime: '2026-08-12 14:45:10',
       },
       {
         orderNo: 'PKG202608130003',
@@ -288,9 +312,66 @@ const fetchData = async () => {
         rentCount: 2,
         rentStart: '2026-08-13 09:00:00',
         rentEnd: '2026-08-27 09:00:00',
-        payChannel: 'WECHAT',
-        payStatus: 'PAID',
+        payChannel: '2C2P',
+        payTime: '2026-08-13 09:13:10',
         createTime: '2026-08-13 09:12:33',
+      },
+      {
+        orderNo: 'PKG202608150007',
+        account: 'agus_setiawan',
+        phone: '081266677788',
+        email: 'agus@example.com',
+        packageName: '周末畅骑套餐',
+        carModel: 'YD-E-Bike Pro',
+        batteryModel: 'YD-BAT-002',
+        orderStatus: 'TO_RETURN',
+        rentFee: 150000,
+        deposit: 100000,
+        rentType: 'weekly',
+        rentCount: 1,
+        rentStart: '2026-08-15 13:00:00',
+        rentEnd: '2026-08-22 13:00:00',
+        payChannel: '2C2P',
+        payTime: '2026-08-15 13:10:42',
+        createTime: '2026-08-15 13:10:00',
+      },
+      {
+        orderNo: 'PKG202608140008',
+        account: 'dewi_anggraini',
+        phone: '081277788899',
+        email: 'dewi@example.com',
+        packageName: '长租尊享套餐',
+        carModel: 'YD-E-Bike Lite',
+        batteryModel: 'YD-BAT-003',
+        orderStatus: 'OVERDUE',
+        rentFee: 800000,
+        deposit: 300000,
+        rentType: 'monthly',
+        rentCount: 2,
+        rentStart: '2026-08-14 15:00:00',
+        rentEnd: '2026-10-14 15:00:00',
+        payChannel: '2C2P',
+        payTime: '2026-08-14 15:05:38',
+        createTime: '2026-08-14 15:05:00',
+      },
+      {
+        orderNo: 'PKG202608130009',
+        account: 'budi_hartono',
+        phone: '081288899900',
+        email: 'budi2@example.com',
+        packageName: '标准骑行套餐',
+        carModel: 'YD-E-Bike Pro',
+        batteryModel: 'YD-BAT-001',
+        orderStatus: 'BREACH',
+        rentFee: 150000,
+        deposit: 100000,
+        rentType: 'weekly',
+        rentCount: 2,
+        rentStart: '2026-08-13 10:00:00',
+        rentEnd: '2026-08-27 10:00:00',
+        payChannel: '2C2P',
+        payTime: '2026-08-13 10:15:33',
+        createTime: '2026-08-13 10:15:00',
       },
       {
         orderNo: 'PKG202608110004',
@@ -308,7 +389,7 @@ const fetchData = async () => {
         rentStart: '2026-08-11 08:00:00',
         rentEnd: '2026-08-18 08:00:00',
         payChannel: '2C2P',
-        payStatus: 'PAID',
+        payTime: '2026-08-11 08:30:55',
         createTime: '2026-08-11 08:30:00',
       },
       {
@@ -326,8 +407,8 @@ const fetchData = async () => {
         rentCount: 1,
         rentStart: '2026-08-09 11:00:00',
         rentEnd: '2026-09-09 11:00:00',
-        payChannel: 'ALIPAY',
-        payStatus: 'REFUND',
+        payChannel: '2C2P',
+        payTime: '-',
         createTime: '2026-08-09 11:20:44',
       },
     ]

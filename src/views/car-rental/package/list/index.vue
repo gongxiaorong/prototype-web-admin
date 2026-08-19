@@ -201,7 +201,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="套餐缩略图" name="thumbnailImage">
+            <a-form-item label="缩略图" name="thumbnailImage">
               <a-upload
                 v-model:file-list="thumbnailFileList"
                 list-type="picture-card"

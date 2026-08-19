@@ -39,7 +39,7 @@
         <template v-if="column.key === 'action'">
           <a-space>
             <a @click="handleEditSubMerchant(record)">编辑</a>
-            <a>钱包</a>
+            <a @click="handleOpenWallet(record)">钱包</a>
           </a-space>
         </template>
       </template>
@@ -56,14 +56,22 @@
       sub
       @save="handleSaveTwoC2pConfig"
     />
+
+    <!-- 钱包弹窗 -->
+    <wallet-modal
+      v-model:open="walletModalVisible"
+      :record="currentWalletRecord"
+      :channel-id="currentWalletRecord?.channelId || ''"
+    />
   </a-modal>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import TwoC2PMerchantConfigModal from './TwoC2PMerchantConfigModal.vue'
+import WalletModal from './WalletModal.vue'
 
-defineProps({
+const props = defineProps({
   modelValue: {
     type: Boolean,
     default: false,
@@ -124,6 +132,9 @@ const twoC2pModalVisible = ref(false)
 const isEdit = ref(false)
 const currentRecord = ref(null)
 
+const walletModalVisible = ref(false)
+const currentWalletRecord = ref(null)
+
 const columns = [
   {
     title: '商户名称',
@@ -163,25 +174,35 @@ const handleCancel = () => {
 
 const handleAddSubMerchant = () => {
   isEdit.value = false
-  currentRecord.value = null
+  currentRecord.value = { parentMerchantName: props.parentRecord?.channelId || '' }
   twoC2pModalVisible.value = true
 }
 
 const handleEditSubMerchant = (record) => {
   isEdit.value = true
-  currentRecord.value = { ...record }
+  currentRecord.value = { ...record, parentMerchantName: props.parentRecord?.channelId || '' }
   twoC2pModalVisible.value = true
 }
 
+const handleOpenWallet = (record) => {
+  currentWalletRecord.value = { ...record }
+  walletModalVisible.value = true
+}
+
 const handleSaveTwoC2pConfig = (record) => {
+  const merged = { ...record }
+  // 表单中的 merchantName 映射回列表展示用的 channelId
+  if (merged.merchantName !== undefined) {
+    merged.channelId = merged.merchantName
+  }
   if (isEdit.value) {
     const index = subMerchantList.value.findIndex((item) => item.id === record.id)
     if (index !== -1) {
-      subMerchantList.value[index] = { ...record, updateTime: new Date().toLocaleString('zh-CN') }
+      subMerchantList.value[index] = { ...merged, updateTime: new Date().toLocaleString('zh-CN') }
     }
   } else {
     const newRecord = {
-      ...record,
+      ...merged,
       id: subMerchantList.value.length + 1,
       createTime: new Date().toLocaleString('zh-CN'),
       updateTime: new Date().toLocaleString('zh-CN'),
