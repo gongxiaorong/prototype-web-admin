@@ -16,8 +16,18 @@
             @click="handleOpenCancelModal"
             >取消订单</a-button
           >
-          <a-button v-if="orderDetail.orderStatus === 'READY'" @click="handleAssignBattery"
-            >分配电池</a-button
+          <a-button
+            v-if="
+              orderDetail.orderStatus === 'READY' ||
+              orderDetail.orderStatus === 'IN_USE' ||
+              orderDetail.orderStatus === 'TO_RETURN' ||
+              orderDetail.orderStatus === 'OVERDUE' ||
+              orderDetail.orderStatus === 'BREACH'
+            "
+            @click="handleAssignBattery"
+            >{{
+              orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池'
+            }}</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE'"
@@ -144,7 +154,7 @@
 
     <!-- 分配电池弹窗 -->
     <a-modal
-      title="分配电池"
+      :title="orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池'"
       :open="assignBatteryVisible"
       width="600px"
       @cancel="assignBatteryVisible = false"
@@ -153,6 +163,9 @@
       <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
         <a-form-item label="电池型号">
           <span>{{ orderDetail.batteryModel || '-' }}</span>
+        </a-form-item>
+        <a-form-item v-if="orderDetail.orderStatus !== 'READY'" label="原电池编号">
+          <span>{{ orderDetail.batteryNo || '-' }}</span>
         </a-form-item>
         <a-form-item label="电池编号">
           <a-select

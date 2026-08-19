@@ -16,11 +16,31 @@
             @click="handleOpenCancelModal"
             >取消订单</a-button
           >
-          <a-button v-if="orderDetail.orderStatus === 'READY'" @click="handleAssignVehicle"
-            >分配车辆</a-button
+          <a-button
+            v-if="
+              orderDetail.orderStatus === 'READY' ||
+              orderDetail.orderStatus === 'IN_USE' ||
+              orderDetail.orderStatus === 'TO_RETURN' ||
+              orderDetail.orderStatus === 'OVERDUE' ||
+              orderDetail.orderStatus === 'BREACH'
+            "
+            @click="handleAssignVehicle"
+            >{{
+              orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆'
+            }}</a-button
           >
-          <a-button v-if="orderDetail.orderStatus === 'READY'" @click="handleAssignBattery"
-            >分配电池</a-button
+          <a-button
+            v-if="
+              orderDetail.orderStatus === 'READY' ||
+              orderDetail.orderStatus === 'IN_USE' ||
+              orderDetail.orderStatus === 'TO_RETURN' ||
+              orderDetail.orderStatus === 'OVERDUE' ||
+              orderDetail.orderStatus === 'BREACH'
+            "
+            @click="handleAssignBattery"
+            >{{
+              orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池'
+            }}</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE'"
@@ -195,7 +215,7 @@
 
     <!-- 分配车辆弹窗 -->
     <a-modal
-      title="分配车辆"
+      :title="orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆'"
       :open="assignVehicleVisible"
       width="600px"
       @cancel="assignVehicleVisible = false"
@@ -204,6 +224,9 @@
       <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
         <a-form-item label="车型">
           <span>{{ orderDetail.carModel || '-' }}</span>
+        </a-form-item>
+        <a-form-item v-if="orderDetail.orderStatus !== 'READY'" label="原车架号">
+          <span>{{ orderDetail.vin || '-' }}</span>
         </a-form-item>
         <a-form-item label="车架号">
           <a-select
@@ -219,7 +242,7 @@
 
     <!-- 分配电池弹窗 -->
     <a-modal
-      title="分配电池"
+      :title="orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池'"
       :open="assignBatteryVisible"
       width="600px"
       @cancel="assignBatteryVisible = false"
@@ -228,6 +251,9 @@
       <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
         <a-form-item label="电池型号">
           <span>{{ orderDetail.batteryModel || '-' }}</span>
+        </a-form-item>
+        <a-form-item v-if="orderDetail.orderStatus !== 'READY'" label="原电池编号">
+          <span>{{ orderDetail.batteryNo || '-' }}</span>
         </a-form-item>
         <a-form-item label="电池编号">
           <a-select

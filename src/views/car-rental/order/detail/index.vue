@@ -16,8 +16,18 @@
             @click="handleOpenCancelModal"
             >取消订单</a-button
           >
-          <a-button v-if="orderDetail.orderStatus === 'READY'" @click="handleAssignVehicle"
-            >分配车辆</a-button
+          <a-button
+            v-if="
+              orderDetail.orderStatus === 'READY' ||
+              orderDetail.orderStatus === 'IN_USE' ||
+              orderDetail.orderStatus === 'TO_RETURN' ||
+              orderDetail.orderStatus === 'OVERDUE' ||
+              orderDetail.orderStatus === 'BREACH'
+            "
+            @click="handleAssignVehicle"
+            >{{
+              orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆'
+            }}</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE'"
@@ -179,7 +189,7 @@
 
     <!-- 分配车辆弹窗 -->
     <a-modal
-      title="分配车辆"
+      :title="orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆'"
       :open="assignVehicleVisible"
       width="600px"
       @cancel="assignVehicleVisible = false"
@@ -188,6 +198,9 @@
       <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
         <a-form-item label="车型">
           <span>{{ orderDetail.vehicleModel || '-' }}</span>
+        </a-form-item>
+        <a-form-item v-if="orderDetail.orderStatus !== 'READY'" label="原车架号">
+          <span>{{ orderDetail.vin || '-' }}</span>
         </a-form-item>
         <a-form-item label="车架号">
           <a-select
