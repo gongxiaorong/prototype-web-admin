@@ -713,15 +713,22 @@ const router = createRouter({
           name: 'car-rental-platform',
           meta: { title: '租车系统-平台端', icon: 'icon-tuijian', flat: true },
           component: BlankLayout,
-          redirect: () => ({ name: 'car-rental-platform-vehicle-model-vehicle-list' }),
+          redirect: () => ({ name: 'car-rental-platform-vehicle-model-list' }),
           children: [
             {
               path: '/car-rental-platform/vehicle-model',
               name: 'car-rental-platform-vehicle-model',
               meta: { title: '车辆管理', icon: 'icon-tuijian', flat: true },
               component: BlankLayout,
-              redirect: () => ({ name: 'car-rental-platform-vehicle-model-vehicle-list' }),
+              redirect: () => ({ name: 'car-rental-platform-vehicle-model-list' }),
               children: [
+                {
+                  path: '/car-rental-platform/vehicle-model/list',
+                  name: 'car-rental-platform-vehicle-model-list',
+                  meta: { title: '车型列表' },
+                  component: () =>
+                    import('@/views/car-rental/platform-vehicle/model-list/index.vue'),
+                },
                 {
                   path: '/car-rental-platform/vehicle-model/vehicle-list',
                   name: 'car-rental-platform-vehicle-model-vehicle-list',
