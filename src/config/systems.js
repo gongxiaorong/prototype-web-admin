@@ -16,8 +16,15 @@ export const systems = [
     icon: 'ThunderboltOutlined',
   },
   {
+    key: 'car-rental-platform',
+    title: '租车系统-平台端',
+    path: '/car-rental-platform',
+    description: '平台端车辆与车型管理',
+    icon: 'CarOutlined',
+  },
+  {
     key: 'car-rental',
-    title: '租车系统',
+    title: '租车系统-运营平台',
     path: '/car-rental',
     description: '车型、车辆、电池与套餐运营管理',
     icon: 'CarOutlined',

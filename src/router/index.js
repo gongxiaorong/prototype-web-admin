@@ -709,39 +709,48 @@ const router = createRouter({
           ],
         },
         {
-          path: '/car-rental',
-          name: 'car-rental',
-          meta: { title: '租车系统', icon: 'icon-tuijian', flat: true },
+          path: '/car-rental-platform',
+          name: 'car-rental-platform',
+          meta: { title: '租车系统-平台端', icon: 'icon-tuijian', flat: true },
           component: BlankLayout,
-          redirect: () => ({ name: 'car-rental-vehicle-list' }),
+          redirect: () => ({ name: 'car-rental-platform-vehicle-model-list' }),
           children: [
             {
-              path: '/car-rental/vehicle-model',
-              name: 'car-rental-vehicle-model',
-              meta: { title: '平台端-车辆管理', icon: 'icon-tuijian', flat: true },
+              path: '/car-rental-platform/vehicle-model',
+              name: 'car-rental-platform-vehicle-model',
+              meta: { title: '车辆管理', icon: 'icon-tuijian', flat: true },
               component: BlankLayout,
-              redirect: () => ({ name: 'car-rental-vehicle-model-list' }),
+              redirect: () => ({ name: 'car-rental-platform-vehicle-model-list' }),
               children: [
                 {
-                  path: '/car-rental/vehicle-model/list',
-                  name: 'car-rental-vehicle-model-list',
+                  path: '/car-rental-platform/vehicle-model/list',
+                  name: 'car-rental-platform-vehicle-model-list',
                   meta: { title: '车型列表' },
                   component: () =>
                     import('@/views/car-rental/platform-vehicle/model-list/index.vue'),
                 },
                 {
-                  path: '/car-rental/vehicle-model/vehicle-list',
-                  name: 'car-rental-vehicle-model-vehicle-list',
+                  path: '/car-rental-platform/vehicle-model/vehicle-list',
+                  name: 'car-rental-platform-vehicle-model-vehicle-list',
                   meta: { title: '车辆列表' },
                   component: () =>
                     import('@/views/car-rental/platform-vehicle/vehicle-list/index.vue'),
                 },
               ],
             },
+          ],
+        },
+        {
+          path: '/car-rental',
+          name: 'car-rental',
+          meta: { title: '租车系统-运营平台', icon: 'icon-tuijian', flat: true },
+          component: BlankLayout,
+          redirect: () => ({ name: 'car-rental-vehicle-list' }),
+          children: [
             {
               path: '/car-rental/vehicle',
               name: 'car-rental-vehicle',
-              meta: { title: '运营平台-车辆管理', icon: 'icon-tuijian', flat: true },
+              meta: { title: '车辆管理', icon: 'icon-tuijian', flat: true },
               component: BlankLayout,
               redirect: () => ({ name: 'car-rental-vehicle-list' }),
               children: [
@@ -858,6 +867,27 @@ const router = createRouter({
                   name: 'car-rental-order-package-detail',
                   meta: { title: '车电套餐详情', hideInMenu: true },
                   component: () => import('@/views/car-rental/order/package/detail/index.vue'),
+                },
+              ],
+            },
+            {
+              path: '/car-rental/config',
+              name: 'car-rental-config',
+              meta: { title: '配置中心', icon: 'icon-tuijian', flat: true },
+              component: BlankLayout,
+              redirect: () => ({ name: 'car-rental-config-operation' }),
+              children: [
+                {
+                  path: '/car-rental/config/operation',
+                  name: 'car-rental-config-operation',
+                  meta: { title: '订单配置' },
+                  component: () => import('@/views/car-rental/config/operation/index.vue'),
+                },
+                {
+                  path: '/car-rental/config/service',
+                  name: 'car-rental-config-service',
+                  meta: { title: '客服配置' },
+                  component: () => import('@/views/car-rental/config/service/index.vue'),
                 },
               ],
             },

@@ -90,7 +90,7 @@
       <a-form ref="formRef" :model="formData" :rules="rules" layout="vertical">
         <a-row :gutter="16">
           <a-col :span="24">
-            <a-form-item label="租赁方案" required>
+            <a-form-item label="租赁方案">
               <a-checkbox-group v-model:value="formData.rentalPeriod">
                 <a-checkbox value="hour">时租</a-checkbox>
                 <a-checkbox value="day">日租</a-checkbox>
