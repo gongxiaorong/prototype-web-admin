@@ -30,13 +30,6 @@ export const systems = [
     icon: 'CarOutlined',
   },
   {
-    key: 'car-rental-old',
-    title: '租车系统-旧',
-    path: '/car-rental-old',
-    description: '租车系统旧版（过渡保留）',
-    icon: 'HistoryOutlined',
-  },
-  {
     key: 'app-center',
     title: 'APP发布管理',
     path: '/app-center',
