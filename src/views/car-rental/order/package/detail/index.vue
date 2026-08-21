@@ -564,8 +564,6 @@ const handleLost = () => {
   Modal.confirm({
     title: '车辆报失',
     content: '确认对订单内车辆执行报失？',
-    okText: '确定',
-    cancelText: '取消',
     onOk: () => {
       vehicleLost.value = true
       message.success('已提交车辆报失')
@@ -576,8 +574,6 @@ const handleUnlost = () => {
   Modal.confirm({
     title: '解除报失',
     content: '确定解除订单内车辆的报失？',
-    okText: '确定',
-    cancelText: '取消',
     onOk: () => {
       vehicleLost.value = false
       message.success('已解除车辆报失')
@@ -663,8 +659,6 @@ const handleConfirmPay = () => {
   Modal.confirm({
     title: '线下支付',
     content: '确认用户已完成线下支付？',
-    okText: '确认',
-    cancelText: '取消',
     onOk: () => {
       orderDetail.value.payStatus = 'PAID'
       orderDetail.value.orderStatus = 'READY'

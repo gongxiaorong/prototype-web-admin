@@ -461,8 +461,6 @@ const handleToggleStatus = (record) => {
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}商户`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}商户 ${record.channelId} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const list =
         activeTab.value === '2c2p'

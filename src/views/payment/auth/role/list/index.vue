@@ -178,8 +178,6 @@ const handleToggleStatus = (record) => {
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}角色`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}角色 ${record.name} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       record.status = newStatus
       message.success(`角色 ${record.name} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`)
@@ -192,8 +190,6 @@ const handleDelete = (record) => {
   Modal.confirm({
     title: '删除角色',
     content: `确定要删除角色 ${record.name} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const index = roleList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {

@@ -293,8 +293,6 @@ const handleResetPassword = (record) => {
   Modal.confirm({
     title: '重置密码',
     content: `确定要重置账号 ${record.account} 的密码吗？新密码将发送至绑定邮箱。`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       message.success('密码重置成功，新密码已发送')
     },
@@ -306,8 +304,6 @@ const handleToggleStatus = (record) => {
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}账号`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}账号 ${record.account} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const index = accountList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {

@@ -40,8 +40,14 @@
               <a-input v-model:value="queryParams.controllerNo" placeholder="请输入" allow-clear />
             </a-form-item>
           </a-col>
-        </a-row>
-        <a-row :gutter="16">
+          <a-col :span="6">
+            <a-form-item label="在线状态">
+              <a-select v-model:value="queryParams.onlineStatus" placeholder="请选择" allow-clear>
+                <a-select-option :value="1">在线</a-select-option>
+                <a-select-option :value="0">离线</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
           <a-col :span="6">
             <a-form-item label="运营状态">
               <a-select
@@ -52,7 +58,6 @@
                 <a-select-option :value="0">空闲</a-select-option>
                 <a-select-option :value="1">占用中</a-select-option>
                 <a-select-option :value="2">租用中</a-select-option>
-                <a-select-option :value="3">锁定中</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -111,6 +116,17 @@
           <template v-if="column.key === 'controllerNo'">
             {{ record.controllerNo || '-' }}
           </template>
+          <template v-else-if="column.key === 'onlineStatus'">
+            <a-tag :color="onlineStatusColor[record.onlineStatus]">
+              {{ record.onlineStatus === 1 ? '在线' : '离线' }}
+            </a-tag>
+          </template>
+          <template v-else-if="column.key === 'boundUser'">
+            <template v-if="record.boundUser && record.boundUser !== '-'">
+              {{ record.boundUser }}<template v-if="record.userContact">（{{ record.userContact }}）</template>
+            </template>
+            <template v-else>-</template>
+          </template>
           <template v-else-if="column.key === 'operationStatus'">
             <a-tag :color="operationStatusColor[record.operationStatus]">
               {{ record.operationStatusText }}
@@ -123,7 +139,7 @@
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
-              <a>详情</a>
+              <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
             </a-space>
           </template>
@@ -179,11 +195,14 @@
         </a-form-item>
       </a-form>
     </a-modal>
+
+
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 
 // 车型中控类型映射（实际应从接口获取）
@@ -234,17 +253,23 @@ const queryParams = reactive({
   modelId: undefined,
   vin: '',
   controllerNo: '',
+  onlineStatus: undefined,
   operationStatus: undefined,
   lossReportStatus: undefined,
   lastLocationTime: null,
 })
 
-// 运营状态：0-空闲 1-占用中 2-租用中 3-锁定中
+// 运营状态：0-空闲 1-占用中 2-租用中
 const operationStatusColor = {
   0: 'default',
   1: 'blue',
   2: 'green',
-  3: 'red',
+}
+
+// 在线状态：0-离线 1-在线
+const onlineStatusColor = {
+  0: 'default',
+  1: 'green',
 }
 
 const pagination = ref({
@@ -259,7 +284,13 @@ const pagination = ref({
 })
 
 const formRef = ref(null)
+const router = useRouter()
+
 const modalVisible = ref(false)
+
+const handleDetail = (record) => {
+  router.push({ name: 'car-rental-vehicle-info-detail', params: { id: record.id } })
+}
 
 const formData = reactive({
   id: null,
@@ -294,12 +325,15 @@ const dataList = ref([
     modelName: '电动两轮-标准版',
     vin: 'L12345678901234567',
     controllerNo: '',
+    onlineStatus: 1,
     boundUser: 'user001',
+    userContact: '+86 13571893628',
     operationStatus: 2,
     operationStatusText: '租用中',
     lossReportStatus: 0,
     lossReportStatusText: '未报失',
     lastLocationTime: '2026-08-04 09:15:30',
+    createTime: '2026-08-01 10:30:00',
   },
   {
     id: 2,
@@ -309,12 +343,15 @@ const dataList = ref([
     modelName: '电动两轮-高配版',
     vin: 'L98765432109876543',
     controllerNo: 'KZ-2026-0012',
+    onlineStatus: 0,
     boundUser: '-',
-    operationStatus: 3,
-    operationStatusText: '锁定中',
+    userContact: '',
+    operationStatus: 2,
+    operationStatusText: '租用中',
     lossReportStatus: 1,
     lossReportStatusText: '已报失',
     lastLocationTime: '2026-08-03 18:42:11',
+    createTime: '2026-08-02 14:20:00',
   },
   {
     id: 3,
@@ -324,12 +361,33 @@ const dataList = ref([
     modelName: '电动两轮-标准版',
     vin: 'L55556666777788889',
     controllerNo: '',
+    onlineStatus: 1,
     boundUser: 'user002',
+    userContact: '359878734@qq.com',
     operationStatus: 1,
     operationStatusText: '占用中',
     lossReportStatus: 0,
     lossReportStatusText: '未报失',
     lastLocationTime: '2026-08-04 07:50:05',
+    createTime: '2026-08-03 09:10:00',
+  },
+  {
+    id: 4,
+    shopId: '1',
+    shopName: '雅迪总店',
+    modelId: '1',
+    modelName: '电动两轮-标准版',
+    vin: 'L11112222333344445',
+    controllerNo: 'KZ-2026-0033',
+    onlineStatus: 1,
+    boundUser: '-',
+    userContact: '',
+    operationStatus: 0,
+    operationStatusText: '空闲',
+    lossReportStatus: 0,
+    lossReportStatusText: '未报失',
+    lastLocationTime: '2026-08-04 10:02:18',
+    createTime: '2026-08-04 08:00:00',
   },
 ])
 
@@ -338,9 +396,11 @@ const columns = [
   { title: '车架号', dataIndex: 'vin', key: 'vin', width: 200 },
   { title: '中控编号', dataIndex: 'controllerNo', key: 'controllerNo', width: 140 },
   { title: '绑定用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
+  { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'operationStatusText', key: 'operationStatus', width: 100 },
   { title: '报失状态', dataIndex: 'lossReportStatusText', key: 'lossReportStatus', width: 100 },
   { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
+  { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '操作', key: 'action', width: 80, fixed: 'right' },
 ]
 
@@ -435,6 +495,7 @@ const handleReset = () => {
     modelId: undefined,
     vin: '',
     controllerNo: '',
+    onlineStatus: undefined,
     operationStatus: undefined,
     lossReportStatus: undefined,
     lastLocationTime: null,

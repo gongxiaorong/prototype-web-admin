@@ -32,6 +32,19 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="在线状态">
+              <a-select
+                v-model:value="queryParams.onlineStatus"
+                placeholder="请选择"
+                allow-clear
+                style="width: 100%"
+              >
+                <a-select-option :value="1">在线</a-select-option>
+                <a-select-option :value="0">离线</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="运营状态">
               <a-select
                 v-model:value="queryParams.status"
@@ -42,7 +55,6 @@
                 <a-select-option :value="0">空闲</a-select-option>
                 <a-select-option :value="1">占用中</a-select-option>
                 <a-select-option :value="2">租用中</a-select-option>
-                <a-select-option :value="3">锁定中</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -60,8 +72,8 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="更新时间">
-              <a-range-picker v-model:value="queryParams.updateTime" style="width: 100%" />
+            <a-form-item label="最后定位时间">
+              <a-range-picker v-model:value="queryParams.lastLocationTime" style="width: 100%" />
             </a-form-item>
           </a-col>
         </a-row>
@@ -105,48 +117,26 @@
               record.lossReportStatusText
             }}</a-tag>
           </template>
+          <template v-else-if="column.key === 'onlineStatus'">
+            <a-tag :color="onlineStatusColor[record.onlineStatus]">{{
+              record.onlineStatus === 1 ? '在线' : '离线'
+            }}</a-tag>
+          </template>
+          <template v-else-if="column.key === 'boundUser'">
+            <template v-if="record.boundUser && record.boundUser !== '-'">
+              {{ record.boundUser }}<template v-if="record.userContact">（{{ record.userContact }}）</template>
+            </template>
+            <template v-else>-</template>
+          </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
-              <a-popconfirm title="确认删除该电池？" @confirm="handleDelete(record)">
-                <a class="danger-text">删除</a>
-              </a-popconfirm>
             </a-space>
           </template>
         </template>
       </a-table>
     </a-card>
-
-    <!-- 详情弹窗 -->
-    <a-modal
-      v-model:open="detailVisible"
-      title="电池详情"
-      width="720px"
-      :footer="null"
-      @cancel="detailVisible = false"
-    >
-      <a-space direction="vertical" style="width: 100%">
-        <a-descriptions title="基本信息" :column="2">
-          <a-descriptions-item label="电池编号">{{ detailData.batteryNo }}</a-descriptions-item>
-          <a-descriptions-item label="电池型号">{{ detailData.modelName }}</a-descriptions-item>
-          <a-descriptions-item label="绑定用户">{{
-            detailData.boundUser || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="运营状态">
-            <a-tag :color="statusColor[detailData.status]">{{
-              detailData.statusText || '-'
-            }}</a-tag>
-          </a-descriptions-item>
-          <a-descriptions-item label="报失状态">
-            <a-tag :color="lossReportStatusColor[detailData.lossReportStatus]">{{
-              detailData.lossReportStatusText || '-'
-            }}</a-tag>
-          </a-descriptions-item>
-          <a-descriptions-item label="排序">{{ detailData.sort ?? '-' }}</a-descriptions-item>
-        </a-descriptions>
-      </a-space>
-    </a-modal>
 
     <!-- 新增/编辑弹窗 -->
     <a-modal
@@ -194,25 +184,26 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 
 const columns = [
   { title: '电池型号', dataIndex: 'modelName', key: 'modelName', width: 160 },
   { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo', width: 180 },
   { title: '绑定用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
+  { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'statusText', key: 'status', width: 100 },
   { title: '报失状态', dataIndex: 'lossReportStatusText', key: 'lossReportStatus', width: 100 },
+  { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
-  { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
   { title: '操作', key: 'action', width: 180, fixed: 'right' },
 ]
 
-// 运营状态：0-空闲 1-占用中 2-租用中 3-锁定中（与车辆一致）
+// 运营状态：0-空闲 1-占用中 2-租用中（与车辆一致）
 const statusColor = {
   0: 'default',
   1: 'blue',
   2: 'green',
-  3: 'red',
 }
 
 // 报失状态：0-未报失 1-已报失（与车辆一致）
@@ -221,13 +212,20 @@ const lossReportStatusColor = {
   1: 'red',
 }
 
+// 在线状态：0-离线 1-在线（与车辆一致）
+const onlineStatusColor = {
+  0: 'default',
+  1: 'green',
+}
+
 const queryParams = reactive({
   shopId: undefined,
   batteryNo: '',
   modelId: undefined,
+  onlineStatus: undefined,
   status: undefined,
   lossReportStatus: undefined,
-  updateTime: [],
+  lastLocationTime: null,
 })
 
 const shopOptions = [
@@ -245,13 +243,15 @@ const dataList = ref([
     modelId: '1',
     modelName: 'YD-BAT-001',
     boundUser: 'user001',
+    userContact: '+86 13571893628',
+    onlineStatus: 1,
     status: 2,
     statusText: '租用中',
     lossReportStatus: 0,
     lossReportStatusText: '未报失',
     sort: 1,
     createTime: '2026-05-20 10:30:00',
-    updateTime: '2026-08-04 09:15:30',
+    lastLocationTime: '2026-08-04 09:15:30',
   },
   {
     id: 2,
@@ -260,13 +260,14 @@ const dataList = ref([
     modelId: '1',
     modelName: 'YD-BAT-001',
     boundUser: '-',
-    status: 3,
-    statusText: '锁定中',
+    onlineStatus: 0,
+    status: 0,
+    statusText: '空闲',
     lossReportStatus: 1,
     lossReportStatusText: '已报失',
     sort: 2,
     createTime: '2026-05-21 14:05:12',
-    updateTime: '2026-08-03 18:42:11',
+    lastLocationTime: '2026-08-03 18:42:11',
   },
   {
     id: 3,
@@ -275,13 +276,15 @@ const dataList = ref([
     modelId: '2',
     modelName: 'YD-BAT-002',
     boundUser: 'user003',
+    userContact: '+86 13900001111',
+    onlineStatus: 1,
     status: 1,
     statusText: '占用中',
     lossReportStatus: 0,
     lossReportStatusText: '未报失',
     sort: 3,
     createTime: '2026-05-22 09:12:48',
-    updateTime: '2026-08-04 07:50:05',
+    lastLocationTime: '2026-08-04 07:50:05',
   },
 ])
 
@@ -296,10 +299,10 @@ const pagination = ref({
   showTotal: (total) => `共 ${total} 条`,
 })
 
+const router = useRouter()
+
 const modalVisible = ref(false)
-const detailVisible = ref(false)
 const formRef = ref()
-const detailData = ref({})
 
 const formData = reactive({
   id: null,
@@ -339,9 +342,10 @@ const handleReset = () => {
   queryParams.shopId = undefined
   queryParams.batteryNo = ''
   queryParams.modelId = ''
+  queryParams.onlineStatus = undefined
   queryParams.status = undefined
   queryParams.lossReportStatus = undefined
-  queryParams.updateTime = []
+  queryParams.lastLocationTime = null
   pagination.value.current = 1
   fetchData()
 }
@@ -352,8 +356,7 @@ const modelOptions = [
 ]
 
 const handleDetail = (record) => {
-  detailData.value = { ...record }
-  detailVisible.value = true
+  router.push({ name: 'car-rental-battery-info-detail', params: { id: record.id } })
 }
 
 const handleAdd = () => {
@@ -386,18 +389,13 @@ const handleEdit = (record) => {
   modalVisible.value = true
 }
 
-const handleDelete = (record) => {
-  dataList.value = dataList.value.filter((item) => item.id !== record.id)
-  message.success('删除成功')
-}
-
 const handleModalOk = async () => {
   try {
     await formRef.value.validate()
   } catch {
     return
   }
-  const statusTextMap = { 0: '空闲', 1: '占用中', 2: '租用中', 3: '锁定中' }
+  const statusTextMap = { 0: '空闲', 1: '占用中', 2: '租用中' }
   const lossReportStatusTextMap = { 0: '未报失', 1: '已报失' }
   const shopNameMap = { 1: '雅迪中心店', 2: '雅迪城东店', 3: '雅迪城西店' }
   if (formData.id) {
@@ -433,7 +431,4 @@ const handleModalCancel = () => {
 </script>
 
 <style scoped>
-.danger-text {
-  color: #ff4d4f;
-}
 </style>

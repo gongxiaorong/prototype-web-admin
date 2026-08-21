@@ -251,8 +251,6 @@ const handleToggleStatus = (record) => {
   Modal.confirm({
     title: `${newStatus === 'ONLINE' ? '上线' : '下线'}换电站`,
     content: `确定要${newStatus === 'ONLINE' ? '上线' : '下线'}换电站 ${record.name} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const index = stationList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {

@@ -1,12 +1,6 @@
 <template>
   <div class="page-list p-5">
     <a-card class="mb-4">
-      <a-space size="large" align="center">
-        <span class="font-medium">客服电话</span>
-        <a-switch v-model:checked="featureEnabled" @change="handleFeatureToggle" />
-      </a-space>
-    </a-card>
-    <a-card class="mb-4">
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
@@ -39,7 +33,12 @@
         </a-row>
       </a-form>
     </a-card>
-
+    <a-card class="mb-4">
+      <a-space size="large" align="center">
+        <span class="font-medium">客服电话</span>
+        <a-switch v-model:checked="featureEnabled" @change="handleFeatureToggle" />
+      </a-space>
+    </a-card>
     <a-card title="客服电话">
       <template #extra>
         <a-button type="primary" @click="handleAdd">新增客服</a-button>

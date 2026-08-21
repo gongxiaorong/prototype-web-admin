@@ -128,7 +128,7 @@
           </a-upload>
           <div class="upload-tip">
             <p>尺寸：170px × 170px</p>
-            <p>格式：PNG 透明底，大小：不超过 1MB</p>
+            <p>格式：PNG 透明底，大小：不超过 512KB</p>
           </div>
         </a-form-item>
         <a-form-item label="中控类型" name="protocolType">
@@ -373,9 +373,9 @@ const beforeThumbnailUpload = (file) => {
     message.error('请上传 PNG 格式图片')
     return false
   }
-  const isLt1M = file.size / 1024 / 1024 < 1
-  if (!isLt1M) {
-    message.error('图片大小不能超过 1MB')
+  const isLt512K = file.size / 1024 < 512
+  if (!isLt512K) {
+    message.error('图片大小不能超过 512KB')
     return false
   }
   const reader = new FileReader()

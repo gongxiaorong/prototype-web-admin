@@ -267,8 +267,6 @@ const handleToggle = (record) => {
   Modal.confirm({
     title: `${next}应用`,
     content: `确定要${next}应用「${record.clientName}」吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       clientStore.toggleStatus(record.id)
       message.success(`已${next}`)

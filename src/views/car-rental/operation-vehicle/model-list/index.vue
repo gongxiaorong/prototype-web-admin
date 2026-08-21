@@ -197,7 +197,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="0"
-                placeholder="请输入排序值"
+                placeholder="请输入排序"
               />
             </a-form-item>
           </a-col>
@@ -317,7 +317,7 @@ const formData = reactive({
 })
 
 const rules = {
-  sort: [{ required: true, message: '请输入排序值', trigger: 'blur' }],
+  sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   baseHourPrice: [
     {
       validator: (_rule, value, callback) => {

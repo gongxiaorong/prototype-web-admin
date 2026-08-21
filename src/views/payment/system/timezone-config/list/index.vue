@@ -248,8 +248,6 @@ const handleToggleStatus = (record) => {
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}时区`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}时区 ${record.timezoneName} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const index = timezoneList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {

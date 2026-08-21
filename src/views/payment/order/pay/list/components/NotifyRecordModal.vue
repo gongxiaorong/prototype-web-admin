@@ -98,8 +98,6 @@ const handleResendCallback = (record) => {
   Modal.confirm({
     title: '重发通知',
     content: `确定要为订单 REF20260302001 重发通知吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       message.success(`订单 ${record.orderNo} 回调通知已重发`)
     },

@@ -158,7 +158,7 @@
                 v-model:value="formData.sort"
                 style="width: 100%"
                 :min="0"
-                placeholder="请输入排序值"
+                placeholder="请输入排序"
               />
             </a-form-item>
           </a-col>
@@ -559,7 +559,7 @@ const rules = {
   ],
   vehicleId: [{ required: true, message: '请选择关联车型', trigger: 'change' }],
   batteryId: [{ required: true, message: '请选择关联电池', trigger: 'change' }],
-  sort: [{ required: true, message: '请输入排序值', trigger: 'blur' }],
+  sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   mainImage: [
     {
@@ -740,14 +740,12 @@ const handleToggleStatus = (record) => {
   const newStatus = record.status === 'ENABLE' ? 'DISABLE' : 'ENABLE'
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '上架' : '下架'}套餐`,
-    content: `确定要${newStatus === 'ENABLE' ? '上架' : '下架'}套餐 ${record.packageName} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
+    content: `确定要${newStatus === 'ENABLE' ? '上架' : '下架'}该套餐吗？`,
     onOk() {
       const target = dataList.value.find((item) => item.id === record.id)
       if (target) {
         target.status = newStatus
-        message.success(`套餐 ${record.packageName} 已${newStatus === 'ENABLE' ? '上架' : '下架'}`)
+        message.success(`套餐已${newStatus === 'ENABLE' ? '上架' : '下架'}`)
       }
     },
   })

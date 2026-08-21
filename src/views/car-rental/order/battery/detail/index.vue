@@ -523,8 +523,6 @@ const handleConfirmPay = () => {
   Modal.confirm({
     title: '线下支付',
     content: '确认用户已完成线下支付？',
-    okText: '确认',
-    cancelText: '取消',
     onOk: () => {
       orderDetail.payStatus = 'PAID'
       orderDetail.orderStatus = 'READY'

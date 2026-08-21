@@ -376,8 +376,6 @@ const handleDelete = (record) => {
   Modal.confirm({
     title: '删除菜单',
     content: `确定要删除菜单 ${record.name} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const deleted = deleteNode(menuList.value, record.id)
       if (deleted) {
@@ -422,8 +420,6 @@ const handleToggleStatus = (record) => {
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}菜单`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}菜单 ${record.name} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const updated = updateNodeStatus(menuList.value, record.id, newStatus)
       if (updated) {

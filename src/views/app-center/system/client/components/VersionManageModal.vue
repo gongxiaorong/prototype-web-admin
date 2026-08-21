@@ -214,8 +214,6 @@ const handlePublish = (record) => {
   Modal.confirm({
     title: '发布版本',
     content: `确定发布版本「${record.versionName}」吗？发布后同端同平台其他已发布版本将自动下线。`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const ok = versionStore.publishVersion(record.id)
       if (ok) {

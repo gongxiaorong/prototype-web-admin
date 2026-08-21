@@ -212,8 +212,6 @@ const handleToggleStatus = (record) => {
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}账号`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}账号 ${record.username} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       record.status = newStatus
       message.success(`账号 ${record.username} 已${newStatus === 'ENABLE' ? '启用' : '禁用'}`)
@@ -226,8 +224,6 @@ const handleDelete = (record) => {
   Modal.confirm({
     title: '删除账号',
     content: `确定要删除账号 ${record.username} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const index = accountList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {

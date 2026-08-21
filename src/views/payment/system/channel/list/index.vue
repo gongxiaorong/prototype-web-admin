@@ -146,8 +146,6 @@ const handleToggleStatus = (record) => {
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}渠道`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}渠道 ${record.name} 吗？`,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const index = channelList.value.findIndex((item) => item.id === record.id)
       if (index !== -1) {

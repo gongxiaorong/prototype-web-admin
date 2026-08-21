@@ -738,6 +738,22 @@ const router = createRouter({
                 },
               ],
             },
+            {
+              path: '/car-rental-platform/battery',
+              name: 'car-rental-platform-battery',
+              meta: { title: '电池管理', icon: 'icon-tuijian', flat: true },
+              component: BlankLayout,
+              redirect: () => ({ name: 'car-rental-platform-battery-model-list' }),
+              children: [
+                {
+                  path: '/car-rental-platform/battery/model/list',
+                  name: 'car-rental-platform-battery-model-list',
+                  meta: { title: '电池型号' },
+                  component: () =>
+                    import('@/views/car-rental/platform-battery/model-list/index.vue'),
+                },
+              ],
+            },
           ],
         },
         {
@@ -775,6 +791,13 @@ const router = createRouter({
                   component: () =>
                     import('@/views/car-rental/operation-vehicle/vehicle-list/index.vue'),
                 },
+                {
+                  path: '/car-rental/vehicle/vehicle-detail/:id',
+                  name: 'car-rental-vehicle-info-detail',
+                  meta: { title: '车辆详情', hideInMenu: true },
+                  component: () =>
+                    import('@/views/car-rental/operation-vehicle/vehicle-detail/index.vue'),
+                },
               ],
             },
             {
@@ -801,6 +824,13 @@ const router = createRouter({
                   name: 'car-rental-battery-list',
                   meta: { title: '电池列表' },
                   component: () => import('@/views/car-rental/battery/list/index.vue'),
+                },
+                {
+                  path: '/car-rental/battery/list/detail/:id',
+                  name: 'car-rental-battery-info-detail',
+                  meta: { title: '电池详情', hideInMenu: true },
+                  component: () =>
+                    import('@/views/car-rental/battery/list/detail/index.vue'),
                 },
               ],
             },

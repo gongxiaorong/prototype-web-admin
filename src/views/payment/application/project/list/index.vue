@@ -167,8 +167,6 @@ const handleToggleStatus = (record) => {
   Modal.confirm({
     title: `${newStatus === 'ENABLE' ? '启用' : '禁用'}项目`,
     content: `确定要${newStatus === 'ENABLE' ? '启用' : '禁用'}项目 ${record.name} `,
-    okText: '确定',
-    cancelText: '取消',
     onOk() {
       const index = merchantList.value.findIndex((item) => item.name === record.name)
       if (index !== -1) {

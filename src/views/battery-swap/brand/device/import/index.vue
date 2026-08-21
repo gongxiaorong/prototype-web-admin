@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="device-import p-5">
     <a-card title="" class="mb-4">
       <a-row :gutter="16">
