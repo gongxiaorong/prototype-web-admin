@@ -702,7 +702,7 @@ const handleEndOrderConfirm = () => {
 const handleLost = () => {
   Modal.confirm({
     title: '车辆报失',
-    content: '确认对订单内车辆执行报失？',
+    content: '报失后车辆将会锁电机，车辆将无法骑行，请确认是否继续操作？',
     onOk: () => {
       vehicleLost.value = true
       message.success('已提交车辆报失')
@@ -712,7 +712,7 @@ const handleLost = () => {
 const handleUnlost = () => {
   Modal.confirm({
     title: '解除报失',
-    content: '确定解除订单内车辆的报失？',
+    content: '解除报失后电机解锁，车辆将恢复正常骑行，请确认是否继续操作？',
     onOk: () => {
       vehicleLost.value = false
       message.success('已解除车辆报失')

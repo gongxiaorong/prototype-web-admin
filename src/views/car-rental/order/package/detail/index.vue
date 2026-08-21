@@ -25,9 +25,7 @@
               orderDetail.orderStatus === 'BREACH'
             "
             @click="handleAssignVehicle"
-            >{{
-              orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆'
-            }}</a-button
+            >{{ orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆' }}</a-button
           >
           <a-button
             v-if="
@@ -38,9 +36,7 @@
               orderDetail.orderStatus === 'BREACH'
             "
             @click="handleAssignBattery"
-            >{{
-              orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池'
-            }}</a-button
+            >{{ orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池' }}</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE'"
@@ -88,6 +84,26 @@
             "
             danger
             @click="handleUnlost"
+            >解除报失</a-button
+          >
+          <a-button
+            v-if="
+              orderDetail.batteryNo &&
+              (orderDetail.orderStatus === 'OVERDUE' || orderDetail.orderStatus === 'BREACH') &&
+              !batteryLost
+            "
+            danger
+            @click="handleBatteryLost"
+            >电池报失</a-button
+          >
+          <a-button
+            v-if="
+              orderDetail.batteryNo &&
+              (orderDetail.orderStatus === 'OVERDUE' || orderDetail.orderStatus === 'BREACH') &&
+              batteryLost
+            "
+            danger
+            @click="handleBatteryUnlost"
             >解除报失</a-button
           >
         </a-space>
@@ -498,6 +514,7 @@ const handleRefundRecord = () => {
 }
 
 const vehicleLost = ref(false)
+const batteryLost = ref(false)
 const endVisible = ref(false)
 const endFormRef = ref()
 const endForm = reactive({
@@ -563,7 +580,7 @@ const handleEndOrderConfirm = () => {
 const handleLost = () => {
   Modal.confirm({
     title: '车辆报失',
-    content: '确认对订单内车辆执行报失？',
+    content: '报失后车辆将会锁电机，车辆将无法骑行，请确认是否继续操作？',
     onOk: () => {
       vehicleLost.value = true
       message.success('已提交车辆报失')
@@ -573,10 +590,30 @@ const handleLost = () => {
 const handleUnlost = () => {
   Modal.confirm({
     title: '解除报失',
-    content: '确定解除订单内车辆的报失？',
+    content: '解除报失后电机解锁，车辆将恢复正常骑行，请确认是否继续操作？',
     onOk: () => {
       vehicleLost.value = false
       message.success('已解除车辆报失')
+    },
+  })
+}
+const handleBatteryLost = () => {
+  Modal.confirm({
+    title: '电池报失',
+    content: '报失后电池将被锁定，无法正常放电使用，请确认是否继续操作？',
+    onOk: () => {
+      batteryLost.value = true
+      message.success('已提交电池报失')
+    },
+  })
+}
+const handleBatteryUnlost = () => {
+  Modal.confirm({
+    title: '解除报失',
+    content: '解除报失后电池锁定解除，可正常放电使用，请确认是否继续操作？',
+    onOk: () => {
+      batteryLost.value = false
+      message.success('已解除电池报失')
     },
   })
 }
