@@ -25,9 +25,7 @@
               orderDetail.orderStatus === 'BREACH'
             "
             @click="handleAssignVehicle"
-            >{{
-              orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆'
-            }}</a-button
+            >{{ orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆' }}</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE'"
@@ -712,7 +710,7 @@ const handleLost = () => {
 const handleUnlost = () => {
   Modal.confirm({
     title: '解除报失',
-    content: '解除报失后电机解锁，车辆将恢复正常骑行，请确认是否继续操作？',
+    content: '解除报失后电机解锁，车辆将恢复骑行，请确认是否继续操作？',
     onOk: () => {
       vehicleLost.value = false
       message.success('已解除车辆报失')

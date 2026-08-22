@@ -367,7 +367,7 @@ const handleViewLog = () => {
 const handleLockMotor = () => {
   Modal.confirm({
     title: '锁定电机',
-    content: '确认锁定该车辆电机？锁定后无法骑行',
+    content: '确认锁定该车辆电机？锁定后车辆将无法骑行',
     onOk: () => {
       motorStatus.value = 1
       motorStatusText.value = '已锁'
@@ -378,7 +378,7 @@ const handleLockMotor = () => {
 const handleUnlockMotor = () => {
   Modal.confirm({
     title: '解锁电机',
-    content: '确认解锁该车辆电机？',
+    content: '确认解锁该车辆电机？解锁后车辆恢复正常骑行',
     onOk: () => {
       motorStatus.value = 0
       motorStatusText.value = '未锁'
