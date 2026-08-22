@@ -277,15 +277,15 @@ const lossReportStatusColor = {
   1: 'red',
 }
 
-// 电机状态：0-正常 1-锁定
+// 电机状态：0-未锁 1-已锁
 const motorStatusColor = {
   0: 'green',
   1: 'red',
 }
 
-// 电机状态：0-正常 1-锁定
+// 电机状态：0-未锁 1-已锁
 const motorStatus = ref(0)
-const motorStatusText = ref('正常')
+const motorStatusText = ref('未锁')
 
 const bindVisible = ref(false)
 const bindForm = reactive({
@@ -370,7 +370,7 @@ const handleLockMotor = () => {
     content: '确认锁定该车辆电机？锁定后无法骑行',
     onOk: () => {
       motorStatus.value = 1
-      motorStatusText.value = '锁定'
+      motorStatusText.value = '已锁'
     },
   })
 }
@@ -381,7 +381,7 @@ const handleUnlockMotor = () => {
     content: '确认解锁该车辆电机？',
     onOk: () => {
       motorStatus.value = 0
-      motorStatusText.value = '正常'
+      motorStatusText.value = '未锁'
     },
   })
 }
