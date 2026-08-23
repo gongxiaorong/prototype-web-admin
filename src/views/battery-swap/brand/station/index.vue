@@ -309,7 +309,7 @@ const cabinetColumns = [
 
 const batteryColumns = [
   { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo', width: 140 },
-  { title: '型号', dataIndex: 'model', key: 'model', width: 100 },
+  { title: '电池型号', dataIndex: 'model', key: 'model', width: 100 },
   { title: '电量', key: 'soc', width: 120 },
   { title: '健康度', key: 'health', width: 80 },
   { title: '循环次数', dataIndex: 'cycleCount', key: 'cycleCount', width: 80 },

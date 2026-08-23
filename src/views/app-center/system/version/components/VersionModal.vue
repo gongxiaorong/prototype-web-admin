@@ -113,7 +113,7 @@
       <template v-if="props.multiPlatform">
         <a-row :gutter="16">
           <!-- 安卓配置 -->
-          <a-col v-if="hasPlatform(1)" :span="12">
+          <a-col v-if="hasPlatform(1)" :span="24">
             <a-divider orientation="left">Android 配置</a-divider>
             <a-form-item label="上传 APK 安装包">
               <a-upload :custom-request="customRequest" :show-upload-list="false" accept=".apk">
@@ -129,14 +129,15 @@
             </a-form-item>
           </a-col>
           <!-- iOS 配置 -->
-          <a-col v-if="hasPlatform(2)" :span="12">
+          <a-col v-if="hasPlatform(2)" :span="24">
             <a-divider orientation="left">iOS 配置</a-divider>
-            <a-alert
-              type="info"
-              show-icon
-              message="iOS 版本通过 App Store 审核分发"
-              description="iOS 系统不允许从外部渠道安装应用，无法通过链接下载，因此无需配置安装包或下载地址。"
-            />
+            <a-form-item label="下载地址" name="platformConfigs.2.downloadUrl">
+              <a-input
+                v-model:value="platformConfigs[2].downloadUrl"
+                placeholder="iOS 下载地址（可选，如 App Store 链接）"
+                maxlength="255"
+              />
+            </a-form-item>
           </a-col>
         </a-row>
       </template>
@@ -144,33 +145,28 @@
       <template v-else>
         <template v-if="Number(formState.platform) === 1">
           <a-divider orientation="left">Android 配置</a-divider>
-          <a-row :gutter="16">
-            <a-col :span="12">
-              <a-form-item label="上传 APK 安装包">
-                <a-upload :custom-request="customRequest" :show-upload-list="false" accept=".apk">
-                  <a-button type="primary"> <upload-outlined /> 上传 APK </a-button>
-                </a-upload>
-              </a-form-item>
-            </a-col>
-            <a-col :span="12">
-              <a-form-item label="下载地址" required name="downloadUrl">
-                <a-input
-                  v-model:value="formState.downloadUrl"
-                  placeholder="Android APK 下载地址"
-                  maxlength="255"
-                />
-              </a-form-item>
-            </a-col>
-          </a-row>
+          <a-form-item label="上传 APK 安装包">
+            <a-upload :custom-request="customRequest" :show-upload-list="false" accept=".apk">
+              <a-button type="primary"> <upload-outlined /> 上传 APK </a-button>
+            </a-upload>
+          </a-form-item>
+          <a-form-item label="下载地址" required name="downloadUrl">
+            <a-input
+              v-model:value="formState.downloadUrl"
+              placeholder="Android APK 下载地址"
+              maxlength="255"
+            />
+          </a-form-item>
         </template>
         <template v-else>
           <a-divider orientation="left">iOS 配置</a-divider>
-          <a-alert
-            type="info"
-            show-icon
-            message="iOS 版本通过 App Store 审核分发"
-            description="iOS 系统不允许从外部渠道安装应用，无法通过链接下载，因此无需配置安装包或下载地址。"
-          />
+          <a-form-item label="下载地址" name="iOSDownloadUrl">
+            <a-input
+              v-model:value="formState.iOSDownloadUrl"
+              placeholder="iOS 下载地址（可选，如 App Store 链接）"
+              maxlength="255"
+            />
+          </a-form-item>
         </template>
       </template>
     </a-form>
@@ -211,6 +207,7 @@ const createEmpty = () => ({
   updatePolicy: 'suggest',
   status: 'draft',
   downloadUrl: '',
+  iOSDownloadUrl: '',
 })
 
 const formState = reactive(createEmpty())
@@ -332,6 +329,9 @@ watch(
     if (props.multiPlatform && props.isEdit && props.record) {
       platformConfigs[1].downloadUrl = props.record.downloadUrl || ''
     }
+    // 单平台 iOS：回填 iOS 下载地址
+    formState.iOSDownloadUrl =
+      !props.multiPlatform && props.isEdit && props.record ? props.record.downloadUrl || '' : ''
     formRef.value?.clearValidate?.()
   },
 )
@@ -350,7 +350,12 @@ const handleOk = () => {
           })),
         })
       } else {
-        emit('save', JSON.parse(JSON.stringify(formState)))
+        // 单平台 iOS：将可选下载地址映射到 downloadUrl 输出
+        const payload = JSON.parse(JSON.stringify(formState))
+        if (Number(formState.platform) === 2) {
+          payload.downloadUrl = formState.iOSDownloadUrl || ''
+        }
+        emit('save', payload)
       }
       emit('update:modelValue', false)
     })

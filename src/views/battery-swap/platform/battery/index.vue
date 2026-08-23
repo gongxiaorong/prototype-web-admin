@@ -34,8 +34,8 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="设备型号">
-              <a-select v-model:value="searchForm.modelId" placeholder="请选择型号" allow-clear>
+            <a-form-item label="电池型号">
+              <a-select v-model:value="searchForm.modelId" placeholder="请选择电池型号" allow-clear>
                 <a-select-option v-for="model in batteryModels" :key="model.id" :value="model.id">{{ model.name }}</a-select-option>
               </a-select>
             </a-form-item>
@@ -99,8 +99,8 @@
 
     <a-modal :title="isEdit ? '编辑电池' : '新增电池'" v-model:visible="modalVisible" :ok-text="isEdit ? '保存' : '创建'" :cancel-text="'取消'" :confirm-loading="confirmLoading" @ok="handleSubmit" width="600px">
       <a-form :model="formData" :label-col="{ span: 6 }">
-        <a-form-item label="设备型号" required>
-          <a-select v-model:value="formData.modelId" placeholder="请选择设备型号">
+        <a-form-item label="电池型号" required>
+          <a-select v-model:value="formData.modelId" placeholder="请选择电池型号">
             <a-select-option v-for="model in batteryModels" :key="model.id" :value="model.id">{{ model.name }}</a-select-option>
           </a-select>
         </a-form-item>
@@ -287,7 +287,7 @@ const batteryHistoryData = ref([
 
 const columns = [
   { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo', width: 150 },
-  { title: '设备型号', key: 'model', width: 180 },
+  { title: '电池型号', key: 'model', width: 180 },
   { title: '电池序列号', dataIndex: 'sn', key: 'sn', width: 140 },
   { title: '所属品牌', dataIndex: 'brandName', key: 'brandName', width: 100 },
   { title: '所属加盟商', dataIndex: 'franchiseName', key: 'franchiseName', width: 130 },

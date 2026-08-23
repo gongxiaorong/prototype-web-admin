@@ -207,7 +207,10 @@ const toggleDischarge = () => {
   const next = dischargeStatus.value === 'allow' ? 'forbid' : 'allow'
   Modal.confirm({
     title: next === 'forbid' ? '禁止放电' : '允许放电',
-    content: next === 'forbid' ? '确认禁止该电池放电？' : '确认允许该电池放电？',
+    content:
+      next === 'forbid'
+        ? '确认禁止该电池放电？禁止后设备将无法放电'
+        : '确认允许该电池放电？允许后设备可正常放电',
     onOk: () => {
       dischargeStatus.value = next
     },
