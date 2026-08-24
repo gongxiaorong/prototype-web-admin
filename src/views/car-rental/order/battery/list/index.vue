@@ -255,7 +255,7 @@ const columns = [
 const queryParams = reactive({})
 const pagination = ref({
   current: 1,
-  pageSize: 10,
+  pageSize: 20,
   total: 0,
   position: ['bottomCenter'],
   showQuickJumper: true,
