@@ -192,7 +192,7 @@ const mockData = reactive({
 const handleBatteryLost = () => {
   Modal.confirm({
     title: '电池报失',
-    content: '报失后电池将被锁定，无法正常放电使用',
+    content: '报失后电池将被锁定，无法正常放电',
     okText: '确定',
     cancelText: '取消',
     onOk: () => {
@@ -205,7 +205,7 @@ const handleBatteryLost = () => {
 const handleBatteryUnlost = () => {
   Modal.confirm({
     title: '解除报失',
-    content: '解除报失后电池将恢复正常放电',
+    content: '解除报失后电池将被解锁，恢复放电',
     okText: '确定',
     cancelText: '取消',
     onOk: () => {

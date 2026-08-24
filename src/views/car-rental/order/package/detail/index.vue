@@ -244,17 +244,6 @@
         :wrapper-col="{ span: 18 }"
       >
         <a-form-item
-          label="归还物品"
-          name="returnItems"
-          :rules="[{ type: 'array', required: true, message: '请选择归还物品' }]"
-        >
-          <a-checkbox-group v-model:value="endForm.returnItems">
-            <a-checkbox v-if="orderDetail.vin" value="vehicle">车辆</a-checkbox>
-            <a-checkbox v-if="orderDetail.batteryNo" value="battery">电池</a-checkbox>
-          </a-checkbox-group>
-        </a-form-item>
-        <a-divider orientation="left" plain>金额核算</a-divider>
-        <a-form-item
           label="租金"
           :extra="`可退 ${orderDetail.rentFee.toFixed(2)}${getCurrencySymbol()}`"
         >
@@ -461,7 +450,6 @@ const handleRefundRecord = () => {
 const endVisible = ref(false)
 const endFormRef = ref()
 const endForm = reactive({
-  returnItems: [],
   refundRent: 0,
   refundDeposit: 0,
   reason: '',
@@ -483,15 +471,34 @@ const handleRefundConfirm = () => {
   refundFormRef.value
     .validate()
     .then(() => {
-      message.success('退款申请已提交')
-      refundApplyVisible.value = false
+      const total = refundForm.refundRent + refundForm.refundDeposit
+      Modal.confirm({
+        title: '确认退款',
+        content: `确认执行退款？合计退款 ${getCurrencySymbol()} ${total.toFixed(2)}`,
+        okText: '确定',
+        cancelText: '取消',
+        onOk() {
+          message.success('退款申请已提交')
+          refundApplyVisible.value = false
+        },
+      })
     })
     .catch(() => {})
 }
 const handleOpenEndModal = () => {
-  endForm.returnItems = []
-  if (orderDetail.value.vin) endForm.returnItems.push('vehicle')
-  if (orderDetail.value.batteryNo) endForm.returnItems.push('battery')
+  if (orderDetail.value.payChannel === 'OFFLINE') {
+    Modal.confirm({
+      title: '结束订单',
+      content: '确认结束订单？该订单为线下支付，如需要退款请线下处理退款',
+      okText: '确定',
+      cancelText: '取消',
+      onOk() {
+        orderDetail.value.orderStatus = 'TO_RETURN'
+        message.success('订单已结束')
+      },
+    })
+    return
+  }
   endForm.refundRent = 0
   endForm.refundDeposit = 0
   endForm.reason = ''
@@ -508,15 +515,26 @@ const handleEndOrderConfirm = () => {
         message.warning('退款金额不能超过可退金额')
         return
       }
-      orderDetail.value.orderStatus = 'TO_RETURN'
-      const items = endForm.returnItems.map((i) => (i === 'vehicle' ? '车辆' : '电池')).join('、')
-      const refundParts = []
-      if (endForm.refundRent > 0) refundParts.push(`租金${endForm.refundRent.toFixed(2)}`)
-      if (endForm.refundDeposit > 0) refundParts.push(`押金${endForm.refundDeposit.toFixed(2)}`)
-      message.success(
-        `订单已结束，已归还${items}${refundParts.length ? `，退款${refundParts.join('、')}` : ''}`,
-      )
-      endVisible.value = false
+      const total = endForm.refundRent + endForm.refundDeposit
+      const isOnline = orderDetail.value.payChannel !== 'OFFLINE'
+      Modal.confirm({
+        title: '结束订单',
+        content: isOnline
+          ? `确认结束订单？合计退款 ${getCurrencySymbol()} ${total.toFixed(2)}`
+          : '确认结束订单？该订单为线下支付，如需要退款请线下处理退款',
+        okText: '确定',
+        cancelText: '取消',
+        onOk() {
+          orderDetail.value.orderStatus = 'TO_RETURN'
+          const refundParts = []
+          if (endForm.refundRent > 0) refundParts.push(`租金${endForm.refundRent.toFixed(2)}`)
+          if (endForm.refundDeposit > 0) refundParts.push(`押金${endForm.refundDeposit.toFixed(2)}`)
+          message.success(
+            `订单已结束${refundParts.length ? `，退款${refundParts.join('、')}` : ''}`,
+          )
+          endVisible.value = false
+        },
+      })
     })
     .catch(() => {})
 }
@@ -582,16 +600,20 @@ const handleOpenCancelModal = () => {
 }
 
 const handleCancelOrder = () => {
-  if (!cancelForm.reason.trim()) {
-    message.warning('请输入取消原因')
-    return
-  }
-  orderDetail.value.orderStatus = 'CANCELLED'
-  if (orderDetail.value.payStatus === 'PAID') {
-    orderDetail.value.payStatus = 'UNPAID'
-  }
-  message.success('订单已取消')
-  cancelVisible.value = false
+  Modal.confirm({
+    title: '取消订单',
+    content: '确定取消该订单？取消后不可恢复',
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      orderDetail.value.orderStatus = 'CANCELLED'
+      if (orderDetail.value.payStatus === 'PAID') {
+        orderDetail.value.payStatus = 'UNPAID'
+      }
+      message.success('订单已取消')
+      cancelVisible.value = false
+    },
+  })
 }
 
 const handleConfirmPay = () => {
@@ -613,6 +635,27 @@ const handleConfirmPay = () => {
 
 // 与列表同构的模拟数据，保证详情与列表展示一致
 const mockOrders = [
+  {
+    orderNo: 'PKG202608240014',
+    account: 'agus_pratama',
+    phone: '081322233344',
+    email: 'agus@example.com',
+    packageName: '标准骑行套餐',
+    carModel: 'YD-E-Bike Lite',
+    batteryModel: 'YD-BAT-001',
+    capacity: '48V 24Ah',
+    orderStatus: 'IN_USE',
+    rentFee: 100000,
+    deposit: 100000,
+    rentType: 'daily',
+    rentCount: 7,
+    rentStart: '2026-08-18 09:00:00',
+    rentEnd: '2026-08-25 09:00:00',
+    payChannel: 'OFFLINE',
+    payStatus: 'PAID',
+    payTime: '2026-08-18 08:50:00',
+    createTime: '2026-08-18 08:40:00',
+  },
   {
     orderNo: 'PKG202608240011',
     account: 'joko_widodo',

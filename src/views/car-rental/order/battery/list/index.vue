@@ -194,6 +194,7 @@ const payChannelMap = {
   '2C2P': '2C2P',
   ALIPAY: '支付宝',
   WECHAT: '微信',
+  OFFLINE: '线下支付',
 }
 const rentTypeMap = {
   hourly: '时租',
@@ -230,7 +231,12 @@ const columns = [
   { title: '押金(IDR)', dataIndex: 'deposit', key: 'deposit' },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
   { title: '租赁时间', dataIndex: 'rentStart', key: 'rentStart' },
-  { title: '支付渠道', dataIndex: 'payChannel', key: 'payChannel' },
+  {
+    title: '支付渠道',
+    dataIndex: 'payChannel',
+    key: 'payChannel',
+    customRender: ({ text }) => payChannelMap[text] || text,
+  },
   { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus' },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
   { title: '操作', key: 'action', fixed: 'right', width: 100 },
@@ -255,6 +261,24 @@ const fetchData = async () => {
   try {
     // TODO: 接入电池租赁列表接口，当前为模拟数据
     dataList.value = [
+      {
+        orderNo: 'BAT202608240013',
+        account: 'siti_rahayu',
+        phone: '081344455566',
+        email: 'siti@example.com',
+        batteryModel: 'YD-BAT-002',
+        batteryNo: 'BAT-80010',
+        orderStatus: 'IN_USE',
+        rentFee: 20000,
+        deposit: 100000,
+        rentType: 'daily',
+        rentCount: 5,
+        rentStart: '2026-08-20 09:00:00',
+        rentEnd: '2026-08-25 09:00:00',
+        payChannel: 'OFFLINE',
+        payStatus: 'PAID',
+        createTime: '2026-08-20 08:35:00',
+      },
       {
         orderNo: 'BAT202608160006',
         account: 'rina_saputri',

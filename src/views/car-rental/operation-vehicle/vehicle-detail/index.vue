@@ -373,7 +373,7 @@ const handleViewLog = () => {
 const handleVehicleLost = () => {
   Modal.confirm({
     title: '车辆报失',
-    content: '报失后车辆将会锁电机，车辆将无法骑行',
+    content: '报失后车辆电机将被锁定，无法正常骑行',
     okText: '确定',
     cancelText: '取消',
     onOk: () => {
@@ -386,7 +386,7 @@ const handleVehicleLost = () => {
 const handleVehicleUnlost = () => {
   Modal.confirm({
     title: '解除报失',
-    content: '解除报失后电机解锁，车辆将恢复正常骑行',
+    content: '解除报失后车辆电机将被解锁，恢复骑行',
     okText: '确定',
     cancelText: '取消',
     onOk: () => {

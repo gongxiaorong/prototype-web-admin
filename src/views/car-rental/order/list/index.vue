@@ -264,6 +264,24 @@ const fetchData = async () => {
     // TODO: 接入订单列表接口，当前为模拟数据
     dataList.value = [
       {
+        orderNo: 'YD202608240012',
+        account: 'dewi_lestari',
+        phone: '081311122233',
+        email: 'dewi@example.com',
+        vehicleModel: 'V5',
+        vin: 'LVFAC2AG5J3000888',
+        orderStatus: 'IN_USE',
+        rentFee: 150000,
+        deposit: 300000,
+        rentType: 'daily',
+        rentCount: 3,
+        rentStart: '2026-08-22 09:00:00',
+        rentEnd: '2026-08-25 09:00:00',
+        createTime: '2026-08-22 08:40:00',
+        payChannel: 'OFFLINE',
+        payStatus: 'PAID',
+      },
+      {
         orderNo: 'YD202608160006',
         account: 'rina_saputri',
         phone: '081244455566',

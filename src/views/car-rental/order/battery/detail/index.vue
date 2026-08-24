@@ -192,16 +192,6 @@
         :wrapper-col="{ span: 18 }"
       >
         <a-form-item
-          label="归还物品"
-          name="returnItems"
-          :rules="[{ type: 'array', required: true, message: '请选择归还物品' }]"
-        >
-          <a-checkbox-group v-model:value="endForm.returnItems">
-            <a-checkbox v-if="orderDetail.batteryNo" value="battery">电池</a-checkbox>
-          </a-checkbox-group>
-        </a-form-item>
-        <a-divider orientation="left" plain>金额核算</a-divider>
-        <a-form-item
           label="租金"
           :extra="`可退 ${orderDetail.rentFee.toFixed(2)}${getCurrencySymbol()}`"
         >
@@ -414,7 +404,6 @@ const handleRefundRecord = () => {
 const endVisible = ref(false)
 const endFormRef = ref()
 const endForm = reactive({
-  returnItems: [],
   refundRent: 0,
   refundDeposit: 0,
   reason: '',
@@ -436,13 +425,34 @@ const handleRefundConfirm = () => {
   refundFormRef.value
     .validate()
     .then(() => {
-      message.success('退款申请已提交')
-      refundApplyVisible.value = false
+      const total = refundForm.refundRent + refundForm.refundDeposit
+      Modal.confirm({
+        title: '确认退款',
+        content: `确认执行退款？合计退款 ${getCurrencySymbol()} ${total.toFixed(2)}`,
+        okText: '确定',
+        cancelText: '取消',
+        onOk() {
+          message.success('退款申请已提交')
+          refundApplyVisible.value = false
+        },
+      })
     })
     .catch(() => {})
 }
 const handleOpenEndModal = () => {
-  endForm.returnItems = orderDetail.batteryNo ? ['battery'] : []
+  if (orderDetail.payChannel === 'OFFLINE') {
+    Modal.confirm({
+      title: '结束订单',
+      content: '确认结束订单？该订单为线下支付，如需要退款请线下处理退款',
+      okText: '确定',
+      cancelText: '取消',
+      onOk() {
+        orderDetail.orderStatus = 'TO_RETURN'
+        message.success('订单已结束')
+      },
+    })
+    return
+  }
   endForm.refundRent = 0
   endForm.refundDeposit = 0
   endForm.reason = ''
@@ -456,14 +466,26 @@ const handleEndOrderConfirm = () => {
         message.warning('退款金额不能超过可退金额')
         return
       }
-      orderDetail.orderStatus = 'TO_RETURN'
-      const refundParts = []
-      if (endForm.refundRent > 0) refundParts.push(`租金${endForm.refundRent.toFixed(2)}`)
-      if (endForm.refundDeposit > 0) refundParts.push(`押金${endForm.refundDeposit.toFixed(2)}`)
-      message.success(
-        `订单已结束，已归还电池${refundParts.length ? `，退款${refundParts.join('、')}` : ''}`,
-      )
-      endVisible.value = false
+      const total = endForm.refundRent + endForm.refundDeposit
+      const isOnline = orderDetail.payChannel !== 'OFFLINE'
+      Modal.confirm({
+        title: '结束订单',
+        content: isOnline
+          ? `确认结束订单？合计退款 ${getCurrencySymbol()} ${total.toFixed(2)}`
+          : '确认结束订单？该订单为线下支付，如需要退款请线下处理退款',
+        okText: '确定',
+        cancelText: '取消',
+        onOk() {
+          orderDetail.orderStatus = 'TO_RETURN'
+          const refundParts = []
+          if (endForm.refundRent > 0) refundParts.push(`租金${endForm.refundRent.toFixed(2)}`)
+          if (endForm.refundDeposit > 0) refundParts.push(`押金${endForm.refundDeposit.toFixed(2)}`)
+          message.success(
+            `订单已结束，已归还电池${refundParts.length ? `，退款${refundParts.join('、')}` : ''}`,
+          )
+          endVisible.value = false
+        },
+      })
     })
     .catch(() => {})
 }
@@ -505,16 +527,20 @@ const handleOpenCancelModal = () => {
 }
 
 const handleCancelOrder = () => {
-  if (!cancelForm.reason.trim()) {
-    message.warning('请输入取消原因')
-    return
-  }
-  orderDetail.orderStatus = 'CANCELLED'
-  if (orderDetail.payStatus === 'PAID') {
-    orderDetail.payStatus = 'UNPAID'
-  }
-  message.success('订单已取消')
-  cancelVisible.value = false
+  Modal.confirm({
+    title: '取消订单',
+    content: '确定取消该订单？取消后不可恢复',
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      orderDetail.orderStatus = 'CANCELLED'
+      if (orderDetail.payStatus === 'PAID') {
+        orderDetail.payStatus = 'UNPAID'
+      }
+      message.success('订单已取消')
+      cancelVisible.value = false
+    },
+  })
 }
 
 const handleConfirmPay = () => {
@@ -536,6 +562,24 @@ const handleConfirmPay = () => {
 
 // 与列表同构的模拟数据，保证详情与列表展示一致
 const mockOrders = [
+  {
+    orderNo: 'BAT202608240013',
+    account: 'siti_rahayu',
+    phone: '081344455566',
+    email: 'siti@example.com',
+    batteryModel: 'YD-BAT-002',
+    batteryNo: 'BAT-80010',
+    orderStatus: 'IN_USE',
+    rentFee: 20000,
+    deposit: 100000,
+    rentType: 'daily',
+    rentCount: 5,
+    rentStart: '2026-08-20 09:00:00',
+    rentEnd: '2026-08-25 09:00:00',
+    payChannel: 'OFFLINE',
+    payStatus: 'PAID',
+    createTime: '2026-08-20 08:35:00',
+  },
   {
     orderNo: 'BAT202608160006',
     account: 'rina_saputri',

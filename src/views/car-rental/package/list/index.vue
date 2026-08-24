@@ -119,13 +119,6 @@
               <a @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '下架' : '上架' }}
               </a>
-              <a-popconfirm
-                v-if="record.status === 'DISABLE'"
-                title="确认删除该套餐？"
-                @confirm="handleDelete(record)"
-              >
-                <a class="danger-text">删除</a>
-              </a-popconfirm>
             </a-space>
           </template>
         </template>
@@ -729,11 +722,6 @@ const handleEdit = (record) => {
     thumbnailFileList.value = []
   }
   modalVisible.value = true
-}
-
-const handleDelete = (record) => {
-  dataList.value = dataList.value.filter((item) => item.id !== record.id)
-  message.success('删除成功')
 }
 
 const handleToggleStatus = (record) => {

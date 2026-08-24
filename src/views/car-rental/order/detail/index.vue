@@ -389,6 +389,24 @@ const getRentTypeText = (type, count) => {
 // 与列表同构的模拟数据，保证详情与列表展示一致
 const mockOrders = [
   {
+    orderNo: 'YD202608240012',
+    account: 'dewi_lestari',
+    phone: '081311122233',
+    email: 'dewi@example.com',
+    vehicleModel: 'V5',
+    vin: 'LVFAC2AG5J3000888',
+    orderStatus: 'IN_USE',
+    rentFee: 150000,
+    deposit: 300000,
+    rentType: 'daily',
+    rentCount: 3,
+    rentStart: '2026-08-22 09:00:00',
+    rentEnd: '2026-08-25 09:00:00',
+    createTime: '2026-08-22 08:40:00',
+    payChannel: 'OFFLINE',
+    payStatus: 'PAID',
+  },
+  {
     orderNo: 'YD202608160006',
     account: 'rina_saputri',
     phone: '081244455566',
@@ -613,12 +631,34 @@ const handleRefundConfirm = () => {
   refundFormRef.value
     .validate()
     .then(() => {
-      message.success('退款申请已提交')
-      refundApplyVisible.value = false
+      const total = refundForm.refundRent + refundForm.refundDeposit
+      Modal.confirm({
+        title: '确认退款',
+        content: `确认执行退款？合计退款 ${getCurrencySymbol()} ${total.toFixed(2)}`,
+        okText: '确定',
+        cancelText: '取消',
+        onOk() {
+          message.success('退款申请已提交')
+          refundApplyVisible.value = false
+        },
+      })
     })
     .catch(() => {})
 }
 const handleOpenEndModal = () => {
+  if (orderDetail.value.payChannel === 'OFFLINE') {
+    Modal.confirm({
+      title: '结束订单',
+      content: '确认结束订单？该订单为线下支付，如需要退款请线下处理退款',
+      okText: '确定',
+      cancelText: '取消',
+      onOk() {
+        orderDetail.value.orderStatus = 'TO_RETURN'
+        message.success('订单已结束')
+      },
+    })
+    return
+  }
   endForm.refundRent = 0
   endForm.refundDeposit = 0
   endForm.reason = ''
@@ -635,12 +675,26 @@ const handleEndOrderConfirm = () => {
         message.warning('退款金额不能超过可退金额')
         return
       }
-      orderDetail.value.orderStatus = 'TO_RETURN'
-      const refundParts = []
-      if (endForm.refundRent > 0) refundParts.push(`租金${endForm.refundRent.toFixed(2)}`)
-      if (endForm.refundDeposit > 0) refundParts.push(`押金${endForm.refundDeposit.toFixed(2)}`)
-      message.success(`订单已结束${refundParts.length ? `，退款${refundParts.join('、')}` : ''}`)
-      endVisible.value = false
+      const total = endForm.refundRent + endForm.refundDeposit
+      const isOnline = orderDetail.value.payChannel !== 'OFFLINE'
+      Modal.confirm({
+        title: '结束订单',
+        content: isOnline
+          ? `确认结束订单？合计退款 ${getCurrencySymbol()} ${total.toFixed(2)}`
+          : '确认结束订单？该订单为线下支付，如需要退款请线下处理退款',
+        okText: '确定',
+        cancelText: '取消',
+        onOk() {
+          orderDetail.value.orderStatus = 'TO_RETURN'
+          const refundParts = []
+          if (endForm.refundRent > 0) refundParts.push(`租金${endForm.refundRent.toFixed(2)}`)
+          if (endForm.refundDeposit > 0) refundParts.push(`押金${endForm.refundDeposit.toFixed(2)}`)
+          message.success(
+            `订单已结束${refundParts.length ? `，退款${refundParts.join('、')}` : ''}`,
+          )
+          endVisible.value = false
+        },
+      })
     })
     .catch(() => {})
 }
@@ -682,16 +736,20 @@ const handleOpenCancelModal = () => {
 }
 
 const handleCancelOrder = () => {
-  if (!cancelForm.reason.trim()) {
-    message.warning('请输入取消原因')
-    return
-  }
-  orderDetail.value.orderStatus = 'CANCELLED'
-  if (orderDetail.value.payStatus === 'PAID') {
-    orderDetail.value.payStatus = 'UNPAID'
-  }
-  message.success('订单已取消')
-  cancelVisible.value = false
+  Modal.confirm({
+    title: '取消订单',
+    content: '确定取消该订单？取消后不可恢复',
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      orderDetail.value.orderStatus = 'CANCELLED'
+      if (orderDetail.value.payStatus === 'PAID') {
+        orderDetail.value.payStatus = 'UNPAID'
+      }
+      message.success('订单已取消')
+      cancelVisible.value = false
+    },
+  })
 }
 
 const handleConfirmPay = () => {
@@ -720,5 +778,4 @@ const handleConfirmPay = () => {
   color: #fa8c16;
   font-weight: 500;
 }
-
 </style>

@@ -235,7 +235,12 @@ const columns = [
   { title: '押金(IDR)', dataIndex: 'deposit', key: 'deposit' },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
   { title: '租赁时间', dataIndex: 'rentStart', key: 'rentStart' },
-  { title: '支付渠道', dataIndex: 'payChannel', key: 'payChannel' },
+  {
+    title: '支付渠道',
+    dataIndex: 'payChannel',
+    key: 'payChannel',
+    customRender: ({ text }) => payChannelMap[text] || text,
+  },
   { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus' },
   { title: '支付时间', dataIndex: 'payTime', key: 'payTime' },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
@@ -260,6 +265,26 @@ const fetchData = async () => {
   try {
     // TODO: 接入车电套餐列表接口，当前为模拟数据
     dataList.value = [
+      {
+        orderNo: 'PKG202608240014',
+        account: 'agus_pratama',
+        phone: '081322233344',
+        email: 'agus@example.com',
+        packageName: '标准骑行套餐',
+        carModel: 'YD-E-Bike Lite',
+        batteryModel: 'YD-BAT-001',
+        orderStatus: 'IN_USE',
+        rentFee: 100000,
+        deposit: 100000,
+        rentType: 'daily',
+        rentCount: 7,
+        rentStart: '2026-08-18 09:00:00',
+        rentEnd: '2026-08-25 09:00:00',
+        payChannel: 'OFFLINE',
+        payStatus: 'PAID',
+        payTime: '2026-08-18 08:50:00',
+        createTime: '2026-08-18 08:40:00',
+      },
       {
         orderNo: 'PKG202608240011',
         account: 'joko_widodo',
