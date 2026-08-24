@@ -6,6 +6,12 @@
         <a-space>
           <a-button type="primary" @click="handleViewLog">查看日志</a-button>
           <a-button type="primary">车辆二维码</a-button>
+          <a-button v-if="detailData?.lossReportStatus === 0" danger @click="handleVehicleLost"
+            >车辆报失</a-button
+          >
+          <a-button v-if="detailData?.lossReportStatus === 1" danger @click="handleVehicleUnlost"
+            >解除报失</a-button
+          >
         </a-space>
       </template>
       <a-descriptions :column="5">
@@ -218,12 +224,12 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
-import { Modal } from 'ant-design-vue'
+import { Modal, message } from 'ant-design-vue'
 import { CalendarOutlined, CaretRightOutlined, EnvironmentOutlined } from '@ant-design/icons-vue'
 
 const route = useRoute()
 
-const mockData = {
+const mockData = reactive({
   id: 1,
   vin: '12345678900987654321...',
   motorNo: '-',
@@ -257,7 +263,7 @@ const mockData = {
   wheelLockStatus: '未知',
   throttleStatus: '未知',
   lastReportTime: '2025-08-11 08:35:34',
-}
+})
 
 const detailData = computed(() => {
   const id = Number(route.params.id)
@@ -363,11 +369,39 @@ const handleViewLog = () => {
   logVisible.value = true
 }
 
+// 车辆报失 / 解除报失
+const handleVehicleLost = () => {
+  Modal.confirm({
+    title: '车辆报失',
+    content: '报失后车辆将会锁电机，车辆将无法骑行',
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      mockData.lossReportStatus = 1
+      mockData.lossReportStatusText = '已报失'
+      message.success('已提交车辆报失')
+    },
+  })
+}
+const handleVehicleUnlost = () => {
+  Modal.confirm({
+    title: '解除报失',
+    content: '解除报失后电机解锁，车辆将恢复正常骑行',
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      mockData.lossReportStatus = 0
+      mockData.lossReportStatusText = '未报失'
+      message.success('已解除车辆报失')
+    },
+  })
+}
+
 // 电机锁定/解锁
 const handleLockMotor = () => {
   Modal.confirm({
     title: '锁定电机',
-    content: '确认锁定该车辆电机？锁定后车辆将无法骑行',
+    content: '电机锁定后车辆将无法骑行',
     onOk: () => {
       motorStatus.value = 1
       motorStatusText.value = '已锁'
@@ -378,7 +412,7 @@ const handleLockMotor = () => {
 const handleUnlockMotor = () => {
   Modal.confirm({
     title: '解锁电机',
-    content: '确认解锁该车辆电机？解锁后车辆恢复正常骑行',
+    content: '电机解锁后车辆将恢复骑行',
     onOk: () => {
       motorStatus.value = 0
       motorStatusText.value = '未锁'

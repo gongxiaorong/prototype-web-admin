@@ -2,6 +2,16 @@
   <div class="page-detail p-5">
     <!-- 电池信息 -->
     <a-card title="电池信息">
+      <template #extra>
+        <a-space>
+          <a-button v-if="detailData?.lossReportStatus === 0" danger @click="handleBatteryLost"
+            >电池报失</a-button
+          >
+          <a-button v-if="detailData?.lossReportStatus === 1" danger @click="handleBatteryUnlost"
+            >解除报失</a-button
+          >
+        </a-space>
+      </template>
       <a-descriptions :column="5">
         <a-descriptions-item label="电池型号">{{
           detailData?.modelName || '-'
@@ -146,12 +156,12 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import dayjs from 'dayjs'
-import { Modal } from 'ant-design-vue'
+import { Modal, message } from 'ant-design-vue'
 import { CalendarOutlined, CaretRightOutlined, EnvironmentOutlined } from '@ant-design/icons-vue'
 
 const route = useRoute()
 
-const mockData = {
+const mockData = reactive({
   id: 1,
   batteryNo: 'BAT-2024-0001',
   modelName: 'YD-BAT-001',
@@ -176,6 +186,34 @@ const mockData = {
   cycleCount: '-',
   temperature: '-',
   lastLocationTime: '2026-08-04 09:15:30',
+})
+
+// 电池报失 / 解除报失
+const handleBatteryLost = () => {
+  Modal.confirm({
+    title: '电池报失',
+    content: '报失后电池将被锁定，无法正常放电使用',
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      mockData.lossReportStatus = 1
+      mockData.lossReportStatusText = '已报失'
+      message.success('已提交电池报失')
+    },
+  })
+}
+const handleBatteryUnlost = () => {
+  Modal.confirm({
+    title: '解除报失',
+    content: '解除报失后电池将恢复正常放电',
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      mockData.lossReportStatus = 0
+      mockData.lossReportStatusText = '未报失'
+      message.success('已解除电池报失')
+    },
+  })
 }
 
 const statusColor = {
@@ -207,10 +245,7 @@ const toggleDischarge = () => {
   const next = dischargeStatus.value === 'allow' ? 'forbid' : 'allow'
   Modal.confirm({
     title: next === 'forbid' ? '禁止放电' : '允许放电',
-    content:
-      next === 'forbid'
-        ? '确认禁止该电池放电？禁止后设备将无法放电'
-        : '确认允许该电池放电？允许后设备可正常放电',
+    content: next === 'forbid' ? '禁止后设备将无法放电' : '允许后设备可正常放电',
     onOk: () => {
       dischargeStatus.value = next
     },

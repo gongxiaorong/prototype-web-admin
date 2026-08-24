@@ -141,7 +141,7 @@
     </a-card>
 
     <a-modal
-      title="分配车辆"
+      title="绑定车辆"
       :open="assignVehicleVisible"
       width="600px"
       @cancel="handleAssignVehicleCancel"
@@ -199,6 +199,7 @@ const payChannelMap = {
   '2C2P': '2C2P',
   ALIPAY: '支付宝',
   WECHAT: '微信',
+  OFFLINE: '线下支付',
 }
 const rentTypeMap = {
   hourly: '时租',
@@ -259,6 +260,25 @@ const fetchData = async () => {
   try {
     // TODO: 接入车电套餐列表接口，当前为模拟数据
     dataList.value = [
+      {
+        orderNo: 'PKG202608240011',
+        account: 'joko_widodo',
+        phone: '081299988877',
+        email: 'joko@example.com',
+        packageName: '长租尊享套餐',
+        carModel: 'YD-E-Bike Pro',
+        batteryModel: 'YD-BAT-002',
+        orderStatus: 'CREATED',
+        rentFee: 800000,
+        deposit: 300000,
+        rentType: 'monthly',
+        rentCount: 1,
+        rentStart: '2026-08-25 09:00:00',
+        rentEnd: '2026-09-25 09:00:00',
+        payChannel: 'OFFLINE',
+        payTime: '-',
+        createTime: '2026-08-24 11:30:12',
+      },
       {
         orderNo: 'PKG202608160006',
         account: 'rina_saputri',

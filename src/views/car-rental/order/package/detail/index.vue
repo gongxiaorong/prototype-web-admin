@@ -11,12 +11,6 @@
       <template #extra>
         <a-space>
           <a-button
-            v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
-            danger
-            @click="handleOpenCancelModal"
-            >取消订单</a-button
-          >
-          <a-button
             v-if="
               orderDetail.orderStatus === 'READY' ||
               orderDetail.orderStatus === 'IN_USE' ||
@@ -25,7 +19,7 @@
               orderDetail.orderStatus === 'BREACH'
             "
             @click="handleAssignVehicle"
-            >{{ orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆' }}</a-button
+            >{{ orderDetail.orderStatus === 'READY' ? '绑定车辆' : '更换车辆' }}</a-button
           >
           <a-button
             v-if="
@@ -36,24 +30,13 @@
               orderDetail.orderStatus === 'BREACH'
             "
             @click="handleAssignBattery"
-            >{{ orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池' }}</a-button
+            >{{ orderDetail.orderStatus === 'READY' ? '绑定电池' : '更换电池' }}</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE'"
             type="primary"
             @click="handleConfirmPay"
             >线下支付</a-button
-          >
-          <a-button
-            v-if="
-              orderDetail.orderStatus === 'IN_USE' ||
-              orderDetail.orderStatus === 'TO_RETURN' ||
-              orderDetail.orderStatus === 'OVERDUE' ||
-              orderDetail.orderStatus === 'BREACH'
-            "
-            danger
-            @click="handleOpenEndModal"
-            >结束订单</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'COMPLETED'"
@@ -69,42 +52,21 @@
             >退款记录</a-button
           >
           <a-button
-            v-if="
-              (orderDetail.orderStatus === 'OVERDUE' || orderDetail.orderStatus === 'BREACH') &&
-              !vehicleLost
-            "
+            v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
             danger
-            @click="handleLost"
-            >车辆报失</a-button
+            @click="handleOpenCancelModal"
+            >取消订单</a-button
           >
           <a-button
             v-if="
-              (orderDetail.orderStatus === 'OVERDUE' || orderDetail.orderStatus === 'BREACH') &&
-              vehicleLost
+              orderDetail.orderStatus === 'IN_USE' ||
+              orderDetail.orderStatus === 'TO_RETURN' ||
+              orderDetail.orderStatus === 'OVERDUE' ||
+              orderDetail.orderStatus === 'BREACH'
             "
             danger
-            @click="handleUnlost"
-            >解除报失</a-button
-          >
-          <a-button
-            v-if="
-              orderDetail.batteryNo &&
-              (orderDetail.orderStatus === 'OVERDUE' || orderDetail.orderStatus === 'BREACH') &&
-              !batteryLost
-            "
-            danger
-            @click="handleBatteryLost"
-            >电池报失</a-button
-          >
-          <a-button
-            v-if="
-              orderDetail.batteryNo &&
-              (orderDetail.orderStatus === 'OVERDUE' || orderDetail.orderStatus === 'BREACH') &&
-              batteryLost
-            "
-            danger
-            @click="handleBatteryUnlost"
-            >解除报失</a-button
+            @click="handleOpenEndModal"
+            >结束订单</a-button
           >
         </a-space>
       </template>
@@ -202,22 +164,6 @@
       </a-descriptions>
     </a-card>
 
-    <!-- 地图模块 -->
-    <a-card title="车辆位置">
-      <template #extra>
-        <a-radio-group v-model:value="mapMode" size="small" button-style="solid">
-          <a-radio-button value="map">地图</a-radio-button>
-          <a-radio-button value="satellite">卫星图像</a-radio-button>
-        </a-radio-group>
-      </template>
-      <div class="map-placeholder" :class="{ satellite: mapMode === 'satellite' }">
-        <div class="map-tag">
-          Google 地图 · 雅加达区域（{{ mapMode === 'map' ? '地图' : '卫星图像' }}）
-        </div>
-        <span class="vehicle-dot" title="当前车辆位置"></span>
-      </div>
-    </a-card>
-
     <!-- 退款记录弹窗 -->
     <a-modal
       v-model:open="refundVisible"
@@ -229,9 +175,9 @@
       <a-table :columns="refundColumns" :data-source="refundList" size="small" />
     </a-modal>
 
-    <!-- 分配车辆弹窗 -->
+    <!-- 绑定车辆弹窗 -->
     <a-modal
-      :title="orderDetail.orderStatus === 'READY' ? '分配车辆' : '更换车辆'"
+      :title="orderDetail.orderStatus === 'READY' ? '绑定车辆' : '更换车辆'"
       :open="assignVehicleVisible"
       width="600px"
       @cancel="assignVehicleVisible = false"
@@ -256,9 +202,9 @@
       </a-form>
     </a-modal>
 
-    <!-- 分配电池弹窗 -->
+    <!-- 绑定电池弹窗 -->
     <a-modal
-      :title="orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池'"
+      :title="orderDetail.orderStatus === 'READY' ? '绑定电池' : '更换电池'"
       :open="assignBatteryVisible"
       width="600px"
       @cancel="assignBatteryVisible = false"
@@ -440,7 +386,6 @@ const route = useRoute()
 
 const refundVisible = ref(false)
 const refundList = ref([])
-const mapMode = ref('map')
 const refundColumns = [
   { title: '退款时间', dataIndex: 'refundTime', key: 'refundTime' },
   { title: '租金（Rp）', dataIndex: 'rentAmount', key: 'rentAmount' },
@@ -513,8 +458,6 @@ const handleRefundRecord = () => {
   refundVisible.value = true
 }
 
-const vehicleLost = ref(false)
-const batteryLost = ref(false)
 const endVisible = ref(false)
 const endFormRef = ref()
 const endForm = reactive({
@@ -577,47 +520,6 @@ const handleEndOrderConfirm = () => {
     })
     .catch(() => {})
 }
-const handleLost = () => {
-  Modal.confirm({
-    title: '车辆报失',
-    content: '报失后车辆将会锁电机，车辆将无法骑行，请确认是否继续操作？',
-    onOk: () => {
-      vehicleLost.value = true
-      message.success('已提交车辆报失')
-    },
-  })
-}
-const handleUnlost = () => {
-  Modal.confirm({
-    title: '解除报失',
-    content: '解除报失后电机解锁，车辆将恢复正常骑行，请确认是否继续操作？',
-    onOk: () => {
-      vehicleLost.value = false
-      message.success('已解除车辆报失')
-    },
-  })
-}
-const handleBatteryLost = () => {
-  Modal.confirm({
-    title: '电池报失',
-    content: '报失后电池将被锁定，无法正常放电使用，请确认是否继续操作？',
-    onOk: () => {
-      batteryLost.value = true
-      message.success('已提交电池报失')
-    },
-  })
-}
-const handleBatteryUnlost = () => {
-  Modal.confirm({
-    title: '解除报失',
-    content: '解除报失后电池锁定解除，可正常放电使用，请确认是否继续操作？',
-    onOk: () => {
-      batteryLost.value = false
-      message.success('已解除电池报失')
-    },
-  })
-}
-
 const vinOptions = [
   'LVFAC2AG5J3000990',
   'LVFAC2AG5J3000123',
@@ -651,7 +553,7 @@ const handleAssignVehicle = () => {
 }
 const handleAssignVehicleConfirm = () => {
   orderDetail.value.vin = assignVehicleForm.vin
-  message.success('已分配车辆')
+  message.success('已绑定车辆')
   assignVehicleVisible.value = false
 }
 
@@ -665,7 +567,7 @@ const handleAssignBattery = () => {
 }
 const handleAssignBatteryConfirm = () => {
   orderDetail.value.batteryNo = assignBatteryForm.batteryNo
-  message.success('已分配电池')
+  message.success('已绑定电池')
   assignBatteryVisible.value = false
 }
 
@@ -711,6 +613,26 @@ const handleConfirmPay = () => {
 
 // 与列表同构的模拟数据，保证详情与列表展示一致
 const mockOrders = [
+  {
+    orderNo: 'PKG202608240011',
+    account: 'joko_widodo',
+    phone: '081299988877',
+    email: 'joko@example.com',
+    packageName: '长租尊享套餐',
+    carModel: 'YD-E-Bike Pro',
+    batteryModel: 'YD-BAT-002',
+    capacity: '60V 32Ah',
+    orderStatus: 'CREATED',
+    rentFee: 800000,
+    deposit: 300000,
+    rentType: 'monthly',
+    rentCount: 1,
+    rentStart: '2026-08-25 09:00:00',
+    rentEnd: '2026-09-25 09:00:00',
+    payChannel: 'OFFLINE',
+    payStatus: 'UNPAID',
+    createTime: '2026-08-24 11:30:12',
+  },
   {
     orderNo: 'PKG202608160006',
     account: 'rina_saputri',
@@ -911,42 +833,5 @@ const orderDetail = ref({
 .amount-text {
   color: #fa8c16;
   font-weight: 500;
-}
-
-.map-placeholder {
-  position: relative;
-  height: 360px;
-  border-radius: 4px;
-  background:
-    #e8eaed
-      repeating-linear-gradient(0deg, transparent, transparent 39px, #d6d9dd 39px, #d6d9dd 40px),
-    repeating-linear-gradient(90deg, transparent, transparent 39px, #d6d9dd 39px, #d6d9dd 40px);
-  overflow: hidden;
-}
-.map-placeholder.satellite {
-  background: #1f2733;
-  background-image: radial-gradient(circle at 30% 30%, #2c3a4f 0, #1f2733 60%);
-}
-.map-tag {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 2px 10px;
-  font-size: 12px;
-  color: #fff;
-  background: rgba(0, 0, 0, 0.55);
-  border-radius: 4px;
-}
-.vehicle-dot {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  margin: -7px 0 0 -7px;
-  background: #52c41a;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 4px rgba(82, 196, 26, 0.3);
 }
 </style>

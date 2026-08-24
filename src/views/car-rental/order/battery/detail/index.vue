@@ -11,12 +11,6 @@
       <template #extra>
         <a-space>
           <a-button
-            v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
-            danger
-            @click="handleOpenCancelModal"
-            >取消订单</a-button
-          >
-          <a-button
             v-if="
               orderDetail.orderStatus === 'READY' ||
               orderDetail.orderStatus === 'IN_USE' ||
@@ -25,24 +19,13 @@
               orderDetail.orderStatus === 'BREACH'
             "
             @click="handleAssignBattery"
-            >{{ orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池' }}</a-button
+            >{{ orderDetail.orderStatus === 'READY' ? '绑定电池' : '更换电池' }}</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE'"
             type="primary"
             @click="handleConfirmPay"
             >线下支付</a-button
-          >
-          <a-button
-            v-if="
-              orderDetail.orderStatus === 'IN_USE' ||
-              orderDetail.orderStatus === 'TO_RETURN' ||
-              orderDetail.orderStatus === 'OVERDUE' ||
-              orderDetail.orderStatus === 'BREACH'
-            "
-            danger
-            @click="handleOpenEndModal"
-            >结束订单</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'COMPLETED'"
@@ -58,22 +41,21 @@
             >退款记录</a-button
           >
           <a-button
-            v-if="
-              (orderDetail.orderStatus === 'OVERDUE' || orderDetail.orderStatus === 'BREACH') &&
-              !batteryLost
-            "
+            v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
             danger
-            @click="handleLost"
-            >电池报失</a-button
+            @click="handleOpenCancelModal"
+            >取消订单</a-button
           >
           <a-button
             v-if="
-              (orderDetail.orderStatus === 'OVERDUE' || orderDetail.orderStatus === 'BREACH') &&
-              batteryLost
+              orderDetail.orderStatus === 'IN_USE' ||
+              orderDetail.orderStatus === 'TO_RETURN' ||
+              orderDetail.orderStatus === 'OVERDUE' ||
+              orderDetail.orderStatus === 'BREACH'
             "
             danger
-            @click="handleUnlost"
-            >解除报失</a-button
+            @click="handleOpenEndModal"
+            >结束订单</a-button
           >
         </a-space>
       </template>
@@ -168,9 +150,9 @@
       <a-table :columns="refundColumns" :data-source="refundList" size="small" />
     </a-modal>
 
-    <!-- 分配电池弹窗 -->
+    <!-- 绑定电池弹窗 -->
     <a-modal
-      :title="orderDetail.orderStatus === 'READY' ? '分配电池' : '更换电池'"
+      :title="orderDetail.orderStatus === 'READY' ? '绑定电池' : '更换电池'"
       :open="assignBatteryVisible"
       width="600px"
       @cancel="assignBatteryVisible = false"
@@ -429,28 +411,6 @@ const handleRefundRecord = () => {
   refundVisible.value = true
 }
 
-const batteryLost = ref(false)
-const handleLost = () => {
-  Modal.confirm({
-    title: '电池报失',
-    content: '报失后电池将被锁定，无法正常放电使用，请确认是否继续操作？',
-    onOk: () => {
-      batteryLost.value = true
-      message.success('已提交电池报失')
-    },
-  })
-}
-const handleUnlost = () => {
-  Modal.confirm({
-    title: '解除报失',
-    content: '解除报失后电池锁定解除，可正常放电使用，请确认是否继续操作？',
-    onOk: () => {
-      batteryLost.value = false
-      message.success('已解除电池报失')
-    },
-  })
-}
-
 const endVisible = ref(false)
 const endFormRef = ref()
 const endForm = reactive({
@@ -530,7 +490,7 @@ const handleAssignBattery = () => {
 }
 const handleAssignBatteryConfirm = () => {
   orderDetail.batteryNo = assignBatteryForm.batteryNo
-  message.success('已分配电池')
+  message.success('已绑定电池')
   assignBatteryVisible.value = false
 }
 
