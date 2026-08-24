@@ -2,16 +2,6 @@
   <div class="page-detail p-5">
     <!-- 电池信息 -->
     <a-card title="电池信息">
-      <template #extra>
-        <a-space>
-          <a-button v-if="detailData?.lossReportStatus === 0" danger @click="handleBatteryLost"
-            >电池报失</a-button
-          >
-          <a-button v-if="detailData?.lossReportStatus === 1" danger @click="handleBatteryUnlost"
-            >解除报失</a-button
-          >
-        </a-space>
-      </template>
       <a-descriptions :column="5">
         <a-descriptions-item label="电池型号">{{
           detailData?.modelName || '-'
@@ -187,34 +177,6 @@ const mockData = reactive({
   temperature: '-',
   lastLocationTime: '2026-08-04 09:15:30',
 })
-
-// 电池报失 / 解除报失
-const handleBatteryLost = () => {
-  Modal.confirm({
-    title: '电池报失',
-    content: '报失后电池将被锁定，无法正常放电',
-    okText: '确定',
-    cancelText: '取消',
-    onOk: () => {
-      mockData.lossReportStatus = 1
-      mockData.lossReportStatusText = '已报失'
-      message.success('已提交电池报失')
-    },
-  })
-}
-const handleBatteryUnlost = () => {
-  Modal.confirm({
-    title: '解除报失',
-    content: '解除报失后电池将被解锁，恢复放电',
-    okText: '确定',
-    cancelText: '取消',
-    onOk: () => {
-      mockData.lossReportStatus = 0
-      mockData.lossReportStatusText = '未报失'
-      message.success('已解除电池报失')
-    },
-  })
-}
 
 const statusColor = {
   0: 'default',

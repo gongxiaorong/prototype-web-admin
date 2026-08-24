@@ -36,7 +36,7 @@
             v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE'"
             type="primary"
             @click="handleConfirmPay"
-            >线下支付</a-button
+            >确认支付</a-button
           >
           <a-button
             v-if="orderDetail.orderStatus === 'COMPLETED'"
@@ -618,7 +618,7 @@ const handleCancelOrder = () => {
 
 const handleConfirmPay = () => {
   Modal.confirm({
-    title: '线下支付',
+    title: '确认支付',
     content: '确认用户已完成线下支付？',
     onOk: () => {
       orderDetail.value.payStatus = 'PAID'

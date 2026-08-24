@@ -6,12 +6,6 @@
         <a-space>
           <a-button type="primary" @click="handleViewLog">查看日志</a-button>
           <a-button type="primary">车辆二维码</a-button>
-          <a-button v-if="detailData?.lossReportStatus === 0" danger @click="handleVehicleLost"
-            >车辆报失</a-button
-          >
-          <a-button v-if="detailData?.lossReportStatus === 1" danger @click="handleVehicleUnlost"
-            >解除报失</a-button
-          >
         </a-space>
       </template>
       <a-descriptions :column="5">
@@ -369,38 +363,10 @@ const handleViewLog = () => {
   logVisible.value = true
 }
 
-// 车辆报失 / 解除报失
-const handleVehicleLost = () => {
-  Modal.confirm({
-    title: '车辆报失',
-    content: '报失后车辆电机将被锁定，无法正常骑行',
-    okText: '确定',
-    cancelText: '取消',
-    onOk: () => {
-      mockData.lossReportStatus = 1
-      mockData.lossReportStatusText = '已报失'
-      message.success('已提交车辆报失')
-    },
-  })
-}
-const handleVehicleUnlost = () => {
-  Modal.confirm({
-    title: '解除报失',
-    content: '解除报失后车辆电机将被解锁，恢复骑行',
-    okText: '确定',
-    cancelText: '取消',
-    onOk: () => {
-      mockData.lossReportStatus = 0
-      mockData.lossReportStatusText = '未报失'
-      message.success('已解除车辆报失')
-    },
-  })
-}
-
 // 电机锁定/解锁
 const handleLockMotor = () => {
   Modal.confirm({
-    title: '锁定电机',
+    title: '锁电机',
     content: '电机锁定后车辆将无法骑行',
     onOk: () => {
       motorStatus.value = 1
