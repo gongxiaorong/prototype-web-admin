@@ -37,47 +37,13 @@
       <a-form-item v-if="!sub" label="SFTP用户名" name="sftpUsername" required>
         <a-input v-model:value="formState.sftpUsername" placeholder="请输入SFTP用户名" />
       </a-form-item>
-      <a-divider v-if="!sub" orientation="left">分账商户</a-divider>
-      <div v-if="!sub">
-        <a-button type="dashed" block class="mb-3" @click="addSplitAccount">
-          <plus-outlined /> 添加分账商户
-        </a-button>
-        <a-table
-          v-if="formState.splitAccounts.length"
-          :columns="splitColumns"
-          :data-source="formState.splitAccounts"
-          :pagination="false"
-          size="small"
-        >
-          <template #bodyCell="{ column, record, index }">
-            <template v-if="column.key === 'type'">
-              <a-select v-model:value="record.type" style="width: 120px">
-                <a-select-option value="main">主商户</a-select-option>
-                <a-select-option value="sub">子商户</a-select-option>
-                <a-select-option value="combine">组合商户</a-select-option>
-              </a-select>
-            </template>
-            <template v-else-if="column.key === 'merchantKey'">
-              <a-input v-model:value="record.merchantKey" placeholder="分账商户标识(ID/名称)" />
-            </template>
-            <template v-else-if="column.key === 'ratio'">
-              <a-input-number
-                v-model:value="record.ratio"
-                :min="0"
-                :max="100"
-                addon-after="%"
-                style="width: 100%"
-              />
-            </template>
-            <template v-else-if="column.key === 'action'">
-              <a-popconfirm title="确认删除该分账商户？" @confirm="removeSplitAccount(index)">
-                <a class="danger-text">删除</a>
-              </a-popconfirm>
-            </template>
-          </template>
-        </a-table>
-        <a-empty v-else description="暂未配置分账商户" />
-      </div>
+      <a-form-item v-if="!sub" label="分账商户" name="splitType">
+        <a-radio-group v-model:value="formState.splitType">
+          <a-radio value="main">主商户</a-radio>
+          <a-radio value="sub">子商户</a-radio>
+          <a-radio value="combine">混合商户</a-radio>
+        </a-radio-group>
+      </a-form-item>
     </a-form>
     <template #footer>
       <a-button @click="handleCancel">取消</a-button>
@@ -89,8 +55,6 @@
 <script setup>
 import { reactive, watch, computed } from 'vue'
 import { message } from 'ant-design-vue'
-import { PlusOutlined } from '@ant-design/icons-vue'
-
 const props = defineProps({
   modelValue: {
     type: Boolean,
@@ -134,26 +98,8 @@ const formState = reactive({
   publicKey: '',
   privateKey: '',
   sftpUsername: '',
-  splitAccounts: [],
+  splitType: 'main',
 })
-
-// 分账商户表格列定义
-const splitColumns = [
-  { title: '类型', key: 'type', width: 140 },
-  { title: '分账商户标识', key: 'merchantKey', width: 220 },
-  { title: '分账比例', key: 'ratio', width: 160 },
-  { title: '操作', key: 'action', width: 80, fixed: 'right' },
-]
-
-// 添加分账商户
-const addSplitAccount = () => {
-  formState.splitAccounts.push({ type: 'main', merchantKey: '', ratio: 0 })
-}
-
-// 删除分账商户
-const removeSplitAccount = (index) => {
-  formState.splitAccounts.splice(index, 1)
-}
 
 // 弹窗打开时根据 record 回填表单（编辑回显），新增则清空
 watch(
@@ -169,7 +115,7 @@ watch(
       formState.publicKey = props.record.publicKey || ''
       formState.privateKey = props.record.privateKey || ''
       formState.sftpUsername = props.record.sftpUsername || ''
-      formState.splitAccounts = props.record.splitAccounts ? [...props.record.splitAccounts] : []
+      formState.splitType = props.record.splitType || 'main'
     } else {
       formState.parentMerchantName = ''
       formState.merchantName = ''
@@ -179,7 +125,7 @@ watch(
       formState.publicKey = ''
       formState.privateKey = ''
       formState.sftpUsername = ''
-      formState.splitAccounts = []
+      formState.splitType = 'main'
     }
   },
 )
