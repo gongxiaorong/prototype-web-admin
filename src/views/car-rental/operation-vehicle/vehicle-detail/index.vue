@@ -36,11 +36,6 @@
             detailData?.operationStatusText || '-'
           }}</a-tag>
         </a-descriptions-item>
-        <a-descriptions-item label="报失状态">
-          <a-tag :color="lossReportStatusColor[detailData?.lossReportStatus]">{{
-            detailData?.lossReportStatusText || '-'
-          }}</a-tag>
-        </a-descriptions-item>
         <a-descriptions-item label="绑定用户">
           <template v-if="detailData?.boundUser && detailData?.boundUser !== '-'">
             {{ detailData?.boundUser
@@ -154,7 +149,7 @@
             <caret-right-outlined />
           </template>
         </a-button>
-        <a-slider v-model:value="sliderValue" :marks="sliderMarks" :step="null" />
+        <a-slider v-model:value="sliderValue" :step="null" />
       </div>
 
       <div class="map-placeholder">
@@ -240,8 +235,6 @@ const mockData = reactive({
   userContact: '+86 13571893628',
   operationStatus: 2,
   operationStatusText: '租用中',
-  lossReportStatus: 0,
-  lossReportStatusText: '未报失',
   sleepStatus: '未知',
   bluetoothStatus: '未知',
   powerStatus: '未知',
@@ -269,12 +262,6 @@ const statusColor = {
   0: 'default',
   1: 'blue',
   2: 'green',
-}
-
-// 报失状态：0-未报失 1-已报失
-const lossReportStatusColor = {
-  0: 'default',
-  1: 'red',
 }
 
 // 电机状态：0-未锁 1-已锁
@@ -338,13 +325,6 @@ const handleBindCancel = () => {
 const trackTimeRange = ref([dayjs('2026-08-20 00:00:00'), dayjs('2026-08-21 23:59:59')])
 
 const sliderValue = ref(0)
-const sliderMarks = {
-  0: '00:00',
-  25: '06:00',
-  50: '12:00',
-  75: '18:00',
-  100: '24:00',
-}
 
 const handleUnbind = () => {
   Modal.confirm({

@@ -62,14 +62,14 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="报失状态">
+            <a-form-item label="电机状态">
               <a-select
-                v-model:value="queryParams.lossReportStatus"
+                v-model:value="queryParams.motorStatus"
                 placeholder="请选择"
                 allow-clear
               >
-                <a-select-option :value="0">未报失</a-select-option>
-                <a-select-option :value="1">已报失</a-select-option>
+                <a-select-option :value="0">未锁</a-select-option>
+                <a-select-option :value="1">已锁</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -132,9 +132,9 @@
               {{ record.operationStatusText }}
             </a-tag>
           </template>
-          <template v-else-if="column.key === 'lossReportStatus'">
-            <a-tag :color="record.lossReportStatus === 1 ? 'red' : 'default'">
-              {{ record.lossReportStatusText }}
+          <template v-else-if="column.key === 'motorStatus'">
+            <a-tag :color="record.motorStatus === 1 ? 'green' : 'default'">
+              {{ record.motorStatusText }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'action'">
@@ -255,7 +255,7 @@ const queryParams = reactive({
   controllerNo: '',
   onlineStatus: undefined,
   operationStatus: undefined,
-  lossReportStatus: undefined,
+  motorStatus: undefined,
   lastLocationTime: null,
 })
 
@@ -330,8 +330,8 @@ const dataList = ref([
     userContact: '+86 13571893628',
     operationStatus: 2,
     operationStatusText: '租用中',
-    lossReportStatus: 0,
-    lossReportStatusText: '未报失',
+    motorStatus: 0,
+    motorStatusText: '未锁',
     lastLocationTime: '2026-08-04 09:15:30',
     createTime: '2026-08-01 10:30:00',
   },
@@ -348,8 +348,8 @@ const dataList = ref([
     userContact: '',
     operationStatus: 2,
     operationStatusText: '租用中',
-    lossReportStatus: 1,
-    lossReportStatusText: '已报失',
+    motorStatus: 1,
+    motorStatusText: '已锁',
     lastLocationTime: '2026-08-03 18:42:11',
     createTime: '2026-08-02 14:20:00',
   },
@@ -366,8 +366,8 @@ const dataList = ref([
     userContact: '359878734@qq.com',
     operationStatus: 1,
     operationStatusText: '占用中',
-    lossReportStatus: 0,
-    lossReportStatusText: '未报失',
+    motorStatus: 0,
+    motorStatusText: '未锁',
     lastLocationTime: '2026-08-04 07:50:05',
     createTime: '2026-08-03 09:10:00',
   },
@@ -384,8 +384,8 @@ const dataList = ref([
     userContact: '',
     operationStatus: 0,
     operationStatusText: '空闲',
-    lossReportStatus: 0,
-    lossReportStatusText: '未报失',
+    motorStatus: 0,
+    motorStatusText: '未锁',
     lastLocationTime: '2026-08-04 10:02:18',
     createTime: '2026-08-04 08:00:00',
   },
@@ -398,7 +398,7 @@ const columns = [
   { title: '绑定用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
   { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'operationStatusText', key: 'operationStatus', width: 100 },
-  { title: '报失状态', dataIndex: 'lossReportStatusText', key: 'lossReportStatus', width: 100 },
+  { title: '电机状态', dataIndex: 'motorStatusText', key: 'motorStatus', width: 100 },
   { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '操作', key: 'action', width: 80, fixed: 'right' },
@@ -497,7 +497,7 @@ const handleReset = () => {
     controllerNo: '',
     onlineStatus: undefined,
     operationStatus: undefined,
-    lossReportStatus: undefined,
+    motorStatus: undefined,
     lastLocationTime: null,
   })
   searchModelOptions.value = []

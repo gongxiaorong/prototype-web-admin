@@ -140,6 +140,69 @@
       </a-descriptions>
     </a-card>
 
+    <!-- 车辆轨迹 -->
+    <a-card title="车辆轨迹" class="mb-4">
+      <a-form layout="inline" class="track-time-form" style="margin-bottom: 12px">
+        <a-form-item label="选择时间">
+          <a-range-picker
+            v-model:value="trackTimeRange"
+            class="track-time-picker"
+            show-time
+            :allow-clear="false"
+            format="YYYY-MM-DD HH:mm:ss"
+          >
+            <template #suffixIcon>
+              <calendar-outlined />
+            </template>
+          </a-range-picker>
+        </a-form-item>
+        <a-form-item>
+          <a-radio-group v-model:value="trackQuickRange" button-style="solid">
+            <a-radio-button value="all">全部轨迹</a-radio-button>
+            <a-radio-button value="7">近7天</a-radio-button>
+            <a-radio-button value="15">近15天</a-radio-button>
+            <a-radio-button value="30">近30天</a-radio-button>
+          </a-radio-group>
+        </a-form-item>
+      </a-form>
+
+      <div class="track-slider-wrap">
+        <a-button type="primary" shape="circle" size="small" class="play-btn">
+          <template #icon>
+            <caret-right-outlined />
+          </template>
+        </a-button>
+        <a-slider v-model:value="sliderValue" :step="null" />
+      </div>
+
+      <div class="track-body">
+        <div class="track-map map-placeholder">
+          <environment-outlined class="map-icon" />
+          <span>地图区域</span>
+        </div>
+        <div class="track-device-panel">
+          <div v-for="group in trackDeviceGroups" :key="group.type" class="device-group">
+            <div class="device-group-title">{{ group.title }}</div>
+            <div
+              v-for="item in group.list"
+              :key="item.id"
+              class="device-item"
+              :class="{ active: item.id === activeDeviceId }"
+              @click="activeDeviceId = item.id"
+            >
+              <div class="device-info">
+                <span class="device-model">{{ item.model }}</span>
+                <span class="device-sn">{{ item.sn }}</span>
+              </div>
+              <a-tag :color="item.status === 'bound' ? 'green' : 'orange'">
+                {{ item.status === 'bound' ? '绑定中' : '已更换' }}
+              </a-tag>
+            </div>
+          </div>
+        </div>
+      </div>
+    </a-card>
+
     <!-- 退款记录弹窗 -->
     <a-modal
       v-model:open="refundVisible"
@@ -317,7 +380,9 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRoute } from 'vue-router'
+import dayjs from 'dayjs'
 import { message, Modal } from 'ant-design-vue'
+import { CalendarOutlined, CaretRightOutlined, EnvironmentOutlined } from '@ant-design/icons-vue'
 import { getCurrencySymbol } from '@/utils/utils'
 
 const route = useRoute()
@@ -722,6 +787,22 @@ const handleRefundRecord = () => {
   refundVisible.value = true
 }
 
+// 车辆轨迹：时间范围与回放
+const trackTimeRange = ref([dayjs('2026-08-20 00:00:00'), dayjs('2026-08-21 23:59:59')])
+const trackQuickRange = ref('all')
+const sliderValue = ref(0)
+const activeDeviceId = ref('v1')
+const trackDeviceGroups = [
+  {
+    type: 'vehicle',
+    title: '车辆',
+    list: [
+      { id: 'v1', model: '雅迪 T5', sn: 'VIN20260820001', status: 'bound' },
+      { id: 'v2', model: '雅迪 V20', sn: 'VIN20260715007', status: 'replaced' },
+    ],
+  },
+]
+
 const endVisible = ref(false)
 const endFormRef = ref()
 const endForm = reactive({
@@ -892,5 +973,104 @@ const handleConfirmPay = () => {
 .amount-text {
   color: #fa8c16;
   font-weight: 500;
+}
+
+.map-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 320px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  color: #999;
+  font-size: 14px;
+}
+.map-icon {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+.track-body {
+  display: flex;
+  gap: 16px;
+  align-items: stretch;
+}
+.track-map {
+  flex: 1;
+  min-height: 360px;
+}
+.track-device-panel {
+  width: 320px;
+  flex-shrink: 0;
+  border-left: 1px solid #f0f0f0;
+  padding-left: 16px;
+}
+.device-group {
+  margin-bottom: 16px;
+}
+.device-group-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: rgba(0, 0, 0, 0.85);
+}
+.device-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.device-item:hover {
+  border-color: #91caff;
+}
+.device-item.active {
+  border-color: #1677ff;
+  background: #e6f4ff;
+}
+.device-info {
+  display: flex;
+  flex-direction: column;
+}
+.device-model {
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.85);
+}
+.device-sn {
+  color: #999;
+  font-size: 12px;
+  margin-top: 2px;
+}
+.track-slider-wrap {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.track-slider-wrap .play-btn {
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+.track-slider-wrap .ant-slider {
+  flex: 1;
+}
+.track-time-picker.ant-picker {
+  border-color: #d9d9d9;
+  border-radius: 6px;
+  width: 420px;
+}
+.track-time-picker.ant-picker:hover,
+.track-time-picker.ant-picker-focused,
+.track-time-picker.ant-picker.ant-picker-focused {
+  border-color: #d9d9d9;
+  box-shadow: none;
+}
+.track-time-picker.ant-picker .ant-picker-clear {
+  display: none;
+}
+.track-time-picker.ant-picker .ant-picker-suffix .anticon {
+  color: rgba(0, 0, 0, 0.45);
 }
 </style>
