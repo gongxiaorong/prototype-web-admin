@@ -46,6 +46,7 @@ export const statusColor = (v) =>
 
 // 更新提示策略枚举（页面下拉、标签颜色统一从这里取，无硬编码枚举）
 export const UPDATE_POLICY_OPTIONS = [
+  { value: 'silent', label: '静默更新', color: 'cyan', desc: '后台自动更新，用户无感知' },
   { value: 'suggest', label: '建议更新', color: 'blue', desc: '进入 APP 弹窗提示，用户可取消' },
   { value: 'force', label: '强制更新', color: 'red', desc: '弹窗不可关闭，不更新将无法继续使用' },
 ]
@@ -84,7 +85,7 @@ export const useAppVersionStore = defineStore('appVersion', () => {
       updateContent:
         '1. 适配 iOS 18 系统\n2. 修复推送偶现异常\n3. 优化还车计费展示\n4. 新增免押租车快捷入口',
       updatePolicy: 'suggest',
-      downloadUrl: '',
+      downloadUrl: 'https://apps.apple.com/app/yadea-rental/id3-4-2',
       status: 'active',
       createTime: '2026-04-12 15:00:00',
       updateTime: '2026-04-12 15:00:00',
@@ -116,7 +117,7 @@ export const useAppVersionStore = defineStore('appVersion', () => {
       updateContent:
         '1. 全新首页视觉改版，换电入口更醒目\n2. 优化换电站地图展示\n3. 新增历史行程统计',
       updatePolicy: 'suggest',
-      downloadUrl: '',
+      downloadUrl: 'https://apps.apple.com/app/yadea-rental/id3-5-0',
       status: 'draft',
       createTime: '2026-05-20 16:00:00',
       updateTime: '2026-05-20 16:00:00',
@@ -146,11 +147,44 @@ export const useAppVersionStore = defineStore('appVersion', () => {
       updateTitle: 'iOS 历史稳定包',
       updateContent: '历史版本，已被 3.4.2 替代下线',
       updatePolicy: 'silent',
-      downloadUrl: '',
+      downloadUrl: 'https://apps.apple.com/app/yadea-rental/id3-4-0',
       status: 'offline',
       createTime: '2026-03-02 11:00:00',
       updateTime: '2026-04-12 14:00:00',
       publishTime: '2026-03-02 11:00:00',
+    },
+    // ===================== 商户端（clientId=2）=====================
+    // 安卓 2.1.0 · 已发布
+    {
+      id: 7,
+      clientId: 2,
+      platform: 1,
+      versionName: '2.1.0',
+      updateTitle: '门店经营报表上线',
+      updateContent:
+        '1. 新增门店经营数据报表\n2. 优化订单接单流程\n3. 修复收款播报偶现缺失',
+      updatePolicy: 'force',
+      downloadUrl: 'https://oss.example.com/app/merchant_android_2.1.0.apk',
+      status: 'active',
+      createTime: '2026-06-01 10:00:00',
+      updateTime: '2026-06-01 10:00:00',
+      publishTime: '2026-06-01 10:00:00',
+    },
+    // iOS 2.1.0 · 已发布
+    {
+      id: 8,
+      clientId: 2,
+      platform: 2,
+      versionName: '2.1.0',
+      updateTitle: '门店经营报表上线',
+      updateContent:
+        '1. 新增门店经营数据报表\n2. 优化订单接单流程\n3. 修复收款播报偶现缺失',
+      updatePolicy: 'force',
+      downloadUrl: 'https://apps.apple.com/app/yadea-merchant/id2-1-0',
+      status: 'active',
+      createTime: '2026-06-01 10:30:00',
+      updateTime: '2026-06-01 10:30:00',
+      publishTime: '2026-06-01 10:30:00',
     },
   ])
 

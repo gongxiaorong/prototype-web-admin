@@ -67,7 +67,7 @@
                 <copy-outlined />
               </a>
             </div>
-            <span v-else class="text-gray-500">走 App Store</span>
+            <span v-else class="text-gray-500">-</span>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>

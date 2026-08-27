@@ -46,18 +46,15 @@
         :default-expand-all-rows="true"
       >
         <template #bodyCell="{ column, record }">
-          <!-- 系统平台：父行展示平台标签，子行为平台名 -->
+          <!-- 系统平台：仅在子行展示平台标签，父级不显示 -->
           <template v-if="column.key === 'platform'">
             <template v-if="record._isChild">
               <a-tag :color="platformColor(record.platform)">{{ platformLabel(record.platform) }}</a-tag>
             </template>
-            <template v-else>
-              <template v-for="child in record.children" :key="child.platform">
-                <a-tag :color="platformColor(child.platform)" class="mr-1">
-                  {{ platformLabel(child.platform) }}
-                </a-tag>
-              </template>
-            </template>
+          </template>
+          <!-- 应用名称：父级展示，子行不显示 -->
+          <template v-else-if="column.key === 'clientName'">
+            <template v-if="!record._isChild">{{ record.clientName }}</template>
           </template>
           <!-- 状态 -->
           <template v-else-if="column.key === 'status'">
@@ -88,17 +85,6 @@
               <a-space>
                 <a @click="handleAddVersion(record)">新增版本</a>
                 <a @click="handleEdit(record)">编辑</a>
-                <a @click="handleToggle(record)">
-                  {{ record.status === 1 ? '禁用' : '启用' }}
-                </a>
-                <!-- 仅当应用无任何版本数据时才可删除，有关联版本时隐藏删除按钮 -->
-                <a-popconfirm
-                  v-if="!hasVersions(record)"
-                  title="确定删除该应用吗？"
-                  @confirm="handleDelete(record)"
-                >
-                  <a :style="{ color: '#f5222d' }">删除</a>
-                </a-popconfirm>
               </a-space>
             </template>
           </template>
@@ -131,7 +117,7 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { message, Modal } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
 import { storeToRefs } from 'pinia'
 import { useAppClientStore, platformColor, platformLabel } from '@/stores/appClient'
 import { useAppVersionStore } from '@/stores/appVersion'
@@ -167,13 +153,10 @@ const dataSource = computed(() => {
         _isChild: true,
         __key: `c-${c.id}-p-${ch.platform}`,
         clientId: c.id,
-        clientName: c.clientName,
         platform: ch.platform,
       })),
     }))
 })
-
-const hasVersions = (record) => versionStore.countByClientId(record.id) > 0
 
 const pagination = ref({
   current: 1,
@@ -260,27 +243,6 @@ const handleSave = (record) => {
     clientStore.addClient(record)
     message.success('应用已新增')
   }
-}
-
-const handleToggle = (record) => {
-  const next = record.status === 1 ? '禁用' : '启用'
-  Modal.confirm({
-    title: `${next}应用`,
-    content: `确定要${next}应用「${record.clientName}」吗？`,
-    onOk() {
-      clientStore.toggleStatus(record.id)
-      message.success(`已${next}`)
-    },
-  })
-}
-
-const handleDelete = (record) => {
-  if (hasVersions(record)) {
-    message.error(`应用「${record.clientName}」已关联版本记录，无法删除`)
-    return
-  }
-  clientStore.removeClient(record.id)
-  message.success('删除成功')
 }
 
 const loadData = () => {
