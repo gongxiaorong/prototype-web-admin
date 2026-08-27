@@ -64,17 +64,17 @@
               </a-tag>
             </template>
           </template>
-          <!-- 排序 -->
+          <!-- 排序：仅父级展示 -->
           <template v-else-if="column.key === 'sort'">
-            {{ record._isChild ? '-' : record.sort }}
+            <template v-if="!record._isChild">{{ record.sort }}</template>
           </template>
-          <!-- 备注 -->
+          <!-- 备注：仅父级展示 -->
           <template v-else-if="column.key === 'remark'">
-            {{ record._isChild ? '-' : record.remark }}
+            <template v-if="!record._isChild">{{ record.remark }}</template>
           </template>
-          <!-- 创建时间 -->
+          <!-- 创建时间：仅父级展示 -->
           <template v-else-if="column.key === 'createTime'">
-            {{ record._isChild ? '-' : record.createTime }}
+            <template v-if="!record._isChild">{{ record.createTime }}</template>
           </template>
           <!-- 操作 -->
           <template v-else-if="column.key === 'action'">
