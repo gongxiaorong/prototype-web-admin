@@ -5,29 +5,35 @@
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="所属门店">
-              <a-input placeholder="请输入" />
+              <a-select
+                v-model:value="queryParams.shopId"
+                placeholder="请选择"
+                allow-clear
+                :options="shopOptions"
+                style="width: 100%"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="订单编号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="32" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="账号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="64" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="手机号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="15" placeholder="请输入" />
             </a-form-item>
           </a-col>
         </a-row>
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="邮箱">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="64" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -35,6 +41,19 @@
               <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
                 <a-select-option
                   v-for="(text, value) in packageNameMap"
+                  :key="value"
+                  :value="value"
+                >
+                  {{ text }}
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="租赁方案">
+              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
+                <a-select-option
+                  v-for="(text, value) in rentTypeMap"
                   :key="value"
                   :value="value"
                 >
@@ -89,8 +108,8 @@
           <a-col>
             <a-form-item>
               <a-space>
-                <a-button type="primary">搜索</a-button>
-                <a-button>重置</a-button>
+                <a-button type="primary" @click="handleSearch">搜索</a-button>
+                <a-button @click="handleReset">重置</a-button>
               </a-space>
             </a-form-item>
           </a-col>
@@ -166,7 +185,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
@@ -228,6 +247,23 @@ const packageNameMap = {
   长租尊享套餐: '长租尊享套餐',
   周末畅骑套餐: '周末畅骑套餐',
 }
+
+// 搜索：所属门店选项
+const shopOptions = [
+  { label: '雅迪总店', value: '1' },
+  { label: '雅迪代理商A', value: '2' },
+  { label: '雅迪门店B', value: '3' },
+]
+const shopNameMap = {
+  1: '雅迪总店',
+  2: '雅迪代理商A',
+  3: '雅迪门店B',
+}
+
+// 搜索条件
+const queryParams = reactive({
+  shopId: undefined,
+})
 const getOrderStatusText = (s) => orderStatusMap[s] || s
 const getOrderStatusColor = (s) => orderStatusColorMap[s] || 'default'
 const getPayStatusText = (_s, orderStatus) => (orderStatus === 'CREATED' ? '待支付' : '已支付')
@@ -235,6 +271,7 @@ const getPayStatusColor = (_s, orderStatus) => (orderStatus === 'CREATED' ? 'ora
 const getRentTypeText = (t) => rentTypeMap[t] || t
 
 const columns = [
+  { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo' },
   { title: '账号', dataIndex: 'account', key: 'account' },
   { title: '手机号', dataIndex: 'phone', key: 'phone' },
@@ -587,6 +624,16 @@ const fetchData = async () => {
         createTime: '2026-08-22 10:20:00',
       },
     ]
+    // 模拟数据补充所属门店（按记录轮换分配，接入接口后由后端返回 shopId）
+    const shopIds = ['1', '2', '3']
+    dataList.value = dataList.value.map((item, index) => {
+      const shopId = shopIds[index % shopIds.length]
+      return { ...item, shopId, shopName: shopNameMap[shopId] }
+    })
+    // 按所属门店筛选
+    if (queryParams.shopId) {
+      dataList.value = dataList.value.filter((item) => item.shopId === queryParams.shopId)
+    }
     // 按订单状态顺序排列（已创建 → 已取消）
     dataList.value.sort(
       (a, b) => (orderStatusOrder[a.orderStatus] || 99) - (orderStatusOrder[b.orderStatus] || 99),
@@ -595,6 +642,17 @@ const fetchData = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const handleSearch = () => {
+  pagination.value.current = 1
+  fetchData()
+}
+
+const handleReset = () => {
+  queryParams.shopId = undefined
+  pagination.value.current = 1
+  fetchData()
 }
 
 const handleView = (record) => {

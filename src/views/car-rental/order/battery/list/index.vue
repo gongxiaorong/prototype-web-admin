@@ -5,29 +5,29 @@
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="所属门店">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="32" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="订单编号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="32" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="账号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="64" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="手机号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="15" placeholder="请输入" />
             </a-form-item>
           </a-col>
         </a-row>
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="邮箱">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="64" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -45,7 +45,7 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="电池编号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="32" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -248,6 +248,7 @@ const columns = [
     customRender: ({ text }) => payChannelMap[text] || text,
   },
   { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus' },
+  { title: '支付时间', dataIndex: 'payTime', key: 'payTime' },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
   { title: '操作', key: 'action', fixed: 'right', width: 100 },
 ]
@@ -287,6 +288,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-25 09:00:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-20 08:25:00',
         createTime: '2026-08-20 08:35:00',
       },
       {
@@ -304,6 +306,7 @@ const fetchData = async () => {
         rentStart: '2026-08-16 10:00:00',
         rentEnd: '2026-08-19 10:00:00',
         payChannel: '2C2P',
+        payTime: '-',
         createTime: '2026-08-16 09:50:00',
       },
       {
@@ -321,6 +324,7 @@ const fetchData = async () => {
         rentStart: '2026-08-10 19:00:00',
         rentEnd: '2026-08-10 24:00:00',
         payChannel: '2C2P',
+        payTime: '-',
         createTime: '2026-08-10 19:05:21',
       },
       {
@@ -338,6 +342,7 @@ const fetchData = async () => {
         rentStart: '2026-08-13 09:00:00',
         rentEnd: '2026-10-13 09:00:00',
         payChannel: '2C2P',
+        payTime: '2026-08-13 09:05:00',
         createTime: '2026-08-13 09:12:33',
       },
       {
@@ -355,6 +360,7 @@ const fetchData = async () => {
         rentStart: '2026-08-15 13:00:00',
         rentEnd: '2026-08-22 13:00:00',
         payChannel: '2C2P',
+        payTime: '2026-08-15 13:05:00',
         createTime: '2026-08-15 13:10:00',
       },
       {
@@ -372,6 +378,7 @@ const fetchData = async () => {
         rentStart: '2026-08-14 15:00:00',
         rentEnd: '2026-10-14 15:00:00',
         payChannel: '2C2P',
+        payTime: '2026-08-14 14:55:00',
         createTime: '2026-08-14 15:05:00',
       },
       {
@@ -389,6 +396,7 @@ const fetchData = async () => {
         rentStart: '2026-08-13 10:00:00',
         rentEnd: '2026-08-27 10:00:00',
         payChannel: '2C2P',
+        payTime: '2026-08-13 10:05:00',
         createTime: '2026-08-13 10:15:00',
       },
       {
@@ -406,6 +414,7 @@ const fetchData = async () => {
         rentStart: '2026-08-11 08:00:00',
         rentEnd: '2026-08-18 08:00:00',
         payChannel: '2C2P',
+        payTime: '2026-08-11 08:20:00',
         createTime: '2026-08-11 08:30:00',
       },
       {
@@ -423,6 +432,7 @@ const fetchData = async () => {
         rentStart: '2026-08-09 11:00:00',
         rentEnd: '2026-08-11 11:00:00',
         payChannel: '2C2P',
+        payTime: '2026-08-09 11:10:00',
         createTime: '2026-08-09 11:20:44',
       },
       {
@@ -441,6 +451,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-26 14:00:00',
         payChannel: 'OFFLINE',
         payStatus: 'UNPAID',
+        payTime: '-',
         createTime: '2026-08-24 13:20:00',
       },
       {
@@ -459,6 +470,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-31 15:00:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-24 14:00:00',
         createTime: '2026-08-24 14:10:00',
       },
       {
@@ -477,6 +489,7 @@ const fetchData = async () => {
         rentEnd: '2026-09-20 09:00:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-20 08:20:00',
         createTime: '2026-08-20 08:30:00',
       },
       {
@@ -495,6 +508,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-16 10:00:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-12 09:30:00',
         createTime: '2026-08-12 09:40:00',
       },
       {
@@ -513,6 +527,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-25 09:00:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-11 08:35:00',
         createTime: '2026-08-11 08:45:00',
       },
       {
@@ -531,6 +546,7 @@ const fetchData = async () => {
         rentEnd: '2026-09-06 09:00:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-06 08:40:00',
         createTime: '2026-08-06 08:50:00',
       },
       {
@@ -549,6 +565,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-21 17:00:00',
         payChannel: 'OFFLINE',
         payStatus: 'UNPAID',
+        payTime: '-',
         createTime: '2026-08-21 12:30:00',
       },
     ]

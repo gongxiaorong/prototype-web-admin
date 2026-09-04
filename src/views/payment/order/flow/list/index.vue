@@ -22,7 +22,6 @@
           <a-col :span="6">
             <a-form-item label="交易渠道">
               <a-select placeholder="请选择">
-                <a-select-option value="TL_PAY">通联支付</a-select-option>
                 <a-select-option value="2C2P">2C2P</a-select-option>
               </a-select>
             </a-form-item>
@@ -90,13 +89,13 @@
             {{ record.project_id === 1001 ? 'TradeCode21' : 'Other Merchant' }}
           </template>
           <template v-else-if="column.key === 'original_currency_id'">
-            {{ getCurrencyText(record.original_currency_id) }}
+            {{ record.original_currency_id }}
           </template>
           <template v-else-if="column.key === 'original_transaction_amount'">
             {{ getAmountText(record.original_transaction_amount, record.original_currency_id) }}
           </template>
           <template v-else-if="column.key === 'settle_currency_id'">
-            {{ getCurrencyText(record.settle_currency_id) }}
+            {{ record.settle_currency_id }}
           </template>
           <template v-else-if="column.key === 'transaction_amount'">
             {{ getAmountText(record.transaction_amount, record.settle_currency_id) }}
@@ -127,7 +126,6 @@
 <script setup>
 import { ref } from 'vue'
 import {
-  getCurrencyText,
   getAmountText,
   getTransactionTypeText,
   getChannelStatusText,
@@ -142,7 +140,7 @@ const transactionFlowList = ref([
     id: 1,
     project_id: 1001,
     app_id: 'APP001',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     transaction_type: 'PAY',
     channel_flow_no: 'TL20260301001',
     order_no: 'ORDER20260301001',
@@ -192,7 +190,7 @@ const transactionFlowList = ref([
     id: 3,
     project_id: 1001,
     app_id: 'APP001',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     transaction_type: 'REFUND',
     channel_flow_no: 'TL20260301003',
     order_no: 'ORDER20260301001',
@@ -242,7 +240,7 @@ const transactionFlowList = ref([
     id: 5,
     project_id: 1002,
     app_id: 'APP002',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     transaction_type: 'PAY',
     channel_flow_no: 'TL20260301005',
     order_no: 'ORDER20260301004',

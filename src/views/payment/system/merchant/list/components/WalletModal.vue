@@ -3,7 +3,7 @@
     <a-descriptions :column="3">
       <a-descriptions-item label="商户ID">{{ wallet.channelId }}</a-descriptions-item>
       <a-descriptions-item label="币种">
-        {{ getCurrencyText(wallet.currencyId) }}
+        {{ wallet.currencyId }}
       </a-descriptions-item>
       <a-descriptions-item label="状态">
         <a-tag :color="getStatusColor(wallet.status)">{{ getStatusText(wallet.status) }}</a-tag>
@@ -35,7 +35,7 @@
 
 <script setup>
 import { ref, watch, computed } from 'vue'
-import { getAmountText, getCurrencyText } from '@/utils/utils'
+import { getAmountText } from '@/utils/utils'
 import WalletFlowModal from './WalletFlowModal.vue'
 
 const props = defineProps({
@@ -82,13 +82,12 @@ const wallet = ref({
   updateTime: '2023-08-01 12:00:00',
 })
 
-// 弹窗打开时根据传入 record 回填商户ID与状态（余额等明细保留原型mock）
+// 弹窗打开时根据传入 record 回填商户ID（钱包状态为独立枚举，保留原型mock，不套用商户启用/禁用）
 watch(
   () => visible.value,
   (open) => {
     if (!open) return
     wallet.value.channelId = props.record?.channelId || props.channelId || '2C2P'
-    wallet.value.status = props.record?.status || 'NORMAL'
   },
 )
 

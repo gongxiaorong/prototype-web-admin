@@ -5,29 +5,29 @@
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="所属门店">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="32" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="订单编号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="32" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="账号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="64" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="手机号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="15" placeholder="请输入" />
             </a-form-item>
           </a-col>
         </a-row>
         <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="邮箱">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="64" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -45,7 +45,7 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="车架号">
-              <a-input placeholder="请输入" />
+              <a-input :maxlength="32" placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -73,10 +73,17 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="支付渠道">
-              <a-select placeholder="请选择" style="width: 100%" allow-clear>
+              <a-select
+                v-model:value="queryParams.payChannels"
+                mode="multiple"
+                placeholder="请选择"
+                style="width: 100%"
+                allow-clear
+                :max-tag-count="2"
+              >
                 <a-select-option value="2C2P">2C2P</a-select-option>
-                <a-select-option value="ALIPAY">支付宝</a-select-option>
-                <a-select-option value="WECHAT">微信</a-select-option>
+                <a-select-option value="OFFLINE">线下支付</a-select-option>
+                <a-select-option value="WALLET">钱包</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -232,17 +239,31 @@ const columns = [
   { title: '车型', dataIndex: 'vehicleModel', key: 'vehicleModel' },
   { title: '车架号', dataIndex: 'vin', key: 'vin' },
   { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus', width: 100 },
-  { title: '租金（IDR）', dataIndex: 'rentFee', key: 'rentFee' },
-  { title: '押金（IDR）', dataIndex: 'deposit', key: 'deposit' },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
   { title: '租赁时间', dataIndex: 'rentStart', key: 'rentStart' },
+  { title: '租金（IDR）', dataIndex: 'rentFee', key: 'rentFee' },
+  { title: '押金（IDR）', dataIndex: 'deposit', key: 'deposit' },
+  {
+    title: '合计（IDR）',
+    key: 'total',
+    customRender: ({ record }) =>
+      round2((Number(record.rentFee) || 0) + (Number(record.deposit) || 0)).toFixed(2),
+  },
   {
     title: '支付渠道',
     dataIndex: 'payChannel',
     key: 'payChannel',
-    customRender: ({ text }) => payChannelMap[text] || text,
+    customRender: ({ record }) => {
+      const channels = record.payChannels?.length
+        ? record.payChannels
+        : record.payChannel
+          ? [{ method: record.payChannel }]
+          : []
+      return channels.map((c) => payChannelMap[c.method] || c.method).join('、')
+    },
   },
   { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus', width: 100 },
+  { title: '支付时间', dataIndex: 'payTime', key: 'payTime' },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
   { title: '操作', key: 'action', fixed: 'right', width: 100 },
 ]
@@ -263,10 +284,14 @@ const payChannelMap = {
   ALIPAY: '支付宝',
   '2C2P': '2C2P',
   OFFLINE: '线下支付',
+  WALLET: '钱包',
 }
+
+const round2 = (n) => Number((Number(n) || 0).toFixed(2))
 
 const loading = ref(false)
 const dataList = ref([])
+const queryParams = reactive({ payChannels: [] })
 
 const fetchData = async () => {
   loading.value = true
@@ -289,7 +314,12 @@ const fetchData = async () => {
         rentEnd: '2026-08-25 09:00:00',
         createTime: '2026-08-22 08:40:00',
         payChannel: 'OFFLINE',
+        payChannels: [
+          { method: 'OFFLINE', amount: 300000 },
+          { method: '2C2P', amount: 150000 },
+        ],
         payStatus: 'PAID',
+        payTime: '2026-08-22 08:30:00',
       },
       {
         orderNo: 'YD202608160006',
@@ -307,6 +337,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-16 12:00:00',
         createTime: '2026-08-16 09:50:00',
         payChannel: '2C2P',
+        payTime: '-',
       },
       {
         orderNo: 'YD202608100004',
@@ -324,6 +355,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-10 24:00:00',
         createTime: '2026-08-10 19:05:21',
         payChannel: '2C2P',
+        payTime: '-',
       },
       {
         orderNo: 'YD202608130001',
@@ -341,6 +373,7 @@ const fetchData = async () => {
         rentEnd: '2026-10-13 09:00:00',
         createTime: '2026-08-13 09:12:33',
         payChannel: '2C2P',
+        payTime: '2026-08-13 09:10:00',
       },
       {
         orderNo: 'YD202608150007',
@@ -358,6 +391,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-16 13:00:00',
         createTime: '2026-08-15 13:10:00',
         payChannel: '2C2P',
+        payTime: '2026-08-15 13:05:00',
       },
       {
         orderNo: 'YD202608140008',
@@ -375,6 +409,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-14 19:00:00',
         createTime: '2026-08-14 15:05:00',
         payChannel: '2C2P',
+        payTime: '2026-08-14 14:50:00',
       },
       {
         orderNo: 'YD202608130009',
@@ -392,6 +427,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-27 10:00:00',
         createTime: '2026-08-13 10:15:00',
         payChannel: '2C2P',
+        payTime: '2026-08-13 10:05:00',
       },
       {
         orderNo: 'YD202608110003',
@@ -409,6 +445,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-18 08:00:00',
         createTime: '2026-08-11 08:30:00',
         payChannel: '2C2P',
+        payTime: '2026-08-11 08:25:00',
       },
       {
         orderNo: 'YD202608090005',
@@ -426,6 +463,7 @@ const fetchData = async () => {
         rentEnd: '2026-08-11 11:00:00',
         createTime: '2026-08-09 11:20:44',
         payChannel: '2C2P',
+        payTime: '2026-08-09 11:10:00',
       },
       {
         orderNo: 'YD202608180010',
@@ -443,7 +481,12 @@ const fetchData = async () => {
         rentEnd: '2026-08-19 14:00:00',
         createTime: '2026-08-18 13:30:00',
         payChannel: 'OFFLINE',
+        payChannels: [
+          { method: '2C2P', amount: 90000 },
+          { method: 'OFFLINE', amount: 150000 },
+        ],
         payStatus: 'UNPAID',
+        payTime: '-',
       },
       {
         orderNo: 'YD202608240015',
@@ -462,6 +505,7 @@ const fetchData = async () => {
         createTime: '2026-08-24 13:20:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-24 13:10:00',
       },
       {
         orderNo: 'YD202608240016',
@@ -480,6 +524,7 @@ const fetchData = async () => {
         createTime: '2026-08-22 09:45:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-22 09:30:00',
       },
       {
         orderNo: 'YD202608240017',
@@ -498,6 +543,7 @@ const fetchData = async () => {
         createTime: '2026-08-10 08:30:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-10 08:20:00',
       },
       {
         orderNo: 'YD202608240018',
@@ -516,6 +562,7 @@ const fetchData = async () => {
         createTime: '2026-08-05 09:50:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-05 09:40:00',
       },
       {
         orderNo: 'YD202608240019',
@@ -534,6 +581,7 @@ const fetchData = async () => {
         createTime: '2026-08-18 08:40:00',
         payChannel: 'OFFLINE',
         payStatus: 'PAID',
+        payTime: '2026-08-18 08:30:00',
       },
       {
         orderNo: 'YD202608240020',
@@ -552,8 +600,13 @@ const fetchData = async () => {
         createTime: '2026-08-20 10:20:00',
         payChannel: 'OFFLINE',
         payStatus: 'UNPAID',
+        payTime: '-',
       },
     ]
+    // 支付渠道多选筛选
+    if (queryParams.payChannels.length) {
+      dataList.value = dataList.value.filter((o) => queryParams.payChannels.includes(o.payChannel))
+    }
     // 按订单状态顺序排列（已创建 → 已取消）
     dataList.value.sort(
       (a, b) => (orderStatusOrder[a.orderStatus] || 99) - (orderStatusOrder[b.orderStatus] || 99),

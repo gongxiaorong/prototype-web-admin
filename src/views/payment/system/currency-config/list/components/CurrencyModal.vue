@@ -2,33 +2,33 @@
   <a-modal
     :open="modelValue"
     :title="currency ? '编辑币种规则' : '新增币种规则'"
-    width="800px"
+    width="600px"
     @cancel="handleCancel"
   >
-    <a-form ref="formRef" :model="formState" :label-col="{ span: 8 }">
-      <a-row :gutter="16">
-        <a-col :span="12">
-          <a-form-item label="国家/地区" name="country" :rules="[{ required: true, message: '请输入国家/地区' }]">
-            <a-input v-model:value="formState.country" placeholder="请输入" />
-          </a-form-item>
-          <a-form-item label="币种代码" name="currencyCode" :rules="[{ required: true, message: '请输入币种代码' }]">
-            <a-input v-model:value="formState.currencyCode" placeholder="请输入" />
-          </a-form-item>
-          <a-form-item label="最小单位" name="minUnit" :rules="[{ required: true, message: '请选择最小单位' }]">
-            <a-select v-model:value="formState.minUnit" placeholder="请选择">
-              <a-select-option value="1">1</a-select-option>
-              <a-select-option value="0.1">0.1</a-select-option>
-              <a-select-option value="0.01">0.01</a-select-option>
-              <a-select-option value="0.001">0.001</a-select-option>
-            </a-select>
-          </a-form-item>
-        </a-col>
-        <a-col :span="12">
-          <a-form-item label="币种名称" name="currencyName" :rules="[{ required: true, message: '请输入币种名称' }]">
-            <a-input v-model:value="formState.currencyName" placeholder="请输入" />
-          </a-form-item>
-        </a-col>
-      </a-row>
+    <a-form ref="formRef" :model="formState" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+      <a-form-item label="国家/地区" name="country" :rules="[{ required: true, message: '请输入国家/地区' }]">
+        <a-input v-model:value="formState.country" placeholder="请输入" :maxlength="64" show-count />
+      </a-form-item>
+      <a-form-item label="币种名称" name="currencyName" :rules="[{ required: true, message: '请输入币种名称' }]">
+        <a-input v-model:value="formState.currencyName" placeholder="请输入" :maxlength="64" show-count />
+      </a-form-item>
+      <a-form-item
+        label="币种代码"
+        name="currencyCode"
+        :rules="[
+          { required: true, message: '请输入币种代码' },
+          { pattern: /^[A-Z]{3}$/, message: '币种代码为3位大写字母' },
+        ]"
+      >
+        <a-input
+          v-model:value="formState.currencyCode"
+          placeholder="请输入"
+          maxlength="3"
+          show-count
+          :disabled="!!currency"
+          @input="formState.currencyCode = (formState.currencyCode || '').toUpperCase()"
+        />
+      </a-form-item>
     </a-form>
     <template #footer>
       <a-button @click="handleCancel">取消</a-button>
@@ -57,7 +57,6 @@ const formState = reactive({
   country: '',
   currencyName: '',
   currencyCode: '',
-  minUnit: undefined,
 })
 
 // 打开弹窗时回填（编辑）或清空（新增）
@@ -71,7 +70,6 @@ watch(
         country: props.currency.country || '',
         currencyName: props.currency.currencyName || '',
         currencyCode: props.currency.currencyCode || '',
-        minUnit: props.currency.minUnit,
       })
     } else {
       Object.assign(formState, {
@@ -79,7 +77,6 @@ watch(
         country: '',
         currencyName: '',
         currencyCode: '',
-        minUnit: undefined,
       })
     }
   },

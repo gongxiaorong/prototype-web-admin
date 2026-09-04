@@ -37,12 +37,15 @@
         </div>
         <a-table
           :columns="columns"
-          :data-source="currencyList"
+          :data-source="sortedCurrencyList"
           :loading="loading"
           :pagination="pagination"
         >
           <template #bodyCell="{ record, column }">
-            <template v-if="column.key === 'action'">
+            <template v-if="column.key === 'decimals'">
+              {{ getCurrencyDecimals(record.currencyCode) }}
+            </template>
+            <template v-else-if="column.key === 'action'">
               <a-space>
                 <a @click="handleEdit(record)">编辑</a>
               </a-space>
@@ -58,33 +61,50 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import CurrencyModal from './components/CurrencyModal.vue'
 
-// 表格数据
+// 表格数据（国际惯例：按 currencyCode 字母升序排序）
 const currencyList = ref([
+  {
+    id: 7,
+    country: '中国',
+    currencyName: '人民币',
+    currencyCode: 'CNY',
+  },
   {
     id: 8,
     country: '中国香港',
     currencyName: '港币',
     currencyCode: 'HKD',
-    minUnit: 0.01,
   },
   {
     id: 4,
     country: '印度尼西亚',
     currencyName: '印尼盾',
     currencyCode: 'IDR',
-    minUnit: 1,
-  },
-  {
-    id: 7,
-    country: '中国',
-    currencyName: '人民币',
-    currencyCode: 'CNY',
-    minUnit: 0.01,
   },
 ])
+
+// 根据币种代码推导小数位数（ISO 4217 次要货币单位位数），借助 Intl 内置 ICU 数据，无需维护映射表
+const getCurrencyDecimals = (code) => {
+  try {
+    const fraction = new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: code,
+    })
+      .formatToParts(1)
+      .find((part) => part.type === 'fraction')
+    return fraction ? fraction.value.length : 0
+  } catch {
+    return 2
+  }
+}
+
+// 按 currencyCode 字母升序输出（ISO 4217 国际惯例）
+const sortedCurrencyList = computed(() =>
+  [...currencyList.value].sort((a, b) => a.currencyCode.localeCompare(b.currencyCode)),
+)
 
 // 加载状态
 const loading = ref(false)
@@ -126,9 +146,9 @@ const columns = [
     width: 80,
   },
   {
-    title: '最小单位',
-    dataIndex: 'minUnit',
-    key: 'minUnit',
+    title: '小数位数',
+    dataIndex: 'decimals',
+    key: 'decimals',
     width: 80,
   },
   {
@@ -160,7 +180,7 @@ const handleSave = (data) => {
     }
   } else {
     const maxId = currencyList.value.reduce((max, item) => Math.max(max, item.id), 0)
-    currencyList.value.unshift({ id: maxId + 1, ...data })
+    currencyList.value.push({ id: maxId + 1, ...data })
   }
   pagination.value.total = currencyList.value.length
   modalVisible.value = false

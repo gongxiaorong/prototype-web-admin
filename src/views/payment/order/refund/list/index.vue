@@ -80,13 +80,13 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'originalCurrencyId'">
-            {{ getCurrencyText(record.originalCurrencyId) }}
+            {{ record.originalCurrencyId }}
           </template>
           <template v-else-if="column.key === 'originalRefundAmount'">
             {{ getAmountText(record.originalRefundAmount, record.originalCurrencyId) }}
           </template>
           <template v-else-if="column.key === 'settleCurrencyId'">
-            {{ getCurrencyText(record.settleCurrencyId) }}
+            {{ record.settleCurrencyId }}
           </template>
           <template v-else-if="column.key === 'refundAmount'">
             {{ getAmountText(record.refundAmount, record.settleCurrencyId) }}
@@ -124,7 +124,6 @@ import { ref } from 'vue'
 import RefundDetailModal from './components/RefundDetailModal.vue'
 import NotifyRecordModal from '../../pay/list/components/NotifyRecordModal.vue'
 import {
-  getCurrencyText,
   getAmountText,
   getRefundStatusColor,
   getRefundStatusText,
@@ -151,7 +150,7 @@ const refundList = ref([
     reverseExchangeRate: 1.0,
     exchangeTime: '2026-03-02 11:00:00',
     payType: 'ALIPAY',
-    channelId: 'tonglian',
+    channelId: '2c2p',
     channelOrderNo: 'TLORDER001',
     channelRefundNo: 'TLREF001',
     channelFee: 0.25,
@@ -256,7 +255,7 @@ const refundList = ref([
     reverseExchangeRate: 1.0,
     exchangeTime: '2026-03-04 09:00:00',
     payType: 'ALIPAY',
-    channelId: 'tonglian',
+    channelId: '2c2p',
     channelOrderNo: 'TLORDER004',
     channelRefundNo: 'TLREF004',
     channelFee: 1.0,

@@ -1,7 +1,7 @@
 <template>
   <a-modal
     v-model:open="visible"
-    :title="isEdit ? `编辑${sub ? '子' : ''}商户` : `新增${sub ? '子' : ''}商户`"
+    :title="isEdit ? `编辑2C2P${sub ? '子' : ''}商户` : `新增2C2P${sub ? '子' : ''}商户`"
     width="600px"
     @cancel="handleCancel"
   >
@@ -10,12 +10,14 @@
         <div>{{ formState.parentMerchantName || '-' }}</div>
       </a-form-item>
       <a-form-item label="商户名称" name="merchantName" required>
-        <a-input v-model:value="formState.merchantName" placeholder="请输入商户名称" />
+        <a-input v-model:value="formState.merchantName" placeholder="请输入商户名称" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="Merchant ID" name="merchantId2c2p" required>
         <a-input
           v-model:value="formState.merchantId2c2p"
           placeholder="请输入2C2P Merchant ID"
+          :maxlength="64"
+          show-count
           :disabled="isEdit"
         />
       </a-form-item>
@@ -26,23 +28,22 @@
         </a-radio-group>
       </a-form-item>
       <a-form-item v-if="!sub" label="API Secret" name="apiSecret" required>
-        <a-input v-model:value="formState.apiSecret" type="password" placeholder="请输入2C2P API Secret" />
+        <a-input v-model:value="formState.apiSecret" type="password" placeholder="请输入2C2P API Secret" :maxlength="255" show-count />
       </a-form-item>
       <a-form-item v-if="!sub" label="公钥" name="publicKey" required>
-        <a-textarea v-model:value="formState.publicKey" :autosize="{ minRows: 10, maxRows: 10 }" />
+        <a-textarea v-model:value="formState.publicKey" :autosize="{ minRows: 10, maxRows: 10 }" show-count />
       </a-form-item>
       <a-form-item v-if="!sub" label="私钥" name="privateKey" required>
-        <a-textarea v-model:value="formState.privateKey" :autosize="{ minRows: 10, maxRows: 10 }" />
+        <a-textarea v-model:value="formState.privateKey" :autosize="{ minRows: 10, maxRows: 10 }" show-count />
       </a-form-item>
       <a-form-item v-if="!sub" label="SFTP用户名" name="sftpUsername" required>
-        <a-input v-model:value="formState.sftpUsername" placeholder="请输入SFTP用户名" />
+        <a-input v-model:value="formState.sftpUsername" placeholder="请输入SFTP用户名" :maxlength="64" show-count />
       </a-form-item>
-      <a-form-item v-if="!sub" label="分账商户" name="splitType">
-        <a-radio-group v-model:value="formState.splitType">
-          <a-radio value="main">主商户</a-radio>
-          <a-radio value="sub">子商户</a-radio>
-          <a-radio value="combine">混合商户</a-radio>
-        </a-radio-group>
+      <a-form-item v-if="!sub" label="可分账商户" name="splitType">
+        <a-checkbox-group v-model:value="formState.splitType">
+          <a-checkbox value="main">主商户</a-checkbox>
+          <a-checkbox value="sub">子商户</a-checkbox>
+        </a-checkbox-group>
       </a-form-item>
     </a-form>
     <template #footer>
@@ -98,7 +99,7 @@ const formState = reactive({
   publicKey: '',
   privateKey: '',
   sftpUsername: '',
-  splitType: 'main',
+  splitType: [],
 })
 
 // 弹窗打开时根据 record 回填表单（编辑回显），新增则清空
@@ -115,7 +116,11 @@ watch(
       formState.publicKey = props.record.publicKey || ''
       formState.privateKey = props.record.privateKey || ''
       formState.sftpUsername = props.record.sftpUsername || ''
-      formState.splitType = props.record.splitType || 'main'
+      formState.splitType = props.record.splitType
+        ? Array.isArray(props.record.splitType)
+          ? props.record.splitType
+          : [props.record.splitType]
+        : []
     } else {
       formState.parentMerchantName = ''
       formState.merchantName = ''
@@ -125,7 +130,7 @@ watch(
       formState.publicKey = ''
       formState.privateKey = ''
       formState.sftpUsername = ''
-      formState.splitType = 'main'
+      formState.splitType = []
     }
   },
 )

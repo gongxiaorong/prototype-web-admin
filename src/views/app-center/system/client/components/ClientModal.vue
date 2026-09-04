@@ -25,7 +25,7 @@
             <a-input
               v-model:value="formState.clientName"
               placeholder="请输入应用名称"
-              maxlength="50"
+              maxlength="64"
               show-count
             />
           </a-form-item>

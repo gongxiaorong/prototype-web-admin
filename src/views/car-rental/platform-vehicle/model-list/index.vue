@@ -92,7 +92,7 @@
             v-model:value="formData.modelName"
             placeholder="请输入车型名称"
             :maxlength="64"
-            show-count
+           
           />
         </a-form-item>
         <a-form-item label="车型主图" name="modelImage">
@@ -154,7 +154,7 @@
             placeholder="请输入车型介绍"
             :rows="3"
             :maxlength="255"
-            show-count
+           
           />
         </a-form-item>
       </a-form>

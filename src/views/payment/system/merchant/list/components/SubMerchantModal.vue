@@ -10,12 +10,12 @@
       <a-row :gutter="16">
         <a-col :span="6">
           <a-form-item label="商户名称">
-            <a-input placeholder="请输入" />
+            <a-input placeholder="请输入" :maxlength="64" show-count />
           </a-form-item>
         </a-col>
         <a-col :span="6">
           <a-form-item label="Merchant ID">
-            <a-input placeholder="请输入" />
+            <a-input placeholder="请输入" :maxlength="64" show-count />
           </a-form-item>
         </a-col>
         <a-col>

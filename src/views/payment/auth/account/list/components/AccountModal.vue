@@ -2,7 +2,7 @@
   <a-modal :open="modelValue" :title="account ? '编辑账号' : '新增账号'" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="用户名" required>
-        <a-input placeholder="请输入" :disabled="account" />
+        <a-input placeholder="请输入" :maxlength="64" show-count :disabled="account" />
       </a-form-item>
       <a-form-item label="手机号">
         <a-input-group compact>
@@ -14,20 +14,20 @@
             <a-select-option value="+82">+82</a-select-option>
             <a-select-option value="+81">+81</a-select-option>
           </a-select>
-          <a-input style="width: 80%" placeholder="请输入" />
+          <a-input style="width: 80%" placeholder="请输入" show-count />
         </a-input-group>
       </a-form-item>
       <a-form-item label="邮箱">
-        <a-input placeholder="请输入" />
+        <a-input placeholder="请输入" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="姓名">
-        <a-input placeholder="请输入" />
+        <a-input placeholder="请输入" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="密码" v-if="!account" required>
-        <a-input-password placeholder="请输入" />
+        <a-input-password placeholder="请输入" show-count />
       </a-form-item>
       <a-form-item label="确认密码" v-if="!account" required>
-        <a-input-password placeholder="请输入" />
+        <a-input-password placeholder="请输入" show-count />
       </a-form-item>
       <a-form-item label="角色" required>
         <a-select mode="multiple" placeholder="请选择">

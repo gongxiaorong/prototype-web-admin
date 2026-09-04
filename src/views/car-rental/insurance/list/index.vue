@@ -91,7 +91,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol('IDR')"
+                :addon-before="getCurrencySymbol()"
                 placeholder="0.00"
               />
             </a-form-item>
@@ -103,7 +103,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol('IDR')"
+                :addon-before="getCurrencySymbol()"
                 placeholder="0.00"
               />
             </a-form-item>
@@ -115,7 +115,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol('IDR')"
+                :addon-before="getCurrencySymbol()"
                 placeholder="0.00"
               />
             </a-form-item>
@@ -127,7 +127,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol('IDR')"
+                :addon-before="getCurrencySymbol()"
                 placeholder="0.00"
               />
             </a-form-item>

@@ -2,10 +2,10 @@
   <a-modal :open="modelValue" title="修改密码" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="新密码" required>
-        <a-input-password placeholder="请输入新密码" />
+        <a-input-password placeholder="请输入新密码" show-count />
       </a-form-item>
       <a-form-item label="确认密码" required>
-        <a-input-password placeholder="请确认新密码" />
+        <a-input-password placeholder="请确认新密码" show-count />
       </a-form-item>
     </a-form>
     <template #footer>

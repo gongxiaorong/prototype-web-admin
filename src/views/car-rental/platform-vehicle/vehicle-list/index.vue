@@ -127,7 +127,7 @@
             v-model:value="formData.vin"
             placeholder="请输入"
             :maxlength="17"
-            show-count
+           
           />
         </a-form-item>
         <a-form-item
@@ -140,7 +140,7 @@
             v-model:value="formData.controllerNo"
             placeholder="请输入"
             :maxlength="15"
-            show-count
+           
           />
         </a-form-item>
       </a-form>

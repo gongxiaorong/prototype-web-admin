@@ -352,7 +352,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                :addonBefore="getCurrencySymbol('IDR')"
+                :addon-before="getCurrencySymbol()"
                 :controls="false"
               />
             </a-form-item>

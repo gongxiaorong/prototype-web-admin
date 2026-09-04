@@ -33,7 +33,6 @@
             <a-form-item label="交易渠道">
               <a-select placeholder="请选择">
                 <a-select-option value="2c2p">2C2P</a-select-option>
-                <a-select-option value="tonglian">通联支付</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -93,13 +92,13 @@
             }}</a-tag>
           </template>
           <template v-else-if="column.key === 'originalCurrencyId'">
-            {{ getCurrencyText(record.originalCurrencyId) }}
+            {{ record.originalCurrencyId }}
           </template>
           <template v-else-if="column.key === 'originalAmount'">
             {{ getAmountText(record.originalAmount, record.originalCurrencyId) }}
           </template>
           <template v-else-if="column.key === 'settleCurrencyId'">
-            {{ getCurrencyText(record.settleCurrencyId) }}
+            {{ record.settleCurrencyId }}
           </template>
           <template v-else-if="column.key === 'amount'">
             {{ getAmountText(record.amount, record.settleCurrencyId) }}
@@ -141,7 +140,6 @@ import { ref } from 'vue'
 import DetailModal from './components/DetailModal.vue'
 import NotifyRecordModal from './components/NotifyRecordModal.vue'
 import {
-  getCurrencyText,
   getAmountText,
   getPayTypeText,
   getStatusColor,
@@ -167,7 +165,7 @@ const orderList = ref([
     exchangeRate: 1.0,
     reverseExchangeRate: 1.0,
     exchangeTime: '2023-08-01 12:00:00',
-    channelId: '通联支付',
+    channelId: '2C2P',
     channelOrderNo: '1',
     channelFee: 0.5,
     payType: 'wechat',
@@ -233,7 +231,7 @@ const orderList = ref([
     exchangeRate: 1.0,
     reverseExchangeRate: 1.0,
     exchangeTime: '2023-08-03 12:00:00',
-    channelId: '通联支付',
+    channelId: '2C2P',
     channelOrderNo: '3',
     channelFee: 0.5,
     payType: 'wechat',
@@ -266,7 +264,7 @@ const orderList = ref([
     exchangeRate: 1.0,
     reverseExchangeRate: 1.0,
     exchangeTime: '2023-08-04 12:00:00',
-    channelId: '通联支付',
+    channelId: '2C2P',
     channelOrderNo: '4',
     channelFee: 0.0,
     payType: 'wechat',
@@ -299,7 +297,7 @@ const orderList = ref([
     exchangeRate: 1.0,
     reverseExchangeRate: 1.0,
     exchangeTime: '2023-08-05 12:00:00',
-    channelId: '通联支付',
+    channelId: '2C2P',
     channelOrderNo: '5',
     channelFee: 0.0,
     payType: 'wechat',

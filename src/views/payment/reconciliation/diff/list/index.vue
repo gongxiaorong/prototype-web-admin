@@ -32,7 +32,6 @@
           <a-col :span="6">
             <a-form-item label="交易渠道">
               <a-select placeholder="请选择">
-                <a-select-option value="TL_PAY">通联支付</a-select-option>
                 <a-select-option value="2C2P">2C2P</a-select-option>
               </a-select>
             </a-form-item>
@@ -145,11 +144,11 @@ import DiffDetailModal from './components/DiffDetailModal.vue'
 const reconciliationDiffList = ref([
   {
     id: 1,
-    reconciliation_batch_no: '20260312_TL_PAY_001',
+    reconciliation_batch_no: '20260312_2C2P_001',
     reconciliation_date: '2026-03-12',
     merchant_id: 1001,
     app_id: 'APP001',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     order_type: 'PAY',
     order_no: 'ORDER20260312001',
     business_order_no: 'BUSINESS001',
@@ -169,11 +168,11 @@ const reconciliationDiffList = ref([
   },
   {
     id: 2,
-    reconciliation_batch_no: '20260312_TL_PAY_001',
+    reconciliation_batch_no: '20260312_2C2P_001',
     reconciliation_date: '2026-03-12',
     merchant_id: 1001,
     app_id: 'APP001',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     order_type: 'PAY',
     order_no: '',
     business_order_no: '',
@@ -193,11 +192,11 @@ const reconciliationDiffList = ref([
   },
   {
     id: 3,
-    reconciliation_batch_no: '20260312_TL_PAY_001',
+    reconciliation_batch_no: '20260312_2C2P_001',
     reconciliation_date: '2026-03-12',
     merchant_id: 1001,
     app_id: 'APP001',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     order_type: 'PAY',
     order_no: 'ORDER20260312003',
     business_order_no: 'BUSINESS003',
@@ -241,11 +240,11 @@ const reconciliationDiffList = ref([
   },
   {
     id: 5,
-    reconciliation_batch_no: '20260312_TL_PAY_002',
+    reconciliation_batch_no: '20260312_2C2P_002',
     reconciliation_date: '2026-03-12',
     merchant_id: 1002,
     app_id: 'APP002',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     order_type: 'PAY',
     order_no: 'ORDER20260312004',
     business_order_no: 'BUSINESS004',
@@ -348,7 +347,6 @@ const getHandleStatusColor = (status) => {
 // 渠道映射
 const getChannelText = (channelId) => {
   const channelMap = {
-    TL_PAY: '通联支付',
     '2C2P': '2C2P',
   }
   return channelMap[channelId] || channelId

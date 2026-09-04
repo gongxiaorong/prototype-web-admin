@@ -6,6 +6,7 @@
           value="0,15,15,30,180,1800,1800,1800,1800,3600"
           placeholder="请输入通知策略"
           suffix="秒"
+          show-count
         />
       </a-form-item>
     </a-form>

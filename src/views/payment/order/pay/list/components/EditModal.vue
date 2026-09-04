@@ -10,8 +10,9 @@
           v-if="field === 'requestContent'"
           :autosize="{ minRows: 5, maxRows: 10 }"
           :value="localValue"
+          show-count
         />
-        <a-input v-else :value="localValue" />
+        <a-input v-else :value="localValue" show-count />
       </a-form-item>
     </a-form>
   </a-modal>

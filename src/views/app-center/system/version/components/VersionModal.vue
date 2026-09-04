@@ -90,7 +90,7 @@
             <a-input
               v-model:value="formState.updateTitle"
               placeholder="请输入更新标题"
-              maxlength="50"
+              maxlength="64"
               show-count
             />
           </a-form-item>
@@ -125,6 +125,7 @@
                 v-model:value="platformConfigs[1].downloadUrl"
                 placeholder="Android APK 下载地址"
                 maxlength="255"
+                show-count
               />
             </a-form-item>
           </a-col>
@@ -136,6 +137,7 @@
                 v-model:value="platformConfigs[2].downloadUrl"
                 placeholder="iOS 下载地址（可选，如 App Store 链接）"
                 maxlength="255"
+                show-count
               />
             </a-form-item>
           </a-col>
@@ -155,6 +157,7 @@
               v-model:value="formState.downloadUrl"
               placeholder="Android APK 下载地址"
               maxlength="255"
+              show-count
             />
           </a-form-item>
         </template>
@@ -165,6 +168,7 @@
               v-model:value="formState.iOSDownloadUrl"
               placeholder="iOS 下载地址（可选，如 App Store 链接）"
               maxlength="255"
+              show-count
             />
           </a-form-item>
         </template>

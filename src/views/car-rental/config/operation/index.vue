@@ -1,5 +1,25 @@
 <template>
   <div class="page-list p-5">
+    <a-card class="mb-4">
+      <a-form>
+        <a-row :gutter="16">
+          <a-col :span="6">
+            <a-form-item label="所属门店">
+              <a-select
+                v-model:value="selectedStoreId"
+                placeholder="请选择门店"
+                style="width: 100%"
+                @change="handleStoreChange"
+              >
+                <a-select-option v-for="item in storeOptions" :key="item.id" :value="item.id">
+                  {{ item.storeName }}
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+        </a-row>
+      </a-form>
+    </a-card>
     <a-card title="订单配置">
       <!-- 一、订单状态流转 -->
       <a-space direction="vertical" size="middle" style="width: 100%">
@@ -31,49 +51,125 @@
 
         <a-divider class="group-divider" />
 
-        <!-- 二、订单续租 -->
+        <!-- 二、订单续租（总开关 + 手动/自动续租 + 层级配置） -->
         <div>
           <div class="section-title">订单续租</div>
           <div class="section-body">
             <div class="rule-item">
               <span>允许订单续租</span>
-              <a-switch v-model:checked="renewalConfig.enabled" />
-              <a-tooltip title="开启后，用户可对未结束订单发起续租；关闭则全部订单禁止续租">
-                <question-circle-outlined />
-              </a-tooltip>
+              <a-switch v-model:checked="renewConfig.enabled" />
             </div>
-            <div class="rule-item">
-              <span>订单到期前</span>
-              <a-input-number
-                v-model:value="renewalConfig.advanceDays"
-                :min="0"
-                :max="365"
-                :disabled="!renewalConfig.enabled"
-                style="width: 100px"
-              />
-              <span>天允许发起续租</span>
-              <a-tooltip
-                title="距离订单到期至少 N 天，用户才可以提交续租申请；填 0 代表到期当天也可续租"
-              >
-                <question-circle-outlined />
-              </a-tooltip>
-            </div>
-            <div class="rule-item">
-              <span>允许续租的订单状态</span>
-              <a-checkbox-group
-                v-model:value="renewalConfig.allowStatuses"
-                :disabled="!renewalConfig.enabled"
-                name="allowStatuses"
-              >
-                <a-checkbox
-                  v-for="opt in renewableStatusOptions"
-                  :key="opt.value"
-                  :value="opt.value"
+
+            <div class="rule-sub">
+              <div class="rule-item">
+                <span>允许订单类型</span>
+                <a-checkbox-group
+                  v-model:value="renewConfig.autoRenewOrderTypes"
+                  :disabled="!renewConfig.enabled"
+                  name="autoRenewOrderTypes"
                 >
-                  {{ opt.label }}
-                </a-checkbox>
-              </a-checkbox-group>
-              <a-tooltip title="只有处于选中状态的订单，用户才能够发起续租">
+                  <a-checkbox
+                    v-for="opt in autoRenewOrderTypeOptions"
+                    :key="opt.value"
+                    :value="opt.value"
+                  >
+                    {{ opt.label }}
+                  </a-checkbox>
+                </a-checkbox-group>
+              </div>
+              <div class="rule-item">
+                <span>允许手动续租</span>
+                <a-switch
+                  v-model:checked="renewConfig.allowManual"
+                  :disabled="!renewConfig.enabled"
+                />
+              </div>
+
+              <div class="rule-sub">
+                <div class="rule-item">
+                  <span>允许续租的订单状态</span>
+                  <a-checkbox-group
+                    v-model:value="renewConfig.allowStatuses"
+                    :disabled="!renewConfig.enabled || !renewConfig.allowManual"
+                    name="allowStatuses"
+                  >
+                    <a-checkbox
+                      v-for="opt in renewableStatusOptions"
+                      :key="opt.value"
+                      :value="opt.value"
+                    >
+                      {{ opt.label }}
+                    </a-checkbox>
+                  </a-checkbox-group>
+                </div>
+              </div>
+
+              <div class="rule-item">
+                <span>允许自动续租</span>
+                <a-switch
+                  v-model:checked="renewConfig.allowAuto"
+                  :disabled="!renewConfig.enabled"
+                />
+                <a-tooltip title="开启后，订单到期时将优先从用户钱包余额自动扣款完成续租">
+                  <question-circle-outlined />
+                </a-tooltip>
+              </div>
+
+              <div class="rule-sub">
+                <div class="rule-item">
+                  <span>到期前</span>
+                  <a-input-number
+                    v-model:value="renewConfig.autoRenewAdvanceDays"
+                    :min="0"
+                    :max="30"
+                    :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
+                    style="width: 100px"
+                  />
+                  <span>天自动续租</span>
+                  <a-tooltip title="距离订单到期 N 天自动续租；填 0 代表到期当天自动续租">
+                    <question-circle-outlined />
+                  </a-tooltip>
+                </div>
+                <div class="rule-item">
+                  <span>扣款前提醒</span>
+                  <a-input-number
+                    v-model:value="renewConfig.deductRemindDays"
+                    :min="0"
+                    :max="30"
+                    :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
+                    style="width: 100px"
+                  />
+                  <span>天提醒用户</span>
+                  <a-tooltip title="扣款前 N 天提醒用户；填 0 代表到期当天提醒">
+                    <question-circle-outlined />
+                  </a-tooltip>
+                </div>
+                <div class="rule-item">
+                  <span>连续扣款失败</span>
+                  <a-input-number
+                    v-model:value="renewConfig.failThreshold"
+                    :min="1"
+                    :max="10"
+                    :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
+                    style="width: 100px"
+                  />
+                  <span>次后关闭订单自动续租</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a-divider class="group-divider" />
+
+        <!-- 三、实名信息 -->
+        <div>
+          <div class="section-title">实名信息</div>
+          <div class="section-body">
+            <div class="rule-item">
+              <span>必须上传实名信息</span>
+              <a-switch v-model:checked="realNameConfig.requireRealName" />
+              <a-tooltip title="开启后，用户在下单时必须选择实名信息，否则无法提交订单">
                 <question-circle-outlined />
               </a-tooltip>
             </div>
@@ -89,14 +185,24 @@
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { QuestionCircleOutlined } from '@ant-design/icons-vue'
+import { getCurrencySymbol } from '@/utils/utils'
+import {
+  renewConfig,
+  statusFlowConfig,
+  realNameConfig,
+  storeConfigMap,
+  loadStoreConfig,
+  saveStoreConfig,
+} from './renewConfigStore.js'
 
-const statusFlowConfig = reactive({
-  preEndDays: 1,
-  overdueDays: 1,
-})
+// 门店选项（仅默认门店）
+const storeOptions = [{ id: 1, storeName: '默认门店' }]
+
+// 当前选中的门店，切换门店时加载对应配置
+const selectedStoreId = ref(1)
 
 // 允许续租的订单状态选项（与订单列表一致）
 const renewableStatusOptions = [
@@ -106,14 +212,38 @@ const renewableStatusOptions = [
   { value: 'BREACH', label: '已违约' },
 ]
 
-const renewalConfig = reactive({
-  enabled: true,
-  advanceDays: 1,
-  allowStatuses: ['IN_USE', 'TO_RETURN'],
-})
+// 自动续租订单类型选项（大类维度）
+const autoRenewOrderTypeOptions = [
+  { value: 'VEHICLE', label: '车辆租赁' },
+  { value: 'BATTERY', label: '电池租赁' },
+  { value: 'PACKAGE', label: '车电套餐' },
+]
+
+// 续租/状态流配置来自共享模块（与订单详情页共用，作为单一数据源）
+
+// 切换门店：加载该门店配置（未保存的修改将丢失）
+const handleStoreChange = () => {
+  loadStoreConfig(selectedStoreId.value)
+}
+
+// 初始化加载默认门店配置
+loadStoreConfig(selectedStoreId.value)
 
 const handleSave = () => {
-  message.success('订单配置保存成功')
+  // 开启自动续租时，至少选择一种订单类型
+  if (renewConfig.allowAuto && !renewConfig.autoRenewOrderTypes.length) {
+    message.warning('请至少选择一种自动续租订单类型')
+    return
+  }
+  // 开启订单续租时，至少选择一个允许续租的订单状态
+  if (renewConfig.enabled && !renewConfig.allowStatuses.length) {
+    message.warning('请至少选择一种允许续租的订单状态')
+    return
+  }
+  // 写回当前门店配置（原型：内存保存，区分各门店规则）
+  saveStoreConfig(selectedStoreId.value)
+  const store = storeOptions.find((item) => item.id === selectedStoreId.value)
+  message.success(`${store ? store.storeName + ' ' : ''}订单配置保存成功`)
 }
 </script>
 
@@ -142,6 +272,16 @@ const handleSave = () => {
 }
 
 .rule-item + .rule-item {
+  margin-top: 12px;
+}
+
+.rule-sub {
+  margin-top: 12px;
+  padding-left: 28px;
+  border-left: 2px solid #f0f0f0;
+}
+
+.rule-sub + .rule-item {
   margin-top: 12px;
 }
 

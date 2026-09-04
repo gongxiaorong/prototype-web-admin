@@ -5,41 +5,58 @@
     width="600px"
     @cancel="handleCancel"
   >
-    <a-form :label-col="{ span: 6 }">
-      <a-form-item label="时区编码" required>
-        <a-input placeholder="请输入IANA标准时区编码，如Asia/Shanghai" />
+    <a-form
+      ref="formRef"
+      :model="formState"
+      :label-col="{ span: 6 }"
+      :wrapper-col="{ span: 16 }"
+    >
+      <a-form-item
+        label="时区编码"
+        name="code"
+        :rules="[{ required: true, message: '请输入IANA标准时区编码' }]"
+      >
+        <a-input
+          v-model:value="formState.code"
+          :disabled="!!timezone"
+          placeholder="如 Asia/Shanghai"
+          maxlength="64"
+          show-count
+        />
       </a-form-item>
-      <a-form-item label="时区名称" required>
-        <a-input placeholder="请输入前端展示名称，如：中国标准时间 (北京) UTC+8" />
+      <a-form-item
+        label="时区名称"
+        name="name"
+        :rules="[{ required: true, message: '请输入时区名称' }]"
+      >
+        <a-input v-model:value="formState.name" placeholder="如 中国标准时间" :maxlength="64" show-count />
       </a-form-item>
-      <a-form-item label="UTC偏移量" required>
-        <a-input placeholder="请输入UTC偏移量，如+08:00、+07:00" />
+      <a-form-item
+        label="日切小时"
+        name="dateCutHour"
+        :rules="[{ required: true, message: '请输入日切小时' }]"
+      >
+        <a-input-number v-model:value="formState.dateCutHour" :min="0" :max="23" />
       </a-form-item>
-      <a-form-item label="日切小时" required>
-        <a-input :min="0" :max="23" placeholder="请输入0-23之间的数字" />
-      </a-form-item>
-      <a-form-item label="排序" required>
-        <a-input :min="1" placeholder="请输入排序数字，越小越靠前" />
-      </a-form-item>
-      <a-form-item label="备注" name="remark">
-        <a-input placeholder="请输入备注信息" />
-      </a-form-item>
-      <a-form-item label="状态" name="status">
-        <a-radio-group value="1" placeholder="请选择">
-          <a-radio value="1">启用</a-radio>
-          <a-radio value="0">禁用</a-radio>
+      <a-form-item label="状态" name="status" :rules="[{ required: true }]">
+        <a-radio-group v-model:value="formState.status">
+          <a-radio value="ENABLE">启用</a-radio>
+          <a-radio value="DISABLE">禁用</a-radio>
         </a-radio-group>
       </a-form-item>
     </a-form>
     <template #footer>
       <a-button @click="handleCancel">取消</a-button>
-      <a-button type="primary">确定</a-button>
+      <a-button type="primary" @click="handleOk">确定</a-button>
     </template>
   </a-modal>
 </template>
 
 <script setup>
-defineProps({
+import { ref, reactive, watch } from 'vue'
+import { message } from 'ant-design-vue'
+
+const props = defineProps({
   modelValue: {
     type: Boolean,
     default: false,
@@ -51,9 +68,53 @@ defineProps({
 })
 
 const emit = defineEmits(['update:modelValue', 'save'])
-// 取消
+
+const formRef = ref()
+const formState = reactive({
+  id: null,
+  code: '',
+  name: '',
+  dateCutHour: 0,
+  status: 'ENABLE',
+})
+
+// 打开弹窗时回填（编辑）或清空（新增）
+watch(
+  () => props.modelValue,
+  (open) => {
+    if (!open) return
+    if (props.timezone) {
+      Object.assign(formState, {
+        id: props.timezone.id,
+        code: props.timezone.timezoneCode || '',
+        name: props.timezone.timezoneName || '',
+        dateCutHour: props.timezone.defaultDateCutHour ?? 0,
+        status: props.timezone.status || 'ENABLE',
+      })
+    } else {
+      Object.assign(formState, {
+        id: null,
+        code: '',
+        name: '',
+        dateCutHour: 0,
+        status: 'ENABLE',
+      })
+    }
+  },
+  { immediate: true }
+)
+
 const handleCancel = () => {
   emit('update:modelValue', false)
+}
+
+const handleOk = async () => {
+  try {
+    await formRef.value.validate()
+  } catch {
+    return
+  }
+  emit('save', { ...formState })
 }
 </script>
 

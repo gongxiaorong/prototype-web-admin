@@ -1,0 +1,7 @@
+[
+  { "id": 1, "code": "Asia/Shanghai", "name": "中国标准时间", "dateCutHour": 0, "sort": 10, "status": "ENABLE" },
+  { "id": 2, "code": "Asia/Hong_Kong", "name": "香港标准时间", "dateCutHour": 0, "sort": 20, "status": "ENABLE" },
+  { "id": 3, "code": "Asia/Bangkok", "name": "泰国标准时间", "dateCutHour": 0, "sort": 30, "status": "ENABLE" },
+  { "id": 4, "code": "Asia/Ho_Chi_Minh", "name": "越南标准时间", "dateCutHour": 0, "sort": 40, "status": "ENABLE" },
+  { "id": 5, "code": "Asia/Jakarta", "name": "印尼西部时间", "dateCutHour": 0, "sort": 50, "status": "ENABLE" }
+]

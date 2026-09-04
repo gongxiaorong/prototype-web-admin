@@ -30,7 +30,7 @@
         </a-descriptions>
         <a-descriptions title="金额信息">
           <a-descriptions-item label="原始币种">{{
-            getCurrencyText(transactionFlow?.original_currency_id)
+            transactionFlow?.original_currency_id
           }}</a-descriptions-item>
           <a-descriptions-item label="原始交易金额">{{
             getAmountText(
@@ -39,7 +39,7 @@
             )
           }}</a-descriptions-item>
           <a-descriptions-item label="结算币种">{{
-            getCurrencyText(transactionFlow?.settle_currency_id)
+            transactionFlow?.settle_currency_id
           }}</a-descriptions-item>
           <a-descriptions-item label="交易金额">{{
             getAmountText(transactionFlow?.transaction_amount, transactionFlow?.settle_currency_id)
@@ -76,7 +76,6 @@
 
 <script setup>
 import {
-  getCurrencyText,
   getAmountText,
   getTransactionTypeText,
   getChannelText,

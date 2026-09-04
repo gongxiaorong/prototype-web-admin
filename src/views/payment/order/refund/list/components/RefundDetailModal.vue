@@ -64,7 +64,7 @@
         </a-descriptions>
         <a-descriptions title="金额信息">
           <a-descriptions-item label="退款币种">{{
-            getCurrencyText(refundOrder?.originalCurrencyId)
+            refundOrder?.originalCurrencyId
           }}</a-descriptions-item>
           <a-descriptions-item label="应退金额">{{
             getAmountText(refundOrder?.originalRefundAmount, refundOrder?.originalCurrencyId)
@@ -75,10 +75,10 @@
         </a-descriptions>
         <!-- <a-descriptions title="金额信息" :column="2" bordered>
           <a-descriptions-item label="原始币种">{{
-            getCurrencyText(refundOrder?.originalCurrencyId)
+            refundOrder?.originalCurrencyId
           }}</a-descriptions-item>
           <a-descriptions-item label="结算币种">{{
-            getCurrencyText(refundOrder?.settleCurrencyId)
+            refundOrder?.settleCurrencyId
           }}</a-descriptions-item>
           <a-descriptions-item label="应退金额">{{
             getAmountText(refundOrder?.originalRefundAmount, refundOrder?.originalCurrencyId)
@@ -112,7 +112,6 @@
 
 <script setup>
 import {
-  getCurrencyText,
   getAmountText,
   getRefundStatusColor,
   refundStatusMap,

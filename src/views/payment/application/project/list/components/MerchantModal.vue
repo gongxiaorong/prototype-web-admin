@@ -7,10 +7,10 @@
   >
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="项目名称" name="name" required>
-        <a-input placeholder="请输入" />
+        <a-input placeholder="请输入" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="备注" name="remark">
-        <a-input placeholder="请输入" />
+        <a-input placeholder="请输入" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="状态" name="status" required>
         <a-radio-group value="1" placeholder="请选择">

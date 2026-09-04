@@ -89,7 +89,7 @@
             v-model:value="formData.modelName"
             placeholder="请输入型号名称"
             :maxlength="64"
-            show-count
+           
           />
         </a-form-item>
         <a-form-item label="电池主图" name="mainImage">
@@ -154,7 +154,7 @@
             placeholder="请输入型号介绍"
             :rows="3"
             :maxlength="255"
-            show-count
+           
           />
         </a-form-item>
       </a-form>

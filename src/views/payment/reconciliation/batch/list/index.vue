@@ -16,7 +16,6 @@
           <a-col :span="6">
             <a-form-item label="交易渠道">
               <a-select placeholder="请选择">
-                <a-select-option value="TL_PAY">通联支付</a-select-option>
                 <a-select-option value="2C2P">2C2P</a-select-option>
               </a-select>
             </a-form-item>
@@ -86,13 +85,13 @@ import { ref } from 'vue'
 const reconciliationBatchList = ref([
   {
     id: 4,
-    recon_batch_no: '20260313_TL_PAY_001',
+    recon_batch_no: '20260313_2C2P_001',
     recon_date: '2026-03-13',
     merchant_id: 1001,
     app_id: 'APP001',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     merchant_name: 'TradeCode21',
-    file_id: 'TL_PAY_20260313.csv',
+    file_id: '2C2P_20260313.csv',
     total_platform_count: 120,
     total_channel_count: 120,
     matched_count: 0,
@@ -124,13 +123,13 @@ const reconciliationBatchList = ref([
   },
   {
     id: 1,
-    recon_batch_no: '20260312_TL_PAY_001',
+    recon_batch_no: '20260312_2C2P_001',
     recon_date: '2026-03-12',
     merchant_id: 1001,
     app_id: 'APP001',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     merchant_name: 'TradeCode21',
-    file_id: 'TL_PAY_20260312.csv',
+    file_id: '2C2P_20260312.csv',
     total_platform_count: 100,
     total_channel_count: 100,
     matched_count: 98,
@@ -162,13 +161,13 @@ const reconciliationBatchList = ref([
   },
   {
     id: 3,
-    recon_batch_no: '20260312_TL_PAY_002',
+    recon_batch_no: '20260312_2C2P_002',
     recon_date: '2026-03-12',
     merchant_id: 1002,
     app_id: 'APP002',
-    channel_id: 'TL_PAY',
+    channel_id: '2C2P',
     merchant_name: 'TradeCode22',
-    file_id: 'TL_PAY_20260313.csv',
+    file_id: '2C2P_20260313.csv',
     total_platform_count: 75,
     total_channel_count: 0,
     matched_count: 0,
@@ -221,7 +220,6 @@ const getReconStatusColor = (status) => {
 // 渠道映射
 const getChannelText = (channelId) => {
   const channelMap = {
-    TL_PAY: '通联支付',
     '2C2P': '2C2P',
   }
   return channelMap[channelId] || channelId

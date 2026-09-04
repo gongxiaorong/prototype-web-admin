@@ -100,7 +100,6 @@ export const reconcileStatusColorMap = {
 
 // 渠道映射
 export const channelMap = {
-  TL_PAY: '通联支付',
   '2C2P': '2C2P',
 }
 

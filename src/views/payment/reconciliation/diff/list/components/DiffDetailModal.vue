@@ -183,7 +183,6 @@ const getDiffTypeColor = (type) => {
 // 渠道映射
 const getChannelText = (channelId) => {
   const channelMap = {
-    TL_PAY: '通联支付',
     '2C2P': '2C2P',
   }
   return channelMap[channelId] || channelId

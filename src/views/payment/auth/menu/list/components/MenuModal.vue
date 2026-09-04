@@ -17,7 +17,7 @@
         />
       </a-form-item>
       <a-form-item label="菜单名称" required>
-        <a-input placeholder="请输入菜单名称" />
+        <a-input placeholder="请输入菜单名称" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="菜单类型" required>
         <a-select v-model:value="menuType" placeholder="请选择">
@@ -27,16 +27,16 @@
         </a-select>
       </a-form-item>
       <a-form-item v-if="menuType === 'BUTTON'" label="权限标识" required>
-        <a-input placeholder="请输入权限标识" />
+        <a-input placeholder="请输入权限标识" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item v-if="menuType === 'MENU'" label="路由地址">
-        <a-input placeholder="请输入路由地址" />
+        <a-input placeholder="请输入路由地址" show-count />
       </a-form-item>
       <a-form-item v-if="menuType === 'MENU'" label="组件路径">
-        <a-input placeholder="请输入组件路径" />
+        <a-input placeholder="请输入组件路径" show-count />
       </a-form-item>
       <a-form-item v-if="menuType !== 'BUTTON'" label="菜单图标">
-        <a-input placeholder="请输入菜单图标" />
+        <a-input placeholder="请输入菜单图标" show-count />
       </a-form-item>
       <a-form-item label="排序" required>
         <a-input :min="0" placeholder="请输入排序号" />

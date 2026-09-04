@@ -2,10 +2,10 @@
   <a-modal :open="modelValue" :title="role ? '编辑角色' : '新增角色'" @cancel="handleCancel">
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="角色名称" required>
-        <a-input placeholder="请输入" />
+        <a-input placeholder="请输入" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="备注">
-        <a-input placeholder="请输入" />
+        <a-input placeholder="请输入" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="状态" name="status">
         <a-radio-group value="'ENABLE'" placeholder="请选择">

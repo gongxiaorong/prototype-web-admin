@@ -1,6 +1,7 @@
 export const mockData = [
   {
     id: 1,
+    shopId: '1',
     packageName: '标准套餐',
     mainImage: 'https://placehold.co/454x454/1677ff/fff?text=Package-01',
     thumbnailImage: 'https://placehold.co/170x170/1677ff/fff?text=Package-01',
@@ -20,6 +21,7 @@ export const mockData = [
   },
   {
     id: 2,
+    shopId: '2',
     packageName: '高配套餐',
     mainImage: 'https://placehold.co/454x454/52c41a/fff?text=Package-02',
     thumbnailImage: 'https://placehold.co/170x170/52c41a/fff?text=Package-02',

@@ -257,7 +257,7 @@ const sliderValue = ref(0)
 const handleUnbind = () => {
   Modal.confirm({
     title: '解绑用户',
-    content: '确认解绑该用户？',
+    content: '确认将该电池与用户解绑？解绑后将变为空闲电池，可重新绑定用户',
     onOk: () => {
       // 解绑操作（实际应调用接口）
       console.log('解绑', detailData.value)

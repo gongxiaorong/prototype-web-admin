@@ -10,7 +10,7 @@
         <a-select placeholder="请选择" />
       </a-form-item>
       <a-form-item label="应用名称" required>
-        <a-input placeholder="请输入" />
+        <a-input placeholder="请输入" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="交易渠道" name="channelId">
         <a-select placeholder="请选择">
@@ -25,7 +25,7 @@
         </a-select>
       </a-form-item>
       <a-form-item label="备注" name="remark">
-        <a-input placeholder="请输入" />
+        <a-input placeholder="请输入" :maxlength="64" show-count />
       </a-form-item>
       <a-form-item label="状态" name="status" required>
         <a-radio-group value="'ENABLE'" placeholder="请选择">

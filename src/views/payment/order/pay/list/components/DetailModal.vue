@@ -63,7 +63,7 @@
         </a-descriptions>
         <a-descriptions title="金额信息">
           <a-descriptions-item label="支付币种">{{
-            getCurrencyText(orderDetail?.originalCurrencyId)
+            orderDetail?.originalCurrencyId
           }}</a-descriptions-item>
           <a-descriptions-item label="应付金额">{{
             getAmountText(orderDetail?.originalAmount, orderDetail?.originalCurrencyId)
@@ -74,10 +74,10 @@
         </a-descriptions>
         <!-- <a-descriptions title="金额信息" :column="2" bordered>
           <a-descriptions-item label="支付币种">{{
-            getCurrencyText(orderDetail?.originalCurrencyId)
+            orderDetail?.originalCurrencyId
           }}</a-descriptions-item>
           <a-descriptions-item label="结算币种">{{
-            getCurrencyText(orderDetail?.settleCurrencyId)
+            orderDetail?.settleCurrencyId
           }}</a-descriptions-item>
           <a-descriptions-item label="应付金额">{{
             getAmountText(orderDetail?.originalAmount, orderDetail?.originalCurrencyId)
@@ -113,7 +113,6 @@
 <script setup>
 import { ref, defineProps, defineEmits } from 'vue'
 import {
-  getCurrencyText,
   getAmountText,
   getPayTypeText,
   getStatusColor,

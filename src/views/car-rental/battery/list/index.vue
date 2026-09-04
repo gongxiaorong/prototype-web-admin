@@ -173,7 +173,7 @@
               v-model:value="formData.batteryNo"
               placeholder="请输入电池编号"
               :maxlength="64"
-              show-count
+             
             />
           </a-form-item>
         </template>

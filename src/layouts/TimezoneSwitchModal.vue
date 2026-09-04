@@ -17,7 +17,7 @@
           :style="{ width: '100%' }"
         >
           <a-select-option
-            v-for="timezone in timezoneList"
+            v-for="timezone in enabledTimezones"
             :key="timezone.value"
             :value="timezone.value"
           >
@@ -39,7 +39,7 @@
 <script setup>
 import { ref, watch } from 'vue'
 import { useConfigStore } from '../stores/config'
-import { timezoneList } from '@/config'
+import { enabledTimezones } from '@/config'
 
 const props = defineProps({
   modelValue: {

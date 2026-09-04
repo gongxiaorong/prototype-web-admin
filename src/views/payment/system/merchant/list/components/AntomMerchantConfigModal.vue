@@ -1,42 +1,40 @@
 <template>
   <a-modal
     :open="modelValue"
-    :title="isEdit ? '编辑商户配置' : '新增商户配置'"
+    :title="isEdit ? '编辑Antom商户' : '新增Antom商户'"
     width="600px"
     @cancel="handleCancel"
   >
     <a-form :label-col="{ span: 6 }">
       <a-form-item label="商户名称" name="merchantName" required>
-        <a-input v-model:value="formState.merchantName" placeholder="请输入商户名称" />
+        <a-input v-model:value="formState.merchantName" placeholder="请输入商户名称" :maxlength="64" show-count />
       </a-form-item>
-      <a-form-item label="Antom商户ID" name="merchantIdAntom" required>
+      <a-form-item label="Client ID" name="merchantIdAntom" required>
         <a-input
           v-model:value="formState.merchantIdAntom"
-          placeholder="请输入Antom商户ID"
+          placeholder="请输入Client ID"
+          :maxlength="255"
+          show-count
           :disabled="isEdit"
         />
       </a-form-item>
-      <a-form-item label="Access Key" name="accessKey" required>
-        <a-input v-model:value="formState.accessKey" placeholder="请输入Access Key" />
+      <a-form-item label="公钥" name="publicKey" required>
+        <a-textarea v-model:value="formState.publicKey" :autosize="{ minRows: 10, maxRows: 10 }" show-count />
       </a-form-item>
-      <a-form-item label="Secret Key" name="secretKey" required>
-        <a-input v-model:value="formState.secretKey" type="password" placeholder="请输入Secret Key" />
+      <a-form-item label="私钥" name="privateKey" required>
+        <a-textarea v-model:value="formState.privateKey" :autosize="{ minRows: 10, maxRows: 10 }" show-count />
       </a-form-item>
-      <a-form-item label="网关地址" name="gatewayUrl" required>
-        <a-input v-model:value="formState.gatewayUrl" placeholder="请输入网关地址" />
+      <a-form-item label="SFTP用户名" name="sftpUsername" required>
+        <a-input v-model:value="formState.sftpUsername" placeholder="请输入SFTP用户名" :maxlength="64" show-count />
       </a-form-item>
-      <a-form-item label="环境" name="env" required>
-        <a-select v-model:value="formState.env" placeholder="请选择环境" style="width: 100%">
-          <a-select-option value="SANDBOX">沙箱</a-select-option>
-          <a-select-option value="PRODUCTION">生产</a-select-option>
-        </a-select>
+      <a-form-item label="SFTP密码" name="sftpPassword" required>
+        <a-input v-model:value="formState.sftpPassword" placeholder="请输入SFTP密码" :maxlength="255" show-count />
       </a-form-item>
-      <a-form-item label="分账商户" name="splitType">
-        <a-radio-group v-model:value="formState.splitType">
-          <a-radio value="main">主商户</a-radio>
-          <a-radio value="sub">子商户</a-radio>
-          <a-radio value="combine">混合商户</a-radio>
-        </a-radio-group>
+      <a-form-item label="可分账商户" name="splitType">
+        <a-checkbox-group v-model:value="formState.splitType">
+          <a-checkbox value="main">主商户</a-checkbox>
+          <a-checkbox value="sub">子商户</a-checkbox>
+        </a-checkbox-group>
       </a-form-item>
     </a-form>
     <template #footer>
@@ -69,11 +67,11 @@ const emit = defineEmits(['update:modelValue', 'save'])
 const formState = reactive({
   merchantName: '',
   merchantIdAntom: '',
-  accessKey: '',
-  secretKey: '',
-  gatewayUrl: '',
-  env: 'SANDBOX',
-  splitType: 'main',
+  publicKey: '',
+  privateKey: '',
+  sftpUsername: '',
+  sftpPassword: '',
+  splitType: [],
 })
 
 // 弹窗打开时根据 record 回填表单（编辑回显），新增则清空
@@ -84,19 +82,23 @@ watch(
     if (props.record) {
       formState.merchantName = props.record.merchantName || ''
       formState.merchantIdAntom = props.record.merchantIdAntom || ''
-      formState.accessKey = props.record.accessKey || ''
-      formState.secretKey = props.record.secretKey || ''
-      formState.gatewayUrl = props.record.gatewayUrl || ''
-      formState.env = props.record.env || 'SANDBOX'
-      formState.splitType = props.record.splitType || 'main'
+      formState.publicKey = props.record.publicKey || ''
+      formState.privateKey = props.record.privateKey || ''
+      formState.sftpUsername = props.record.sftpUsername || ''
+      formState.sftpPassword = props.record.sftpPassword || ''
+      formState.splitType = props.record.splitType
+        ? Array.isArray(props.record.splitType)
+          ? props.record.splitType
+          : [props.record.splitType]
+        : []
     } else {
       formState.merchantName = ''
       formState.merchantIdAntom = ''
-      formState.accessKey = ''
-      formState.secretKey = ''
-      formState.gatewayUrl = ''
-      formState.env = 'SANDBOX'
-      formState.splitType = 'main'
+      formState.publicKey = ''
+      formState.privateKey = ''
+      formState.sftpUsername = ''
+      formState.sftpPassword = ''
+      formState.splitType = []
     }
   },
   { immediate: true },

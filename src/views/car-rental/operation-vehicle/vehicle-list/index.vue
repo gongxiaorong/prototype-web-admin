@@ -177,7 +177,7 @@
         </template>
         <template v-else>
           <a-form-item label="车架号" name="vin">
-            <a-input v-model:value="formData.vin" placeholder="请输入" :maxlength="17" show-count />
+            <a-input v-model:value="formData.vin" placeholder="请输入" :maxlength="17" />
           </a-form-item>
         </template>
         <a-form-item
@@ -190,7 +190,7 @@
             v-model:value="formData.controllerNo"
             placeholder="请输入"
             :maxlength="15"
-            show-count
+           
           />
         </a-form-item>
       </a-form>

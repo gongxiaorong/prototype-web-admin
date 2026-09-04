@@ -18,7 +18,6 @@
           <a-col :span="6">
             <a-form-item label="商户名称">
               <a-select placeholder="请选择">
-                <a-select-option value="TL_PAY">商户1</a-select-option>
                 <a-select-option value="2C2P">商户2</a-select-option>
               </a-select>
             </a-form-item>
@@ -88,9 +87,9 @@ const reconciliationFileList = ref([
     recon_date: '2026-03-13',
     merchant_id: 1001,
     app_id: 'APP001',
-    channel_id: 'TL_PAY',
-    file_name: 'TL_PAY_20260313.csv',
-    file_path: '/reconciliation/TL_PAY/20260313/TL_PAY_20260313.csv',
+    channel_id: '2C2P',
+    file_name: '2C2P_20260313.csv',
+    file_path: '/reconciliation/2C2P/20260313/2C2P_20260313.csv',
     file_size: 128000,
     parse_status: 'INIT',
     parse_total_count: 0,
@@ -124,9 +123,9 @@ const reconciliationFileList = ref([
     recon_date: '2026-03-12',
     merchant_id: 1001,
     app_id: 'APP001',
-    channel_id: 'TL_PAY',
-    file_name: 'TL_PAY_20260312.csv',
-    file_path: '/reconciliation/TL_PAY/20260312/TL_PAY_20260312.csv',
+    channel_id: '2C2P',
+    file_name: '2C2P_20260312.csv',
+    file_path: '/reconciliation/2C2P/20260312/2C2P_20260312.csv',
     file_size: 102400,
     parse_status: 'SUCCESS',
     parse_total_count: 100,
@@ -160,9 +159,9 @@ const reconciliationFileList = ref([
     recon_date: '2026-03-12',
     merchant_id: 1002,
     app_id: 'APP002',
-    channel_id: 'TL_PAY',
-    file_name: 'TL_PAY_20260312.csv',
-    file_path: '/reconciliation/TL_PAY/20260312/TL_PAY_20260312_merchant2.csv',
+    channel_id: '2C2P',
+    file_name: '2C2P_20260312.csv',
+    file_path: '/reconciliation/2C2P/20260312/2C2P_20260312_merchant2.csv',
     file_size: 76800,
     parse_status: 'FAIL',
     parse_total_count: 0,
@@ -215,7 +214,6 @@ const getParseStatusColor = (status) => {
 // 渠道映射
 const getChannelText = (channelId) => {
   const channelMap = {
-    TL_PAY: '通联支付',
     '2C2P': '2C2P',
   }
   return channelMap[channelId] || channelId

@@ -35,13 +35,14 @@
 
     <a-card title="时区规则配置">
       <template #extra>
-        <!-- <a-button type="primary" @click="handleAdd">新增</a-button> -->
+        <a-button type="primary" @click="handleAdd">新增</a-button>
       </template>
       <a-table
         :columns="columns"
         :data-source="timezoneList"
         :loading="loading"
         :pagination="pagination"
+        @change="handleTableChange"
       >
         <template #bodyCell="{ record, column }">
           <template v-if="column.key === 'status'">
@@ -51,7 +52,7 @@
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
-              <!-- <a @click="handleEdit(record)">编辑</a> -->
+              <a @click="handleEdit(record)">编辑</a>
               <a @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
@@ -62,7 +63,7 @@
     </a-card>
 
     <!-- 时区配置弹窗 -->
-    <timezone-modal v-model:open="modalVisible" :timezone="currentTimezone" />
+    <timezone-modal v-model="modalVisible" :timezone="currentTimezone" @save="handleSave" />
   </div>
 </template>
 
@@ -70,82 +71,27 @@
 import { ref } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 import TimezoneModal from './components/TimezoneModal.vue'
+import { timezoneConfigs, utcOffsetToMinutes, getUtcOffset } from '@/config/timezones'
 
-// 表格数据
-const timezoneList = ref([
-  {
-    id: 1,
-    timezoneCode: 'Asia/Shanghai',
-    timezoneName: '中国标准时间 (北京) UTC+8',
-    utcOffset: '+08:00',
-    defaultDateCutHour: 0,
-    sort: 10,
-    status: 'ENABLE',
-    remark: '境内业务默认',
-    createTime: '2026-03-01 10:00:00',
-    updateTime: '2026-03-01 10:00:00',
-  },
-  {
-    id: 2,
-    timezoneCode: 'Asia/Bangkok',
-    timezoneName: '泰国标准时间 (曼谷) UTC+7',
-    utcOffset: '+07:00',
-    defaultDateCutHour: 0,
-    sort: 20,
-    status: 'ENABLE',
-    remark: '泰国2C2P专用',
-    createTime: '2026-03-02 11:00:00',
-    updateTime: '2026-03-02 11:00:00',
-  },
-  {
-    id: 3,
-    timezoneCode: 'Asia/Singapore',
-    timezoneName: '新加坡标准时间 UTC+8',
-    utcOffset: '+08:00',
-    defaultDateCutHour: 0,
-    sort: 30,
-    status: 'ENABLE',
-    remark: '新加坡业务',
-    createTime: '2026-03-03 12:00:00',
-    updateTime: '2026-03-03 12:00:00',
-  },
-  {
-    id: 4,
-    timezoneCode: 'Asia/Tokyo',
-    timezoneName: '日本标准时间 (东京) UTC+9',
-    utcOffset: '+09:00',
-    defaultDateCutHour: 0,
-    sort: 40,
-    status: 'ENABLE',
-    remark: '日本业务',
-    createTime: '2026-03-04 13:00:00',
-    updateTime: '2026-03-04 13:00:00',
-  },
-  {
-    id: 5,
-    timezoneCode: 'America/New_York',
-    timezoneName: '美国东部时间 (纽约) UTC-5',
-    utcOffset: '-05:00',
-    defaultDateCutHour: 0,
-    sort: 50,
-    status: 'ENABLE',
-    remark: '美国业务',
-    createTime: '2026-03-05 14:00:00',
-    updateTime: '2026-03-05 14:00:00',
-  },
-  {
-    id: 6,
-    timezoneCode: 'Europe/London',
-    timezoneName: '格林威治标准时间 (伦敦) UTC+0',
-    utcOffset: '+00:00',
-    defaultDateCutHour: 0,
-    sort: 60,
-    status: 'DISABLE',
-    remark: '欧洲业务',
-    createTime: '2026-03-06 15:00:00',
-    updateTime: '2026-03-06 15:00:00',
-  },
-])
+// 表格数据：统一引用唯一真源，按 utcOffset 数值升序（同偏移按编码字母序）
+const timezoneList = ref(
+  timezoneConfigs
+    .map((t) => ({
+      id: t.id,
+      timezoneCode: t.code,
+      timezoneName: t.name,
+      utcOffset: getUtcOffset(t.code),
+      defaultDateCutHour: t.dateCutHour,
+      status: t.status,
+      createTime: '2026-03-01 10:00:00',
+      updateTime: '2026-03-01 10:00:00',
+    }))
+    .sort(
+      (a, b) =>
+        utcOffsetToMinutes(a.utcOffset) - utcOffsetToMinutes(b.utcOffset) ||
+        a.timezoneCode.localeCompare(b.timezoneCode)
+    )
+)
 
 // 加载状态
 const loading = ref(false)
@@ -154,7 +100,7 @@ const loading = ref(false)
 const pagination = ref({
   current: 1,
   pageSize: 10,
-  total: 6,
+  total: timezoneList.value.length,
   position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
@@ -193,22 +139,10 @@ const columns = [
     width: 120,
   },
   {
-    title: '排序',
-    dataIndex: 'sort',
-    key: 'sort',
-    width: 80,
-  },
-  {
     title: '状态',
     dataIndex: 'status',
     key: 'status',
     width: 80,
-  },
-  {
-    title: '备注',
-    dataIndex: 'remark',
-    key: 'remark',
-    width: 200,
   },
   {
     title: '创建时间',
@@ -230,17 +164,53 @@ const columns = [
   },
 ]
 
+// 弹窗表单字段 -> 表格行字段
+const toRow = (data) => ({
+  id: data.id,
+  timezoneCode: data.code,
+  timezoneName: data.name,
+  utcOffset: getUtcOffset(data.code),
+  defaultDateCutHour: data.dateCutHour,
+  status: data.status,
+})
+
 // 新增时区
-// const handleAdd = () => {
-//   currentTimezone.value = null;
-//   modalVisible.value = true;
-// };
+const handleAdd = () => {
+  currentTimezone.value = null
+  modalVisible.value = true
+}
 
 // 编辑时区
-// const handleEdit = (record) => {
-//   currentTimezone.value = record;
-//   modalVisible.value = true;
-// };
+const handleEdit = (record) => {
+  currentTimezone.value = record
+  modalVisible.value = true
+}
+
+// 保存（新增/编辑）：写回后按 utcOffset 重新升序
+const handleSave = (data) => {
+  if (data.id) {
+    const index = timezoneList.value.findIndex((item) => item.id === data.id)
+    if (index !== -1) {
+      timezoneList.value[index] = { ...timezoneList.value[index], ...toRow(data) }
+    }
+  } else {
+    const maxId = timezoneList.value.reduce((max, item) => Math.max(max, item.id), 0)
+    timezoneList.value.push(toRow({ id: maxId + 1, ...data }))
+  }
+  timezoneList.value.sort(
+    (a, b) =>
+      utcOffsetToMinutes(a.utcOffset) - utcOffsetToMinutes(b.utcOffset) ||
+      a.timezoneCode.localeCompare(b.timezoneCode)
+  )
+  pagination.value.total = timezoneList.value.length
+  modalVisible.value = false
+}
+
+// 受控分页：页码/页大小变化时写回，保证表格重新切片
+const handleTableChange = (pag) => {
+  pagination.value.current = pag.current
+  pagination.value.pageSize = pag.pageSize
+}
 
 // 切换状态
 const handleToggleStatus = (record) => {

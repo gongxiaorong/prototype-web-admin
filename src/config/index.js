@@ -1,20 +1,15 @@
-export const timezoneList = [
-  { value: 'Asia/Shanghai', label: 'Asia/Shanghai - 中国标准时间 (北京) UTC+8' },
-  { value: 'Asia/Tokyo', label: 'Asia/Tokyo - 日本标准时间 UTC+9' },
-  { value: 'Asia/Seoul', label: 'Asia/Seoul - 韩国标准时间 UTC+9' },
-  { value: 'Asia/Singapore', label: 'Asia/Singapore - 新加坡标准时间 UTC+8' },
-  { value: 'Asia/Bangkok', label: 'Asia/Bangkok - 泰国标准时间 UTC+7' },
-  { value: 'Asia/Dubai', label: 'Asia/Dubai - 阿联酋标准时间 UTC+4' },
-  { value: 'Europe/London', label: 'Europe/London - 格林威治标准时间 UTC+0' },
-  { value: 'Europe/Paris', label: 'Europe/Paris - 中欧标准时间 UTC+1' },
-  { value: 'Europe/Moscow', label: 'Europe/Moscow - 莫斯科标准时间 UTC+3' },
-  { value: 'America/New_York', label: 'America/New_York - 美国东部标准时间 UTC-5' },
-  { value: 'America/Los_Angeles', label: 'America/Los_Angeles - 美国西部标准时间 UTC-8' },
-  { value: 'America/Toronto', label: 'America/Toronto - 加拿大东部标准时间 UTC-5' },
-  { value: 'America/Sao_Paulo', label: 'America/Sao_Paulo - 巴西利亚标准时间 UTC-3' },
-  { value: 'Australia/Sydney', label: 'Australia/Sydney - 澳大利亚东部标准时间 UTC+10' },
-  { value: 'Pacific/Auckland', label: 'Pacific/Auckland - 新西兰标准时间 UTC+12' },
-]
+// 时区列表重构为单一真源（见 ./timezones.js），此处仅做兼容导出
+import { timezoneConfigs, enabledTimezones, getUtcOffset } from './timezones'
+
+// 全量（含禁用），兼容 stores/config 的 currentTimezoneLabel 查找
+// UTC 偏移量不落库，统一由 code 派生
+export const timezoneList = timezoneConfigs.map((t) => ({
+  value: t.code,
+  label: `${t.code} (UTC${getUtcOffset(t.code)})`,
+}))
+
+// 切换时区下拉消费（仅启用 + 排序）
+export { enabledTimezones }
 
 export const localeList = [
   { value: 'zh-CN', label: '简体中文' },

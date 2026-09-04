@@ -4,6 +4,17 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
+            <a-form-item label="所属门店">
+              <a-select
+                v-model:value="queryParams.shopId"
+                placeholder="请选择"
+                style="width: 100%"
+                allow-clear
+                :options="shopOptions"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="套餐名称">
               <a-input v-model:value="queryParams.packageName" placeholder="请输入" />
             </a-form-item>
@@ -136,13 +147,26 @@
       <a-form ref="formRef" :model="formData" :rules="rules" layout="vertical">
         <a-row :gutter="16">
           <a-col :span="12">
+            <a-form-item label="所属门店">
+              <a-input :value="displayShopName" disabled />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
             <a-form-item label="套餐名称" name="packageName">
               <a-input
                 v-model:value="formData.packageName"
                 placeholder="请输入套餐名称"
                 :maxlength="64"
-                show-count
+               
               />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="状态" name="status">
+              <a-radio-group v-model:value="formData.status">
+                <a-radio value="ENABLE">上架</a-radio>
+                <a-radio value="DISABLE">下架</a-radio>
+              </a-radio-group>
             </a-form-item>
           </a-col>
           <a-col :span="12">
@@ -236,7 +260,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol()"
                 :controls="false"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('hour')"
@@ -256,7 +280,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol()"
                 :controls="false"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('day')"
@@ -276,7 +300,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol()"
                 :controls="false"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('week')"
@@ -296,7 +320,7 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol()"
                 :controls="false"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('month')"
@@ -310,18 +334,10 @@
                 style="width: 100%"
                 :min="0"
                 :precision="2"
-                addon-before="Rp"
+                :addon-before="getCurrencySymbol()"
                 :controls="false"
                 placeholder="请输入"
               />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="状态" name="status">
-              <a-radio-group v-model:value="formData.status">
-                <a-radio value="ENABLE">上架</a-radio>
-                <a-radio value="DISABLE">下架</a-radio>
-              </a-radio-group>
             </a-form-item>
           </a-col>
           <a-col :span="24">
@@ -331,7 +347,7 @@
                 placeholder="请输入备注"
                 :rows="3"
                 :maxlength="255"
-                show-count
+               
               />
             </a-form-item>
           </a-col>
@@ -342,11 +358,11 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { message, Modal } from 'ant-design-vue'
 import { PlusOutlined, QuestionCircleOutlined } from '@ant-design/icons-vue'
-import { getPackageStatusText, getPackageStatusColor } from '@/utils/utils'
+import { getPackageStatusText, getPackageStatusColor, getCurrencySymbol } from '@/utils/utils'
 import { mockData } from './mock'
 
 const router = useRouter()
@@ -367,6 +383,13 @@ const formatRentalPeriod = (periods) => {
   if (!periods || !periods.length) return '-'
   return periods.map((p) => rentalPeriodMap[p] || p).join('、')
 }
+
+// 所属门店选项（实际应从接口获取）
+const shopOptions = [
+  { label: '雅迪总店', value: '1' },
+  { label: '雅迪代理商A', value: '2' },
+  { label: '雅迪门店B', value: '3' },
+]
 
 // 车型选项（实际应从接口获取）
 const vehicleOptions = ref([
@@ -410,6 +433,7 @@ const columns = [
 ]
 
 const queryParams = reactive({
+  shopId: undefined,
   packageName: '',
   vehicleId: null,
   batteryId: null,
@@ -529,6 +553,7 @@ const handleThumbnailRemove = () => {
 
 const formData = reactive({
   id: null,
+  shopId: undefined,
   packageName: '',
   vehicleId: null,
   batteryId: null,
@@ -543,6 +568,12 @@ const formData = reactive({
   baseMonthPrice: null,
   deposit: null,
   remark: '',
+})
+
+// 所属门店回显固定值（占位，后续按业务确定归属门店）
+const displayShopName = computed(() => {
+  const match = shopOptions.find((item) => item.value === formData.shopId)
+  return match ? match.label : '雅迪总店（占位）'
 })
 
 const rules = {
@@ -645,7 +676,12 @@ const rules = {
 const fetchData = async () => {
   loading.value = true
   try {
-    // 模拟请求
+    // 模拟请求：按所属门店筛选（接入接口后由后端处理）
+    let list = [...mockData]
+    if (queryParams.shopId) {
+      list = list.filter((item) => item.shopId === queryParams.shopId)
+    }
+    dataList.value = list
   } finally {
     loading.value = false
   }
@@ -657,6 +693,7 @@ const handleSearch = () => {
 }
 
 const handleReset = () => {
+  queryParams.shopId = undefined
   queryParams.packageName = ''
   queryParams.vehicleId = null
   queryParams.batteryId = null
@@ -671,6 +708,7 @@ const handleAdd = () => {
   thumbnailFileList.value = []
   Object.assign(formData, {
     id: null,
+    shopId: undefined,
     packageName: '',
     vehicleId: null,
     batteryId: null,

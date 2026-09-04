@@ -17,19 +17,6 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="6">
-            <a-form-item label="客服电话">
-              <a-input v-model:value="queryParams.servicePhone" placeholder="请输入客服电话" />
-            </a-form-item>
-          </a-col>
-        </a-row>
-        <a-row justify="end">
-          <a-col>
-            <a-space>
-              <a-button type="primary" @click="handleSearch">搜索</a-button>
-              <a-button @click="handleReset">重置</a-button>
-            </a-space>
-          </a-col>
         </a-row>
       </a-form>
     </a-card>
@@ -41,7 +28,7 @@
     </a-card>
     <a-card title="客服电话">
       <template #extra>
-        <a-button type="primary" @click="handleAdd">新增客服</a-button>
+        <a-button type="primary" @click="handleAdd">新增</a-button>
       </template>
       <a-table
         :columns="columns"
@@ -103,7 +90,7 @@
             placeholder="请输入备注"
             :rows="3"
             :maxlength="64"
-            show-count
+           
           />
         </a-form-item>
       </a-form>
@@ -133,7 +120,6 @@ const countryCodeOptions = ['+62', '+86', '+60', '+65', '+63', '+852']
 
 const queryParams = reactive({
   storeId: null,
-  servicePhone: '',
 })
 
 // 客服电话功能总开关
@@ -201,27 +187,6 @@ const rules = {
     },
   ],
   workTimeRange: [{ required: true, message: '请选择工作时间', trigger: 'change' }],
-}
-
-const fetchData = async () => {
-  loading.value = true
-  try {
-    // 模拟请求
-  } finally {
-    loading.value = false
-  }
-}
-
-const handleSearch = () => {
-  pagination.value.current = 1
-  fetchData()
-}
-
-const handleReset = () => {
-  queryParams.storeId = null
-  queryParams.servicePhone = ''
-  pagination.value.current = 1
-  fetchData()
 }
 
 const handleAdd = () => {

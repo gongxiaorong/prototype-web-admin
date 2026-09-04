@@ -114,7 +114,7 @@ const applicationList = ref([
     merchantId: 1,
     appId: 'APP002',
     appName: 'Other App',
-    channelId: 'allinpay',
+    channelId: '2C2P',
     channelMerchantId: 'MERCHANT002',
     timezoneCode: 'Asia/Bangkok',
     timezoneName: '泰国标准时间 (曼谷) UTC+7',

@@ -63,7 +63,7 @@ watch(
   (newRecord) => {
     if (newRecord) {
       formState.value.channelId = props.channelId || ''
-      formState.value.merchantId = newRecord.merchantId2c2p || newRecord.appIdTonglian || ''
+      formState.value.merchantId = newRecord.merchantId2c2p || ''
       // 编辑时回显已配置币种，新增则空数组
       formState.value.currencies = Array.isArray(newRecord.currencies) ? newRecord.currencies : []
     }

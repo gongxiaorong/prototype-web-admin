@@ -78,15 +78,7 @@ import { message, Modal } from 'ant-design-vue'
 
 // 表格数据
 const channelList = ref([
-  // {
-  //   id: 2,
-  //   type: '1',
-  //   code: 'allinpay',
-  //   name: '通联支付',
-  //   status: 'DISABLE',
-  //   createTime: '2023-08-01 12:00:00',
-  //   updateTime: '2023-08-01 12:00:00',
-  // },
+
   // {
   //   id: 3,
   //   type: '2',

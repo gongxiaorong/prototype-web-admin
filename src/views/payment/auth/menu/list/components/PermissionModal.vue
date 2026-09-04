@@ -10,7 +10,7 @@
       <a-row :gutter="16">
         <a-col :span="6">
           <a-form-item label="接口名称">
-            <a-input placeholder="请输入" />
+            <a-input placeholder="请输入" show-count />
           </a-form-item>
         </a-col>
         <a-col>
