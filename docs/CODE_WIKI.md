@@ -1,15 +1,22 @@
 # 项目 Code Wiki 文档
 
+> 本文件描述当前仓库的实际代码结构与模块组织，随代码演进维护。业务术语与领域共识见仓库根 `CONTEXT.md`，架构决策见 `docs/car-rental/adr/`（按业务域归类），页面规范见 `AGENTS.md`。
+
 ## 1. 项目概述
 
 ### 1.1 项目简介
 
-本项目是一个基于 **Vue 3** 的企业级管理后台系统，包含两大核心业务模块：
+本项目是一个基于 **Vue 3** 的企业级多系统管理后台（仓库名 `pay`），采用「系统门户 + 多业务系统」的组织方式。业务系统清单维护在 `src/config/systems.js`，由门户首页卡片墙与布局内「切换系统」下拉共同消费。
 
-| 模块 | 名称 | 功能定位 |
-|------|------|----------|
-| **支付系统** | payment | 处理支付订单、退款、对账等支付相关业务 |
-| **换电系统** | battery-swap | 两轮车换电业务管理，含平台、品牌、加盟商三级架构 |
+| 系统 | 根路由 | 功能定位 |
+|------|--------|----------|
+| **支付系统** | `/payment` | 支付订单、退款订单、交易流水、对账、渠道/币种/时区配置、权限管理 |
+| **换电系统** | `/battery-swap` | 两轮车换电业务，含平台 / 品牌 / 加盟商三级运营 |
+| **租车系统-平台端** | `/car-rental-platform` | 平台侧车辆（车型/车辆）、电池（型号）管理 |
+| **租车系统-运营平台** | `/car-rental` | 用户、订单（车辆租赁/电池租赁/车电套餐/充值）、车辆、电池、套餐、运营配置 |
+| **APP 发布管理** | `/app-center` | 客户端应用列表与版本发布管理 |
+
+`/`（`src/views/system-portal/index.vue`）为系统门户首页，展示上述系统卡片墙；`/login` 为登录页（`src/views/payment/login/`）。
 
 ### 1.2 技术栈
 
@@ -17,11 +24,15 @@
 |------|------|------|
 | 前端框架 | Vue | ^3.5.29 |
 | 路由管理 | Vue Router | ^5.0.3 |
-| UI组件库 | Ant Design Vue | ^3.2.20 |
-| 布局组件 | @ant-design-vue/pro-layout | ^3.2.5 |
+| 状态管理 | Pinia | ^3.0.4 |
+| UI 组件库 | Ant Design Vue | ^4.2.3 |
+| 布局组件 | antdv-pro-layout | ^4.2.1 |
+| 图标库 | @ant-design/icons-vue | ^7.0.1 |
+| 日期处理 | dayjs | ^1.11.20 |
 | 构建工具 | Vite | beta |
-| CSS框架 | WindiCSS | ^3.5.6 |
-| 代码检查 | ESLint / OXLint | - |
+| CSS 框架 | WindiCSS | ^3.5.6 |
+| 代码检查 | OXLint / ESLint | - |
+| 代码格式化 | oxfmt | - |
 
 ### 1.3 项目架构
 
@@ -30,18 +41,22 @@ graph TD
     A[项目根目录] --> B[src/]
     B --> C[layouts/]
     B --> D[router/]
-    B --> E[utils/]
-    B --> F[views/]
-    F --> G[payment/]
-    F --> H[battery-swap/]
-    G --> G1[application/]
-    G --> G2[order/]
-    G --> G3[reconciliation/]
-    G --> G4[system/]
-    G --> G5[auth/]
-    H --> H1[platform/]
-    H --> H2[brand/]
-    H --> H3[franchise/]
+    B --> E[config/]
+    B --> F[stores/]
+    B --> G[utils/]
+    B --> H[views/]
+    C --> C1[BasicLayout.vue]
+    C --> C2[BlankLayout.vue]
+    C --> C3[RightContent.vue]
+    C --> C4[TimezoneSwitchModal.vue]
+    E --> E1[systems.js 系统清单]
+    E --> E2[timezones.js 时区单源]
+    F --> F1[config.js 时区/语言]
+    H --> H1[system-portal/ 门户]
+    H --> H2[payment/ 支付系统]
+    H --> H3[battery-swap/ 换电系统]
+    H --> H4[car-rental/ 租车-运营]
+    H --> H5[app-center/ APP发布]
 ```
 
 ---
@@ -49,110 +64,104 @@ graph TD
 ## 2. 目录结构
 
 ```
-├── docs/                    # 文档目录
-│   └── CODE_WIKI.md         # 代码Wiki文档
-├── public/                  # 静态资源
-│   └── favicon.ico          # 网站图标
-├── src/                     # 源代码
-│   ├── assets/              # 静态资源文件
-│   │   ├── base.css         # 基础样式
-│   │   ├── logo.svg         # Logo
-│   │   └── main.css         # 主样式
-│   ├── layouts/             # 布局组件
-│   │   ├── BasicLayout.vue  # 基础布局（含侧边栏）
-│   │   ├── BlankLayout.vue  # 空白布局
-│   │   ├── RightContent.vue # 右侧内容区
-│   │   └── TimezoneSwitchModal.vue # 时区切换弹窗
-│   ├── router/              # 路由配置
-│   │   └── index.js         # 路由定义
-│   ├── utils/               # 工具函数
-│   │   └── utils.js         # 通用工具方法
-│   ├── views/               # 页面视图
-│   │   ├── battery-swap/    # 换电系统模块
-│   │   └── payment/         # 支付系统模块
-│   ├── App.vue              # 根组件
-│   └── main.js              # 入口文件
-├── .editorconfig            # 编辑器配置
-├── .gitignore               # Git忽略文件
-├── package.json             # 项目依赖配置
-├── vite.config.js           # Vite构建配置
-└── windi.config.js          # WindiCSS配置
+├── docs/                       # 文档
+│   ├── CODE_WIKI.md            # 本文档（全局结构）
+│   └── car-rental/             # 租车业务域
+│       ├── adr/                # 租车域 ADR 决策记录（0000 起连续编号）
+│       ├── rental-extensions-adr.md
+│       └── recharge-order-merchant-mobile.md
+├── public/                     # 静态资源
+├── src/
+│   ├── assets/                 # 全局样式
+│   ├── config/                 # 系统/时区/语言等配置（单一数据源）
+│   │   ├── systems.js          # 业务系统清单（门户卡片墙 + 系统切换）
+│   │   ├── timezones.js        # 时区定义（真源）
+│   │   └── index.js            # 兼容导出 + locale 列表
+│   ├── layouts/
+│   │   ├── BasicLayout.vue     # 主布局（pro-layout + 系统菜单）
+│   │   ├── BlankLayout.vue     # 空白布局（嵌套路由壳）
+│   │   ├── RightContent.vue    # 顶栏右侧（系统切换/时区/退出）
+│   │   └── TimezoneSwitchModal.vue
+│   ├── router/
+│   │   └── index.js            # 路由定义（多系统挂在 /system 壳下）
+│   ├── stores/                 # Pinia stores
+│   │   ├── config.js           # 时区/语言（localStorage 持久化）
+│   │   ├── appClient.js        # APP 客户端（应用 + 平台子项）
+│   │   └── appVersion.js       # APP 版本（草稿/已发布/已下线）
+│   ├── utils/
+│   │   └── utils.js            # 枚举映射与通用工具
+│   ├── views/                  # 页面视图（按系统划分）
+│   │   ├── system-portal/      # 系统门户首页
+│   │   ├── payment/            # 支付系统
+│   │   ├── battery-swap/       # 换电系统
+│   │   ├── car-rental/         # 租车系统（运营/平台侧）
+│   │   ├── app-center/         # APP 发布管理
+│   │   └── car-rental-old/     # 旧版遗留（未挂路由，勿新增引用）
+│   ├── App.vue                 # 根组件（a-config-provider 动态语言）
+│   └── main.js                 # 入口
+├── AGENTS.md                   # AI 编码规范
+├── CONTEXT.md                  # 领域术语
+├── package.json
+├── vite.config.js
+└── windi.config.js
 ```
 
 ---
 
 ## 3. 核心模块详解
 
-### 3.1 支付系统 (payment)
+### 3.1 系统门户与路由壳
 
-#### 3.1.1 模块架构
+- **系统门户**（`src/views/system-portal/index.vue`）：从 `@/config/systems` 渲染系统卡片墙，点击进入对应系统根路由。
+- **路由壳**（`src/router/index.js`）：所有业务系统作为 `/system`（`BasicLayout`）的 children 挂载，各自 `redirect` 到默认子页。
+- **BasicLayout.vue** 手动构造菜单：因 `getMenuData` 只取 `path === '/'` 的 children、且 `clearMenuItem` 会丢弃无 `name` 的 `/system` 节点，故从 `router.getRoutes()` 抽出 `/system` 的 children 套一层带 `name` 的虚拟根再交给 `getMenuData` 生成菜单数据。
 
-| 子模块 | 路径 | 功能说明 |
+### 3.2 支付系统 (payment)
+
+| 子模块 | 路径（views/payment/） | 功能说明 |
 |--------|------|----------|
-| 应用管理 | `views/payment/application/` | 项目管理、应用配置 |
-| 交易管理 | `views/payment/order/` | 支付订单、退款订单、交易流水 |
-| 对账管理 | `views/payment/reconciliation/` | 对账批次、文件、差异处理 |
-| 系统管理 | `views/payment/system/` | 渠道、商户、货币、时区配置 |
-| 权限管理 | `views/payment/auth/` | 账号、角色、菜单管理 |
+| 登录 | `login/` | 登录页 |
+| 应用管理 | `application/project`、`application/config` | 项目管理、应用管理 |
+| 交易管理 | `order/pay`、`order/refund`、`order/flow` | 支付订单、退款订单、交易流水 |
+| 对账管理 | `reconciliation/batch`、`reconciliation/file`、`reconciliation/diff` | 对账批次、对账文件、对账差异 |
+| 系统管理 | `system/channel`、`system/merchant`、`system/currency-config`、`system/timezone-config` | 交易渠道、渠道商户、币种规则、时区规则 |
+| 权限管理 | `auth/account`、`auth/role`、`auth/menu` | 账号、角色、菜单 |
 
-#### 3.1.2 路由结构
+### 3.3 换电系统 (battery-swap)
 
-```mermaid
-graph LR
-    payment --> application
-    payment --> order
-    payment --> reconciliation
-    payment --> system
-    payment --> auth
-    
-    application --> project
-    application --> config
-    
-    order --> pay
-    order --> refund
-    order --> flow
-    
-    reconciliation --> batch
-    reconciliation --> file
-    reconciliation --> diff
-    
-    system --> channel
-    system --> merchant
-    system --> currency-config
-    system --> timezone-config
-    
-    auth --> account
-    auth --> role
-    auth --> menu
-```
+采用**平台 - 品牌 - 加盟商**三级架构，对应 `views/battery-swap/platform|brand|franchise`：
 
-### 3.2 换电系统 (battery-swap)
+| 层级 | 主要功能 |
+|------|----------|
+| **平台层** | 数据概览/运营大屏、品牌、加盟商、设备（注册/换电柜/电池/维护）、营销（广告/公告）、用户、订单（列表/异常/结算/投诉）、财务（提现/流水/发票/押金）、风控合规（模板/告警/审计）、数据报表、基础配置（城市/设备字典）、账号 |
+| **品牌层** | 数据概览、设备（导入/监控/维护/调度/换电柜/电池）、营销（广告/公告）、用户、加盟商、换电站、交易（订单/投诉/异常）、财务、账号 |
+| **加盟层** | 数据概览、设备（换电柜/电池）、用户、换电站、套餐、交易 |
 
-#### 3.2.1 三级架构
+### 3.4 租车系统 (car-rental)
 
-换电系统采用**平台-品牌-加盟商**三级架构设计：
+视图位于 `views/car-rental/`，按平台端与运营端拆分两套路由：
 
-| 层级 | 路径 | 职责说明 |
-|------|------|----------|
-| **平台层** | `views/battery-swap/platform/` | 全局数据概览、品牌管理、加盟商管理、城市管理、设备总览 |
-| **品牌层** | `views/battery-swap/brand/` | 品牌级数据概览、加盟商管理、换电站管理、设备管理 |
-| **加盟层** | `views/battery-swap/franchise/` | 加盟商级数据概览、换电站管理、套餐管理、订单管理、用户管理 |
+- **平台端**（`/car-rental-platform`，`views/car-rental/platform-vehicle|platform-battery`）：车型列表、车辆列表、电池型号。
+- **运营平台**（`/car-rental`，`views/car-rental/{operation-vehicle,battery,order,package,user,config}`）：
+  - 用户管理（`user/list` + `user/detail` 钱包弹窗）
+  - 订单管理（`order/`）：车辆租赁、电池租赁、车电套餐、充值订单，各含列表 + 详情（详情页复用 `order/detail-tabs`、`order/fee-detail` 等公共组件）
+  - 车辆管理（`operation-vehicle/`）：车型/车辆 列表与详情
+  - 电池管理（`battery/`）：型号与电池
+  - 套餐管理（`package/`）
+  - 运营配置（`config/operation|service|recharge`）：订单配置（含自动续租 `renewConfigStore`）、客服配置、充值配置
 
-#### 3.2.2 功能矩阵
+> 说明：`views/car-rental/{installment,strategy,insurance}` 目录为早期遗留骨架，对应路由已被注释；`views/car-rental-old/` 为更早版本，均未挂路由。
 
-| 功能 | 平台层 | 品牌层 | 加盟层 |
-|------|:-----:|:-----:|:-----:|
-| 数据概览 | ✅ | ✅ | ✅ |
-| 品牌管理 | ✅ | - | - |
-| 加盟商管理 | ✅ | ✅ | - |
-| 城市管理 | ✅ | - | - |
-| 换电站管理 | - | ✅ | ✅ |
-| 换电柜管理 | ✅ | ✅ | ✅ |
-| 电池管理 | ✅ | ✅ | ✅ |
-| 套餐管理 | - | - | ✅ |
-| 订单管理 | - | - | ✅ |
-| 用户管理 | ✅ | - | ✅ |
-| 设备字典配置 | ✅ | - | - |
+### 3.5 APP 发布管理 (app-center)
+
+视图位于 `views/app-center/system/`：
+- 客户端列表（`client/index.vue`）：树形展示应用 + Android/iOS 平台子项，操作含编辑、版本管理、新增版本。
+- 版本管理（`system/version/components/`）：草稿/已发布/已下线，含静默/建议/强制更新策略与语义化版本比较（`stores/appVersion.js`）。
+
+### 3.6 换电系统与租车系统的公共约定
+
+- 页面多采用「列表 + 详情弹窗/详情页」，布局/弹窗规范见 `AGENTS.md`。
+- 详情页资金/退款等业务在当前为前端 Mock 数据，标注 `TODO` 处为待接接口。
 
 ---
 
@@ -164,115 +173,94 @@ graph LR
 
 **位置**: `src/layouts/BasicLayout.vue`
 
-**功能**: 系统主布局组件，包含侧边栏菜单、顶部导航栏、路由视图
+**功能**: 系统主布局，基于 `antdv-pro-layout` 的 `pro-layout` 组件，含侧边栏菜单、顶栏右侧（系统切换/时区/退出）、面包屑、路由过渡。
 
 **核心特性**:
-- 集成 `@ant-design-vue/pro-layout` 实现专业管理后台布局
-- 响应式侧边栏折叠/展开
-- 动态菜单数据生成（从路由配置自动提取）
-- 路由切换动画效果
-
-**关键代码逻辑**:
-
-```javascript
-// 从路由配置自动生成菜单
-const { menuData } = getMenuData(clearMenuItem(router.getRoutes()))
-
-// 监听路由变化，同步菜单选中状态
-watch(router.currentRoute, () => {
-  const matched = router.currentRoute.value.matched.concat()
-  state.selectedKeys = matched.filter(r => r.name !== 'index').map(r => r.path)
-  state.openKeys = matched.filter(r => r.path !== router.currentRoute.value.path).map(r => r.path)
-}, { immediate: true })
-```
+- 菜单由路由配置（`/system` 壳的 children）自动生成（见 §3.1）。
+- 顶部右侧通过 `RightContent` 提供「切换系统」下拉与「切换时区」入口。
+- 当前系统标题/系统列表来自 `@/config/systems`。
 
 #### BlankLayout.vue
 
 **位置**: `src/layouts/BlankLayout.vue`
 
-**功能**: 空白布局容器，用于嵌套路由场景，仅包含路由视图出口
+**功能**: 空白布局容器，用于多层嵌套路由（仅含路由视图出口）。
 
-### 4.2 工具函数
+#### RightContent.vue / TimezoneSwitchModal.vue
 
-#### utils.js
+顶栏用户区（系统切换、修改密码、切换时区、退出登录占位）与时区切换弹窗。
+
+### 4.2 全局状态与配置
+
+| Store / 配置 | 文件 | 说明 |
+|------|------|------|
+| `config` | `src/stores/config.js` | 时区/语言状态（读取 localStorage，缺省回退浏览器与 `Asia/Shanghai` / `zh-CN`） |
+| `appClient` | `src/stores/appClient.js` | APP 客户端（应用树 + 平台子项），平台下拉/标签取这里 |
+| `appVersion` | `src/stores/appVersion.js` | APP 版本生命周期与语义化版本比较 |
+| 时区 | `src/config/timezones.js` | 时区唯一真源（UTC 偏移由 code 派生） |
+| 系统清单 | `src/config/systems.js` | 业务系统列表（门户卡片墙 + 系统切换共用） |
+
+### 4.3 工具函数
 
 **位置**: `src/utils/utils.js`
 
-**功能**: 全局工具函数和常量映射集合
-
-**核心模块**:
+**功能**: 全局枚举映射与通用工具，供各系统页面复用。
 
 | 类别 | 映射常量 | 用途 |
 |------|----------|------|
-| 货币 | `currencyMap`, `getCurrencyText()` | 货币代码与中文名称映射 |
+| 货币 | `currencyMap`, `getCurrencyText()` | 货币代码与名称映射 |
 | 支付方式 | `payTypeMap`, `getPayTypeText()` | 支付方式代码映射 |
 | 订单状态 | `statusTextMap`, `statusColorMap` | 订单状态文本及颜色 |
 | 退款状态 | `refundStatusMap`, `refundStatusColorMap` | 退款状态映射 |
 | 对账状态 | `reconcileStatusMap`, `reconcileStatusColorMap` | 对账状态映射 |
-| 菜单权限 | `menuTypeMap`, `permissionTypeMap` | 菜单和权限类型映射 |
-
-**常用方法示例**:
-
-```javascript
-// 获取货币显示文本
-getCurrencyText('CNY')  // → '人民币-CNY'
-
-// 获取金额格式化显示
-getAmountText(100, 'CNY')  // → '¥ 100'
-getAmountText(500, 'THB')  // → '500 ฿'
-
-// 获取状态文本和颜色
-getStatusText('SUCCESS')      // → '支付成功'
-getStatusColor('WAIT_PAY')    // → 'orange'
-```
+| 菜单权限 | `menuTypeMap`, `permissionTypeMap` | 菜单/权限类型映射 |
 
 ---
 
 ## 5. 路由配置
 
-### 5.1 路由结构
+### 5.1 路由组织
 
-路由配置采用**多层嵌套**设计，支持三级菜单展示：
+路由以 `/system`（`BasicLayout`）为壳，`children` 平铺各业务系统（支付/换电/租车平台端/租车运营/APP 发布），每系统自身再嵌套到 `BlankLayout` 与叶子页面：
 
 ```javascript
 {
-  path: '/payment',
-  name: 'payment',
-  component: BlankLayout,
+  path: '/system',
+  component: () => import('@/layouts/BasicLayout.vue'),
   children: [
     {
-      path: '/payment/application',
-      name: 'payment-application',
+      path: '/payment',            // 支付系统
+      name: 'payment',
       component: BlankLayout,
+      redirect: () => ({ name: 'payment-application-project' }),
       children: [
         {
-          path: '/payment/application/project',
-          name: 'payment-application-project',
-          component: () => import('@/views/payment/application/project/list/index.vue')
-        }
-      ]
-    }
-  ]
+          path: '/payment/application',
+          name: 'payment-application',
+          component: BlankLayout,
+          children: [ /* 叶子页面：懒加载 import('@/views/.../index.vue') */ ],
+        },
+      ],
+    },
+    // ... /battery-swap /car-rental-platform /car-rental /app-center
+  ],
 }
 ```
 
-### 5.2 路由元信息
+独立路由：`/`（系统门户）、`/login`。
 
-每个路由可配置以下元信息：
+### 5.2 路由元信息
 
 | 属性 | 类型 | 说明 |
 |------|------|------|
 | `title` | string | 菜单显示名称 |
-| `icon` | string | 菜单图标（iconfont） |
-| `flat` | boolean | 是否在侧边栏平铺显示 |
+| `icon` | string | 菜单图标（iconfont/antd 图标） |
+| `flat` | boolean | 是否平铺显示 |
+| `hideInMenu` | boolean | 详情等隐藏页不展示在菜单 |
 
 ### 5.3 路由懒加载
 
-所有页面组件均采用**动态导入**实现懒加载：
-
-```javascript
-component: () => import('@/views/payment/application/project/list/index.vue')
-```
+所有页面组件均采用动态导入实现懒加载，如 `() => import('@/views/payment/application/project/list/index.vue')`。
 
 ---
 
@@ -280,84 +268,40 @@ component: () => import('@/views/payment/application/project/list/index.vue')
 
 ### 6.1 核心依赖
 
-| 依赖 | 用途 | 版本 |
-|------|------|------|
-| `vue` | 前端框架 | ^3.5.29 |
-| `vue-router` | 路由管理 | ^5.0.3 |
-| `ant-design-vue` | UI组件库 | ^3.2.20 |
-| `@ant-design-vue/pro-layout` | 专业布局组件 | ^3.2.5 |
-| `@ant-design/icons-vue` | 图标库 | ^6.1.0 |
+| 依赖 | 用途 |
+|------|------|
+| `vue` | 前端框架 |
+| `vue-router` | 路由管理 |
+| `pinia` | 状态管理 |
+| `ant-design-vue` | UI 组件库 |
+| `antdv-pro-layout` | 专业布局组件 |
+| `@ant-design/icons-vue` | 图标库 |
+| `dayjs` | 日期处理 |
+| `windicss` | 原子化 CSS |
 
 ### 6.2 开发依赖
 
 | 依赖 | 用途 |
 |------|------|
-| `vite` | 构建工具 |
-| `@vitejs/plugin-vue` | Vue插件 |
-| `vite-plugin-windicss` | WindiCSS集成 |
-| `vite-plugin-vue-devtools` | Vue开发者工具 |
-| `eslint` / `oxlint` | 代码检查 |
-| `less` | CSS预处理器 |
-
-### 6.3 依赖关系图
-
-```mermaid
-graph TD
-    A[项目] --> B[vue]
-    A --> C[vue-router]
-    A --> D[ant-design-vue]
-    D --> E[@ant-design/icons-vue]
-    A --> F[@ant-design-vue/pro-layout]
-    A --> G[windicss]
-    
-    H[vite] --> I[@vitejs/plugin-vue]
-    H --> J[vite-plugin-windicss]
-    H --> K[vite-plugin-vue-devtools]
-```
+| `vite` + `@vitejs/plugin-vue` | 构建 |
+| `vite-plugin-windicss` | WindiCSS 集成 |
+| `unplugin-vue-components` | 组件自动导入 |
+| `vite-plugin-vue-devtools` | Vue 开发者工具 |
+| `oxlint` / `eslint` / `oxfmt` | 代码检查与格式化 |
 
 ---
 
 ## 7. 项目运行
 
-### 7.1 环境要求
-
-- **Node.js**: ^20.19.0 || >=22.12.0
-- **包管理**: pnpm
-
-### 7.2 安装依赖
+环境要求：Node ^20.19.0 || >=22.12.0，包管理 `pnpm`。
 
 ```bash
-pnpm install
-```
-
-### 7.3 开发模式
-
-```bash
-pnpm run dev
-```
-
-启动后访问 `http://localhost:5173`
-
-### 7.4 构建生产版本
-
-```bash
-pnpm run build
-```
-
-### 7.5 预览生产版本
-
-```bash
-pnpm run preview
-```
-
-### 7.6 代码检查与格式化
-
-```bash
-# 代码检查
-pnpm run lint
-
-# 代码格式化
-pnpm run format
+pnpm install    # 安装依赖
+pnpm dev        # 开发模式，访问 http://localhost:5173
+pnpm build      # 构建生产版本
+pnpm preview    # 预览生产版本
+pnpm lint       # 代码检查（oxlint + eslint）
+pnpm format     # 代码格式化（oxfmt src/）
 ```
 
 ---
@@ -366,84 +310,55 @@ pnpm run format
 
 ### 8.1 vite.config.js
 
-**主要配置项**:
-- `resolve.alias`: 路径别名配置，`@` 指向 `src/`
-- `server.host`: 允许外部访问（0.0.0.0）
-- `optimizeDeps`: 预构建依赖优化
+- `resolve.alias`：`@` → `src/`
+- `server.host: '0.0.0.0'`：允许外部访问
+- 插件：`vue`、`vueDevTools`、`WindiCSS`、`unplugin-vue-components`
 
 ### 8.2 jsconfig.json
 
-配置路径别名的类型提示：
+配置路径别名类型提示：`"@/*": ["src/*"]`。
 
-```json
-{
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["src/*"]
-    }
-  }
-}
-```
+### 8.3 时区 / 语言
+
+- `src/config/timezones.js` 是时区唯一真源；`src/config/index.js` 导出 `timezoneList` / `enabledTimezones` / `localeList` / 默认值（`Asia/Shanghai`、`zh-CN`）。
+- `App.vue` 依据 `config` store 的 `locale` 动态切换 ant-design-vue 语言包（zh-CN / zh-TW / en-US）。
 
 ---
 
 ## 9. 样式管理
 
-### 9.1 样式加载顺序
+### 9.1 样式加载顺序（main.js）
 
-1. `ant-design-vue/dist/antd.css` - Ant Design 基础样式
-2. `@ant-design-vue/pro-layout/dist/style.css` - Pro Layout 样式
+1. `ant-design-vue/dist/reset.css` - Ant Design 重置样式
+2. `antdv-pro-layout/dist/style.css` - Pro Layout 样式
 3. `virtual:windi.css` - WindiCSS 样式
 4. `./assets/main.css` - 自定义全局样式
 
 ### 9.2 WindiCSS
 
-支持原子化CSS，通过 `vite-plugin-windicss` 集成到项目中。
+通过 `vite-plugin-windicss` 集成，配置见 `windi.config.js`。
 
 ---
 
 ## 10. 代码规范
 
-### 10.1 代码检查工具
-
-- **OXLint**: 高性能代码检查
-- **ESLint**: Vue代码规范检查
-
-### 10.2 代码格式化
-
-- **oxfmt**: 代码格式化工具
-
-### 10.3 运行命令
-
-```bash
-# 自动修复代码问题
-pnpm run lint
-
-# 格式化代码
-pnpm run format
-```
+- 代码检查：`oxlint`（默认）+ `eslint`（Vue 相关），命令 `pnpm lint`。
+- 代码格式化：`oxfmt`，命令 `pnpm format`（格式化 `src/`）。
+- 页面/弹窗布局规范、列表页结构见仓库根 `AGENTS.md`。
 
 ---
 
 ## 11. 扩展说明
 
-### 11.1 新增页面路由
+### 11.1 新增业务系统
 
-如需添加新页面，需在 `src/router/index.js` 中添加路由配置：
+1. 在 `src/router/index.js` 的 `/system` children 下追加系统根路由（`BlankLayout` + redirect）。
+2. 在 `src/config/systems.js` 追加系统卡片（门户首页与布局内切换即自动出现）。
+3. 在 `src/views/<system>/` 下按模块/功能建立目录（参照 AGENTS.md §三）。
 
-```javascript
-{
-  path: '/payment/new-module',
-  name: 'payment-new-module',
-  meta: { title: '新模块' },
-  component: () => import('@/views/payment/new-module/index.vue')
-}
-```
+### 11.2 新增页面路由
 
-### 11.2 新增工具函数
-
-在 `src/utils/utils.js` 中添加新的常量映射或工具方法。
+在对应系统的 children 中加入路由，叶子页使用懒加载；详情等隐藏页加 `hideInMenu: true`。
 
 ---
 
@@ -454,8 +369,11 @@ pnpm run format
 | 入口文件 | `src/main.js` |
 | 根组件 | `src/App.vue` |
 | 路由配置 | `src/router/index.js` |
+| 业务系统清单 | `src/config/systems.js` |
+| 时区配置 | `src/config/timezones.js` / `index.js` |
+| 布局组件 | `src/layouts/BasicLayout.vue` / `BlankLayout.vue` |
 | 工具函数 | `src/utils/utils.js` |
-| 基础布局 | `src/layouts/BasicLayout.vue` |
-| 空白布局 | `src/layouts/BlankLayout.vue` |
-| 构建配置 | `vite.config.js` |
-| 依赖配置 | `package.json` |
+| 全局配置 store | `src/stores/config.js` |
+| 领域术语 | `CONTEXT.md` |
+| 架构决策记录 | `docs/car-rental/adr/`（租车业务域） |
+| 页面规范 | `AGENTS.md` |
