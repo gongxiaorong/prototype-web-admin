@@ -1,6 +1,6 @@
 <template>
   <a-modal :open="visible" title="提现记录" width="1100px" :footer="null" @cancel="handleCancel">
-    <!-- 筛选区：创建时间 -->
+    <!-- 筛选区：申请时间 -->
     <a-card class="mb-3" :bordered="false">
       <a-form>
         <a-row :gutter="16">
@@ -32,7 +32,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="8">
-            <a-form-item label="创建时间">
+            <a-form-item label="申请时间">
               <a-range-picker
                 v-model:value="filters.timeRange"
                 style="width: 100%"
@@ -86,19 +86,16 @@
         <span>Rp {{ rechargeBalance }}</span>
       </a-form-item>
       <a-form-item label="提现金额" required>
-        <a-space compact style="width: 100%">
-          <a-input-number
-            v-model:value="manualAmount"
-            :min="1"
-            :max="rechargeBalance"
-            :precision="2"
-            :addon-before="getCurrencySymbol()"
-            :controls="false"
-            style="width: 100%"
-            placeholder="请输入提现金额"
-          />
-          <a-button @click="handleManualWithdrawAll">全部</a-button>
-        </a-space>
+        <a-input-number
+          v-model:value="manualAmount"
+          :min="1"
+          :max="rechargeBalance"
+          :precision="2"
+          :addon-before="getCurrencySymbol()"
+          :controls="false"
+          style="width: 100%"
+          placeholder="请输入提现金额"
+        />
       </a-form-item>
       <a-form-item label="备注">
         <a-textarea
@@ -106,7 +103,7 @@
           :rows="3"
           :maxlength="255"
           :show-count="true"
-          placeholder="请输入提现备注"
+          placeholder="请输入备注"
         />
       </a-form-item>
     </a-form>
@@ -136,6 +133,7 @@ const filters = reactive({
 })
 
 const columns = [
+  { title: '申请时间', dataIndex: 'applyTime', key: 'applyTime', width: 160 },
   {
     title: '提现类型',
     dataIndex: 'withdrawType',
@@ -146,9 +144,8 @@ const columns = [
   },
   { title: '金额', dataIndex: 'amount', key: 'amount', width: 120 },
   { title: '提现状态', dataIndex: 'status', key: 'status', width: 100 },
-  { title: '创建时间', dataIndex: 'applyTime', key: 'applyTime', width: 160 },
-  { title: '完成时间', dataIndex: 'finishTime', key: 'finishTime', width: 160 },
   { title: '备注', dataIndex: 'remark', key: 'remark', width: 200, ellipsis: true },
+  { title: '完成时间', dataIndex: 'finishTime', key: 'finishTime', width: 160 },
 ]
 
 // 提现记录原始数据（手动提现均为提现成功，按申请时间倒序）
@@ -226,10 +223,6 @@ const openManualWithdraw = (balance) => {
   manualAmount.value = 0
   manualRemark.value = ''
   manualVisible.value = true
-}
-
-const handleManualWithdrawAll = () => {
-  manualAmount.value = rechargeBalance.value
 }
 
 const submitManualWithdraw = () => {

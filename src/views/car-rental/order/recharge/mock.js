@@ -70,6 +70,8 @@ export const rechargeOrderMock = [
     payStatus: 'PARTIAL_REFUND',
     payTime: '2026-08-08 15:40:00',
     createTime: '2026-08-08 15:30:00',
+    refundAmount: 40000,
+    refundGiftAmount: 5000,
   },
   {
     storeId: 1,
@@ -84,6 +86,8 @@ export const rechargeOrderMock = [
     payStatus: 'FULL_REFUND',
     payTime: '2026-08-05 12:00:00',
     createTime: '2026-08-05 11:50:00',
+    refundAmount: 60000,
+    refundGiftAmount: 0,
   },
 ]
 

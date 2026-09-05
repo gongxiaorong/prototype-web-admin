@@ -46,6 +46,14 @@
               />
               <span>天，自动变更为「已违约」状态</span>
             </div>
+            <div class="rule-sub">
+              <div class="rule-item">
+                <a-checkbox v-model:checked="statusFlowConfig.autoLockVehicle" />
+                <span>自动锁车</span>
+                <a-checkbox v-model:checked="statusFlowConfig.autoLockBattery" style="margin-left: 24px" />
+                <span>自动锁电池</span>
+              </div>
+            </div>
           </div>
         </div>
 

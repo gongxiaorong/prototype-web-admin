@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 
 // 默认门店订单配置（状态流转 + 续租 + 实名，D18）
 export const defaultStoreConfig = {
-  statusFlow: { preEndDays: 1, overdueDays: 1 },
+  statusFlow: { preEndDays: 1, overdueDays: 1, autoLockVehicle: false, autoLockBattery: false },
   requireRealName: false, // 是否必须上传实名信息（开启后 C 端下单必须选择实名信息）
   renew: {
     enabled: true, // 订单续租总开关

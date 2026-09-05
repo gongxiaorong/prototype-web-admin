@@ -43,7 +43,7 @@
             <a-descriptions-item label="赠送余额">
               <span>Rp {{ wallet.giftBalance ?? '-' }}</span>
               <a-button size="small" type="link" @click="openLedger('gift')">流水</a-button>
-              <a-button size="small" type="link" @click="openAdjust">调账</a-button>
+              <a-button size="small" type="link" @click="openEdit">编辑</a-button>
             </a-descriptions-item>
             <a-descriptions-item label="赠送冻结">{{
               wallet.frozenGift != null ? `Rp ${wallet.frozenGift}` : '-'
@@ -133,7 +133,7 @@
     <!-- 钱包拆分弹窗 -->
     <ledger-modal ref="ledgerRef" />
     <withdraw-record-modal ref="withdrawRecordRef" @balance-change="handleBalanceChange" />
-    <wallet-adjust ref="adjustRef" />
+    <wallet-adjust ref="editRef" />
 
     <!-- 绑定车辆 / 电池弹窗 -->
     <a-modal
@@ -226,7 +226,7 @@ const wallet = reactive({
 
 const ledgerRef = ref()
 const withdrawRecordRef = ref()
-const adjustRef = ref()
+const editRef = ref()
 
 const openLedger = (type) => {
   ledgerRef.value?.open(userInfo.account, type)
@@ -242,8 +242,8 @@ const handleBalanceChange = (newRecharge) => {
   wallet.totalBalance = wallet.rechargeBalance + wallet.giftBalance
   wallet.availableBalance = wallet.totalBalance - wallet.frozenRecharge - wallet.frozenGift
 }
-const openAdjust = () => {
-  adjustRef.value?.open(wallet)
+const openEdit = () => {
+  editRef.value?.open(wallet)
 }
 
 // 归属类型选项

@@ -22,6 +22,7 @@
       <a-modal
         v-model:visible="refundVisible"
         title="订单退款"
+        width="600px"
         @ok="handleRefund"
         @cancel="closeRefund"
       >
@@ -31,36 +32,39 @@
             required
             :extra="`可退 ${getCurrencySymbol()} ${order.amount}`"
           >
-            <a-space compact class="w-full">
-              <a-input-number
-                v-model:value="refundForm.amount"
-                :addon-before="getCurrencySymbol()"
-                :min="0"
-                :precision="2"
-                :controls="false"
-                class="w-full"
-                placeholder="请输入退款充值金额"
-              />
-              <a-button @click="refundAll('amount')">全部</a-button>
-            </a-space>
+            <a-input-number
+              v-model:value="refundForm.amount"
+              :addon-before="getCurrencySymbol()"
+              :min="0"
+              :precision="2"
+              :controls="false"
+              class="w-full"
+              placeholder="请输入退款充值金额"
+            />
           </a-form-item>
           <a-form-item
             label="赠送金额"
             required
             :extra="`可退 ${getCurrencySymbol()} ${order.giftAmount}`"
           >
-            <a-space compact class="w-full">
-              <a-input-number
-                v-model:value="refundForm.giftAmount"
-                :addon-before="getCurrencySymbol()"
-                :min="0"
-                :precision="2"
-                :controls="false"
-                class="w-full"
-                placeholder="请输入退款赠送金额"
-              />
-              <a-button @click="refundAll('giftAmount')">全部</a-button>
-            </a-space>
+            <a-input-number
+              v-model:value="refundForm.giftAmount"
+              :addon-before="getCurrencySymbol()"
+              :min="0"
+              :precision="2"
+              :controls="false"
+              class="w-full"
+              placeholder="请输入退款赠送金额"
+            />
+          </a-form-item>
+          <a-form-item label="退款原因">
+            <a-textarea
+              v-model:value="refundForm.reason"
+              :rows="3"
+              :maxlength="255"
+              :show-count="true"
+              placeholder="请输入退款原因"
+            />
           </a-form-item>
         </a-form>
       </a-modal>
@@ -68,7 +72,7 @@
       <a-modal
         v-model:visible="refundRecordVisible"
         title="退款记录"
-        width="720px"
+        width="1200px"
         :footer="null"
         @cancel="refundRecordVisible = false"
       >
@@ -87,7 +91,7 @@
             payStatusMap[order.payStatus]
           }}</a-tag>
         </a-descriptions-item>
-        <a-descriptions-item v-if="order.payTime" label="支付时间">{{ order.payTime }}</a-descriptions-item>
+        <a-descriptions-item label="支付时间">{{ order.payTime || '-' }}</a-descriptions-item>
       </a-descriptions>
 
       <a-descriptions title="用户信息" :column="4">
@@ -97,11 +101,20 @@
       </a-descriptions>
 
       <a-descriptions title="充值明细" :column="4">
-        <a-descriptions-item label="充值金额"
-          >{{ getCurrencySymbol() }} {{ order.amount }}</a-descriptions-item
-        >
+        <a-descriptions-item label="充值金额">{{
+          `${getCurrencySymbol()} ${order.amount || 0}`
+        }}</a-descriptions-item>
         <a-descriptions-item label="赠送金额">{{
-          order.giftAmount ? `${getCurrencySymbol()} ${order.giftAmount}` : '-'
+          `${getCurrencySymbol()} ${order.giftAmount || 0}`
+        }}</a-descriptions-item>
+      </a-descriptions>
+
+      <a-descriptions title="退款明细" :column="4">
+        <a-descriptions-item label="充值金额">{{
+          `${getCurrencySymbol()} ${order.refundAmount || 0}`
+        }}</a-descriptions-item>
+        <a-descriptions-item label="赠送金额">{{
+          `${getCurrencySymbol()} ${order.refundGiftAmount || 0}`
         }}</a-descriptions-item>
       </a-descriptions>
     </a-card>
@@ -145,11 +158,13 @@ const refundVisible = ref(false)
 const refundForm = reactive({
   amount: undefined,
   giftAmount: undefined,
+  reason: undefined,
 })
 
 const openRefund = () => {
   refundForm.amount = undefined
   refundForm.giftAmount = undefined
+  refundForm.reason = undefined
   refundVisible.value = true
 }
 
@@ -157,20 +172,17 @@ const closeRefund = () => {
   refundVisible.value = false
 }
 
-const refundAll = (field) => {
-  refundForm[field] = field === 'amount' ? order.amount : order.giftAmount
-}
-
 const refundRecordVisible = ref(false)
 const refundList = ref([])
 const refundColumns = [
-  { title: '退款时间', dataIndex: 'refundTime', key: 'refundTime' },
+  { title: '申请时间', dataIndex: 'applyTime', key: 'applyTime' },
   { title: '充值金额（IDR）', dataIndex: 'rechargeAmount', key: 'rechargeAmount' },
   { title: '赠送金额（IDR）', dataIndex: 'giftAmount', key: 'giftAmount' },
   { title: '操作人', dataIndex: 'operator', key: 'operator' },
   { title: '退款来源', dataIndex: 'refundSource', key: 'refundSource' },
   { title: '退款原因', dataIndex: 'refundReason', key: 'refundReason' },
   { title: '退款状态', dataIndex: 'refundStatus', key: 'refundStatus' },
+  { title: '完成时间', dataIndex: 'refundTime', key: 'refundTime' },
 ]
 
 const openRefundRecord = () => {
@@ -196,12 +208,13 @@ const handleRefund = () => {
         now.getDate(),
       )} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
       refundList.value.unshift({
+        applyTime: refundTime,
         refundTime,
         rechargeAmount: refundForm.amount || 0,
         giftAmount: refundForm.giftAmount || 0,
         operator: 'op_admin',
         refundSource: '后台发起',
-        refundReason: '-',
+        refundReason: refundForm.reason || '-',
         refundStatus: '退款中',
       })
       refundVisible.value = false

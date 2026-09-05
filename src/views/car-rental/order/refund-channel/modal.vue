@@ -224,7 +224,7 @@ const handleOk = () => {
     return
   }
   // 二次确认：确认执行退款 + 合计退款金额（单行）
-  const content = h('div', `确认执行退款？合计 ${getCurrencySymbol()} ${fmt(rentAmount + depositAmount)}`)
+  const content = h('div', `确认执行退款？合计退款 ${getCurrencySymbol()} ${fmt(rentAmount + depositAmount)}`)
   Modal.confirm({
     title: title.value,
     content,

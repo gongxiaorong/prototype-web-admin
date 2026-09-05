@@ -5,8 +5,14 @@
     :active-tab-key="activeKey"
     @tab-change="(key) => (activeKey = key)"
   >
-    <!-- 用户资料：C 端下单提交的实名信息 + 补充资料 -->
+    <!-- 用户信息：账号信息 + C 端下单提交的实名信息 + 补充资料 -->
     <template v-if="activeKey === 'user'">
+      <a-descriptions title="账号信息" :column="3">
+        <a-descriptions-item label="账号">{{ orderDetail.account || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="手机号">{{ orderDetail.phone || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="邮箱">{{ orderDetail.email || '-' }}</a-descriptions-item>
+      </a-descriptions>
+
       <a-descriptions title="实名信息" :column="3">
         <a-descriptions-item label="姓名">{{
           orderDetail.realNameInfo?.name || '—'
@@ -147,10 +153,10 @@ const props = defineProps({
 })
 const emit = defineEmits(['assignVehicle', 'assignBattery'])
 
-// 合并 tab：用户资料始终显示，车辆/电池轨迹按订单类型控制
+// 合并 tab：用户信息始终显示，车辆/电池轨迹按订单类型控制
 const activeKey = ref('user')
 const tabList = computed(() => {
-  const list = [{ key: 'user', tab: '用户资料' }]
+  const list = [{ key: 'user', tab: '用户信息' }]
   if (props.showVehicle) list.push({ key: 'vehicle', tab: '车辆轨迹' })
   if (props.showBattery) list.push({ key: 'battery', tab: '电池轨迹' })
   return list

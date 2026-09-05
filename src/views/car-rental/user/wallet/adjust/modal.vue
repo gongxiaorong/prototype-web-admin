@@ -1,7 +1,7 @@
 <template>
   <a-modal
     :open="visible"
-    title="赠送余额调账"
+    title="编辑赠送余额"
     width="600px"
     @cancel="handleCancel"
     @ok="handleOk"
@@ -80,7 +80,7 @@ const handleOk = async () => {
   await formRef.value?.validate()
   submitting.value = true
   try {
-    // TODO: api.walletAdjust({ account: current.value?.account, ...form })
+    // TODO: api.walletEditGiftBalance({ account: current.value?.account, ...form })
     visible.value = false
     emit('success')
   } finally {
