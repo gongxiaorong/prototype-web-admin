@@ -45,7 +45,7 @@
               >退款</a
             >
             <a
-              v-if="['已支付', '部分退款', '退款中', '全部退款'].includes(record.payStatusText)"
+              v-if="['部分退款', '退款中', '全部退款'].includes(record.payStatusText)"
               @click="emit('refundRecord', record)"
               >退款记录</a
             >
