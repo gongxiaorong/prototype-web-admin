@@ -99,8 +99,16 @@
             payStatusMap[order.payStatus]
           }}</a-tag>
         </a-descriptions-item>
-        <a-descriptions-item label="支付时间">{{ order.payTime || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="取消时间">{{ order.cancelTime || '-' }}</a-descriptions-item>
+        <!-- 支付时间：仅已支付后（含退款流转）展示 -->
+        <a-descriptions-item
+          v-if="['PAID', 'REFUNDING', 'PARTIAL_REFUND', 'FULL_REFUND'].includes(order.payStatus)"
+          label="支付时间"
+          >{{ order.payTime || '-' }}</a-descriptions-item
+        >
+        <!-- 取消时间：仅已取消展示 -->
+        <a-descriptions-item v-if="order.payStatus === 'CANCELLED'" label="取消时间">{{
+          order.cancelTime || '-'
+        }}</a-descriptions-item>
       </a-descriptions>
 
       <a-descriptions title="用户信息" :column="4">
@@ -118,7 +126,8 @@
         }}</a-descriptions-item>
       </a-descriptions>
 
-      <a-descriptions title="退款明细" :column="4">
+      <!-- 退款明细：仅产生退款（部分/全部退款）展示 -->
+      <a-descriptions v-if="['PARTIAL_REFUND', 'FULL_REFUND'].includes(order.payStatus)" title="退款明细" :column="4">
         <a-descriptions-item label="充值金额">{{
           `${getCurrencySymbol()} ${order.refundAmount || 0}`
         }}</a-descriptions-item>
@@ -176,7 +185,7 @@ const refundForm = reactive({
 const handleCancel = () => {
   Modal.confirm({
     title: '取消订单',
-    content: `确定取消该充值订单（${order.orderNo}）？取消后不可恢复`,
+    content: '确定取消该订单？取消后不可恢复',
     okText: '确定',
     cancelText: '取消',
     onOk() {

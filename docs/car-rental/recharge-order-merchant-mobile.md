@@ -19,7 +19,8 @@
 | `CANCELLED` | 已取消 | default | 下单后 30 分钟未支付由系统自动取消 |
 
 支付状态在「基本信息」区块标题右侧以彩色标签（`a-tag`）展示，颜色映射见上表。
-详情页的**分组（基本信息 / 用户信息 / 充值明细 / 退款明细）与字段在所有状态下均展示**，不随状态隐藏；金额类字段无值按 §7 展示 `Rp 0`，其余字段无值展示 `-`。
+
+**分组展示规则**：基本信息 / 用户信息 / 充值明细分组在所有状态下均展示；**支付时间 / 取消时间 / 退款明细分组按状态联动显隐**（见 §4.1、§4.4）；金额类字段无值按 §7 展示 `Rp 0`，其余字段无值展示 `-`。
 
 ---
 
@@ -43,15 +44,15 @@
 | `createTime` | string | 创建时间（YYYY-MM-DD HH:mm:ss） | 基础信息（位于「支付渠道」前）|
 | `payChannel` | string | 支付渠道枚举 | 基本信息 |
 | `payStatus` | string | 支付状态枚举 | 基本信息（区块标题右侧彩色标签） |
-| `payTime` | string | 支付时间；所有状态均展示该项，无值展示 `-` | 基本信息 |
-| `cancelTime` | string | 取消时间（YYYY-MM-DD HH:mm:ss）；所有状态均展示该项，无值展示 `-` | 基本信息（「支付时间」后）|
+| `payTime` | string | 支付时间；仅 `PAID`/`REFUNDING`/`PARTIAL_REFUND`/`FULL_REFUND` 展示，无值展示 `-` | 基本信息 |
+| `cancelTime` | string | 取消时间（YYYY-MM-DD HH:mm:ss）；仅 `CANCELLED` 展示，无值展示 `-` | 基本信息（「支付时间」后）|
 | `account` | string | 用户账号 | 用户信息 |
 | `phone` | string | 手机号 | 用户信息 |
 | `email` | string | 邮箱 | 用户信息 |
 | `amount` | number | 充值金额 | 充值明细 |
 | `giftAmount` | number | 赠送金额；为 0/空时展示 `Rp 0` | 充值明细 |
-| `refundAmount` | number | **TODO** 已退充值金额；所有状态均展示该项，空值按金额规范展示 `Rp 0` | 退款明细 |
-| `refundGiftAmount` | number | **TODO** 已退赠送金额；为 0/空时展示 `Rp 0` | 退款明细 |
+| `refundAmount` | number | **TODO** 已退充值金额；仅 `PARTIAL_REFUND`/`FULL_REFUND` 展示（退款明细分组），空值按金额规范展示 `Rp 0` | 退款明细 |
+| `refundGiftAmount` | number | **TODO** 已退赠送金额；仅 `PARTIAL_REFUND`/`FULL_REFUND` 展示（退款明细分组），为 0/空时展示 `Rp 0` | 退款明细 |
 
 空值回退规则：文本类字段无值展示 `-`；金额类字段无值按 §7 规范展示。
 
@@ -63,13 +64,14 @@
 
 ### 4.1 基本信息
 字段顺序（每项一列）：
-`订单编号` → `创建时间` → `支付渠道` → `支付时间` → `取消时间`
+`订单编号` → `创建时间` → `支付渠道` → [ `支付时间` ] → [ `取消时间` ]
 
 > 原「所属门店」「支付状态」两项已从基本信息移除展示；支付状态改以区块标题右侧彩色标签呈现（见 §1）。
+> `[ ]` 表示按状态联动显隐的字段。
 
 - **创建时间**固定在「支付渠道」之前。
-- **支付时间**所有状态均展示该项，无值展示 `-`。
-- **取消时间**所有状态均展示该项，无值展示 `-`（`CANCELLED` 状态由系统按下单 30 分钟未支付自动取消时填写）。
+- **支付时间**仅 `PAID`/`REFUNDING`/`PARTIAL_REFUND`/`FULL_REFUND` 状态展示，无值展示 `-`（未支付/支付中/已取消不展示）。
+- **取消时间**仅 `CANCELLED` 状态展示，无值展示 `-`（取消由客服手动取消或系统按下单 30 分钟未支付自动取消触发）。
 
 ### 4.2 用户信息
 `账号` → `手机号` → `邮箱`（无值展示 `-`）。
@@ -82,8 +84,8 @@
 ### 4.3 充值明细
 `充值金额`（`Rp {amount}`）→ `赠送金额`（`Rp {giftAmount||0}`，空/0 展示 `Rp 0`）。
 
-### 4.4 退款明细（全状态展示）
-所有状态下均展示该分组：
+### 4.4 退款明细（仅产生退款展示）
+仅 `PARTIAL_REFUND` / `FULL_REFUND` 状态展示该分组（未产生退款 / 退款中不展示）：
 `充值金额`（`Rp {refundAmount}`，空值展示 `Rp 0`）→ `赠送金额`（`Rp {refundGiftAmount||0}`，空/0 展示 `Rp 0`）。
 
 ---
@@ -96,7 +98,7 @@
 | 退款 | `PAID`、`PARTIAL_REFUND` |
 | 退款记录 | `REFUNDING`、`PARTIAL_REFUND`、`FULL_REFUND` |
 
-取消订单：点击后弹确认框「确定取消该充值订单（{orderNo}）？取消后不可恢复」；确认后 `payStatus` 置为 `CANCELLED`，`cancelTime` 记录为当前时间（与超时自动取消共用同一终态，不记录取消原因）。
+取消订单：点击后弹确认框「确定取消该订单？取消后不可恢复」；确认后 `payStatus` 置为 `CANCELLED`，`cancelTime` 记录为当前时间（与超时自动取消共用同一终态，不记录取消原因）。
 
 ---
 
@@ -187,8 +189,8 @@
 
 ## 10. 备注
 
-- 管理后台当前为 Mock（`src/views/car-rental/order/recharge/mock.js`），各支付状态各一条样例数据（含 `CANCELLED`）；`PARTIAL_REFUND`/`FULL_REFUND` 样例已附 `refundAmount`/`refundGiftAmount` 用于演示退款明细，其余状态两字段为空，按规范展示 `Rp 0`。
-- 详情页「退款明细」分组与「支付时间」「取消时间」字段不随支付状态隐藏（全状态展示，空值回退规则见 §7）。
-- 已取消（`CANCELLED`）：下单后 30 分钟未支付由系统自动取消，仅附 `cancelTime`（不记录取消原因）。
+- 管理后台当前为 Mock（`src/views/car-rental/order/recharge/mock.js`），各支付状态各一条样例数据（含 `CANCELLED`）；`PARTIAL_REFUND`/`FULL_REFUND` 样例已附 `refundAmount`/`refundGiftAmount` 用于演示退款明细，其余状态两字段为空。
+- 详情页「支付时间」「取消时间」与「退款明细」分组按状态联动显隐（支付时间：已支付后；取消时间：`CANCELLED`；退款明细：`PARTIAL_REFUND`/`FULL_REFUND`），空值回退规则见 §7。
+- 已取消（`CANCELLED`）：由客服手动取消或下单后 30 分钟未支付由系统自动取消，仅附 `cancelTime`（不记录取消原因）。
 - 退款弹窗已移除「全部」快捷按钮，移动端按业务需要决定是否提供「全部退款」入口。
 - 退款记录弹窗宽度 `960px`（8 列表格，避免过挤）。
