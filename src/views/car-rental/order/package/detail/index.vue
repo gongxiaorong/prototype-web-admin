@@ -536,19 +536,33 @@ const handleCancelOrder = () => {
   })
 }
 
-const handleConfirmPay = () => {
+// 确认支付：主订单（待取用）与续租单（线下渠道）均可确认收款
+const handleConfirmPay = (record) => {
+  const nowStr2 = () => {
+    const d = new Date()
+    const p = (n) => String(n).padStart(2, '0')
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+  }
+  const isMain = !record || record.orderKindText === '主订单'
   Modal.confirm({
     title: '确认支付',
     content: '确认用户已完成线下支付？',
     onOk: () => {
-      orderDetail.value.payStatus = 'PAID'
-      orderDetail.value.orderStatus = 'READY'
-      const d = new Date()
-      const p = (n) => String(n).padStart(2, '0')
-      orderDetail.value.payTime = `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(
-        d.getDate(),
-      )} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
-      message.success('已确认收款，订单待取用')
+      if (isMain) {
+        orderDetail.value.payStatus = 'PAID'
+        orderDetail.value.orderStatus = 'READY'
+        orderDetail.value.payTime = nowStr2()
+        message.success('已确认收款，订单待取用')
+      } else {
+        const sub = (orderDetail.value.renewSubOrders || []).find(
+          (s) => s.subOrderNo === record.orderNo,
+        )
+        if (sub) {
+          sub.subPayStatus = '已支付'
+          sub.payTime = nowStr2()
+          message.success('已确认收款，续租单已支付')
+        }
+      }
     },
   })
 }

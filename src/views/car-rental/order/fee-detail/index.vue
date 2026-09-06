@@ -23,8 +23,7 @@
           <a-space v-if="!record.cancelled">
             <a
               v-if="
-                record.orderKindText === '主订单' &&
-                record.orderStatus === 'CREATED' &&
+                record.canOperate &&
                 record.payChannel === 'OFFLINE' &&
                 !record.paymentSplit
               "
