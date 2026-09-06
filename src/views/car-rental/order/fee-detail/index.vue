@@ -22,6 +22,16 @@
         <template v-else-if="column.key === 'action'">
           <a-space v-if="!record.cancelled">
             <a
+              v-if="
+                record.orderKindText === '主订单' &&
+                record.orderStatus === 'CREATED' &&
+                record.payChannel === 'OFFLINE' &&
+                !record.paymentSplit
+              "
+              @click="emit('confirmPay', record)"
+              >确认支付</a
+            >
+            <a
               v-if="record.orderKindText === '续租单' && record.canOperate"
               style="color: #ff4d4f"
               @click="emit('cancelRenew', record)"
@@ -155,7 +165,7 @@ import { getCurrencySymbol } from '@/utils/utils'
 const props = defineProps({
   orderDetail: { type: Object, required: true },
 })
-const emit = defineEmits(['rowPaySplit', 'openFundDetail', 'refund', 'refundRecord', 'cancelRenew'])
+const emit = defineEmits(['confirmPay', 'rowPaySplit', 'openFundDetail', 'refund', 'refundRecord', 'cancelRenew'])
 
 // ===== 支付渠道 / 状态映射（与车辆详情一致）=====
 const payChannelMap = {
@@ -350,6 +360,7 @@ const orderList = computed(() => {
   const main = {
     rowKey: d.orderNo,
     orderKindText: '主订单',
+    orderStatus: d.orderStatus,
     renewMode: '',
     orderNo: d.orderNo,
     rentFee: d.rentFee,

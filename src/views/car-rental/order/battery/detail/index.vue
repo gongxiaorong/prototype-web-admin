@@ -10,22 +10,6 @@
       </template>
       <template #extra>
         <a-space>
-          <a-button
-            v-if="orderDetail.orderStatus === 'CREATED' && orderDetail.payChannel === 'OFFLINE' && !orderDetail.paymentSplit"
-            type="primary"
-            @click="handleConfirmPay"
-            >确认支付</a-button
-          >
-          <!-- 续租：用户申请/客服代客 双模式入口（高频，保留头部） -->
-          <a-button
-            v-if="
-              orderDetail.orderStatus === 'IN_USE' ||
-              orderDetail.orderStatus === 'TO_RETURN' ||
-              orderDetail.orderStatus === 'READY'
-            "
-            @click="handleOpenRenewModal"
-            >续租</a-button
-          >
           <!-- 危险操作：取消订单 / 结束订单 均为高危(红) -->
           <a-button
             v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
@@ -75,6 +59,7 @@
     <!-- 费用明细：与车辆详情共用 fee-detail 组件（a-card + 双行 summary） -->
     <fee-detail
       :order-detail="orderDetail"
+      @confirm-pay="handleConfirmPay"
       @row-pay-split="handleRowPaySplit"
       @open-fund-detail="openFundDetail"
       @refund="handleRowRefund"
@@ -222,41 +207,6 @@
       </a-form>
     </a-modal>
 
-    <!-- 取消续租弹窗（第一层信息表单，第二层在 handleCancelRenewConfirm 中确认） -->
-    <a-modal
-      v-model:open="cancelRenewVisible"
-      title="取消续租"
-      width="480px"
-      @cancel="cancelRenewVisible = false"
-      @ok="handleCancelRenewConfirm"
-    >
-      <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-        <a-form-item label="续租单号">
-          <span>{{ cancelRenewTarget?.orderNo || '-' }}</span>
-        </a-form-item>
-        <a-form-item label="租赁时间">
-          <span>{{ cancelRenewTarget?.rentStart || '-' }} ~ {{ cancelRenewTarget?.rentEnd || '-' }}</span>
-        </a-form-item>
-        <a-form-item label="续租租金">
-          <span class="amount-text"
-            >{{ getCurrencySymbol() }} {{ (cancelRenewTarget?.rentFee ?? 0).toFixed(2) }}</span
-          >
-        </a-form-item>
-        <a-form-item label="取消原因">
-          <a-textarea
-            v-model:value="cancelRenewForm.reason"
-            :maxlength="64"
-            :rows="3"
-            show-count
-            placeholder="请输入取消原因"
-          />
-        </a-form-item>
-      </a-form>
-    </a-modal>
-
-    <!-- 续租办理弹窗（客服代客入口） -->
-    <renew-apply ref="renewApplyRef" @success="fetchOrderDetail" />
-
     <!-- 改价弹窗：合并改价能力，入口唯一 -->
     <pay-split-modal ref="paySplitRef" @success="handlePaySplitSuccess" />
     <!-- 结束订单退押金弹窗 -->
@@ -271,7 +221,6 @@ import { message, Modal } from 'ant-design-vue'
 import { getCurrencySymbol } from '@/utils/utils'
 import DetailTabs from '../../detail-tabs/index.vue'
 import FeeDetail from '../../fee-detail/index.vue'
-import RenewApply from '../../renew/apply/index.vue'
 import PaySplitModal from '../../pay-split/modal.vue'
 import OperationRecordsModal from '../../operation-records/modal.vue'
 import RefundChannelModal from '../../refund-channel/modal.vue'
@@ -403,31 +352,16 @@ const handleRowRefund = (record) => {
   handleOpenRefundModal()
 }
 
-// 取消续租：第一层信息表单弹窗 + 第二层确认（与取消订单/退款同构）
-const cancelRenewVisible = ref(false)
-const cancelRenewTarget = ref(null)
-const cancelRenewForm = reactive({
-  reason: '',
-})
-
+// 取消续租：仅待支付续租单可取消，二次确认后标记「已取消」（灰显不可操作、不再计入费用）
 const handleCancelRenew = (record) => {
-  cancelRenewTarget.value = record
-  cancelRenewForm.reason = ''
-  cancelRenewVisible.value = true
-}
-
-const handleCancelRenewConfirm = () => {
   Modal.confirm({
     title: '取消续租',
-    content: `确定取消续租单 ${cancelRenewTarget.value?.orderNo || ''}？取消后该续租租金不再计入费用`,
+    content: '确定取消本次续租？取消后不可恢复',
     okText: '确定',
     cancelText: '取消',
     onOk() {
-      const sub = (orderDetail.renewSubOrders || []).find(
-        (s) => s.subOrderNo === cancelRenewTarget.value?.orderNo,
-      )
+      const sub = (orderDetail.renewSubOrders || []).find((s) => s.subOrderNo === record.orderNo)
       if (sub) sub.cancelRenew = true
-      cancelRenewVisible.value = false
       message.success('续租已取消')
     },
   })
@@ -575,16 +509,6 @@ const handleConfirmPay = () => {
   })
 }
 
-// 续租办理弹窗（客服代客入口）
-const renewApplyRef = ref()
-const handleOpenRenewModal = () => {
-  renewApplyRef.value?.open({
-    parentOrderNo: orderDetail.orderNo,
-    newRentStart: orderDetail.rentEnd,
-    renewType: 'AGENT',
-  })
-}
-
 // 改价弹窗（订单列表操作列，仅可操作行显示）：合并改价能力，入口唯一
 const paySplitRef = ref()
 const handleRowPaySplit = (row) => {
@@ -625,12 +549,6 @@ const handlePaySplitSuccess = ({ orderNo, newRent, newDeposit, rentSplit, deposi
     }
   }
   message.success('改价已保存')
-}
-
-// 续租办理成功后刷新详情（从 mock 重取当前单）
-const fetchOrderDetail = () => {
-  const found = mockOrders.find((o) => o.orderNo === orderDetail.orderNo)
-  if (found) Object.assign(orderDetail, found)
 }
 
 // 与列表同构的模拟数据，保证详情与列表展示一致

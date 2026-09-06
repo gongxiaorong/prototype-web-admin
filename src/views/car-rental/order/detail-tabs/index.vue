@@ -214,10 +214,11 @@ const batteryGroups = [
 ]
 const isBattery = computed(() => activeKey.value === 'battery')
 const currentGroups = computed(() => (isBattery.value ? batteryGroups : vehicleGroups))
+// 设备面板型号：显示订单已定的车型/电池型号（车辆订单 vehicleModel，套餐订单 carModel），无值展示 '-'
 const modelLabel = computed(() =>
   isBattery.value
-    ? props.orderDetail.batteryModel || '待绑定电池'
-    : props.orderDetail.vehicleModel || '待绑定车辆',
+    ? props.orderDetail.batteryModel || '-'
+    : props.orderDetail.vehicleModel || props.orderDetail.carModel || '-',
 )
 const deviceName = computed(() => (isBattery.value ? '电池' : '车辆'))
 const assignBtnText = computed(() => (isBattery.value ? '绑定电池' : '绑定车辆'))

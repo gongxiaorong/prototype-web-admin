@@ -292,41 +292,6 @@
       </a-form>
     </a-modal>
 
-    <!-- 取消续租弹窗 -->
-    <a-modal
-      v-model:open="cancelRenewVisible"
-      title="取消续租"
-      width="480px"
-      @cancel="cancelRenewVisible = false"
-      @ok="handleCancelRenewConfirm"
-    >
-      <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-        <a-form-item label="续租单号">
-          <span>{{ cancelRenewTarget?.orderNo || '-' }}</span>
-        </a-form-item>
-        <a-form-item label="租赁方案">
-          <span>{{ getRentTypeText(cancelRenewTarget?.rentType, cancelRenewTarget?.rentCount) || '-' }}</span>
-        </a-form-item>
-        <a-form-item label="租赁时间">
-          <span>{{ cancelRenewTarget?.rentStart || '-' }} ~ {{ cancelRenewTarget?.rentEnd || '-' }}</span>
-        </a-form-item>
-        <a-form-item label="续租租金">
-          <span class="amount-text"
-            >{{ getCurrencySymbol() }} {{ fmt2(cancelRenewTarget?.rentFee ?? 0) }}</span
-          >
-        </a-form-item>
-        <a-form-item label="取消原因">
-          <a-textarea
-            v-model:value="cancelRenewForm.reason"
-            :maxlength="64"
-            :rows="3"
-            show-count
-            placeholder="请输入取消原因"
-          />
-        </a-form-item>
-      </a-form>
-    </a-modal>
-
     <!-- 改价弹窗（各渠道合计即调整后金额，同时支持改价，仅未支付单可操作） -->
     <pay-split-modal ref="paySplitRef" @success="handlePaySplitSuccess" />
     <operation-records-modal ref="operationRecordsRef" />
@@ -1597,31 +1562,18 @@ const handleOpenCancelModal = () => {
   cancelVisible.value = true
 }
 
-// 取消续租：第一层信息表单弹窗 + 第二层确认（与取消订单/退款同构）
-const cancelRenewVisible = ref(false)
-const cancelRenewTarget = ref(null)
-const cancelRenewForm = reactive({
-  reason: '',
-})
-
+// 取消续租：仅待支付续租单可取消，二次确认后标记「已取消」（灰显不可操作、不再计入费用）
 const handleCancelRenew = (record) => {
-  cancelRenewTarget.value = record
-  cancelRenewForm.reason = ''
-  cancelRenewVisible.value = true
-}
-
-const handleCancelRenewConfirm = () => {
   Modal.confirm({
     title: '取消续租',
-    content: `确定取消续租单 ${cancelRenewTarget.value?.orderNo || ''}？取消后该续租租金不再计入费用`,
+    content: '确定取消本次续租？取消后不可恢复',
     okText: '确定',
     cancelText: '取消',
     onOk() {
       const sub = (orderDetail.value.renewSubOrders || []).find(
-        (s) => s.subOrderNo === cancelRenewTarget.value?.orderNo,
+        (s) => s.subOrderNo === record.orderNo,
       )
       if (sub) sub.cancelRenew = true
-      cancelRenewVisible.value = false
       message.success('续租已取消')
     },
   })
