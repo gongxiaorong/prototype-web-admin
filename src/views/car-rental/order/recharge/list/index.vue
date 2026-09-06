@@ -111,6 +111,9 @@
               {{ getPayStatusText(record.payStatus) }}
             </a-tag>
           </template>
+          <template v-else-if="column.key === 'cancelTime'">
+            {{ record.cancelTime || '-' }}
+          </template>
           <template v-else-if="column.key === 'action'">
             <a @click="handleView(record)">订单详情</a>
           </template>
@@ -146,6 +149,7 @@ const payStatusMap = {
   REFUNDING: '退款中',
   PARTIAL_REFUND: '部分退款',
   FULL_REFUND: '全部退款',
+  CANCELLED: '已取消',
 }
 const payStatusColorMap = {
   UNPAID: 'orange',
@@ -154,11 +158,12 @@ const payStatusColorMap = {
   REFUNDING: 'purple',
   PARTIAL_REFUND: 'gold',
   FULL_REFUND: 'red',
+  CANCELLED: 'default',
 }
 const getPayStatusText = (status) => payStatusMap[status] || status
 const getPayStatusColor = (status) => payStatusColorMap[status] || 'default'
 
-// 列表默认按状态排序（生命周期：待支付→支付中→已支付→退款中→部分退款→全部退款）
+// 列表默认按状态排序（生命周期：待支付→支付中→已支付→退款中→部分退款→全部退款→已取消）
 const payStatusOrder = {
   UNPAID: 0,
   PAYING: 1,
@@ -166,6 +171,7 @@ const payStatusOrder = {
   REFUNDING: 3,
   PARTIAL_REFUND: 4,
   FULL_REFUND: 5,
+  CANCELLED: 6,
 }
 
 const columns = [
@@ -179,6 +185,7 @@ const columns = [
   { title: '支付渠道', dataIndex: 'payChannel', key: 'payChannel', width: 120 },
   { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus', width: 100 },
   { title: '支付时间', dataIndex: 'payTime', key: 'payTime', width: 180 },
+  { title: '取消时间', dataIndex: 'cancelTime', key: 'cancelTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '操作', key: 'action', fixed: 'right', width: 100 },
 ]

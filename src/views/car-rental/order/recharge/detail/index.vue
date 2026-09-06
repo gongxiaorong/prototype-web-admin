@@ -3,6 +3,14 @@
     <a-card class="mb-4" title="订单详情">
       <template #extra>
         <a-space>
+          <!-- 取消订单：仅待支付可取消（超时未支付由系统自动取消，此处为客服/后台手动取消） -->
+          <a-button
+            v-if="order.payStatus === 'UNPAID'"
+            danger
+            @click="handleCancel"
+          >
+            取消订单
+          </a-button>
           <a-button
             v-if="['PAID', 'PARTIAL_REFUND'].includes(order.payStatus)"
             danger
@@ -92,6 +100,7 @@
           }}</a-tag>
         </a-descriptions-item>
         <a-descriptions-item label="支付时间">{{ order.payTime || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="取消时间">{{ order.cancelTime || '-' }}</a-descriptions-item>
       </a-descriptions>
 
       <a-descriptions title="用户信息" :column="4">
@@ -141,6 +150,7 @@ const payStatusMap = {
   REFUNDING: '退款中',
   PARTIAL_REFUND: '部分退款',
   FULL_REFUND: '全部退款',
+  CANCELLED: '已取消',
 }
 const payStatusColorMap = {
   UNPAID: 'orange',
@@ -149,6 +159,7 @@ const payStatusColorMap = {
   REFUNDING: 'purple',
   PARTIAL_REFUND: 'gold',
   FULL_REFUND: 'red',
+  CANCELLED: 'default',
 }
 
 // TODO: 接入充值订单详情接口，当前为模拟数据（与列表共用同一份）
@@ -160,6 +171,25 @@ const refundForm = reactive({
   giftAmount: undefined,
   reason: undefined,
 })
+
+// 取消订单：仅待支付可取消，取消后置 CANCELLED 并记录取消时间（与超时自动取消共用终态）
+const handleCancel = () => {
+  Modal.confirm({
+    title: '取消订单',
+    content: `确定取消该充值订单（${order.orderNo}）？取消后不可恢复`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      const now = new Date()
+      const pad = (n) => String(n).padStart(2, '0')
+      order.payStatus = 'CANCELLED'
+      order.cancelTime = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(
+        now.getDate(),
+      )} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+      message.success('订单已取消')
+    },
+  })
+}
 
 const openRefund = () => {
   refundForm.amount = undefined

@@ -44,6 +44,22 @@ export const rechargeOrderMock = [
     createTime: '2026-07-25 18:20:00',
   },
   {
+    // 已取消：下单 30 分钟未支付由系统自动取消
+    storeId: 3,
+    storeName: '直营店',
+    orderNo: 'RE20260816008',
+    account: 'user_annie',
+    phone: '081234567890',
+    email: 'annie@example.com',
+    amount: 200000,
+    giftAmount: 20000,
+    payChannel: '2C2P',
+    payStatus: 'CANCELLED',
+    payTime: '-',
+    createTime: '2026-08-16 10:05:00',
+    cancelTime: '2026-08-16 10:35:00',
+  },
+  {
     storeId: 2,
     storeName: '体验店',
     orderNo: 'RE20260810004',
