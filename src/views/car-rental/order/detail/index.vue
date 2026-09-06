@@ -81,7 +81,7 @@
             <span v-else>-</span>
           </template>
           <template v-else-if="column.key === 'action'">
-            <a-space>
+            <a-space v-if="!record.cancelled">
               <a
                 v-if="
                   record.orderKindText === '主订单' &&
@@ -91,6 +91,12 @@
                 "
                 @click="handleConfirmPay"
                 >确认支付</a
+              >
+              <a
+                v-if="record.orderKindText === '续租单' && record.canOperate"
+                style="color: #ff4d4f"
+                @click="handleCancelRenew(record)"
+                >取消续租</a
               >
               <a v-if="record.canOperate" @click="handleRowPaySplit(record)">改价</a>
               <a @click="openFundDetail(record)">改价记录</a>
@@ -109,10 +115,10 @@
         </template>
         <template #summary>
           <a-table-summary-row>
-            <a-table-summary-cell :index="0" :col-span="4">
+            <a-table-summary-cell :index="0" :col-span="3">
               <strong>支付合计</strong>
             </a-table-summary-cell>
-            <a-table-summary-cell :index="4">
+            <a-table-summary-cell :index="3">
               <div>
                 <div style="font-weight: 600">
                   {{ getCurrencySymbol() }} {{ fmt2(feeSummary.rentFee) }}
@@ -126,7 +132,7 @@
                 </div>
               </div>
             </a-table-summary-cell>
-            <a-table-summary-cell :index="5">
+            <a-table-summary-cell :index="4">
               <div>
                 <div style="font-weight: 600">
                   {{ getCurrencySymbol() }} {{ fmt2(feeSummary.deposit) }}
@@ -140,7 +146,7 @@
                 </div>
               </div>
             </a-table-summary-cell>
-            <a-table-summary-cell :index="6">
+            <a-table-summary-cell :index="5">
               <div>
                 <div style="font-weight: 600">
                   {{ getCurrencySymbol() }} {{ fmt2(feeSummary.total) }}
@@ -154,15 +160,15 @@
                 </div>
               </div>
             </a-table-summary-cell>
+            <a-table-summary-cell :index="6" />
             <a-table-summary-cell :index="7" />
             <a-table-summary-cell :index="8" />
-            <a-table-summary-cell :index="9" />
           </a-table-summary-row>
           <a-table-summary-row>
-            <a-table-summary-cell :index="0" :col-span="4">
+            <a-table-summary-cell :index="0" :col-span="3">
               <strong>退款合计</strong>
             </a-table-summary-cell>
-            <a-table-summary-cell :index="4">
+            <a-table-summary-cell :index="3">
               <div>
                 <div style="font-weight: 600">
                   {{ getCurrencySymbol() }} {{ fmt2(refundedRent) }}
@@ -176,7 +182,7 @@
                 </div>
               </div>
             </a-table-summary-cell>
-            <a-table-summary-cell :index="5">
+            <a-table-summary-cell :index="4">
               <div>
                 <div style="font-weight: 600">
                   {{ getCurrencySymbol() }} {{ fmt2(refundedDeposit) }}
@@ -190,7 +196,7 @@
                 </div>
               </div>
             </a-table-summary-cell>
-            <a-table-summary-cell :index="6">
+            <a-table-summary-cell :index="5">
               <div>
                 <div style="font-weight: 600">
                   {{ getCurrencySymbol() }} {{ fmt2(refundedRent + refundedDeposit) }}
@@ -204,9 +210,9 @@
                 </div>
               </div>
             </a-table-summary-cell>
+            <a-table-summary-cell :index="6" />
             <a-table-summary-cell :index="7" />
             <a-table-summary-cell :index="8" />
-            <a-table-summary-cell :index="9" />
           </a-table-summary-row>
         </template>
       </a-table>
@@ -279,6 +285,41 @@
             v-model:value="cancelForm.reason"
             :maxlength="64"
             :rows="4"
+            show-count
+            placeholder="请输入取消原因"
+          />
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
+    <!-- 取消续租弹窗 -->
+    <a-modal
+      v-model:open="cancelRenewVisible"
+      title="取消续租"
+      width="480px"
+      @cancel="cancelRenewVisible = false"
+      @ok="handleCancelRenewConfirm"
+    >
+      <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+        <a-form-item label="续租单号">
+          <span>{{ cancelRenewTarget?.orderNo || '-' }}</span>
+        </a-form-item>
+        <a-form-item label="租赁方案">
+          <span>{{ getRentTypeText(cancelRenewTarget?.rentType, cancelRenewTarget?.rentCount) || '-' }}</span>
+        </a-form-item>
+        <a-form-item label="租赁时间">
+          <span>{{ cancelRenewTarget?.rentStart || '-' }} ~ {{ cancelRenewTarget?.rentEnd || '-' }}</span>
+        </a-form-item>
+        <a-form-item label="续租租金">
+          <span class="amount-text"
+            >{{ getCurrencySymbol() }} {{ fmt2(cancelRenewTarget?.rentFee ?? 0) }}</span
+          >
+        </a-form-item>
+        <a-form-item label="取消原因">
+          <a-textarea
+            v-model:value="cancelRenewForm.reason"
+            :maxlength="64"
+            :rows="3"
             show-count
             placeholder="请输入取消原因"
           />
@@ -406,7 +447,7 @@ const renderTotalCell = ({ record }) => {
 }
 
 // 订单资金/续租合并区块：改价 列定义（分期已废弃，见 ADR D18）
-const renewModeMap = { AGENT: '手动续租', AUTO: '自动续租' }
+const renewModeMap = { USER_APPLY: '手动续租', AGENT: '手动续租', AUTO: '自动续租' }
 // ===== 订单资金视图（D17）：主单 + 续租单统一订单列表 =====
 // 费用明细总计：租金 = 主单 + 所有续租单累加；押金复用主单，仅计主单
 const feeSummary = computed(() => {
@@ -427,7 +468,8 @@ const feeSummary = computed(() => {
       depositItems: [],
       totalItems: [],
     }
-  const renews = d.renewSubOrders || []
+  // 续租子单租金合计：仅统计未取消的子单（已取消子单保留展示但不计费）
+  const renews = (d.renewSubOrders || []).filter((r) => !r.cancelRenew)
   const renewRent = renews.reduce((s, r) => s + (r.renewRentFee || 0), 0)
   const rentFee = d.rentFee + renewRent
   const deposit = d.deposit
@@ -536,39 +578,42 @@ const orderList = computed(() => {
     priceChanges: d.priceChanges || [],
     paySplitAudits: d.paySplitAudits || [],
   }
-  const renews = (d.renewSubOrders || []).map((r) => ({
-    rowKey: r.subOrderNo,
-    orderKindText: '续租单',
-    renewMode: r.renewType,
-    orderNo: r.subOrderNo,
-    rentFee: r.renewRentFee,
-    deposit: 0,
-    rentType: r.rentType,
-    rentCount: r.rentCount,
-    rentStart: r.newRentStart,
-    rentEnd: r.newRentEnd,
-    payChannel: r.payChannel,
-    payChannelText: getPayChannelText(r.payChannel),
-    payStatusText: r.subPayStatus || '-',
-    payStatusColor: (r.subPayStatus || '') === '已支付' ? 'green' : 'orange',
-    payTime: r.payTime || r.subPayTime || '-',
-    canOperate: (r.subPayStatus || '') === '待支付',
-    paymentSplit: r.paymentSplit,
-    refundRecords: r.refundRecords || (r.refundRecords = []),
-    priceChanges: r.priceChanges || [],
-    paySplitAudits: r.paySplitAudits || [],
-  }))
+  const renews = (d.renewSubOrders || []).map((r) => {
+    const cancelled = !!r.cancelRenew
+    return {
+      rowKey: r.subOrderNo,
+      orderKindText: '续租单',
+      renewMode: r.renewType,
+      orderNo: r.subOrderNo,
+      rentFee: r.renewRentFee,
+      deposit: 0,
+      rentType: r.rentType,
+      rentCount: r.rentCount,
+      rentStart: r.newRentStart,
+      rentEnd: r.newRentEnd,
+      payChannel: r.payChannel,
+      payChannelText: getPayChannelText(r.payChannel),
+      payStatusText: cancelled ? '已取消' : r.subPayStatus || '-',
+      payStatusColor: cancelled ? 'default' : (r.subPayStatus || '') === '已支付' ? 'green' : 'orange',
+      payTime: r.payTime || r.subPayTime || '-',
+      canOperate: !cancelled && (r.subPayStatus || '') === '待支付',
+      cancelled,
+      paymentSplit: r.paymentSplit,
+      refundRecords: r.refundRecords || (r.refundRecords = []),
+      priceChanges: r.priceChanges || [],
+      paySplitAudits: r.paySplitAudits || [],
+    }
+  })
   return [main, ...renews].reverse()
 })
 
 const orderListColumns = [
-  { title: '订单类型', dataIndex: 'orderKindText', key: 'orderKindText', width: 100 },
   {
-    title: '续租模式',
-    dataIndex: 'renewMode',
-    key: 'renewMode',
+    title: '订单类型',
+    key: 'orderType',
     width: 140,
-    customRender: ({ text }) => renewModeMap[text] || '-',
+    customRender: ({ record }) =>
+      record.orderKindText === '主订单' ? '主订单' : renewModeMap[record.renewMode] || record.orderKindText || '-',
   },
   {
     title: '租赁方案',
@@ -1550,6 +1595,36 @@ const cancelForm = reactive({
 const handleOpenCancelModal = () => {
   cancelForm.reason = ''
   cancelVisible.value = true
+}
+
+// 取消续租：第一层信息表单弹窗 + 第二层确认（与取消订单/退款同构）
+const cancelRenewVisible = ref(false)
+const cancelRenewTarget = ref(null)
+const cancelRenewForm = reactive({
+  reason: '',
+})
+
+const handleCancelRenew = (record) => {
+  cancelRenewTarget.value = record
+  cancelRenewForm.reason = ''
+  cancelRenewVisible.value = true
+}
+
+const handleCancelRenewConfirm = () => {
+  Modal.confirm({
+    title: '取消续租',
+    content: `确定取消续租单 ${cancelRenewTarget.value?.orderNo || ''}？取消后该续租租金不再计入费用`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      const sub = (orderDetail.value.renewSubOrders || []).find(
+        (s) => s.subOrderNo === cancelRenewTarget.value?.orderNo,
+      )
+      if (sub) sub.cancelRenew = true
+      cancelRenewVisible.value = false
+      message.success('续租已取消')
+    },
+  })
 }
 
 // 改价与改价弹窗（合并原改价能力，订单资金列表操作列，仅待支付主单可操作）

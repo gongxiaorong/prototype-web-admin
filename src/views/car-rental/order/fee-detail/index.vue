@@ -20,7 +20,13 @@
           <span v-else>-</span>
         </template>
         <template v-else-if="column.key === 'action'">
-          <a-space>
+          <a-space v-if="!record.cancelled">
+            <a
+              v-if="record.orderKindText === '续租单' && record.canOperate"
+              style="color: #ff4d4f"
+              @click="emit('cancelRenew', record)"
+              >取消续租</a
+            >
             <a v-if="record.canOperate" @click="emit('rowPaySplit', record)">改价</a>
             <a @click="emit('openFundDetail', record)">改价记录</a>
             <a
@@ -38,10 +44,10 @@
       </template>
       <template #summary>
         <a-table-summary-row>
-          <a-table-summary-cell :index="0" :col-span="4">
+          <a-table-summary-cell :index="0" :col-span="3">
             <strong>支付合计</strong>
           </a-table-summary-cell>
-          <a-table-summary-cell :index="4">
+          <a-table-summary-cell :index="3">
             <div>
               <div style="font-weight: 600">
                 {{ getCurrencySymbol() }} {{ fmt2(feeSummary.rentFee) }}
@@ -55,7 +61,7 @@
               </div>
             </div>
           </a-table-summary-cell>
-          <a-table-summary-cell :index="5">
+          <a-table-summary-cell :index="4">
             <div>
               <div style="font-weight: 600">
                 {{ getCurrencySymbol() }} {{ fmt2(feeSummary.deposit) }}
@@ -69,7 +75,7 @@
               </div>
             </div>
           </a-table-summary-cell>
-          <a-table-summary-cell :index="6">
+          <a-table-summary-cell :index="5">
             <div>
               <div style="font-weight: 600">
                 {{ getCurrencySymbol() }} {{ fmt2(feeSummary.total) }}
@@ -83,15 +89,15 @@
               </div>
             </div>
           </a-table-summary-cell>
+          <a-table-summary-cell :index="6" />
           <a-table-summary-cell :index="7" />
           <a-table-summary-cell :index="8" />
-          <a-table-summary-cell :index="9" />
         </a-table-summary-row>
         <a-table-summary-row>
-          <a-table-summary-cell :index="0" :col-span="4">
+          <a-table-summary-cell :index="0" :col-span="3">
             <strong>退款合计</strong>
           </a-table-summary-cell>
-          <a-table-summary-cell :index="4">
+          <a-table-summary-cell :index="3">
             <div>
               <div style="font-weight: 600">
                 {{ getCurrencySymbol() }} {{ fmt2(refundedRent) }}
@@ -105,7 +111,7 @@
               </div>
             </div>
           </a-table-summary-cell>
-          <a-table-summary-cell :index="5">
+          <a-table-summary-cell :index="4">
             <div>
               <div style="font-weight: 600">
                 {{ getCurrencySymbol() }} {{ fmt2(refundedDeposit) }}
@@ -119,7 +125,7 @@
               </div>
             </div>
           </a-table-summary-cell>
-          <a-table-summary-cell :index="6">
+          <a-table-summary-cell :index="5">
             <div>
               <div style="font-weight: 600">
                 {{ getCurrencySymbol() }} {{ fmt2(refundedRent + refundedDeposit) }}
@@ -133,9 +139,9 @@
               </div>
             </div>
           </a-table-summary-cell>
+          <a-table-summary-cell :index="6" />
           <a-table-summary-cell :index="7" />
           <a-table-summary-cell :index="8" />
-          <a-table-summary-cell :index="9" />
         </a-table-summary-row>
       </template>
     </a-table>
@@ -149,7 +155,7 @@ import { getCurrencySymbol } from '@/utils/utils'
 const props = defineProps({
   orderDetail: { type: Object, required: true },
 })
-const emit = defineEmits(['rowPaySplit', 'openFundDetail', 'refund', 'refundRecord'])
+const emit = defineEmits(['rowPaySplit', 'openFundDetail', 'refund', 'refundRecord', 'cancelRenew'])
 
 // ===== 支付渠道 / 状态映射（与车辆详情一致）=====
 const payChannelMap = {
@@ -221,7 +227,7 @@ const renderTotalCell = ({ record }) => {
   return renderFeeCell(total, items)
 }
 
-const renewModeMap = { AGENT: '手动续租', AUTO: '自动续租' }
+const renewModeMap = { USER_APPLY: '手动续租', AGENT: '手动续租', AUTO: '自动续租' }
 const PAY_STATUS_TEXT = {
   PAYING: '支付中',
   PAID: '已支付',
@@ -272,7 +278,8 @@ const feeSummary = computed(() => {
       depositItems: [],
       totalItems: [],
     }
-  const renews = d.renewSubOrders || []
+  // 续租子单租金合计：仅统计未取消的子单（已取消子单保留展示但不计费）
+  const renews = (d.renewSubOrders || []).filter((r) => !r.cancelRenew)
   const renewRent = renews.reduce((s, r) => s + (r.renewRentFee || 0), 0)
   const rentFee = d.rentFee + renewRent
   const deposit = d.deposit
@@ -362,34 +369,43 @@ const orderList = computed(() => {
     priceChanges: d.priceChanges || [],
     paySplitAudits: d.paySplitAudits || [],
   }
-  const renews = (d.renewSubOrders || []).map((r) => ({
-    rowKey: r.subOrderNo,
-    orderKindText: '续租单',
-    renewMode: r.renewType,
-    orderNo: r.subOrderNo,
-    rentFee: r.renewRentFee,
-    deposit: 0,
-    rentType: r.rentType,
-    rentCount: r.rentCount,
-    rentStart: r.newRentStart,
-    rentEnd: r.newRentEnd,
-    payChannel: r.payChannel,
-    payChannelText: getPayChannelText(r.payChannel),
-    payStatusText: r.subPayStatus || '-',
-    payStatusColor: (r.subPayStatus || '') === '已支付' ? 'green' : 'orange',
-    payTime: r.payTime || r.subPayTime || '-',
-    canOperate: (r.subPayStatus || '') === '待支付',
-    paymentSplit: r.paymentSplit,
-    refundRecords: r.refundRecords || (r.refundRecords = []),
-    priceChanges: r.priceChanges || [],
-    paySplitAudits: r.paySplitAudits || [],
-  }))
+  const renews = (d.renewSubOrders || []).map((r) => {
+    const cancelled = !!r.cancelRenew
+    return {
+      rowKey: r.subOrderNo,
+      orderKindText: '续租单',
+      renewMode: r.renewType,
+      orderNo: r.subOrderNo,
+      rentFee: r.renewRentFee,
+      deposit: 0,
+      rentType: r.rentType,
+      rentCount: r.rentCount,
+      rentStart: r.newRentStart,
+      rentEnd: r.newRentEnd,
+      payChannel: r.payChannel,
+      payChannelText: getPayChannelText(r.payChannel),
+      payStatusText: cancelled ? '已取消' : r.subPayStatus || '-',
+      payStatusColor: cancelled ? 'default' : (r.subPayStatus || '') === '已支付' ? 'green' : 'orange',
+      payTime: r.payTime || r.subPayTime || '-',
+      canOperate: !cancelled && (r.subPayStatus || '') === '待支付',
+      cancelled,
+      paymentSplit: r.paymentSplit,
+      refundRecords: r.refundRecords || (r.refundRecords = []),
+      priceChanges: r.priceChanges || [],
+      paySplitAudits: r.paySplitAudits || [],
+    }
+  })
   return [main, ...renews].reverse()
 })
 
 const orderListColumns = [
-  { title: '订单类型', dataIndex: 'orderKindText', key: 'orderKindText', width: 100 },
-  { title: '续租模式', dataIndex: 'renewMode', key: 'renewMode', width: 140, customRender: ({ text }) => renewModeMap[text] || '-' },
+  {
+    title: '订单类型',
+    key: 'orderType',
+    width: 140,
+    customRender: ({ record }) =>
+      record.orderKindText === '主订单' ? '主订单' : renewModeMap[record.renewMode] || record.orderKindText || '-',
+  },
   { title: '租赁方案', key: 'rentPlan', width: 150, customRender: ({ record }) => getRentTypeText(record.rentType, record.rentCount) || '-' },
   { title: '租赁时间', key: 'rentPeriod', width: 240, customRender: ({ record }) => `${record.rentStart || '-'} ~ ${record.rentEnd || '-'}` },
   { title: '租金 (IDR)', key: 'rentFee', width: 180, customRender: renderRentCell },

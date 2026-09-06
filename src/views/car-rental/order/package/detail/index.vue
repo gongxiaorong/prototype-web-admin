@@ -92,6 +92,7 @@
       @open-fund-detail="openFundDetail"
       @refund="handleRowRefund"
       @refund-record="handleRefundRecord"
+      @cancel-renew="handleCancelRenew"
     />
 
     <!-- 改价记录弹窗：复用公共组件，按订单拆分（含前后快照）展示 -->
@@ -106,7 +107,7 @@
       @assign-battery="handleAssignBattery"
     />
 
-    <!-- 退款记录弹窗 -->
+    <!-- 退款记录弹窗（与车辆详情一致：无合计行，金额列含渠道明细小字） -->
     <a-modal
       v-model:open="refundVisible"
       title="退款记录"
@@ -119,29 +120,7 @@
         :data-source="refundList"
         row-key="refundNo"
         :pagination="false"
-      >
-        <template #summary>
-          <a-table-summary-row>
-            <a-table-summary-cell :index="0">
-              <div style="font-weight: 600">合计</div>
-            </a-table-summary-cell>
-            <a-table-summary-cell :index="1">
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ fmt2(refundRowRent) }}
-              </div>
-            </a-table-summary-cell>
-            <a-table-summary-cell :index="2">
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ fmt2(refundRowDeposit) }}
-              </div>
-            </a-table-summary-cell>
-            <a-table-summary-cell :index="3" />
-            <a-table-summary-cell :index="4" />
-            <a-table-summary-cell :index="5" />
-            <a-table-summary-cell :index="6" />
-          </a-table-summary-row>
-        </template>
-      </a-table>
+      />
     </a-modal>
 
     <!-- 绑定车辆弹窗 -->
@@ -278,6 +257,38 @@
       </a-form>
     </a-modal>
 
+    <!-- 取消续租弹窗（第一层信息表单，第二层在 handleCancelRenewConfirm 中确认） -->
+    <a-modal
+      v-model:open="cancelRenewVisible"
+      title="取消续租"
+      width="480px"
+      @cancel="cancelRenewVisible = false"
+      @ok="handleCancelRenewConfirm"
+    >
+      <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
+        <a-form-item label="续租单号">
+          <span>{{ cancelRenewTarget?.orderNo || '-' }}</span>
+        </a-form-item>
+        <a-form-item label="租赁时间">
+          <span>{{ cancelRenewTarget?.rentStart || '-' }} ~ {{ cancelRenewTarget?.rentEnd || '-' }}</span>
+        </a-form-item>
+        <a-form-item label="续租租金">
+          <span class="amount-text"
+            >{{ getCurrencySymbol() }} {{ (cancelRenewTarget?.rentFee ?? 0).toFixed(2) }}</span
+          >
+        </a-form-item>
+        <a-form-item label="取消原因">
+          <a-textarea
+            v-model:value="cancelRenewForm.reason"
+            :maxlength="64"
+            :rows="3"
+            show-count
+            placeholder="请输入取消原因"
+          />
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
     <!-- 续租办理弹窗（客服代客入口） -->
     <renew-apply ref="renewApplyRef" @success="fetchOrderDetail" />
 
@@ -312,21 +323,66 @@ const refundList = computed(() =>
     (b.refundTime || '').localeCompare(a.refundTime || ''),
   ),
 )
-const refundRowRent = computed(() =>
-  refundList.value.reduce((s, r) => s + (Number(r.rentAmount) || 0), 0),
-)
-const refundRowDeposit = computed(() =>
-  refundList.value.reduce((s, r) => s + (Number(r.depositAmount) || 0), 0),
-)
-const fmt2 = (n) => (Number(n) || 0).toFixed(2)
+// ===== 退款记录渲染（与车辆详情一致：渠道明细小字 + 状态文案映射）=====
+const refundMethodMap = {
+  '2C2P': '2C2P',
+  WALLET: '钱包',
+  OFFLINE: '线下支付',
+}
+const refundMethodText = (m) => refundMethodMap[m] || m || '-'
+const renderRefundPart =
+  (part) =>
+  ({ text, record }) => {
+    const items = (record.items || []).filter((i) => i.part === part)
+    const lines = [
+      h(
+        'div',
+        { style: 'font-weight: 600' },
+        `${getCurrencySymbol()} ${(Number(text) || 0).toFixed(2)}`,
+      ),
+    ]
+    items.forEach((i) =>
+      lines.push(
+        h(
+          'div',
+          { style: 'color: rgba(0,0,0,0.45); font-size: 12px; line-height: 1.6' },
+          `${refundMethodText(i.method)} ${getCurrencySymbol()}${Number(i.amount).toFixed(2)}`,
+        ),
+      ),
+    )
+    return h('div', lines)
+  }
 const refundColumns = [
   { title: '退款时间', dataIndex: 'refundTime', key: 'refundTime' },
-  { title: '租金（IDR）', dataIndex: 'rentAmount', key: 'rentAmount' },
-  { title: '押金（IDR）', dataIndex: 'depositAmount', key: 'depositAmount' },
+  {
+    title: '租金（IDR）',
+    dataIndex: 'rentAmount',
+    key: 'rentAmount',
+    customRender: renderRefundPart('rent'),
+  },
+  {
+    title: '押金（IDR）',
+    dataIndex: 'depositAmount',
+    key: 'depositAmount',
+    customRender: renderRefundPart('deposit'),
+  },
   { title: '操作人', dataIndex: 'operator', key: 'operator' },
   { title: '退款来源', dataIndex: 'refundSource', key: 'refundSource' },
-  { title: '退款原因', dataIndex: 'refundReason', key: 'refundReason' },
-  { title: '退款状态', dataIndex: 'refundStatus', key: 'refundStatus' },
+  { title: '退款原因', dataIndex: 'reason', key: 'reason' },
+  {
+    title: '退款状态',
+    dataIndex: 'refundStatus',
+    key: 'refundStatus',
+    customRender: ({ text }) => {
+      const m = {
+        PROCESSING: '退款中',
+        REFUNDING: '退款中',
+        SUCCESS: '退款成功',
+        FAILED: '退款失败',
+      }
+      return m[text] || '-'
+    },
+  },
 ]
 
 const orderStatusMap = {
@@ -376,6 +432,36 @@ const handleRefundRecord = (record) => {
 }
 const handleRowRefund = (record) => {
   handleOpenRefundModal()
+}
+
+// 取消续租：第一层信息表单弹窗 + 第二层确认（与取消订单/退款同构）
+const cancelRenewVisible = ref(false)
+const cancelRenewTarget = ref(null)
+const cancelRenewForm = reactive({
+  reason: '',
+})
+
+const handleCancelRenew = (record) => {
+  cancelRenewTarget.value = record
+  cancelRenewForm.reason = ''
+  cancelRenewVisible.value = true
+}
+
+const handleCancelRenewConfirm = () => {
+  Modal.confirm({
+    title: '取消续租',
+    content: `确定取消续租单 ${cancelRenewTarget.value?.orderNo || ''}？取消后该续租租金不再计入费用`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      const sub = (orderDetail.value.renewSubOrders || []).find(
+        (s) => s.subOrderNo === cancelRenewTarget.value?.orderNo,
+      )
+      if (sub) sub.cancelRenew = true
+      cancelRenewVisible.value = false
+      message.success('续租已取消')
+    },
+  })
 }
 
 
