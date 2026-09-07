@@ -84,32 +84,8 @@
       </a-form>
     </a-modal>
 
-    <!-- 绑定电池弹窗 -->
-    <a-modal
-      :title="orderDetail.orderStatus === 'READY' ? '绑定电池' : '换绑电池'"
-      :open="assignBatteryVisible"
-      width="600px"
-      @cancel="assignBatteryVisible = false"
-      @ok="handleAssignBatteryConfirm"
-    >
-      <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-        <a-form-item label="电池型号">
-          <span>{{ orderDetail.batteryModel || '-' }}</span>
-        </a-form-item>
-        <a-form-item v-if="orderDetail.orderStatus !== 'READY'" label="原电池编号">
-          <span>{{ orderDetail.batteryNo || '-' }}</span>
-        </a-form-item>
-        <a-form-item label="电池编号">
-          <a-select
-            v-model:value="assignBatteryForm.batteryNo"
-            show-search
-            placeholder="请选择电池编号"
-            style="width: 100%"
-            :options="batteryNoOptions"
-          />
-        </a-form-item>
-      </a-form>
-    </a-modal>
+    <!-- 绑定电池弹窗：公共组件 -->
+    <assign-battery-modal ref="assignBatteryRef" :order-detail="orderDetail" />
 
     <!-- 取消订单弹窗：公共组件（支付状态标签） -->
     <cancel-order-modal
@@ -129,6 +105,7 @@ import DetailTabs from '../../detail-tabs/index.vue'
 import FeeDetail from '../../fee-detail/index.vue'
 import CancelOrderModal from '../../cancel-order/modal.vue'
 import OrderTopActions from '../../order-top-actions/index.vue'
+import AssignBatteryModal from '../../assign-battery/modal.vue'
 
 const route = useRoute()
 
@@ -189,18 +166,6 @@ const vinOptions = [
   'LVFAC2AG5J3000505',
 ].map((v) => ({ value: v, label: v }))
 
-const batteryNoOptions = [
-  'BAT-80001',
-  'BAT-80002',
-  'BAT-80003',
-  'BAT-80004',
-  'BAT-80005',
-  'BAT-80006',
-  'BAT-80007',
-  'BAT-80008',
-  'BAT-80009',
-].map((v) => ({ value: v, label: v }))
-
 const assignVehicleVisible = ref(false)
 const assignVehicleForm = reactive({
   vin: '',
@@ -215,18 +180,9 @@ const handleAssignVehicleConfirm = () => {
   assignVehicleVisible.value = false
 }
 
-const assignBatteryVisible = ref(false)
-const assignBatteryForm = reactive({
-  batteryNo: '',
-})
+const assignBatteryRef = ref()
 const handleAssignBattery = () => {
-  assignBatteryForm.batteryNo = orderDetail.value.batteryNo || ''
-  assignBatteryVisible.value = true
-}
-const handleAssignBatteryConfirm = () => {
-  orderDetail.value.batteryNo = assignBatteryForm.batteryNo
-  message.success('已绑定电池')
-  assignBatteryVisible.value = false
+  assignBatteryRef.value?.open()
 }
 
 const cancelOrderRef = ref()
