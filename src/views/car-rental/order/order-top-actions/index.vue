@@ -1,0 +1,35 @@
+<template>
+  <a-space>
+    <!-- 危险操作：取消订单 / 结束订单 均为高危(红)，可见性按订单状态驱动 -->
+    <a-button
+      v-if="cancelable"
+      danger
+      @click="emit('cancel')"
+      >取消订单</a-button
+    >
+    <a-button
+      v-if="endable"
+      danger
+      @click="emit('end')"
+      >结束订单</a-button
+    >
+  </a-space>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+
+// 订单详情顶部危险操作外壳：车辆 / 电池 / 套餐订单统一使用
+const props = defineProps({
+  orderStatus: { type: String, required: true },
+})
+const emit = defineEmits(['cancel', 'end'])
+
+const cancelable = computed(
+  () => props.orderStatus === 'CREATED' || props.orderStatus === 'READY',
+)
+const endable = computed(
+  () =>
+    ['IN_USE', 'TO_RETURN', 'OVERDUE', 'BREACH'].includes(props.orderStatus),
+)
+</script>

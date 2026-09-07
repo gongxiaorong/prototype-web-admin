@@ -9,26 +9,11 @@
         </a-tag>
       </template>
       <template #extra>
-        <a-space>
-          <!-- 危险操作：取消订单 / 结束订单 均为高危(红) -->
-          <a-button
-            v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
-            danger
-            @click="handleOpenCancelModal"
-            >取消订单</a-button
-          >
-          <a-button
-            v-if="
-              orderDetail.orderStatus === 'IN_USE' ||
-              orderDetail.orderStatus === 'TO_RETURN' ||
-              orderDetail.orderStatus === 'OVERDUE' ||
-              orderDetail.orderStatus === 'BREACH'
-            "
-            danger
-            @click="handleOpenEndModal"
-            >结束订单</a-button
-          >
-        </a-space>
+        <order-top-actions
+          :order-status="orderDetail.orderStatus"
+          @cancel="handleOpenCancelModal"
+          @end="handleOpenEndModal"
+        />
       </template>
       <a-descriptions title="基础信息" :column="4">
         <a-descriptions-item label="所属门店">{{
@@ -143,6 +128,7 @@ import { message } from 'ant-design-vue'
 import DetailTabs from '../../detail-tabs/index.vue'
 import FeeDetail from '../../fee-detail/index.vue'
 import CancelOrderModal from '../../cancel-order/modal.vue'
+import OrderTopActions from '../../order-top-actions/index.vue'
 
 const route = useRoute()
 
