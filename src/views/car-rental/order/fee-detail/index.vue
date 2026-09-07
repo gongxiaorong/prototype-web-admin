@@ -27,25 +27,25 @@
                 record.payChannel === 'OFFLINE' &&
                 !record.paymentSplit
               "
-              @click="emit('confirmPay', record)"
+              @click="handleConfirmPay(record)"
               >确认支付</a
             >
             <a
               v-if="record.orderKindText === '续租单' && record.canOperate"
               style="color: #ff4d4f"
-              @click="emit('cancelRenew', record)"
+              @click="handleCancelRenew(record)"
               >取消续租</a
             >
-            <a v-if="record.canOperate" @click="emit('rowPaySplit', record)">改价</a>
-            <a @click="emit('openFundDetail', record)">改价记录</a>
+            <a v-if="record.canOperate" @click="handleRowPaySplit(record)">改价</a>
+            <a @click="openFundDetail(record)">改价记录</a>
             <a
               v-if="['已支付', '部分退款'].includes(record.payStatusText)"
-              @click="emit('refund', record)"
+              @click="handleOpenRefund(record)"
               >退款</a
             >
             <a
               v-if="['部分退款', '退款中', '全部退款'].includes(record.payStatusText)"
-              @click="emit('refundRecord', record)"
+              @click="handleRefundRecord(record)"
               >退款记录</a
             >
           </a-space>
@@ -153,18 +153,31 @@
           <a-table-summary-cell :index="8" />
         </a-table-summary-row>
       </template>
-    </a-table>
-  </a-card>
-</template>
+      </a-table>
+
+      <!-- 改价 / 改价记录 / 退款（含结束订单）/ 退款记录弹窗 -->
+      <pay-split-modal ref="paySplitRef" @success="handlePaySplitSuccess" />
+      <operation-records-modal ref="operationRecordsRef" />
+      <refund-channel-modal ref="refundChannelRef" @submit="handleRefundSubmit" />
+      <refund-record-modal ref="refundRecordRef" />
+      </a-card>
+      </template>
 
 <script setup>
-import { computed, h } from 'vue'
+import { computed, h, ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
 import { getCurrencySymbol } from '@/utils/utils'
+import PaySplitModal from '../pay-split/modal.vue'
+import OperationRecordsModal from '../operation-records/modal.vue'
+import RefundChannelModal from '../refund-channel/modal.vue'
+import RefundRecordModal from '../refund-record/modal.vue'
 
 const props = defineProps({
   orderDetail: { type: Object, required: true },
 })
-const emit = defineEmits(['confirmPay', 'rowPaySplit', 'openFundDetail', 'refund', 'refundRecord', 'cancelRenew'])
+// 资金操作（确认支付/改价/改价记录/退款/结束订单/退款记录/取消续租）已收敛在本组件内编排；
+// 仅「改价成功」上抛，供父页面同步其列表 mock 数据
+const emit = defineEmits(['paySplitSaved'])
 
 // ===== 支付渠道 / 状态映射（与车辆详情一致）=====
 const payChannelMap = {
@@ -464,4 +477,171 @@ const refundTotalByChannel = computed(() => {
   )
   return map
 })
+
+// ===== 订单资金操作编排（order-fund-panel）：改价 / 确认支付 / 退款 / 结束订单 / 取消续租 =====
+const nowStr = () => {
+  const d = new Date()
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
+}
+
+// 改价记录弹窗：展示该行（主单/续租单）的改价与拆分历史记录
+const operationRecordsRef = ref()
+const openFundDetail = (row) => {
+  operationRecordsRef.value?.open(row)
+}
+
+// 退款记录弹窗：公共组件，列表与合计在内部渲染
+const refundRecordRef = ref()
+const handleRefundRecord = (row) => {
+  refundRecordRef.value?.open(row)
+}
+
+// 改价弹窗（渠道双分区，改价后回写该行金额与拆分）
+const paySplitRef = ref()
+const handleRowPaySplit = (row) => {
+  paySplitRef.value?.open({
+    orderNo: row.orderNo,
+    rentFee: row.rentFee,
+    deposit: row.deposit,
+    payChannel: row.payChannel,
+    paymentSplit: row.paymentSplit,
+  })
+}
+
+// 按 orderNo 定位资金目标：主单或其续租子单
+const findMoneyTarget = (orderNo) => {
+  const d = props.orderDetail
+  if (!orderNo || orderNo === d.orderNo) return d
+  return (d.renewSubOrders || []).find((r) => r.subOrderNo === orderNo) || d
+}
+
+const handlePaySplitSuccess = ({ orderNo, newRent, newDeposit, rentSplit, depositSplit, audit }) => {
+  const target = findMoneyTarget(orderNo)
+  target.rentFee = newRent
+  target.deposit = newDeposit
+  target.paymentSplit = { rentSplit, depositSplit }
+  if (!Array.isArray(target.paySplitAudits)) target.paySplitAudits = []
+  target.paySplitAudits.push(audit)
+  emit('paySplitSaved', { orderNo, newRent, newDeposit, rentSplit, depositSplit, audit })
+  message.success('改价已保存')
+}
+
+// 退款 / 结束订单共用渠道双分区退款弹窗（按原渠道退回）
+const refundChannelRef = ref()
+const refundTargetRef = ref(null)
+const handleOpenRefund = (row) => {
+  refundTargetRef.value = row
+  refundChannelRef.value?.open(row, {
+    title: row.orderKindText === '主订单' ? '订单退款' : '续租单退款',
+    mode: 'refund',
+  })
+}
+// 结束订单入口（父页面顶部按钮经 ref 调用）：仅退押金
+const openEndModal = () => {
+  refundTargetRef.value = props.orderDetail
+  refundChannelRef.value?.open(props.orderDetail, { title: '结束订单', mode: 'end' })
+}
+
+// 设置目标行（主单/续租单）支付状态：主单用枚举，续租单用中文文案
+const setRowPayStatus = (row, status) => {
+  const d = props.orderDetail
+  if (row.orderNo === d.orderNo) {
+    d.payStatus = status
+  } else {
+    const sub = (d.renewSubOrders || []).find((s) => s.subOrderNo === row.orderNo)
+    if (sub) sub.subPayStatus = PAY_STATUS_TEXT[status] || status
+  }
+}
+
+const handleRefundSubmit = ({ mode, refundNo, rentAmount, depositAmount, items, reason }) => {
+  const target = refundTargetRef.value || props.orderDetail
+  if (!target.refundRecords) target.refundRecords = []
+  const record = {
+    refundNo,
+    refundTime: nowStr(),
+    operator: 'op_admin',
+    reason,
+    rentAmount,
+    depositAmount,
+    refundSource: '',
+    refundStatus: 'REFUNDING',
+    items,
+  }
+  target.refundRecords.push(record)
+  const parts = []
+  if (rentAmount > 0) parts.push(`租金 ${getCurrencySymbol()} ${Number(rentAmount).toFixed(2)}`)
+  if (depositAmount > 0)
+    parts.push(`押金 ${getCurrencySymbol()} ${Number(depositAmount).toFixed(2)}`)
+  const hasRefund = rentAmount > 0 || depositAmount > 0
+  if (hasRefund) setRowPayStatus(target, 'REFUNDING')
+  if (mode === 'end') {
+    target.orderStatus = 'COMPLETED'
+    target.completeTime = nowStr()
+    message.success(`订单已结束${depositAmount > 0 ? `，已退押金 ${getCurrencySymbol()} ${Number(depositAmount).toFixed(2)}` : ''}`)
+  } else {
+    message.success(`退款申请已提交${parts.length ? `（${parts.join('、')}）` : ''}`)
+  }
+  // 模拟异步办结：已退额与该单可退总额（租金+押金）比较 → 全部退款/部分退款
+  if (hasRefund) {
+    setTimeout(() => {
+      record.refundStatus = 'SUCCESS'
+      record.finishTime = nowStr()
+      const refunded = target.refundRecords
+        .filter((r) => r.refundStatus === 'SUCCESS')
+        .reduce((s, r) => s + (Number(r.rentAmount) || 0) + (Number(r.depositAmount) || 0), 0)
+      const payable = (Number(target.rentFee) || 0) + (Number(target.deposit) || 0)
+      setRowPayStatus(target, refunded >= payable - 1e-9 ? 'FULL_REFUND' : 'PARTIAL_REFUND')
+      message.success('退款成功')
+    }, 2500)
+  }
+}
+
+// 取消续租：仅待支付续租单可取消
+const handleCancelRenew = (record) => {
+  Modal.confirm({
+    title: '取消续租',
+    content: '确定取消本次续租？取消后不可恢复',
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      const sub = (props.orderDetail.renewSubOrders || []).find(
+        (s) => s.subOrderNo === record.orderNo,
+      )
+      if (sub) sub.cancelRenew = true
+      message.success('续租已取消')
+    },
+  })
+}
+
+// 确认支付：主订单 / 续租单（线下渠道）确认收款
+const handleConfirmPay = (record) => {
+  const isMain = !record || record.orderKindText === '主订单'
+  Modal.confirm({
+    title: '确认支付',
+    content: '确认用户已完成线下支付？',
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      if (isMain) {
+        const d = props.orderDetail
+        d.payStatus = 'PAID'
+        d.orderStatus = 'READY'
+        d.payTime = nowStr()
+        message.success('已确认收款，订单待取用')
+      } else {
+        const sub = (props.orderDetail.renewSubOrders || []).find(
+          (s) => s.subOrderNo === record.orderNo,
+        )
+        if (sub) {
+          sub.subPayStatus = '已支付'
+          sub.payTime = nowStr()
+          message.success('已确认收款，续租单已支付')
+        }
+      }
+    },
+  })
+}
+
+defineExpose({ openEndModal })
 </script>
