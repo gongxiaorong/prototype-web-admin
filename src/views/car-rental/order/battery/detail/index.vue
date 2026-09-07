@@ -78,11 +78,11 @@
       @assign-battery="handleAssignBattery"
     />
 
-    <!-- 退款记录弹窗（与车辆详情一致：无合计行，金额列含渠道明细小字） -->
+    <!-- 退款记录弹窗（与车辆详情一致：底部退款合计行，金额列含渠道明细小字） -->
     <a-modal
       v-model:open="refundVisible"
       title="退款记录"
-      width="900px"
+          width="1200px"
       :footer="null"
       @cancel="refundVisible = false"
     >
@@ -91,7 +91,59 @@
         :data-source="refundList"
         row-key="refundNo"
         :pagination="false"
-      />
+      >
+        <!-- 合计行：仅统计当前查看行（refundList）的退款，含渠道明细小字 -->
+        <template #summary>
+          <a-table-summary-row>
+            <a-table-summary-cell :index="0">
+              <strong>退款合计</strong>
+            </a-table-summary-cell>
+            <a-table-summary-cell :index="1">
+              <div>
+                <div style="font-weight: 600">
+                  {{ getCurrencySymbol() }} {{ refundRowRent.toFixed(2) }}
+                </div>
+                <div
+                  v-for="(v, m) in refundRowRentByChannel"
+                  :key="m"
+                  style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
+                >
+                  {{ refundMethodText(m) }} {{ getCurrencySymbol() }}{{ v.toFixed(2) }}
+                </div>
+              </div>
+            </a-table-summary-cell>
+            <a-table-summary-cell :index="2">
+              <div>
+                <div style="font-weight: 600">
+                  {{ getCurrencySymbol() }} {{ refundRowDeposit.toFixed(2) }}
+                </div>
+                <div
+                  v-for="(v, m) in refundRowDepositByChannel"
+                  :key="m"
+                  style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
+                >
+                  {{ refundMethodText(m) }} {{ getCurrencySymbol() }}{{ v.toFixed(2) }}
+                </div>
+              </div>
+            </a-table-summary-cell>
+            <a-table-summary-cell :index="3" :col-span="5">
+              <div>
+                <div style="font-weight: 600">
+                  合计退款 {{ getCurrencySymbol() }}
+                  {{ (refundRowRent + refundRowDeposit).toFixed(2) }}
+                </div>
+                <div
+                  v-for="(v, m) in refundRowTotalByChannel"
+                  :key="m"
+                  style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
+                >
+                  {{ refundMethodText(m) }} {{ getCurrencySymbol() }}{{ v.toFixed(2) }}
+                </div>
+              </div>
+            </a-table-summary-cell>
+          </a-table-summary-row>
+        </template>
+      </a-table>
     </a-modal>
 
     <!-- 绑定电池弹窗 -->
@@ -116,60 +168,6 @@
             placeholder="请选择电池编号"
             style="width: 100%"
             :options="batteryNoOptions"
-          />
-        </a-form-item>
-      </a-form>
-    </a-modal>
-
-    <!-- 退款弹窗 -->
-    <a-modal
-      v-model:open="refundApplyVisible"
-      title="订单退款"
-      width="640px"
-      @cancel="refundApplyVisible = false"
-      @ok="handleRefundConfirm"
-    >
-      <a-form
-        ref="refundFormRef"
-        :model="refundForm"
-        :label-col="{ span: 5 }"
-        :wrapper-col="{ span: 18 }"
-      >
-        <a-form-item
-          label="租金"
-          :extra="`可退 ${orderDetail.rentFee.toFixed(2)}${getCurrencySymbol()}`"
-        >
-          <a-input-number
-            v-model:value="refundForm.refundRent"
-            :min="0"
-            :max="orderDetail.rentFee"
-            :precision="2"
-            :addon-before="getCurrencySymbol()"
-            placeholder="请输入退款金额"
-            style="width: 100%"
-          />
-        </a-form-item>
-        <a-form-item
-          label="押金"
-          :extra="`可退 ${orderDetail.deposit.toFixed(2)}${getCurrencySymbol()}`"
-        >
-          <a-input-number
-            v-model:value="refundForm.refundDeposit"
-            :min="0"
-            :max="orderDetail.deposit"
-            :precision="2"
-            :addon-before="getCurrencySymbol()"
-            placeholder="请输入退款金额"
-            style="width: 100%"
-          />
-        </a-form-item>
-        <a-form-item label="退款原因">
-          <a-textarea
-            v-model:value="refundForm.reason"
-            :maxlength="64"
-            :rows="4"
-            show-count
-            placeholder="请输入退款原因"
           />
         </a-form-item>
       </a-form>
@@ -209,6 +207,8 @@
 
     <!-- 改价弹窗：合并改价能力，入口唯一 -->
     <pay-split-modal ref="paySplitRef" @success="handlePaySplitSuccess" />
+    <!-- 退款弹窗（渠道双分区，主单/续租单行内退款） -->
+    <refund-channel-modal ref="refundChannelRef" @submit="handleRefundSubmit" />
     <!-- 结束订单退押金弹窗 -->
     <refund-channel-modal ref="endRefundRef" @submit="handleEndRefundSubmit" />
   </div>
@@ -237,6 +237,41 @@ const refundList = computed(() =>
     (b.refundTime || '').localeCompare(a.refundTime || ''),
   ),
 )
+// 退款记录弹窗合计：仅统计当前查看行（refundList）的退款，而非整单
+const refundRowRent = computed(() =>
+  refundList.value.reduce((s, r) => s + (Number(r.rentAmount) || 0), 0),
+)
+const refundRowDeposit = computed(() =>
+  refundList.value.reduce((s, r) => s + (Number(r.depositAmount) || 0), 0),
+)
+const refundRowRentByChannel = computed(() => {
+  const map = {}
+  refundList.value.forEach((r) =>
+    (r.items || []).forEach((i) => {
+      if (i.part === 'rent') map[i.method] = (map[i.method] || 0) + Number(i.amount)
+    }),
+  )
+  return map
+})
+const refundRowDepositByChannel = computed(() => {
+  const map = {}
+  refundList.value.forEach((r) =>
+    (r.items || []).forEach((i) => {
+      if (i.part === 'deposit') map[i.method] = (map[i.method] || 0) + Number(i.amount)
+    }),
+  )
+  return map
+})
+// 弹窗合计总额按渠道汇总（租金 + 押金合并，仅当前查看行 refundList）
+const refundRowTotalByChannel = computed(() => {
+  const map = {}
+  refundList.value.forEach((r) =>
+    (r.items || []).forEach((i) => {
+      map[i.method] = (map[i.method] || 0) + Number(i.amount)
+    }),
+  )
+  return map
+})
 // ===== 退款记录渲染（与车辆详情一致：渠道明细小字 + 状态文案映射）=====
 const refundMethodMap = {
   '2C2P': '2C2P',
@@ -267,7 +302,7 @@ const renderRefundPart =
     return h('div', lines)
   }
 const refundColumns = [
-  { title: '退款时间', dataIndex: 'refundTime', key: 'refundTime' },
+  { title: '申请时间', dataIndex: 'refundTime', key: 'refundTime' },
   {
     title: '租金（IDR）',
     dataIndex: 'rentAmount',
@@ -295,6 +330,18 @@ const refundColumns = [
         FAILED: '退款失败',
       }
       return m[text] || '-'
+    },
+  },
+  // 完成时间：办结（成功 / 失败）后记录；处理中显示「-」，历史即时办结记录回退显示申请时间
+  {
+    title: '完成时间',
+    dataIndex: 'finishTime',
+    key: 'finishTime',
+    customRender: ({ text, record }) => {
+      if (record.refundStatus === 'SUCCESS' || record.refundStatus === 'FAILED') {
+        return text || record.refundTime || '-'
+      }
+      return text || '-'
     },
   },
 ]
@@ -348,8 +395,16 @@ const handleRefundRecord = (record) => {
   refundRecordTargetRef.value = record
   refundVisible.value = true
 }
+
+// 行内退款（主单/续租单）统一走渠道双分区退款弹窗，提交后更新对应行支付状态并沉淀退款记录
+const refundChannelRef = ref()
+const refundTargetRef = ref(null)
 const handleRowRefund = (record) => {
-  handleOpenRefundModal()
+  refundTargetRef.value = record
+  refundChannelRef.value?.open(record, {
+    title: record.orderKindText === '主订单' ? '订单退款' : '续租单退款',
+    mode: 'refund',
+  })
 }
 
 // 取消续租：仅待支付续租单可取消，二次确认后标记「已取消」（灰显不可操作、不再计入费用）
@@ -367,38 +422,59 @@ const handleCancelRenew = (record) => {
   })
 }
 
-
-
-const refundApplyVisible = ref(false)
-const refundFormRef = ref()
-const refundForm = reactive({
-  refundRent: 0,
-  refundDeposit: 0,
-  reason: '',
-})
-const handleOpenRefundModal = () => {
-  refundForm.refundRent = 0
-  refundForm.refundDeposit = 0
-  refundForm.reason = ''
-  refundApplyVisible.value = true
+// 设置目标行（主单/续租单）的支付状态：主单用枚举，续租单用中文文案
+const RENEW_PAY_TEXT = {
+  PAYING: '支付中',
+  PAID: '已支付',
+  REFUNDING: '退款中',
+  PARTIAL_REFUND: '部分退款',
+  FULL_REFUND: '全部退款',
 }
-const handleRefundConfirm = () => {
-  refundFormRef.value
-    .validate()
-    .then(() => {
-      const total = refundForm.refundRent + refundForm.refundDeposit
-      Modal.confirm({
-        title: '订单退款',
-        content: `确认执行退款？合计退款 ${getCurrencySymbol()} ${total.toFixed(2)}`,
-        okText: '确定',
-        cancelText: '取消',
-        onOk() {
-          message.success('退款申请已提交')
-          refundApplyVisible.value = false
-        },
-      })
-    })
-    .catch(() => {})
+const setRowPayStatus = (row, status) => {
+  if (row.orderNo === orderDetail.orderNo) {
+    orderDetail.payStatus = status
+  } else {
+    const sub = (orderDetail.renewSubOrders || []).find((s) => s.subOrderNo === row.orderNo)
+    if (sub) sub.subPayStatus = RENEW_PAY_TEXT[status] || status
+  }
+}
+// 提交退款：沉淀退款记录（按渠道明细）并流转支付状态
+const handleRefundSubmit = ({ refundNo, rentAmount, depositAmount, items, reason }) => {
+  const target = refundTargetRef.value || orderDetail
+  if (!target.refundRecords) target.refundRecords = []
+  const record = {
+    refundNo,
+    refundTime: new Date().toLocaleString('sv').replace('T', ' '),
+    operator: 'op_admin',
+    reason,
+    rentAmount,
+    depositAmount,
+    refundSource: '',
+    refundStatus: 'REFUNDING',
+    items,
+  }
+  target.refundRecords.push(record)
+  const parts = []
+  if (rentAmount > 0) parts.push(`租金 ${getCurrencySymbol()} ${Number(rentAmount).toFixed(2)}`)
+  if (depositAmount > 0)
+    parts.push(`押金 ${getCurrencySymbol()} ${Number(depositAmount).toFixed(2)}`)
+  const hasRefund = rentAmount > 0 || depositAmount > 0
+  // 立即把该单支付状态置为「退款中」
+  if (hasRefund) setRowPayStatus(target, 'REFUNDING')
+  message.success(`退款申请已提交${parts.length ? `（${parts.join('、')}）` : ''}`)
+  // 模拟异步：几秒后退款完成，按是否已全额退完切换为部分退款 / 全部退款
+  if (hasRefund) {
+    setTimeout(() => {
+      record.refundStatus = 'SUCCESS'
+      record.finishTime = new Date().toLocaleString('sv').replace('T', ' ')
+      const refunded = target.refundRecords
+        .filter((r) => r.refundStatus === 'SUCCESS')
+        .reduce((s, r) => s + (Number(r.rentAmount) || 0) + (Number(r.depositAmount) || 0), 0)
+      const payable = (Number(target.rentFee) || 0) + (Number(target.deposit) || 0)
+      setRowPayStatus(target, refunded >= payable - 1e-9 ? 'FULL_REFUND' : 'PARTIAL_REFUND')
+      message.success('退款成功')
+    }, 2500)
+  }
 }
 const endRefundRef = ref()
 const handleOpenEndModal = () => {
@@ -429,6 +505,7 @@ const handleEndRefundSubmit = ({ depositAmount, items, reason }) => {
   if (depositAmount > 0) {
     setTimeout(() => {
       record.refundStatus = 'SUCCESS'
+      record.finishTime = new Date().toLocaleString('sv').replace('T', ' ')
       const refunded = d.refundRecords
         .filter((r) => r.refundStatus === 'SUCCESS')
         .reduce((s, r) => s + (Number(r.depositAmount) || 0), 0)

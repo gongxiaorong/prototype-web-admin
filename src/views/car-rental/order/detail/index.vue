@@ -231,7 +231,7 @@
     <a-modal
       v-model:open="refundVisible"
       title="退款记录"
-      width="900px"
+      width="1200px"
       :footer="null"
       @cancel="refundVisible = false"
     >
@@ -240,7 +240,59 @@
         :data-source="refundList"
         row-key="refundNo"
         :pagination="false"
-      />
+      >
+        <!-- 合计行：仅统计当前查看行（refundList）的退款，含渠道明细小字 -->
+        <template #summary>
+          <a-table-summary-row>
+            <a-table-summary-cell :index="0">
+              <strong>退款合计</strong>
+            </a-table-summary-cell>
+            <a-table-summary-cell :index="1">
+              <div>
+                <div style="font-weight: 600">
+                  {{ getCurrencySymbol() }} {{ fmt2(refundRowRent) }}
+                </div>
+                <div
+                  v-for="(v, m) in refundRowRentByChannel"
+                  :key="m"
+                  style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
+                >
+                  {{ payMethodText(m) }} {{ getCurrencySymbol() }}{{ fmt2(v) }}
+                </div>
+              </div>
+            </a-table-summary-cell>
+            <a-table-summary-cell :index="2">
+              <div>
+                <div style="font-weight: 600">
+                  {{ getCurrencySymbol() }} {{ fmt2(refundRowDeposit) }}
+                </div>
+                <div
+                  v-for="(v, m) in refundRowDepositByChannel"
+                  :key="m"
+                  style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
+                >
+                  {{ payMethodText(m) }} {{ getCurrencySymbol() }}{{ fmt2(v) }}
+                </div>
+              </div>
+            </a-table-summary-cell>
+            <a-table-summary-cell :index="3" :col-span="5">
+              <div>
+                <div style="font-weight: 600">
+                  合计退款 {{ getCurrencySymbol() }}
+                  {{ fmt2(refundRowRent + refundRowDeposit) }}
+                </div>
+                <div
+                  v-for="(v, m) in refundRowTotalByChannel"
+                  :key="m"
+                  style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
+                >
+                  {{ payMethodText(m) }} {{ getCurrencySymbol() }}{{ fmt2(v) }}
+                </div>
+              </div>
+            </a-table-summary-cell>
+          </a-table-summary-row>
+        </template>
+      </a-table>
     </a-modal>
 
     <!-- 绑定车辆弹窗 -->
@@ -1352,6 +1404,16 @@ const refundRowDepositByChannel = computed(() => {
   )
   return map
 })
+// 弹窗合计总额按渠道汇总（租金 + 押金合并，仅当前查看行 refundList）
+const refundRowTotalByChannel = computed(() => {
+  const map = {}
+  refundList.value.forEach((r) =>
+    (r.items || []).forEach((i) => {
+      map[i.method] = (map[i.method] || 0) + Number(i.amount)
+    }),
+  )
+  return map
+})
 // 累计已退（退款明细区块）：汇总所有行（主单 + 续租单）的退款记录
 const allRefundRecords = () =>
   orderList.value.reduce((acc, r) => acc.concat(r.refundRecords || []), [])
@@ -1415,7 +1477,7 @@ const renderRefundPart =
     return h('div', lines)
   }
 const refundColumns = [
-  { title: '退款时间', dataIndex: 'refundTime', key: 'refundTime' },
+  { title: '申请时间', dataIndex: 'refundTime', key: 'refundTime' },
   {
     title: '租金（IDR）',
     dataIndex: 'rentAmount',
@@ -1443,6 +1505,18 @@ const refundColumns = [
         FAILED: '退款失败',
       }
       return m[text] || '-'
+    },
+  },
+  // 完成时间：办结（成功 / 失败）后记录；处理中显示「-」，历史即时办结记录回退显示申请时间
+  {
+    title: '完成时间',
+    dataIndex: 'finishTime',
+    key: 'finishTime',
+    customRender: ({ text, record }) => {
+      if (record.refundStatus === 'SUCCESS' || record.refundStatus === 'FAILED') {
+        return text || record.refundTime || '-'
+      }
+      return text || '-'
     },
   },
 ]
@@ -1515,6 +1589,7 @@ const handleRefundSubmit = ({ mode, refundNo, rentAmount, depositAmount, items, 
   if (hasRefund) {
     setTimeout(() => {
       record.refundStatus = 'SUCCESS'
+      record.finishTime = nowStr()
       const refunded = target.refundRecords
         .filter((r) => r.refundStatus === 'SUCCESS')
         .reduce((s, r) => s + (Number(r.rentAmount) || 0) + (Number(r.depositAmount) || 0), 0)
