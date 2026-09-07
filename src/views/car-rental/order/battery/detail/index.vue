@@ -78,73 +78,8 @@
       @assign-battery="handleAssignBattery"
     />
 
-    <!-- 退款记录弹窗（与车辆详情一致：底部退款合计行，金额列含渠道明细小字） -->
-    <a-modal
-      v-model:open="refundVisible"
-      title="退款记录"
-          width="1200px"
-      :footer="null"
-      @cancel="refundVisible = false"
-    >
-      <a-table
-        :columns="refundColumns"
-        :data-source="refundList"
-        row-key="refundNo"
-        :pagination="false"
-      >
-        <!-- 合计行：仅统计当前查看行（refundList）的退款，含渠道明细小字 -->
-        <template #summary>
-          <a-table-summary-row>
-            <a-table-summary-cell :index="0">
-              <strong>退款合计</strong>
-            </a-table-summary-cell>
-            <a-table-summary-cell :index="1">
-              <div>
-                <div style="font-weight: 600">
-                  {{ getCurrencySymbol() }} {{ refundRowRent.toFixed(2) }}
-                </div>
-                <div
-                  v-for="(v, m) in refundRowRentByChannel"
-                  :key="m"
-                  style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-                >
-                  {{ refundMethodText(m) }} {{ getCurrencySymbol() }}{{ v.toFixed(2) }}
-                </div>
-              </div>
-            </a-table-summary-cell>
-            <a-table-summary-cell :index="2">
-              <div>
-                <div style="font-weight: 600">
-                  {{ getCurrencySymbol() }} {{ refundRowDeposit.toFixed(2) }}
-                </div>
-                <div
-                  v-for="(v, m) in refundRowDepositByChannel"
-                  :key="m"
-                  style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-                >
-                  {{ refundMethodText(m) }} {{ getCurrencySymbol() }}{{ v.toFixed(2) }}
-                </div>
-              </div>
-            </a-table-summary-cell>
-            <a-table-summary-cell :index="3" :col-span="5">
-              <div>
-                <div style="font-weight: 600">
-                  合计退款 {{ getCurrencySymbol() }}
-                  {{ (refundRowRent + refundRowDeposit).toFixed(2) }}
-                </div>
-                <div
-                  v-for="(v, m) in refundRowTotalByChannel"
-                  :key="m"
-                  style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-                >
-                  {{ refundMethodText(m) }} {{ getCurrencySymbol() }}{{ v.toFixed(2) }}
-                </div>
-              </div>
-            </a-table-summary-cell>
-          </a-table-summary-row>
-        </template>
-      </a-table>
-    </a-modal>
+    <!-- 退款记录弹窗：公共组件（含渠道明细 + 按行合计） -->
+    <refund-record-modal ref="refundRecordRef" />
 
     <!-- 绑定电池弹窗 -->
     <a-modal
@@ -215,7 +150,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, h } from 'vue'
+import { ref, reactive } from 'vue'
 import { useRoute } from 'vue-router'
 import { message, Modal } from 'ant-design-vue'
 import { getCurrencySymbol } from '@/utils/utils'
@@ -224,128 +159,14 @@ import FeeDetail from '../../fee-detail/index.vue'
 import PaySplitModal from '../../pay-split/modal.vue'
 import OperationRecordsModal from '../../operation-records/modal.vue'
 import RefundChannelModal from '../../refund-channel/modal.vue'
+import RefundRecordModal from '../../refund-record/modal.vue'
 
 const route = useRoute()
 
 // 自动续租开关（订单维度，opt-in，默认关闭；类型开关来自订单配置，原型默认启用）
 const autoRenewOn = ref(false)
 const autoRenewEnabled = ref(true)
-const refundVisible = ref(false)
-const refundRecordTargetRef = ref(null)
-const refundList = computed(() =>
-  [...(refundRecordTargetRef.value?.refundRecords || [])].sort((a, b) =>
-    (b.refundTime || '').localeCompare(a.refundTime || ''),
-  ),
-)
-// 退款记录弹窗合计：仅统计当前查看行（refundList）的退款，而非整单
-const refundRowRent = computed(() =>
-  refundList.value.reduce((s, r) => s + (Number(r.rentAmount) || 0), 0),
-)
-const refundRowDeposit = computed(() =>
-  refundList.value.reduce((s, r) => s + (Number(r.depositAmount) || 0), 0),
-)
-const refundRowRentByChannel = computed(() => {
-  const map = {}
-  refundList.value.forEach((r) =>
-    (r.items || []).forEach((i) => {
-      if (i.part === 'rent') map[i.method] = (map[i.method] || 0) + Number(i.amount)
-    }),
-  )
-  return map
-})
-const refundRowDepositByChannel = computed(() => {
-  const map = {}
-  refundList.value.forEach((r) =>
-    (r.items || []).forEach((i) => {
-      if (i.part === 'deposit') map[i.method] = (map[i.method] || 0) + Number(i.amount)
-    }),
-  )
-  return map
-})
-// 弹窗合计总额按渠道汇总（租金 + 押金合并，仅当前查看行 refundList）
-const refundRowTotalByChannel = computed(() => {
-  const map = {}
-  refundList.value.forEach((r) =>
-    (r.items || []).forEach((i) => {
-      map[i.method] = (map[i.method] || 0) + Number(i.amount)
-    }),
-  )
-  return map
-})
-// ===== 退款记录渲染（与车辆详情一致：渠道明细小字 + 状态文案映射）=====
-const refundMethodMap = {
-  '2C2P': '2C2P',
-  WALLET: '钱包',
-  OFFLINE: '线下支付',
-}
-const refundMethodText = (m) => refundMethodMap[m] || m || '-'
-const renderRefundPart =
-  (part) =>
-  ({ text, record }) => {
-    const items = (record.items || []).filter((i) => i.part === part)
-    const lines = [
-      h(
-        'div',
-        { style: 'font-weight: 600' },
-        `${getCurrencySymbol()} ${(Number(text) || 0).toFixed(2)}`,
-      ),
-    ]
-    items.forEach((i) =>
-      lines.push(
-        h(
-          'div',
-          { style: 'color: rgba(0,0,0,0.45); font-size: 12px; line-height: 1.6' },
-          `${refundMethodText(i.method)} ${getCurrencySymbol()}${Number(i.amount).toFixed(2)}`,
-        ),
-      ),
-    )
-    return h('div', lines)
-  }
-const refundColumns = [
-  { title: '申请时间', dataIndex: 'refundTime', key: 'refundTime' },
-  {
-    title: '租金（IDR）',
-    dataIndex: 'rentAmount',
-    key: 'rentAmount',
-    customRender: renderRefundPart('rent'),
-  },
-  {
-    title: '押金（IDR）',
-    dataIndex: 'depositAmount',
-    key: 'depositAmount',
-    customRender: renderRefundPart('deposit'),
-  },
-  { title: '操作人', dataIndex: 'operator', key: 'operator' },
-  { title: '退款来源', dataIndex: 'refundSource', key: 'refundSource' },
-  { title: '退款原因', dataIndex: 'reason', key: 'reason' },
-  {
-    title: '退款状态',
-    dataIndex: 'refundStatus',
-    key: 'refundStatus',
-    customRender: ({ text }) => {
-      const m = {
-        PROCESSING: '退款中',
-        REFUNDING: '退款中',
-        SUCCESS: '退款成功',
-        FAILED: '退款失败',
-      }
-      return m[text] || '-'
-    },
-  },
-  // 完成时间：办结（成功 / 失败）后记录；处理中显示「-」，历史即时办结记录回退显示申请时间
-  {
-    title: '完成时间',
-    dataIndex: 'finishTime',
-    key: 'finishTime',
-    customRender: ({ text, record }) => {
-      if (record.refundStatus === 'SUCCESS' || record.refundStatus === 'FAILED') {
-        return text || record.refundTime || '-'
-      }
-      return text || '-'
-    },
-  },
-]
-
+// 退款记录弹窗已抽为公共组件（order/refund-record/modal.vue），列表 / 合计在组件内完成
 const orderStatusMap = {
   CREATED: '已创建',
   READY: '待取用',
@@ -391,9 +212,9 @@ const openFundDetail = (row) => {
   opRecordsRef.value?.open(row)
 }
 
+const refundRecordRef = ref()
 const handleRefundRecord = (record) => {
-  refundRecordTargetRef.value = record
-  refundVisible.value = true
+  refundRecordRef.value?.open(record)
 }
 
 // 行内退款（主单/续租单）统一走渠道双分区退款弹窗，提交后更新对应行支付状态并沉淀退款记录
