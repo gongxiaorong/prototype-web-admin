@@ -98,37 +98,13 @@
       </a-form>
     </a-modal>
 
-    <!-- 取消订单弹窗 -->
-    <a-modal
-      v-model:open="cancelVisible"
-      title="取消订单"
-      width="480px"
-      @cancel="cancelVisible = false"
-      @ok="handleCancelOrder"
-    >
-      <a-form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
-        <a-form-item v-if="orderDetail.payChannel === 'OFFLINE'" label="线下支付金额">
-          <span class="amount-text"
-            >{{ getCurrencySymbol() }}
-            {{ (orderDetail.rentFee + orderDetail.deposit).toLocaleString() }}</span
-          >
-        </a-form-item>
-        <a-form-item label="支付状态">
-          <a-tag :color="getPayStatusColor(orderDetail.payStatus, orderDetail.orderStatus)">
-            {{ getPayStatusText(orderDetail.payStatus, orderDetail.orderStatus) }}
-          </a-tag>
-        </a-form-item>
-        <a-form-item label="取消原因">
-          <a-textarea
-            v-model:value="cancelForm.reason"
-            :maxlength="64"
-            :rows="4"
-            show-count
-            placeholder="请输入取消原因"
-          />
-        </a-form-item>
-      </a-form>
-    </a-modal>
+    <!-- 取消订单弹窗：公共组件（线下金额 + 支付状态标签） -->
+    <cancel-order-modal
+      ref="cancelOrderRef"
+      :order-detail="orderDetail"
+      :show-offline-amount="true"
+      :show-pay-status="true"
+    />
 
   </div>
 </template>
@@ -136,10 +112,10 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRoute } from 'vue-router'
-import { message, Modal } from 'ant-design-vue'
-import { getCurrencySymbol } from '@/utils/utils'
+import { message } from 'ant-design-vue'
 import DetailTabs from '../../detail-tabs/index.vue'
 import FeeDetail from '../../fee-detail/index.vue'
+import CancelOrderModal from '../../cancel-order/modal.vue'
 
 const route = useRoute()
 
@@ -169,18 +145,6 @@ const orderStatusColorMap = {
 }
 const getOrderStatusText = (s) => orderStatusMap[s] || s
 const getOrderStatusColor = (s) => orderStatusColorMap[s] || 'default'
-const getPayStatusText = (status, orderStatus) =>
-  orderStatus === 'CREATED'
-    ? '待支付'
-    : status === 'PAID' && orderStatus !== 'CANCELLED'
-      ? '已支付'
-      : '未支付'
-const getPayStatusColor = (status, orderStatus) =>
-  orderStatus === 'CREATED'
-    ? 'orange'
-    : status === 'PAID' && orderStatus !== 'CANCELLED'
-      ? 'green'
-      : 'orange'
 
 
 
@@ -233,31 +197,9 @@ const handleAssignBatteryConfirm = () => {
   assignBatteryVisible.value = false
 }
 
-const cancelVisible = ref(false)
-const cancelForm = reactive({
-  reason: '',
-})
-
+const cancelOrderRef = ref()
 const handleOpenCancelModal = () => {
-  cancelForm.reason = ''
-  cancelVisible.value = true
-}
-
-const handleCancelOrder = () => {
-  Modal.confirm({
-    title: '取消订单',
-    content: '确定取消该订单？取消后不可恢复',
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      orderDetail.orderStatus = 'CANCELLED'
-      if (orderDetail.payStatus === 'PAID') {
-        orderDetail.payStatus = 'UNPAID'
-      }
-      message.success('订单已取消')
-      cancelVisible.value = false
-    },
-  })
+  cancelOrderRef.value?.open()
 }
 
 // 与列表同构的模拟数据，保证详情与列表展示一致

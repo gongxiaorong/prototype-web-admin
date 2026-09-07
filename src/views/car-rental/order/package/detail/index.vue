@@ -126,31 +126,12 @@
       </a-form>
     </a-modal>
 
-    <!-- 取消订单弹窗 -->
-    <a-modal
-      v-model:open="cancelVisible"
-      title="取消订单"
-      width="480px"
-      @cancel="cancelVisible = false"
-      @ok="handleCancelOrder"
-    >
-      <a-form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
-        <a-form-item label="支付状态">
-          <a-tag :color="getPayStatusColor(orderDetail.payStatus, orderDetail.orderStatus)">
-            {{ getPayStatusText(orderDetail.payStatus, orderDetail.orderStatus) }}
-          </a-tag>
-        </a-form-item>
-        <a-form-item label="取消原因">
-          <a-textarea
-            v-model:value="cancelForm.reason"
-            :maxlength="64"
-            :rows="4"
-            show-count
-            placeholder="请输入取消原因"
-          />
-        </a-form-item>
-      </a-form>
-    </a-modal>
+    <!-- 取消订单弹窗：公共组件（支付状态标签） -->
+    <cancel-order-modal
+      ref="cancelOrderRef"
+      :order-detail="orderDetail"
+      :show-pay-status="true"
+    />
 
   </div>
 </template>
@@ -158,9 +139,10 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRoute } from 'vue-router'
-import { message, Modal } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
 import DetailTabs from '../../detail-tabs/index.vue'
 import FeeDetail from '../../fee-detail/index.vue'
+import CancelOrderModal from '../../cancel-order/modal.vue'
 
 const route = useRoute()
 
@@ -190,18 +172,6 @@ const orderStatusColorMap = {
 }
 const getOrderStatusText = (s) => orderStatusMap[s] || s
 const getOrderStatusColor = (s) => orderStatusColorMap[s] || 'default'
-const getPayStatusText = (status, orderStatus) =>
-  orderStatus === 'CREATED'
-    ? '待支付'
-    : status === 'PAID' && orderStatus !== 'CANCELLED'
-      ? '已支付'
-      : '未支付'
-const getPayStatusColor = (status, orderStatus) =>
-  orderStatus === 'CREATED'
-    ? 'orange'
-    : status === 'PAID' && orderStatus !== 'CANCELLED'
-      ? 'green'
-      : 'orange'
 
 // 资金操作（退款/结束订单/改价/取消续租/确认支付/退款记录）已收敛到公共 fee-detail（order-fund-panel）
 // 本页仅保留：结束订单入口转发 + 改价成功后同步列表 mock 数据
@@ -273,31 +243,9 @@ const handleAssignBatteryConfirm = () => {
   assignBatteryVisible.value = false
 }
 
-const cancelVisible = ref(false)
-const cancelForm = reactive({
-  reason: '',
-})
-
+const cancelOrderRef = ref()
 const handleOpenCancelModal = () => {
-  cancelForm.reason = ''
-  cancelVisible.value = true
-}
-
-const handleCancelOrder = () => {
-  Modal.confirm({
-    title: '取消订单',
-    content: '确定取消该订单？取消后不可恢复',
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      orderDetail.value.orderStatus = 'CANCELLED'
-      if (orderDetail.value.payStatus === 'PAID') {
-        orderDetail.value.payStatus = 'UNPAID'
-      }
-      message.success('订单已取消')
-      cancelVisible.value = false
-    },
-  })
+  cancelOrderRef.value?.open()
 }
 
 // 与列表同构的模拟数据，保证详情与列表展示一致

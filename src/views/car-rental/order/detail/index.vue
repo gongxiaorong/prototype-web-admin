@@ -103,26 +103,8 @@
       </a-form>
     </a-modal>
 
-    <!-- 取消订单弹窗 -->
-    <a-modal
-      v-model:open="cancelVisible"
-      title="取消订单"
-      width="480px"
-      @cancel="cancelVisible = false"
-      @ok="handleCancelOrder"
-    >
-      <a-form :label-col="{ span: 5 }" :wrapper-col="{ span: 18 }">
-        <a-form-item label="取消原因">
-          <a-textarea
-            v-model:value="cancelForm.reason"
-            :maxlength="64"
-            :rows="4"
-            show-count
-            placeholder="请输入取消原因"
-          />
-        </a-form-item>
-      </a-form>
-    </a-modal>
+    <!-- 取消订单弹窗：公共组件（仅原因填写） -->
+    <cancel-order-modal ref="cancelOrderRef" :order-detail="orderDetail" />
 
   </div>
 </template>
@@ -130,9 +112,10 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { message, Modal } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
 import DetailTabs from '../detail-tabs/index.vue'
 import FeeDetail from '../fee-detail/index.vue'
+import CancelOrderModal from '../cancel-order/modal.vue'
 import { renewConfig } from '../../config/operation/renewConfigStore.js'
 
 const route = useRoute()
@@ -861,31 +844,9 @@ const handleAssignVehicleConfirm = () => {
   assignVehicleVisible.value = false
 }
 
-const cancelVisible = ref(false)
-const cancelForm = reactive({
-  reason: '',
-})
-
+const cancelOrderRef = ref()
 const handleOpenCancelModal = () => {
-  cancelForm.reason = ''
-  cancelVisible.value = true
-}
-
-const handleCancelOrder = () => {
-  Modal.confirm({
-    title: '取消订单',
-    content: '确定取消该订单？取消后不可恢复',
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      orderDetail.value.orderStatus = 'CANCELLED'
-      if (orderDetail.value.payStatus === 'PAID') {
-        orderDetail.value.payStatus = 'UNPAID'
-      }
-      message.success('订单已取消')
-      cancelVisible.value = false
-    },
-  })
+  cancelOrderRef.value?.open()
 }
 
 </script>
