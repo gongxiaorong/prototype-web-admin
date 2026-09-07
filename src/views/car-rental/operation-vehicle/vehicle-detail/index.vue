@@ -369,7 +369,7 @@ const handleUnlockMotor = () => {
 const logColumns = [
   { title: '操作时间', dataIndex: 'time', key: 'time' },
   { title: '操作类型', dataIndex: 'type', key: 'type' },
-  { title: '操作人', dataIndex: 'operator', key: 'operator' },
+  { title: '操作账号', dataIndex: 'operator', key: 'operator' },
   { title: '操作内容', dataIndex: 'content', key: 'content' },
 ]
 

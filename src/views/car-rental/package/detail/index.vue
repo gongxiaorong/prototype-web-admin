@@ -170,7 +170,7 @@ const getBatteryName = (id) => {
 
 const operationColumns = [
   { title: '序号', dataIndex: 'index', key: 'index', width: 80 },
-  { title: '操作人', dataIndex: 'operator', key: 'operator', width: 120 },
+  { title: '操作账号', dataIndex: 'operator', key: 'operator', width: 120 },
   { title: '操作者手机号', dataIndex: 'operatorPhone', key: 'operatorPhone', width: 150 },
   { title: '操作时间', dataIndex: 'time', key: 'time', width: 180 },
   { title: '修改内容', dataIndex: 'changeContent', key: 'changeContent', width: 120 },

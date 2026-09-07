@@ -38,13 +38,13 @@ const columns = [
     title: '改价前',
     children: [
       {
-        title: '租金',
+        title: '租金（IDR）',
         key: 'beforeRent',
         customRender: ({ record }) =>
           renderSplitContent(record.before?.rentSplit, record.before?.rentFee),
       },
       {
-        title: '押金',
+        title: '押金（IDR）',
         key: 'beforeDeposit',
         customRender: ({ record }) =>
           renderSplitContent(record.before?.depositSplit, record.before?.deposit),
@@ -55,7 +55,7 @@ const columns = [
     title: '改价后',
     children: [
       {
-        title: '租金',
+        title: '租金（IDR）',
         key: 'afterRent',
         customRender: ({ record }) =>
           renderSplitContent(
@@ -64,7 +64,7 @@ const columns = [
           ),
       },
       {
-        title: '押金',
+        title: '押金（IDR）',
         key: 'afterDeposit',
         customRender: ({ record }) =>
           renderSplitContent(
@@ -74,7 +74,7 @@ const columns = [
       },
     ],
   },
-  { title: '操作人', key: 'operator', width: 120 },
+  { title: '操作账号', key: 'operator', width: 120 },
   { title: '操作时间', dataIndex: 'time', key: 'time', width: 170 },
   { title: '备注', key: 'reason', width: 180 },
 ]

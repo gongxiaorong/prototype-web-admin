@@ -91,7 +91,7 @@ const columns = [
   { title: '金额', dataIndex: 'amount', key: 'amount' },
   { title: '变动后余额', dataIndex: 'balanceAfter', key: 'balanceAfter' },
   { title: '关联订单', dataIndex: 'relatedOrderNo', key: 'relatedOrderNo' },
-  { title: '操作人', dataIndex: 'operator', key: 'operator' },
+  { title: '操作账号', dataIndex: 'operator', key: 'operator' },
   { title: '备注', dataIndex: 'remark', key: 'remark', width: 200, ellipsis: true },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
 ]
