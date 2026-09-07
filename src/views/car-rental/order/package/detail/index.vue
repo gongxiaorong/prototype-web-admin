@@ -57,32 +57,12 @@
       @assign-battery="handleAssignBattery"
     />
 
-    <!-- 绑定车辆弹窗 -->
-    <a-modal
-      :title="orderDetail.orderStatus === 'READY' ? '绑定车辆' : '换绑车辆'"
-      :open="assignVehicleVisible"
-      width="600px"
-      @cancel="assignVehicleVisible = false"
-      @ok="handleAssignVehicleConfirm"
-    >
-      <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-        <a-form-item label="车型">
-          <span>{{ orderDetail.carModel || '-' }}</span>
-        </a-form-item>
-        <a-form-item v-if="orderDetail.orderStatus !== 'READY'" label="原车架号">
-          <span>{{ orderDetail.vin || '-' }}</span>
-        </a-form-item>
-        <a-form-item label="车架号">
-          <a-select
-            v-model:value="assignVehicleForm.vin"
-            show-search
-            placeholder="请选择车架号"
-            style="width: 100%"
-            :options="vinOptions"
-          />
-        </a-form-item>
-      </a-form>
-    </a-modal>
+    <!-- 绑定车辆弹窗：公共组件（车型字段 carModel） -->
+    <assign-vehicle-modal
+      ref="assignVehicleRef"
+      :order-detail="orderDetail"
+      model-key="carModel"
+    />
 
     <!-- 绑定电池弹窗：公共组件 -->
     <assign-battery-modal ref="assignBatteryRef" :order-detail="orderDetail" />
@@ -98,14 +78,14 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { message } from 'ant-design-vue'
 import DetailTabs from '../../detail-tabs/index.vue'
 import FeeDetail from '../../fee-detail/index.vue'
 import CancelOrderModal from '../../cancel-order/modal.vue'
 import OrderTopActions from '../../order-top-actions/index.vue'
 import AssignBatteryModal from '../../assign-battery/modal.vue'
+import AssignVehicleModal from '../../assign-vehicle/modal.vue'
 
 const route = useRoute()
 
@@ -155,29 +135,9 @@ const onPaySplitSaved = ({ orderNo, newRent, newDeposit, rentSplit, depositSplit
   if (!Array.isArray(mt.paySplitAudits)) mt.paySplitAudits = []
   mt.paySplitAudits.push(audit)
 }
-const vinOptions = [
-  'LVFAC2AG5J3000990',
-  'LVFAC2AG5J3000123',
-  'LVFAC2AG5J3000789',
-  'LVFAC2AG5J3000101',
-  'LVFAC2AG5J3000202',
-  'LVFAC2AG5J3000303',
-  'LVFAC2AG5J3000404',
-  'LVFAC2AG5J3000505',
-].map((v) => ({ value: v, label: v }))
-
-const assignVehicleVisible = ref(false)
-const assignVehicleForm = reactive({
-  vin: '',
-})
+const assignVehicleRef = ref()
 const handleAssignVehicle = () => {
-  assignVehicleForm.vin = orderDetail.value.vin || ''
-  assignVehicleVisible.value = true
-}
-const handleAssignVehicleConfirm = () => {
-  orderDetail.value.vin = assignVehicleForm.vin
-  message.success('已绑定车辆')
-  assignVehicleVisible.value = false
+  assignVehicleRef.value?.open()
 }
 
 const assignBatteryRef = ref()
