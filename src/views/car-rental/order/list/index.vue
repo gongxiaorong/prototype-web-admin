@@ -62,39 +62,6 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="租赁方案">
-              <a-select placeholder="请选择" style="width: 100%" allow-clear>
-                <a-select-option value="hourly">时租</a-select-option>
-                <a-select-option value="daily">日租</a-select-option>
-                <a-select-option value="weekly">周租</a-select-option>
-                <a-select-option value="monthly">月租</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="支付渠道">
-              <a-select
-                v-model:value="queryParams.payChannel"
-                placeholder="请选择"
-                style="width: 100%"
-                allow-clear
-              >
-                <a-select-option value="2C2P">2C2P</a-select-option>
-                <a-select-option value="OFFLINE">线下支付</a-select-option>
-                <a-select-option value="WALLET">钱包</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="支付状态">
-              <a-select placeholder="请选择" style="width: 100%" allow-clear>
-                <a-select-option value="UNPAID">待支付</a-select-option>
-                <a-select-option value="PAID">已支付</a-select-option>
-                <a-select-option value="REFUND">已退款</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="开始时间">
               <a-range-picker style="width: 100%" placeholder="开始日期" :allow-clear="true" />
             </a-form-item>
@@ -229,6 +196,21 @@ const vehicleModelMap = {
   V5: '雅迪 V5',
 }
 
+// 租赁时间：整个订单生命周期（主订单起 ~ 最后续租单止）
+const getLeaseRange = (record) => {
+  const start = record.rentStart || '-'
+  const renews = record.renewSubOrders || []
+  const end = renews.length ? renews[renews.length - 1].newRentEnd || '-' : record.rentEnd || '-'
+  return `${start} ~ ${end}`
+}
+
+// 租金：整个订单生命周期（主订单 + 未取消续租单）
+const getLifecycleRentFee = (record) =>
+  (Number(record.rentFee) || 0) +
+  (record.renewSubOrders || [])
+    .filter((r) => !r.cancelRenew)
+    .reduce((s, r) => s + (Number(r.renewRentFee) || 0), 0)
+
 const columns = [
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo' },
   { title: '账号', dataIndex: 'account', key: 'account' },
@@ -237,24 +219,23 @@ const columns = [
   { title: '车型', dataIndex: 'vehicleModel', key: 'vehicleModel' },
   { title: '车架号', dataIndex: 'vin', key: 'vin' },
   { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus', width: 100 },
-  { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
-  { title: '租赁时间', dataIndex: 'rentStart', key: 'rentStart' },
-  { title: '租金（IDR）', dataIndex: 'rentFee', key: 'rentFee' },
+  {
+    title: '租赁时间',
+    key: 'leaseTime',
+    customRender: ({ record }) => getLeaseRange(record),
+  },
+  {
+    title: '租金（IDR）',
+    key: 'rentFee',
+    customRender: ({ record }) => round2(getLifecycleRentFee(record)).toFixed(2),
+  },
   { title: '押金（IDR）', dataIndex: 'deposit', key: 'deposit' },
   {
     title: '合计（IDR）',
     key: 'total',
     customRender: ({ record }) =>
-      round2((Number(record.rentFee) || 0) + (Number(record.deposit) || 0)).toFixed(2),
+      round2(getLifecycleRentFee(record) + (Number(record.deposit) || 0)).toFixed(2),
   },
-  {
-    title: '支付渠道',
-    dataIndex: 'payChannel',
-    key: 'payChannel',
-    customRender: ({ text }) => payChannelMap[text] || text || '-',
-  },
-  { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus', width: 100 },
-  { title: '支付时间', dataIndex: 'payTime', key: 'payTime' },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
   { title: '操作', key: 'action', fixed: 'right', width: 100 },
 ]
@@ -270,19 +251,11 @@ const pagination = ref({
   showTotal: (total) => `共 ${total} 条`,
 })
 
-const payChannelMap = {
-  WECHAT: '微信支付',
-  ALIPAY: '支付宝',
-  '2C2P': '2C2P',
-  OFFLINE: '线下支付',
-  WALLET: '钱包',
-}
-
 const round2 = (n) => Number((Number(n) || 0).toFixed(2))
 
 const loading = ref(false)
 const dataList = ref([])
-const queryParams = reactive({ payChannel: undefined })
+const queryParams = reactive({})
 
 const fetchData = async () => {
   loading.value = true
@@ -586,10 +559,6 @@ const fetchData = async () => {
         payTime: '-',
       },
     ]
-    // 支付渠道单选筛选
-    if (queryParams.payChannel) {
-      dataList.value = dataList.value.filter((o) => o.payChannel === queryParams.payChannel)
-    }
     // 按订单状态顺序排列（已创建 → 已取消）
     dataList.value.sort(
       (a, b) => (orderStatusOrder[a.orderStatus] || 99) - (orderStatusOrder[b.orderStatus] || 99),

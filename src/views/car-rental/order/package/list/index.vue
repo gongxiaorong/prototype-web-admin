@@ -50,19 +50,6 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="租赁方案">
-              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
-                <a-select-option
-                  v-for="(text, value) in rentTypeMap"
-                  :key="value"
-                  :value="value"
-                >
-                  {{ text }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="订单状态">
               <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
                 <a-select-option
@@ -70,24 +57,6 @@
                   :key="value"
                   :value="value"
                 >
-                  {{ text }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="支付渠道">
-              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
-                <a-select-option v-for="(text, value) in payChannelMap" :key="value" :value="value">
-                  {{ text }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="支付状态">
-              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
-                <a-select-option v-for="(text, value) in payStatusMap" :key="value" :value="value">
                   {{ text }}
                 </a-select-option>
               </a-select>
@@ -220,16 +189,6 @@ const orderStatusColorMap = {
   COMPLETED: 'green',
   CANCELLED: 'default',
 }
-const payStatusMap = {
-  UNPAID: '待支付',
-  PAID: '已支付',
-}
-const payChannelMap = {
-  '2C2P': '2C2P',
-  ALIPAY: '支付宝',
-  WECHAT: '微信',
-  OFFLINE: '线下支付',
-}
 const rentTypeMap = {
   hourly: '时租',
   daily: '日租',
@@ -270,6 +229,21 @@ const getPayStatusText = (_s, orderStatus) => (orderStatus === 'CREATED' ? '待�
 const getPayStatusColor = (_s, orderStatus) => (orderStatus === 'CREATED' ? 'orange' : 'green')
 const getRentTypeText = (t) => rentTypeMap[t] || t
 
+// 租赁时间：整个订单生命周期（主订单起 ~ 最后续租单止）
+const getLeaseRange = (record) => {
+  const start = record.rentStart || '-'
+  const renews = record.renewSubOrders || []
+  const end = renews.length ? renews[renews.length - 1].newRentEnd || '-' : record.rentEnd || '-'
+  return `${start} ~ ${end}`
+}
+
+// 租金：整个订单生命周期（主订单 + 未取消续租单）
+const getLifecycleRentFee = (record) =>
+  (Number(record.rentFee) || 0) +
+  (record.renewSubOrders || [])
+    .filter((r) => !r.cancelRenew)
+    .reduce((s, r) => s + (Number(r.renewRentFee) || 0), 0)
+
 const columns = [
   { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo' },
@@ -278,24 +252,23 @@ const columns = [
   { title: '邮箱', dataIndex: 'email', key: 'email' },
   { title: '套餐名称', dataIndex: 'packageName', key: 'packageName' },
   { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus' },
-  { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
-  { title: '租赁时间', dataIndex: 'rentStart', key: 'rentStart' },
-  { title: '租金(IDR)', dataIndex: 'rentFee', key: 'rentFee' },
+  {
+    title: '租赁时间',
+    key: 'leaseTime',
+    customRender: ({ record }) => getLeaseRange(record),
+  },
+  {
+    title: '租金(IDR)',
+    key: 'rentFee',
+    customRender: ({ record }) => getLifecycleRentFee(record).toFixed(2),
+  },
   { title: '押金(IDR)', dataIndex: 'deposit', key: 'deposit' },
   {
     title: '合计(IDR)',
     key: 'total',
     customRender: ({ record }) =>
-      ((Number(record.rentFee) || 0) + (Number(record.deposit) || 0)).toFixed(2),
+      (getLifecycleRentFee(record) + (Number(record.deposit) || 0)).toFixed(2),
   },
-  {
-    title: '支付渠道',
-    dataIndex: 'payChannel',
-    key: 'payChannel',
-    customRender: ({ text }) => payChannelMap[text] || text,
-  },
-  { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus' },
-  { title: '支付时间', dataIndex: 'payTime', key: 'payTime' },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
   { title: '操作', key: 'action', fixed: 'right', width: 100 },
 ]

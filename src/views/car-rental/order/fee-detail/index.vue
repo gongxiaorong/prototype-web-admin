@@ -1,28 +1,32 @@
 <template>
   <a-card title="费用明细" class="mb-4">
-    <!-- 支付合计表格：行=渠道，列=租金/押金/合计，末行总计 -->
-    <a-table
-      :columns="summaryColumns('支付渠道')"
-      :data-source="paySummaryRows"
-      :pagination="false"
-      size="small"
-      row-key="method"
-      class="mb-4"
-    >
-      <template #title>支付合计</template>
-    </a-table>
-
-    <!-- 退款合计表格：行=渠道，列=租金/押金/合计，末行总计 -->
-    <a-table
-      :columns="summaryColumns('退款渠道')"
-      :data-source="refundSummaryRows"
-      :pagination="false"
-      size="small"
-      row-key="method"
-      class="mb-4"
-    >
-      <template #title>退款合计</template>
-    </a-table>
+    <!-- 支付合计 / 退款合计：左右等分 -->
+    <a-row :gutter="16">
+      <a-col :span="12">
+        <!-- 支付合计表格：主单 + 续租单的已支付金额，行=渠道 -->
+        <a-table
+          :columns="summaryColumns('支付渠道')"
+          :data-source="paySummaryRows"
+          :pagination="false"
+          size="small"
+          row-key="method"
+          class="mb-4"
+        >
+        </a-table>
+      </a-col>
+      <a-col :span="12">
+        <!-- 退款合计表格：行=渠道 -->
+        <a-table
+          :columns="summaryColumns('退款渠道')"
+          :data-source="refundSummaryRows"
+          :pagination="false"
+          size="small"
+          row-key="method"
+          class="mb-4"
+        >
+        </a-table>
+      </a-col>
+    </a-row>
 
     <a-table
       style="margin-bottom: 20px"
@@ -206,10 +210,23 @@ const feeSummary = computed(() => {
   }
   addSplit(d.paymentSplit?.rentSplit, splitMap)
   addSplit(d.paymentSplit?.depositSplit, splitMap)
-  renews.forEach((r) => addSplit(r.paymentSplit?.rentSplit, splitMap))
+  // 续租单：有拆分按拆分计入；否则已支付的续租单按其支付渠道整单计入
+  renews.forEach((r) => {
+    if (r.paymentSplit?.rentSplit?.length) {
+      addSplit(r.paymentSplit.rentSplit, splitMap)
+    } else if (r.payChannel && r.subPayStatus === '已支付') {
+      addSplit([{ method: r.payChannel, amount: r.renewRentFee }], splitMap)
+    }
+  })
   addSplit(d.paymentSplit?.rentSplit, rentSplitMap)
   addSplit(d.paymentSplit?.depositSplit, depositSplitMap)
-  renews.forEach((r) => addSplit(r.paymentSplit?.rentSplit, rentSplitMap))
+  renews.forEach((r) => {
+    if (r.paymentSplit?.rentSplit?.length) {
+      addSplit(r.paymentSplit.rentSplit, rentSplitMap)
+    } else if (r.payChannel && r.subPayStatus === '已支付') {
+      addSplit([{ method: r.payChannel, amount: r.renewRentFee }], rentSplitMap)
+    }
+  })
   if (!splitMap.size && d.payChannel && rentFee + deposit > 0) {
     splitMap.set(d.payChannel, { method: d.payChannel, amount: +(rentFee + deposit).toFixed(2) })
   }
