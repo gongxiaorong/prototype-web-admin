@@ -16,7 +16,7 @@
     >
       <a-form-item label="类型" name="txnType">
         <a-select v-model:value="form.txnType" placeholder="请选择">
-          <a-select-option value="RECHARGE">充值</a-select-option>
+          <a-select-option value="GRANT">赠送</a-select-option>
           <a-select-option value="DEDUCT">扣减</a-select-option>
         </a-select>
       </a-form-item>

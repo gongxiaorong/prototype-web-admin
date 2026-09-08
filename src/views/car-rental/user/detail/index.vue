@@ -34,8 +34,6 @@
             <a-descriptions-item label="充值余额">
               <span>Rp {{ wallet.rechargeBalance ?? '-' }}</span>
               <a-button size="small" type="link" @click="openLedger('recharge')">流水</a-button>
-              <a-button size="small" type="link" @click="openWithdraw">手动提现</a-button>
-              <a-button size="small" type="link" @click="openWithdrawRecord">提现记录</a-button>
             </a-descriptions-item>
             <a-descriptions-item label="充值冻结">{{
               wallet.frozenRecharge != null ? `Rp ${wallet.frozenRecharge}` : '-'
@@ -132,7 +130,6 @@
 
     <!-- 钱包拆分弹窗 -->
     <ledger-modal ref="ledgerRef" />
-    <withdraw-record-modal ref="withdrawRecordRef" @balance-change="handleBalanceChange" />
     <wallet-adjust ref="editRef" />
 
     <!-- 绑定车辆 / 电池弹窗 -->
@@ -171,7 +168,6 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Modal, message } from 'ant-design-vue'
 import LedgerModal from '../wallet/ledger/modal.vue'
-import WithdrawRecordModal from '../wallet/withdraw-record/modal.vue'
 import WalletAdjust from '../wallet/adjust/modal.vue'
 
 const route = useRoute()
@@ -225,22 +221,10 @@ const wallet = reactive({
 })
 
 const ledgerRef = ref()
-const withdrawRecordRef = ref()
 const editRef = ref()
 
 const openLedger = (type) => {
   ledgerRef.value?.open(userInfo.account, type)
-}
-const openWithdrawRecord = () => {
-  withdrawRecordRef.value?.open(userInfo.account, wallet.rechargeBalance)
-}
-const openWithdraw = () => {
-  withdrawRecordRef.value?.openManualWithdraw(wallet.rechargeBalance)
-}
-const handleBalanceChange = (newRecharge) => {
-  wallet.rechargeBalance = newRecharge
-  wallet.totalBalance = wallet.rechargeBalance + wallet.giftBalance
-  wallet.availableBalance = wallet.totalBalance - wallet.frozenRecharge - wallet.frozenGift
 }
 const openEdit = () => {
   editRef.value?.open(wallet)

@@ -100,47 +100,37 @@ const columns = [
 const mockList = [
   {
     ledgerNo: 'L20260901001',
-    txnType: '消费',
+    txnType: '订单消费',
     amount: '-135000',
     balanceAfter: 315000,
     relatedOrderNo: 'YD202608260013',
     operator: 'system',
-    remark: 'Potongan Perpanjangan Otomatis - Pesanan YD202608260013 Siklus Perpanjangan ke-2',
+    remark: '',
     createTime: '2026-09-01 00:00:00',
   },
   {
     ledgerNo: 'L20260831001',
-    txnType: '消费',
+    txnType: '订单消费',
     amount: '-135000',
     balanceAfter: 450000,
     relatedOrderNo: 'YD202608260013',
     operator: 'system',
-    remark: 'Potongan Perpanjangan Otomatis - Pesanan YD202608260013 Siklus Perpanjangan ke-1',
+    remark: '',
     createTime: '2026-08-31 00:00:00',
   },
   {
     ledgerNo: 'L20260826002',
-    txnType: '消费',
+    txnType: '订单消费',
     amount: '-135000',
     balanceAfter: 585000,
     relatedOrderNo: 'YD202608260013',
     operator: 'system',
-    remark: 'Potongan Perpanjangan Otomatis - Pesanan YD202608260013 Siklus Perpanjangan Pertama',
+    remark: '',
     createTime: '2026-08-26 00:00:00',
   },
   {
-    ledgerNo: 'L20260830001',
-    txnType: '提现',
-    amount: '-10000',
-    balanceAfter: 40000,
-    relatedOrderNo: '-',
-    operator: 'system',
-    remark: 'Penarikan Manual Merchant',
-    createTime: '2026-08-30 15:00:00',
-  },
-  {
     ledgerNo: 'G20260829001',
-    txnType: '消费',
+    txnType: '订单消费',
     amount: '-800',
     balanceAfter: 200,
     relatedOrderNo: 'ORD20260829001',
@@ -150,7 +140,7 @@ const mockList = [
   },
   {
     ledgerNo: 'L20260828001',
-    txnType: '消费',
+    txnType: '订单消费',
     amount: '-250000',
     balanceAfter: 50000,
     relatedOrderNo: 'ORD20260828001',
@@ -160,7 +150,7 @@ const mockList = [
   },
   {
     ledgerNo: 'G20260828001',
-    txnType: '退款',
+    txnType: '订单退款',
     amount: '+300',
     balanceAfter: 1000,
     relatedOrderNo: 'ORD20260815002',
@@ -170,7 +160,7 @@ const mockList = [
   },
   {
     ledgerNo: 'L20260825001',
-    txnType: '退款',
+    txnType: '订单退款',
     amount: '+300000',
     balanceAfter: 300000,
     relatedOrderNo: 'ORD20260815002',
@@ -180,7 +170,7 @@ const mockList = [
   },
   {
     ledgerNo: 'G20260822001',
-    txnType: '充值',
+    txnType: '赠送',
     amount: '+1500',
     balanceAfter: 2700,
     relatedOrderNo: '-',
@@ -190,7 +180,7 @@ const mockList = [
   },
   {
     ledgerNo: 'L20260820001',
-    txnType: '消费',
+    txnType: '订单消费',
     amount: '-300000',
     balanceAfter: 0,
     relatedOrderNo: 'ORD20260815002',
@@ -210,7 +200,7 @@ const mockList = [
   },
   {
     ledgerNo: 'L20260810001',
-    txnType: '消费',
+    txnType: '订单消费',
     amount: '-450000',
     balanceAfter: 0,
     relatedOrderNo: 'ORD20260801001',
@@ -229,18 +219,8 @@ const mockList = [
     createTime: '2026-08-15 16:48:00',
   },
   {
-    ledgerNo: 'L20260805001',
-    txnType: '提现',
-    amount: '-20000',
-    balanceAfter: 450000,
-    relatedOrderNo: '-',
-    operator: 'system',
-    remark: 'Penarikan Manual Merchant',
-    createTime: '2026-08-05 16:40:00',
-  },
-  {
     ledgerNo: 'G20260812001',
-    txnType: '消费',
+    txnType: '订单消费',
     amount: '-500',
     balanceAfter: 2200,
     relatedOrderNo: 'ORD20260801001',
@@ -260,7 +240,7 @@ const mockList = [
   },
   {
     ledgerNo: 'G20260810001',
-    txnType: '充值',
+    txnType: '赠送',
     amount: '+800',
     balanceAfter: 2700,
     relatedOrderNo: '-',
@@ -270,7 +250,7 @@ const mockList = [
   },
   {
     ledgerNo: 'G20260802001',
-    txnType: '充值',
+    txnType: '赠送',
     amount: '+2000',
     balanceAfter: 2200,
     relatedOrderNo: '-',
@@ -280,21 +260,15 @@ const mockList = [
   },
 ]
 
-// 类型筛选选项（从流水数据中提取去重，按业务顺序排序；充值余额排除"扣减"）
-const txnTypeOrder = ['充值', '消费', '退款', '提现', '扣减']
+// 两种余额各自的流水类型范围（按简化清单）
+const rechargeTxnTypes = ['充值', '充值退款', '订单消费', '订单退款']
+const giftTxnTypes = ['赠送', '扣减', '订单消费', '订单退款']
+const txnTypeOrder = ['充值', '充值退款', '赠送', '扣减', '订单消费', '订单退款']
+// 流水类型筛选选项：取当前余额允许的类型范围，按业务顺序排序
 const txnTypeOptions = computed(() => {
-  const types = new Set(mockList.map((item) => item.txnType))
-  // 充值余额流水不包含"扣减"类型
-  if (currentType.value === 'recharge') types.delete('扣减')
-  // 赠送余额流水不包含"提现"类型
-  if (currentType.value === 'gift') types.delete('提现')
-  return [...types]
-    .sort((a, b) => {
-      const ia = txnTypeOrder.indexOf(a)
-      const ib = txnTypeOrder.indexOf(b)
-      // 未在排序表中出现的排在末尾
-      return (ia === -1 ? txnTypeOrder.length : ia) - (ib === -1 ? txnTypeOrder.length : ib)
-    })
+  const allowed = currentType.value === 'gift' ? giftTxnTypes : rechargeTxnTypes
+  return [...allowed]
+    .sort((a, b) => txnTypeOrder.indexOf(a) - txnTypeOrder.indexOf(b))
     .map((t) => ({
       value: t,
       label: t,
