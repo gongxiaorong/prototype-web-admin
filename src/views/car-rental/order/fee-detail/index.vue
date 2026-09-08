@@ -1,5 +1,29 @@
 <template>
   <a-card title="费用明细" class="mb-4">
+    <!-- 支付合计表格：行=渠道，列=租金/押金/合计，末行总计 -->
+    <a-table
+      :columns="summaryColumns('支付渠道')"
+      :data-source="paySummaryRows"
+      :pagination="false"
+      size="small"
+      row-key="method"
+      class="mb-4"
+    >
+      <template #title>支付合计</template>
+    </a-table>
+
+    <!-- 退款合计表格：行=渠道，列=租金/押金/合计，末行总计 -->
+    <a-table
+      :columns="summaryColumns('退款渠道')"
+      :data-source="refundSummaryRows"
+      :pagination="false"
+      size="small"
+      row-key="method"
+      class="mb-4"
+    >
+      <template #title>退款合计</template>
+    </a-table>
+
     <a-table
       style="margin-bottom: 20px"
       :columns="orderListColumns"
@@ -22,11 +46,7 @@
         <template v-else-if="column.key === 'action'">
           <a-space v-if="!record.cancelled">
             <a
-              v-if="
-                record.canOperate &&
-                record.payChannel === 'OFFLINE' &&
-                !record.paymentSplit
-              "
+              v-if="record.canOperate && record.payChannel === 'OFFLINE' && !record.paymentSplit"
               @click="handleConfirmPay(record)"
               >确认支付</a
             >
@@ -51,123 +71,21 @@
           </a-space>
         </template>
       </template>
-      <template #summary>
-        <a-table-summary-row>
-          <a-table-summary-cell :index="0" :col-span="3">
-            <strong>支付合计</strong>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="3">
-            <div>
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ fmt2(feeSummary.rentFee) }}
-              </div>
-              <div
-                v-for="item in feeSummary.rentItems"
-                :key="item.method"
-                style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-              >
-                {{ payMethodText(item.method) }} {{ getCurrencySymbol() }}{{ fmt2(item.amount) }}
-              </div>
-            </div>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="4">
-            <div>
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ fmt2(feeSummary.deposit) }}
-              </div>
-              <div
-                v-for="item in feeSummary.depositItems"
-                :key="item.method"
-                style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-              >
-                {{ payMethodText(item.method) }} {{ getCurrencySymbol() }}{{ fmt2(item.amount) }}
-              </div>
-            </div>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="5">
-            <div>
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ fmt2(feeSummary.total) }}
-              </div>
-              <div
-                v-for="item in feeSummary.totalItems || []"
-                :key="item.method"
-                style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-              >
-                {{ payMethodText(item.method) }} {{ getCurrencySymbol() }}{{ fmt2(item.amount) }}
-              </div>
-            </div>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="6" />
-          <a-table-summary-cell :index="7" />
-          <a-table-summary-cell :index="8" />
-        </a-table-summary-row>
-        <a-table-summary-row>
-          <a-table-summary-cell :index="0" :col-span="3">
-            <strong>退款合计</strong>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="3">
-            <div>
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ fmt2(refundedRent) }}
-              </div>
-              <div
-                v-for="(v, m) in refundRentByChannel"
-                :key="m"
-                style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-              >
-                {{ payMethodText(m) }} {{ getCurrencySymbol() }}{{ fmt2(v) }}
-              </div>
-            </div>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="4">
-            <div>
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ fmt2(refundedDeposit) }}
-              </div>
-              <div
-                v-for="(v, m) in refundDepositByChannel"
-                :key="m"
-                style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-              >
-                {{ payMethodText(m) }} {{ getCurrencySymbol() }}{{ fmt2(v) }}
-              </div>
-            </div>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="5">
-            <div>
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ fmt2(refundedRent + refundedDeposit) }}
-              </div>
-              <div
-                v-for="(v, m) in refundTotalByChannel"
-                :key="m"
-                style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-              >
-                {{ payMethodText(m) }} {{ getCurrencySymbol() }}{{ fmt2(v) }}
-              </div>
-            </div>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="6" />
-          <a-table-summary-cell :index="7" />
-          <a-table-summary-cell :index="8" />
-        </a-table-summary-row>
-      </template>
-      </a-table>
+    </a-table>
 
-      <!-- 改价 / 改价记录 / 退款（含结束订单）/ 退款记录弹窗 -->
-      <pay-split-modal ref="paySplitRef" @success="handlePaySplitSuccess" />
-      <operation-records-modal ref="operationRecordsRef" />
-      <refund-channel-modal ref="refundChannelRef" @submit="handleRefundSubmit" />
-      <refund-record-modal ref="refundRecordRef" />
-      </a-card>
-      </template>
+    <!-- 改价 / 改价记录 / 退款（含结束订单）/ 退款记录弹窗 -->
+    <price-change-modal ref="priceChangeRef" @success="handlePaySplitSuccess" />
+    <operation-records-modal ref="operationRecordsRef" />
+    <refund-channel-modal ref="refundChannelRef" @submit="handleRefundSubmit" />
+    <refund-record-modal ref="refundRecordRef" />
+  </a-card>
+</template>
 
 <script setup>
 import { computed, h, ref } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 import { getCurrencySymbol } from '@/utils/utils'
-import PaySplitModal from '../pay-split/modal.vue'
+import PriceChangeModal from '../price-change/modal.vue'
 import OperationRecordsModal from '../operation-records/modal.vue'
 import RefundChannelModal from '../refund-channel/modal.vue'
 import RefundRecordModal from '../refund-record/modal.vue'
@@ -194,60 +112,17 @@ const payMethodText = (m) => payChannelMap[m] || m
 // 渠道显示优先级：2C2P、线下支付、钱包
 const channelOrder = { '2C2P': 0, OFFLINE: 1, WALLET: 2 }
 const channelRank = (m) => (m in channelOrder ? channelOrder[m] : 99)
-const renderFeeCell = (amount, items) => {
-  const children = [
-    h(
-      'div',
-      { style: 'font-weight:600' },
-      amount != null ? `${getCurrencySymbol()} ${round2(amount).toFixed(2)}` : '-',
-    ),
-  ]
-  const map = new Map()
-  const arr = Array.isArray(items) ? items : []
-  arr.forEach((item) => {
-    if (!item || !item.method) return
-    const a = Number(item.amount) || 0
-    const cur = map.get(item.method) || { method: item.method, amount: 0 }
-    cur.amount = +(cur.amount + a).toFixed(2)
-    map.set(item.method, cur)
-  })
-  const sorted = Array.from(map.values()).sort((a, b) => channelRank(a.method) - channelRank(b.method))
-  sorted.forEach((a) => {
-    const text =
-      a.amount != null
-        ? `${payMethodText(a.method)} ${getCurrencySymbol()}${round2(a.amount).toFixed(2)}`
-        : payMethodText(a.method)
-    children.push(h('div', { style: 'color:rgba(0,0,0,.45);font-size:12px;line-height:1.6' }, text))
-  })
-  return h('div', { style: 'line-height:1.7' }, children)
-}
-// 未做改价时，回退到下单时选择的默认渠道（整单单一渠道，金额取该列费额）
-const defaultChannel = (record, amount) =>
-  record.payChannel ? [{ method: record.payChannel, amount }] : []
-const renderRentCell = ({ record }) =>
-  renderFeeCell(
-    record.rentFee,
-    record.paymentSplit?.rentSplit?.length
-      ? record.paymentSplit.rentSplit
-      : defaultChannel(record, record.rentFee),
+// 金额单元格：仅展示金额（渠道统一见「支付渠道」列）
+const renderAmountCell = (amount) =>
+  h(
+    'div',
+    { style: 'font-weight:600' },
+    amount != null ? `${getCurrencySymbol()} ${round2(amount).toFixed(2)}` : '-',
   )
-const renderDepositCell = ({ record }) =>
-  renderFeeCell(
-    record.deposit,
-    record.paymentSplit?.depositSplit?.length
-      ? record.paymentSplit.depositSplit
-      : defaultChannel(record, record.deposit),
-  )
-// 合计列：总额（租金+押金）+ 租金/押金渠道分摊直接拼接各自成行
-const renderTotalCell = ({ record }) => {
-  const total = (Number(record.rentFee) || 0) + (Number(record.deposit) || 0)
-  const split = record.paymentSplit
-  const items =
-    split && (split.rentSplit?.length || split.depositSplit?.length)
-      ? [...(split.rentSplit || []), ...(split.depositSplit || [])]
-      : defaultChannel(record, total)
-  return renderFeeCell(total, items)
-}
+const renderRentCell = ({ record }) => renderAmountCell(record.rentFee)
+const renderDepositCell = ({ record }) => renderAmountCell(record.deposit)
+const renderTotalCell = ({ record }) =>
+  renderAmountCell((Number(record.rentFee) || 0) + (Number(record.deposit) || 0))
 
 const renewModeMap = { USER_APPLY: '手动续租', AGENT: '手动续租', AUTO: '自动续租' }
 const PAY_STATUS_TEXT = {
@@ -281,7 +156,7 @@ const getRentTypeText = (type, count) => {
   return `${rentTypeMap[type] || type} × ${count || 1}${unit}`
 }
 
-// ===== 费用明细总计：租金 = 主单 + 所有续租单累加；押金复用主单，仅计主单 =====
+// ===== 费用明细总计：租金 = 主订单 + 所有续租单累加；押金复用主订单，仅计主订单 =====
 const feeSummary = computed(() => {
   const d = props.orderDetail
   if (!d)
@@ -344,9 +219,15 @@ const feeSummary = computed(() => {
   if (!depositSplitMap.size && d.payChannel && deposit > 0) {
     depositSplitMap.set(d.payChannel, { method: d.payChannel, amount: deposit })
   }
-  const rentItems = Array.from(rentSplitMap.values()).sort((a, b) => channelRank(a.method) - channelRank(b.method))
-  const depositItems = Array.from(depositSplitMap.values()).sort((a, b) => channelRank(a.method) - channelRank(b.method))
-  const totalItems = Array.from(splitMap.values()).sort((a, b) => channelRank(a.method) - channelRank(b.method))
+  const rentItems = Array.from(rentSplitMap.values()).sort(
+    (a, b) => channelRank(a.method) - channelRank(b.method),
+  )
+  const depositItems = Array.from(depositSplitMap.values()).sort(
+    (a, b) => channelRank(a.method) - channelRank(b.method),
+  )
+  const totalItems = Array.from(splitMap.values()).sort(
+    (a, b) => channelRank(a.method) - channelRank(b.method),
+  )
 
   return {
     rentFee,
@@ -365,7 +246,7 @@ const feeSummary = computed(() => {
   }
 })
 
-// 统一订单列表：主单一行 + 每个续租单一行（平级）
+// 统一订单列表：主订单一行 + 每个续租单一行（平级）
 const orderList = computed(() => {
   const d = props.orderDetail
   if (!d) return []
@@ -408,7 +289,11 @@ const orderList = computed(() => {
       payChannel: r.payChannel,
       payChannelText: getPayChannelText(r.payChannel),
       payStatusText: cancelled ? '已取消' : r.subPayStatus || '-',
-      payStatusColor: cancelled ? 'default' : (r.subPayStatus || '') === '已支付' ? 'green' : 'orange',
+      payStatusColor: cancelled
+        ? 'default'
+        : (r.subPayStatus || '') === '已支付'
+          ? 'green'
+          : 'orange',
       payTime: r.payTime || r.subPayTime || '-',
       canOperate: !cancelled && (r.subPayStatus || '') === '待支付',
       cancelled,
@@ -427,19 +312,37 @@ const orderListColumns = [
     key: 'orderType',
     width: 140,
     customRender: ({ record }) =>
-      record.orderKindText === '主订单' ? '主订单' : renewModeMap[record.renewMode] || record.orderKindText || '-',
+      record.orderKindText === '主订单'
+        ? '主订单'
+        : renewModeMap[record.renewMode] || record.orderKindText || '-',
   },
-  { title: '租赁方案', key: 'rentPlan', width: 150, customRender: ({ record }) => getRentTypeText(record.rentType, record.rentCount) || '-' },
-  { title: '租赁时间', key: 'rentPeriod', width: 240, customRender: ({ record }) => `${record.rentStart || '-'} ~ ${record.rentEnd || '-'}` },
-  { title: '租金 (IDR)', key: 'rentFee', width: 180, customRender: renderRentCell },
-  { title: '押金 (IDR)', key: 'deposit', width: 180, customRender: renderDepositCell },
-  { title: '合计 (IDR)', key: 'total', width: 180, customRender: renderTotalCell },
+  {
+    title: '租赁方案',
+    key: 'rentPlan',
+    width: 150,
+    customRender: ({ record }) => getRentTypeText(record.rentType, record.rentCount) || '-',
+  },
+  {
+    title: '租赁时间',
+    key: 'rentPeriod',
+    width: 240,
+    customRender: ({ record }) => `${record.rentStart || '-'} ~ ${record.rentEnd || '-'}`,
+  },
+  { title: '租金 (IDR)', key: 'rentFee', width: 140, customRender: renderRentCell },
+  { title: '押金 (IDR)', key: 'deposit', width: 140, customRender: renderDepositCell },
+  { title: '合计 (IDR)', key: 'total', width: 140, customRender: renderTotalCell },
+  {
+    title: '支付渠道',
+    key: 'payChannel',
+    width: 120,
+    customRender: ({ record }) => record.payChannelText || '-',
+  },
   { title: '支付状态', key: 'payStatus', width: 110 },
   { title: '支付时间', dataIndex: 'payTime', key: 'payTime', width: 170 },
   { title: '操作', key: 'action', width: 300, fixed: 'right' },
 ]
 
-// ===== 累计已退：汇总所有行（主单 + 续租单）的退款记录 =====
+// ===== 累计已退：汇总所有行（主订单 + 续租单）的退款记录 =====
 const allRefundRecords = () =>
   orderList.value.reduce((acc, r) => acc.concat(r.refundRecords || []), [])
 const refundedRent = computed(() => {
@@ -468,14 +371,73 @@ const refundDepositByChannel = computed(() => {
   )
   return map
 })
-const refundTotalByChannel = computed(() => {
-  const map = {}
-  allRefundRecords().forEach((r) =>
-    (r.items || []).forEach((i) => {
-      map[i.method] = (map[i.method] || 0) + Number(i.amount)
-    }),
-  )
-  return map
+// ===== 支付/退款合计表格：行=渠道，列=租金/押金/合计，末行总计 =====
+const summaryColumns = (channelTitle) => [
+  {
+    title: channelTitle,
+    key: 'method',
+    customRender: ({ record }) =>
+      record.method === 'total' ? '总计' : payMethodText(record.method),
+  },
+  {
+    title: '租金（IDR）',
+    key: 'rent',
+    customRender: ({ record }) => `${getCurrencySymbol()} ${fmt2(record.rent)}`,
+  },
+  {
+    title: '押金（IDR）',
+    key: 'deposit',
+    customRender: ({ record }) => `${getCurrencySymbol()} ${fmt2(record.deposit)}`,
+  },
+  {
+    title: '合计（IDR）',
+    key: 'total',
+    customRender: ({ record }) => `${getCurrencySymbol()} ${fmt2(record.total)}`,
+  },
+]
+
+const paySummaryRows = computed(() => {
+  const methods = new Set([
+    ...feeSummary.value.rentItems.map((i) => i.method),
+    ...feeSummary.value.depositItems.map((i) => i.method),
+  ])
+  const get = (items, m) => round2(items.find((i) => i.method === m)?.amount || 0)
+  const rows = Array.from(methods)
+    .sort((a, b) => channelRank(a) - channelRank(b))
+    .map((m) => {
+      const rent = get(feeSummary.value.rentItems, m)
+      const deposit = get(feeSummary.value.depositItems, m)
+      return { method: m, rent, deposit, total: round2(rent + deposit) }
+    })
+  rows.push({
+    method: 'total',
+    rent: round2(feeSummary.value.rentFee),
+    deposit: round2(feeSummary.value.deposit),
+    total: round2(feeSummary.value.total),
+  })
+  return rows
+})
+
+const refundSummaryRows = computed(() => {
+  const methods = new Set([
+    ...Object.keys(refundRentByChannel.value),
+    ...Object.keys(refundDepositByChannel.value),
+  ])
+  const get = (map, m) => round2(map[m] || 0)
+  const rows = Array.from(methods)
+    .sort((a, b) => channelRank(a) - channelRank(b))
+    .map((m) => {
+      const rent = get(refundRentByChannel.value, m)
+      const deposit = get(refundDepositByChannel.value, m)
+      return { method: m, rent, deposit, total: round2(rent + deposit) }
+    })
+  rows.push({
+    method: 'total',
+    rent: round2(refundedRent.value),
+    deposit: round2(refundedDeposit.value),
+    total: round2(refundedRent.value + refundedDeposit.value),
+  })
+  return rows
 })
 
 // ===== 订单资金操作编排（order-fund-panel）：改价 / 确认支付 / 退款 / 结束订单 / 取消续租 =====
@@ -485,7 +447,7 @@ const nowStr = () => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }
 
-// 改价记录弹窗：展示该行（主单/续租单）的改价与拆分历史记录
+// 改价记录弹窗：展示该行（主订单/续租单）的改价与拆分历史记录
 const operationRecordsRef = ref()
 const openFundDetail = (row) => {
   operationRecordsRef.value?.open(row)
@@ -497,33 +459,31 @@ const handleRefundRecord = (row) => {
   refundRecordRef.value?.open(row)
 }
 
-// 改价弹窗（渠道双分区，改价后回写该行金额与拆分）
-const paySplitRef = ref()
+// 改价弹窗（单渠道，仅调整租金/押金金额）
+const priceChangeRef = ref()
 const handleRowPaySplit = (row) => {
-  paySplitRef.value?.open({
+  priceChangeRef.value?.open({
     orderNo: row.orderNo,
     rentFee: row.rentFee,
     deposit: row.deposit,
     payChannel: row.payChannel,
-    paymentSplit: row.paymentSplit,
   })
 }
 
-// 按 orderNo 定位资金目标：主单或其续租子单
+// 按 orderNo 定位资金目标：主订单或其续租子单
 const findMoneyTarget = (orderNo) => {
   const d = props.orderDetail
   if (!orderNo || orderNo === d.orderNo) return d
   return (d.renewSubOrders || []).find((r) => r.subOrderNo === orderNo) || d
 }
 
-const handlePaySplitSuccess = ({ orderNo, newRent, newDeposit, rentSplit, depositSplit, audit }) => {
+const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit }) => {
   const target = findMoneyTarget(orderNo)
   target.rentFee = newRent
   target.deposit = newDeposit
-  target.paymentSplit = { rentSplit, depositSplit }
-  if (!Array.isArray(target.paySplitAudits)) target.paySplitAudits = []
-  target.paySplitAudits.push(audit)
-  emit('paySplitSaved', { orderNo, newRent, newDeposit, rentSplit, depositSplit, audit })
+  if (!Array.isArray(target.priceChanges)) target.priceChanges = []
+  target.priceChanges.unshift(...changeRecords)
+  emit('paySplitSaved', { orderNo, newRent, newDeposit, changeRecords })
   message.success('改价已保存')
 }
 
@@ -543,7 +503,7 @@ const openEndModal = () => {
   refundChannelRef.value?.open(props.orderDetail, { title: '结束订单', mode: 'end' })
 }
 
-// 设置目标行（主单/续租单）支付状态：主单用枚举，续租单用中文文案
+// 设置目标行（主订单/续租单）支付状态：主订单用枚举，续租单用中文文案
 const setRowPayStatus = (row, status) => {
   const d = props.orderDetail
   if (row.orderNo === d.orderNo) {
@@ -578,7 +538,9 @@ const handleRefundSubmit = ({ mode, refundNo, rentAmount, depositAmount, items, 
   if (mode === 'end') {
     target.orderStatus = 'COMPLETED'
     target.completeTime = nowStr()
-    message.success(`订单已结束${depositAmount > 0 ? `，已退押金 ${getCurrencySymbol()} ${Number(depositAmount).toFixed(2)}` : ''}`)
+    message.success(
+      `订单已结束${depositAmount > 0 ? `，已退押金 ${getCurrencySymbol()} ${Number(depositAmount).toFixed(2)}` : ''}`,
+    )
   } else {
     message.success(`退款申请已提交${parts.length ? `（${parts.join('、')}）` : ''}`)
   }

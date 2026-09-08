@@ -11,14 +11,27 @@
       ref="formRef"
       :model="form"
       :rules="rules"
+      hide-required-mark
       :label-col="{ span: 6 }"
       :wrapper-col="{ span: 16 }"
     >
-      <a-form-item
-        label="新租金"
-        name="newRent"
-        :extra="`原租金：${current?.rentFee != null ? getCurrencySymbol() + ' ' + current.rentFee : '-'}`"
-      >
+      <!-- 租金分区（单渠道：原支付渠道） -->
+      <a-divider orientation="left">租金</a-divider>
+      <a-alert
+        v-if="rentDiff > 0"
+        type="info"
+        show-icon
+        class="mb-2"
+        :message="`原租金 ${getCurrencySymbol()} ${fmt(rentPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(rentSum)}，当前增加 ${getCurrencySymbol()} ${fmt(rentDiff)}`"
+      />
+      <a-alert
+        v-if="rentDiff < 0"
+        type="warning"
+        show-icon
+        class="mb-2"
+        :message="`原租金 ${getCurrencySymbol()} ${fmt(rentPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(rentSum)}，当前减少 ${getCurrencySymbol()} ${fmt(-rentDiff)}`"
+      />
+      <a-form-item :label="channelText" name="newRent">
         <a-input-number
           v-model:value="form.newRent"
           :min="0"
@@ -28,11 +41,23 @@
           style="width: 100%"
         />
       </a-form-item>
-      <a-form-item
-        label="新押金"
-        name="newDeposit"
-        :extra="`原押金：${current?.deposit != null ? getCurrencySymbol() + ' ' + current.deposit : '-'}`"
-      >
+      <!-- 押金分区（单渠道：原支付渠道） -->
+      <a-divider orientation="left">押金</a-divider>
+      <a-alert
+        v-if="depositDiff > 0"
+        type="info"
+        show-icon
+        class="mb-2"
+        :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(depositSum)}，当前增加 ${getCurrencySymbol()} ${fmt(depositDiff)}`"
+      />
+      <a-alert
+        v-if="depositDiff < 0"
+        type="warning"
+        show-icon
+        class="mb-2"
+        :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(depositSum)}，当前减少 ${getCurrencySymbol()} ${fmt(-depositDiff)}`"
+      />
+      <a-form-item :label="channelText" name="newDeposit">
         <a-input-number
           v-model:value="form.newDeposit"
           :min="0"
@@ -42,10 +67,6 @@
           style="width: 100%"
         />
       </a-form-item>
-      <a-form-item label="新合计" :extra="`原合计：${getCurrencySymbol()} ${oldTotal}`">
-        <span class="total-text">{{ getCurrencySymbol() }} {{ newTotal }}</span>
-      </a-form-item>
-
       <a-form-item label="备注" name="reason">
         <a-textarea
           v-model:value="form.reason"
@@ -61,7 +82,7 @@
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
-import { message } from 'ant-design-vue'
+import { Modal } from 'ant-design-vue'
 import { getCurrencySymbol } from '@/utils/utils'
 
 const emit = defineEmits(['success'])
@@ -82,10 +103,30 @@ const rules = {
   newDeposit: [{ required: true, message: '请输入新押金' }],
 }
 
-const oldTotal = computed(() =>
-  current.value ? (current.value.rentFee || 0) + (current.value.deposit || 0) : 0,
+const fmt = (n) => (Number(n) || 0).toFixed(2)
+const round2 = (n) => Number((Number(n) || 0).toFixed(2))
+
+const payChannelMap = {
+  WECHAT: '微信支付',
+  ALIPAY: '支付宝',
+  '2C2P': '2C2P',
+  OFFLINE: '线下支付',
+  WALLET: '钱包',
+}
+// 分区行 label：单渠道（原支付渠道）
+const channelText = computed(
+  () => payChannelMap[current.value?.payChannel] || current.value?.payChannel || '-',
 )
-const newTotal = computed(() => (form.newRent || 0) + (form.newDeposit || 0))
+
+// 当前订单金额（决定是否展示对应分区提示）
+const rentPart = computed(() => (current.value ? round2(current.value.rentFee) : 0))
+const depositPart = computed(() => (current.value ? round2(current.value.deposit) : 0))
+// 各渠道合计 = 调整后的金额（单渠道即输入值）
+const rentSum = computed(() => round2(Number(form.newRent) || 0))
+const depositSum = computed(() => round2(Number(form.newDeposit) || 0))
+// 相对原金额的增减（>0 增加，<0 减少）
+const rentDiff = computed(() => round2(rentSum.value - rentPart.value))
+const depositDiff = computed(() => round2(depositSum.value - depositPart.value))
 
 const now = () => {
   const d = new Date()
@@ -111,6 +152,17 @@ const handleCancel = () => {
 
 const handleOk = async () => {
   await formRef.value?.validate()
+  // 二次确认：确认后订单金额按改价结果更新
+  Modal.confirm({
+    title: '确认改价',
+    content: `原租金 ${getCurrencySymbol()} ${fmt(rentPart.value)}、原押金 ${getCurrencySymbol()} ${fmt(depositPart.value)}；改价后租金 ${getCurrencySymbol()} ${fmt(rentSum.value)}、押金 ${getCurrencySymbol()} ${fmt(depositSum.value)}。`,
+    okText: '确认',
+    cancelText: '取消',
+    onOk: applyChange,
+  })
+}
+
+const applyChange = async () => {
   submitting.value = true
   try {
     const oldRent = current.value?.rentFee || 0
@@ -151,7 +203,7 @@ defineExpose({ open })
 </script>
 
 <style scoped>
-.total-text {
-  font-weight: 600;
+.mb-2 {
+  margin-bottom: 8px;
 }
 </style>

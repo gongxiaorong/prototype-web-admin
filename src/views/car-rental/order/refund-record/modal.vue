@@ -6,73 +6,34 @@
     :footer="null"
     @cancel="visible = false"
   >
+    <!-- 退款合计：仅统计当前查看行的退款 -->
+    <a-descriptions :column="3" size="small" class="mb-4">
+      <a-descriptions-item label="租金">
+        {{ getCurrencySymbol() }} {{ refundRowRent.toFixed(2) }}
+      </a-descriptions-item>
+      <a-descriptions-item label="押金">
+        {{ getCurrencySymbol() }} {{ refundRowDeposit.toFixed(2) }}
+      </a-descriptions-item>
+      <a-descriptions-item label="合计">
+        {{ getCurrencySymbol() }} {{ (refundRowRent + refundRowDeposit).toFixed(2) }}
+      </a-descriptions-item>
+    </a-descriptions>
+
     <a-table
       :columns="refundColumns"
       :data-source="refundList"
       row-key="refundNo"
       :pagination="false"
-    >
-      <!-- 合计行：仅统计当前查看行（refundList）的退款，含渠道明细小字 -->
-      <template #summary>
-        <a-table-summary-row>
-          <a-table-summary-cell :index="0">
-            <strong>退款合计</strong>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="1">
-            <div>
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ refundRowRent.toFixed(2) }}
-              </div>
-              <div
-                v-for="(v, m) in refundRowRentByChannel"
-                :key="m"
-                style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-              >
-                {{ refundMethodText(m) }} {{ getCurrencySymbol() }}{{ v.toFixed(2) }}
-              </div>
-            </div>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="2">
-            <div>
-              <div style="font-weight: 600">
-                {{ getCurrencySymbol() }} {{ refundRowDeposit.toFixed(2) }}
-              </div>
-              <div
-                v-for="(v, m) in refundRowDepositByChannel"
-                :key="m"
-                style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-              >
-                {{ refundMethodText(m) }} {{ getCurrencySymbol() }}{{ v.toFixed(2) }}
-              </div>
-            </div>
-          </a-table-summary-cell>
-          <a-table-summary-cell :index="3" :col-span="5">
-            <div>
-              <div style="font-weight: 600">
-                合计退款 {{ getCurrencySymbol() }}
-                {{ (refundRowRent + refundRowDeposit).toFixed(2) }}
-              </div>
-              <div
-                v-for="(v, m) in refundRowTotalByChannel"
-                :key="m"
-                style="color: rgba(0, 0, 0, 0.45); font-size: 12px; line-height: 1.6"
-              >
-                {{ refundMethodText(m) }} {{ getCurrencySymbol() }}{{ v.toFixed(2) }}
-              </div>
-            </div>
-          </a-table-summary-cell>
-        </a-table-summary-row>
-      </template>
-    </a-table>
+    />
   </a-modal>
 </template>
 
 <script setup>
-import { computed, h, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { getCurrencySymbol } from '@/utils/utils'
 
 // 共享「退款记录」弹窗：车辆 / 电池 / 套餐订单详情统一使用
-// 通过 ref 调用 open(record)，record 为该次退款的目标行（主单 / 续租单），内部仅统计该行退款记录
+// 通过 ref 调用 open(record)，record 为该次退款的目标行（主订单 / 续租单），内部仅统计该行退款记录
 const visible = ref(false)
 const targetRef = ref(null)
 
@@ -90,37 +51,9 @@ const refundList = computed(() =>
   ),
 )
 
-// ===== 渠道 / 状态文案映射（与各订单详情一致）=====
-const refundMethodMap = {
-  '2C2P': '2C2P',
-  WALLET: '钱包',
-  OFFLINE: '线下支付',
-}
-const refundMethodText = (m) => refundMethodMap[m] || m || '-'
-
-// 金额列渲染：主金额 + 该部分各渠道明细小字
-const renderRefundPart =
-  (part) =>
-  ({ text, record }) => {
-    const items = (record.items || []).filter((i) => i.part === part)
-    const lines = [
-      h(
-        'div',
-        { style: 'font-weight: 600' },
-        `${getCurrencySymbol()} ${(Number(text) || 0).toFixed(2)}`,
-      ),
-    ]
-    items.forEach((i) =>
-      lines.push(
-        h(
-          'div',
-          { style: 'color: rgba(0,0,0,0.45); font-size: 12px; line-height: 1.6' },
-          `${refundMethodText(i.method)} ${getCurrencySymbol()}${Number(i.amount).toFixed(2)}`,
-        ),
-      ),
-    )
-    return h('div', lines)
-  }
+// 金额列渲染：纯文本金额
+const renderAmount = ({ text }) =>
+  `${getCurrencySymbol()} ${(Number(text) || 0).toFixed(2)}`
 
 const refundColumns = [
   { title: '申请时间', dataIndex: 'refundTime', key: 'refundTime' },
@@ -128,13 +61,13 @@ const refundColumns = [
     title: '租金（IDR）',
     dataIndex: 'rentAmount',
     key: 'rentAmount',
-    customRender: renderRefundPart('rent'),
+    customRender: renderAmount,
   },
   {
     title: '押金（IDR）',
     dataIndex: 'depositAmount',
     key: 'depositAmount',
-    customRender: renderRefundPart('deposit'),
+    customRender: renderAmount,
   },
   { title: '操作人', dataIndex: 'operator', key: 'operator' },
   { title: '退款来源', dataIndex: 'refundSource', key: 'refundSource' },
@@ -174,32 +107,4 @@ const refundRowRent = computed(() =>
 const refundRowDeposit = computed(() =>
   refundList.value.reduce((s, r) => s + (Number(r.depositAmount) || 0), 0),
 )
-const refundRowRentByChannel = computed(() => {
-  const map = {}
-  refundList.value.forEach((r) =>
-    (r.items || []).forEach((i) => {
-      if (i.part === 'rent') map[i.method] = (map[i.method] || 0) + Number(i.amount)
-    }),
-  )
-  return map
-})
-const refundRowDepositByChannel = computed(() => {
-  const map = {}
-  refundList.value.forEach((r) =>
-    (r.items || []).forEach((i) => {
-      if (i.part === 'deposit') map[i.method] = (map[i.method] || 0) + Number(i.amount)
-    }),
-  )
-  return map
-})
-// 合计总额按渠道汇总（租金 + 押金合并）
-const refundRowTotalByChannel = computed(() => {
-  const map = {}
-  refundList.value.forEach((r) =>
-    (r.items || []).forEach((i) => {
-      map[i.method] = (map[i.method] || 0) + Number(i.amount)
-    }),
-  )
-  return map
-})
 </script>

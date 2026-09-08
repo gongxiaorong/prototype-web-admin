@@ -139,20 +139,6 @@
                   </a-tooltip>
                 </div>
                 <div class="rule-item">
-                  <span>扣款前提醒</span>
-                  <a-input-number
-                    v-model:value="renewConfig.deductRemindDays"
-                    :min="0"
-                    :max="30"
-                    :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
-                    style="width: 100px"
-                  />
-                  <span>天提醒用户</span>
-                  <a-tooltip title="扣款前 N 天提醒用户；填 0 代表到期当天提醒">
-                    <question-circle-outlined />
-                  </a-tooltip>
-                </div>
-                <div class="rule-item">
                   <span>连续扣款失败</span>
                   <a-input-number
                     v-model:value="renewConfig.failThreshold"

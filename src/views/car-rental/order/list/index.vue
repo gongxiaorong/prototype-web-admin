@@ -74,12 +74,10 @@
           <a-col :span="6">
             <a-form-item label="支付渠道">
               <a-select
-                v-model:value="queryParams.payChannels"
-                mode="multiple"
+                v-model:value="queryParams.payChannel"
                 placeholder="请选择"
                 style="width: 100%"
                 allow-clear
-                :max-tag-count="2"
               >
                 <a-select-option value="2C2P">2C2P</a-select-option>
                 <a-select-option value="OFFLINE">线下支付</a-select-option>
@@ -253,14 +251,7 @@ const columns = [
     title: '支付渠道',
     dataIndex: 'payChannel',
     key: 'payChannel',
-    customRender: ({ record }) => {
-      const channels = record.payChannels?.length
-        ? record.payChannels
-        : record.payChannel
-          ? [{ method: record.payChannel }]
-          : []
-      return channels.map((c) => payChannelMap[c.method] || c.method).join('、')
-    },
+    customRender: ({ text }) => payChannelMap[text] || text || '-',
   },
   { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus', width: 100 },
   { title: '支付时间', dataIndex: 'payTime', key: 'payTime' },
@@ -291,7 +282,7 @@ const round2 = (n) => Number((Number(n) || 0).toFixed(2))
 
 const loading = ref(false)
 const dataList = ref([])
-const queryParams = reactive({ payChannels: [] })
+const queryParams = reactive({ payChannel: undefined })
 
 const fetchData = async () => {
   loading.value = true
@@ -314,10 +305,6 @@ const fetchData = async () => {
         rentEnd: '2026-08-25 09:00:00',
         createTime: '2026-08-22 08:40:00',
         payChannel: 'OFFLINE',
-        payChannels: [
-          { method: 'OFFLINE', amount: 300000 },
-          { method: '2C2P', amount: 150000 },
-        ],
         payStatus: 'PAID',
         payTime: '2026-08-22 08:30:00',
       },
@@ -481,10 +468,6 @@ const fetchData = async () => {
         rentEnd: '2026-08-19 14:00:00',
         createTime: '2026-08-18 13:30:00',
         payChannel: 'OFFLINE',
-        payChannels: [
-          { method: '2C2P', amount: 90000 },
-          { method: 'OFFLINE', amount: 150000 },
-        ],
         payStatus: 'UNPAID',
         payTime: '-',
       },
@@ -603,9 +586,9 @@ const fetchData = async () => {
         payTime: '-',
       },
     ]
-    // 支付渠道多选筛选
-    if (queryParams.payChannels.length) {
-      dataList.value = dataList.value.filter((o) => queryParams.payChannels.includes(o.payChannel))
+    // 支付渠道单选筛选
+    if (queryParams.payChannel) {
+      dataList.value = dataList.value.filter((o) => o.payChannel === queryParams.payChannel)
     }
     // 按订单状态顺序排列（已创建 → 已取消）
     dataList.value.sort(

@@ -5,52 +5,8 @@
     :active-tab-key="activeKey"
     @tab-change="(key) => (activeKey = key)"
   >
-    <!-- 用户信息：账号信息 + C 端下单提交的实名信息 + 补充资料 -->
-    <template v-if="activeKey === 'user'">
-      <a-descriptions title="账号信息" :column="3">
-        <a-descriptions-item label="账号">{{ orderDetail.account || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="手机号">{{ orderDetail.phone || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="邮箱">{{ orderDetail.email || '-' }}</a-descriptions-item>
-      </a-descriptions>
-
-      <a-descriptions title="实名信息" :column="3">
-        <a-descriptions-item label="姓名">{{
-          orderDetail.realNameInfo?.name || '—'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="身份证">{{
-          orderDetail.realNameInfo?.idNo || '—'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="驾驶证">{{
-          orderDetail.realNameInfo?.driverNo || '—'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="身份证照片">
-          <template v-if="(orderDetail.realNameInfo?.idPhotos || []).length">
-            <a-image
-              v-for="p in orderDetail.realNameInfo.idPhotos"
-              :key="p.id"
-              :width="80"
-              :src="p.url"
-              style="margin-right: 8px"
-            />
-          </template>
-          <span v-else>—</span>
-        </a-descriptions-item>
-        <a-descriptions-item label="驾驶证照片">
-          <template v-if="(orderDetail.realNameInfo?.driverPhotos || []).length">
-            <a-image
-              v-for="p in orderDetail.realNameInfo.driverPhotos"
-              :key="p.id"
-              :width="80"
-              :src="p.url"
-              style="margin-right: 8px"
-            />
-          </template>
-          <span v-else>—</span>
-        </a-descriptions-item>
-      </a-descriptions>
-
-      <a-descriptions title="补充资料" :column="1" size="small"> </a-descriptions>
-    </template>
+    <!-- 补充资料：留白 -->
+    <template v-if="activeKey === 'user'"> </template>
 
     <!-- 车辆 / 电池 轨迹：公用同一套时间轴与设备列表，按当前 tab 切换数据源 -->
     <template v-else>
@@ -156,7 +112,7 @@ const emit = defineEmits(['assignVehicle', 'assignBattery'])
 // 合并 tab：用户信息始终显示，车辆/电池轨迹按订单类型控制
 const activeKey = ref('user')
 const tabList = computed(() => {
-  const list = [{ key: 'user', tab: '用户信息' }]
+  const list = [{ key: 'user', tab: '补充资料' }]
   if (props.showVehicle) list.push({ key: 'vehicle', tab: '车辆轨迹' })
   if (props.showBattery) list.push({ key: 'battery', tab: '电池轨迹' })
   return list

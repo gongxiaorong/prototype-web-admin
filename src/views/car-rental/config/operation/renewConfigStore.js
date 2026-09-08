@@ -11,7 +11,6 @@ export const defaultStoreConfig = {
     allowAuto: false, // 允许自动续租（opt-in，仅为功能能力开关）
     autoRenewAdvanceDays: 1, // 自动续租：到期前 N 天触发
     autoRenewOrderTypes: ['VEHICLE', 'BATTERY', 'PACKAGE'], // 自动续租适用订单类型
-    deductRemindDays: 3, // 扣款前提醒 N 天
     failThreshold: 3, // 连续扣款失败 N 次后关闭订单自动续租
   },
 }
@@ -39,7 +38,6 @@ export const loadStoreConfig = (storeId) => {
     allowAuto: c.renew.allowAuto,
     autoRenewAdvanceDays: c.renew.autoRenewAdvanceDays,
     autoRenewOrderTypes: [...c.renew.autoRenewOrderTypes],
-    deductRemindDays: c.renew.deductRemindDays,
     failThreshold: c.renew.failThreshold,
   })
 }
@@ -56,7 +54,6 @@ export const saveStoreConfig = (storeId) => {
       allowAuto: renewConfig.allowAuto,
       autoRenewAdvanceDays: renewConfig.autoRenewAdvanceDays,
       autoRenewOrderTypes: [...renewConfig.autoRenewOrderTypes],
-      deductRemindDays: renewConfig.deductRemindDays,
       failThreshold: renewConfig.failThreshold,
     },
   }

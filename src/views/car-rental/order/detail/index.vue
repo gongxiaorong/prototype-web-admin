@@ -39,14 +39,61 @@
         }}</a-descriptions-item>
       </a-descriptions>
 
+      <a-descriptions title="账号信息" :column="3">
+        <a-descriptions-item label="账号"
+          ><a>{{ orderDetail.account || '-' }}</a></a-descriptions-item
+        >
+        <a-descriptions-item label="手机号"
+          ><a :href="orderDetail.phone ? 'tel:' + orderDetail.phone : null">{{
+            orderDetail.phone || '-'
+          }}</a></a-descriptions-item
+        >
+        <a-descriptions-item label="邮箱"
+          ><a :href="orderDetail.email ? 'mailto:' + orderDetail.email : null">{{
+            orderDetail.email || '-'
+          }}</a></a-descriptions-item
+        >
+      </a-descriptions>
+
+      <a-descriptions title="实名信息" :column="3">
+        <a-descriptions-item label="姓名">{{
+          orderDetail.realNameInfo?.name || '—'
+        }}</a-descriptions-item>
+        <a-descriptions-item label="身份证">{{
+          orderDetail.realNameInfo?.idNo || '—'
+        }}</a-descriptions-item>
+        <a-descriptions-item label="驾驶证">{{
+          orderDetail.realNameInfo?.driverNo || '—'
+        }}</a-descriptions-item>
+        <a-descriptions-item label="身份证照片">
+          <template v-if="(orderDetail.realNameInfo?.idPhotos || []).length">
+            <a-image
+              v-for="p in orderDetail.realNameInfo.idPhotos"
+              :key="p.id"
+              :width="80"
+              :src="p.url"
+              style="margin-right: 8px"
+            />
+          </template>
+          <span v-else>—</span>
+        </a-descriptions-item>
+        <a-descriptions-item label="驾驶证照片">
+          <template v-if="(orderDetail.realNameInfo?.driverPhotos || []).length">
+            <a-image
+              v-for="p in orderDetail.realNameInfo.driverPhotos"
+              :key="p.id"
+              :width="80"
+              :src="p.url"
+              style="margin-right: 8px"
+            />
+          </template>
+          <span v-else>—</span>
+        </a-descriptions-item>
+      </a-descriptions>
     </a-card>
 
     <!-- 费用明细/资金操作：公共 fee-detail（order-fund-panel），表格与操作弹窗组件内自含 -->
-    <fee-detail
-      ref="feePanelRef"
-      :order-detail="orderDetail"
-      @pay-split-saved="onPaySplitSaved"
-    />
+    <fee-detail ref="feePanelRef" :order-detail="orderDetail" @pay-split-saved="onPaySplitSaved" />
 
     <!-- 改价记录弹窗：由公共组件按行展示改价/拆分历史记录 -->
 
@@ -63,7 +110,6 @@
 
     <!-- 取消订单弹窗：公共组件（仅原因填写） -->
     <cancel-order-modal ref="cancelOrderRef" :order-detail="orderDetail" />
-
   </div>
 </template>
 
@@ -152,7 +198,7 @@ const mockOrders = [
     renewType: 'AGENT',
     renewStatus: 'APPROVED',
     subOrderNo: 'YD202608260013',
-    // 主单资金明细：改价 / 支付（本单未改价）
+    // 主订单资金明细：改价 / 支付（本单未改价）
     priceChanges: [],
     paymentSplit: {
       rentSplit: [{ method: '2C2P', amount: 150000 }],
@@ -767,14 +813,13 @@ const onAutoRenewChange = (checked) => {
   orderDetail.value.autoRenew = checked
 }
 
-
 // 资金操作（退款/结束订单/改价/取消续租/确认支付/退款记录）已收敛到公共 fee-detail（order-fund-panel）
 // 本页仅保留：结束订单入口转发 + 改价成功后同步列表 mock 数据
 const feePanelRef = ref()
 const handleOpenEndModal = () => {
   feePanelRef.value?.openEndModal()
 }
-const onPaySplitSaved = ({ orderNo, newRent, newDeposit, rentSplit, depositSplit, audit }) => {
+const onPaySplitSaved = ({ orderNo, newRent, newDeposit, changeRecords }) => {
   const d = orderDetail.value
   const mock = mockOrders.find((o) => o.orderNo === d.orderNo)
   if (!mock) return
@@ -783,9 +828,8 @@ const onPaySplitSaved = ({ orderNo, newRent, newDeposit, rentSplit, depositSplit
   if (!mt) return
   mt.rentFee = newRent
   mt.deposit = newDeposit
-  mt.paymentSplit = { rentSplit, depositSplit }
-  if (!Array.isArray(mt.paySplitAudits)) mt.paySplitAudits = []
-  mt.paySplitAudits.push(audit)
+  if (!Array.isArray(mt.priceChanges)) mt.priceChanges = []
+  mt.priceChanges.unshift(...changeRecords)
 }
 const assignVehicleRef = ref()
 const handleAssignVehicle = () => {
@@ -796,7 +840,6 @@ const cancelOrderRef = ref()
 const handleOpenCancelModal = () => {
   cancelOrderRef.value?.open()
 }
-
 </script>
 
 <style scoped>

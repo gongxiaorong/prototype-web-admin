@@ -278,10 +278,16 @@ const columns = [
   { title: '邮箱', dataIndex: 'email', key: 'email' },
   { title: '套餐名称', dataIndex: 'packageName', key: 'packageName' },
   { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus' },
-  { title: '租金(IDR)', dataIndex: 'rentFee', key: 'rentFee' },
-  { title: '押金(IDR)', dataIndex: 'deposit', key: 'deposit' },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
   { title: '租赁时间', dataIndex: 'rentStart', key: 'rentStart' },
+  { title: '租金(IDR)', dataIndex: 'rentFee', key: 'rentFee' },
+  { title: '押金(IDR)', dataIndex: 'deposit', key: 'deposit' },
+  {
+    title: '合计(IDR)',
+    key: 'total',
+    customRender: ({ record }) =>
+      ((Number(record.rentFee) || 0) + (Number(record.deposit) || 0)).toFixed(2),
+  },
   {
     title: '支付渠道',
     dataIndex: 'payChannel',

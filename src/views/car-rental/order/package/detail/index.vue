@@ -20,6 +20,7 @@
           orderDetail.storeName || '-'
         }}</a-descriptions-item>
         <a-descriptions-item label="订单编号">{{ orderDetail.orderNo || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="租赁时间">{{ leaseTimeRange }}</a-descriptions-item>
         <a-descriptions-item label="自动续租">
           <a-switch v-model:checked="autoRenewOn" :disabled="!autoRenewEnabled" />
         </a-descriptions-item>
@@ -34,15 +35,61 @@
         }}</a-descriptions-item>
       </a-descriptions>
 
+      <a-descriptions title="账号信息" :column="3">
+        <a-descriptions-item label="账号"
+          ><a>{{ orderDetail.account || '-' }}</a></a-descriptions-item
+        >
+        <a-descriptions-item label="手机号"
+          ><a :href="orderDetail.phone ? 'tel:' + orderDetail.phone : null">{{
+            orderDetail.phone || '-'
+          }}</a></a-descriptions-item
+        >
+        <a-descriptions-item label="邮箱"
+          ><a :href="orderDetail.email ? 'mailto:' + orderDetail.email : null">{{
+            orderDetail.email || '-'
+          }}</a></a-descriptions-item
+        >
+      </a-descriptions>
 
+      <a-descriptions title="实名信息" :column="3">
+        <a-descriptions-item label="姓名">{{
+          orderDetail.realNameInfo?.name || '—'
+        }}</a-descriptions-item>
+        <a-descriptions-item label="身份证">{{
+          orderDetail.realNameInfo?.idNo || '—'
+        }}</a-descriptions-item>
+        <a-descriptions-item label="驾驶证">{{
+          orderDetail.realNameInfo?.driverNo || '—'
+        }}</a-descriptions-item>
+        <a-descriptions-item label="身份证照片">
+          <template v-if="(orderDetail.realNameInfo?.idPhotos || []).length">
+            <a-image
+              v-for="p in orderDetail.realNameInfo.idPhotos"
+              :key="p.id"
+              :width="80"
+              :src="p.url"
+              style="margin-right: 8px"
+            />
+          </template>
+          <span v-else>—</span>
+        </a-descriptions-item>
+        <a-descriptions-item label="驾驶证照片">
+          <template v-if="(orderDetail.realNameInfo?.driverPhotos || []).length">
+            <a-image
+              v-for="p in orderDetail.realNameInfo.driverPhotos"
+              :key="p.id"
+              :width="80"
+              :src="p.url"
+              style="margin-right: 8px"
+            />
+          </template>
+          <span v-else>—</span>
+        </a-descriptions-item>
+      </a-descriptions>
     </a-card>
 
     <!-- 费用明细/资金操作：公共 fee-detail（order-fund-panel），表格与操作弹窗组件内自含 -->
-    <fee-detail
-      ref="feePanelRef"
-      :order-detail="orderDetail"
-      @pay-split-saved="onPaySplitSaved"
-    />
+    <fee-detail ref="feePanelRef" :order-detail="orderDetail" @pay-split-saved="onPaySplitSaved" />
 
     <!-- 用户资料 / 车辆轨迹 / 电池轨迹：统一合并 tab（套餐同时含车辆与电池轨迹） -->
     <detail-tabs
@@ -54,27 +101,18 @@
     />
 
     <!-- 绑定车辆弹窗：公共组件（车型字段 carModel） -->
-    <assign-vehicle-modal
-      ref="assignVehicleRef"
-      :order-detail="orderDetail"
-      model-key="carModel"
-    />
+    <assign-vehicle-modal ref="assignVehicleRef" :order-detail="orderDetail" model-key="carModel" />
 
     <!-- 绑定电池弹窗：公共组件 -->
     <assign-battery-modal ref="assignBatteryRef" :order-detail="orderDetail" />
 
     <!-- 取消订单弹窗：公共组件（支付状态标签） -->
-    <cancel-order-modal
-      ref="cancelOrderRef"
-      :order-detail="orderDetail"
-      :show-pay-status="true"
-    />
-
+    <cancel-order-modal ref="cancelOrderRef" :order-detail="orderDetail" :show-pay-status="true" />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import DetailTabs from '../../detail-tabs/index.vue'
 import FeeDetail from '../../fee-detail/index.vue'
@@ -118,7 +156,7 @@ const feePanelRef = ref()
 const handleOpenEndModal = () => {
   feePanelRef.value?.openEndModal()
 }
-const onPaySplitSaved = ({ orderNo, newRent, newDeposit, rentSplit, depositSplit, audit }) => {
+const onPaySplitSaved = ({ orderNo, newRent, newDeposit, changeRecords }) => {
   const d = orderDetail.value
   const mock = mockOrders.find((o) => o.orderNo === d.orderNo)
   if (!mock) return
@@ -127,9 +165,8 @@ const onPaySplitSaved = ({ orderNo, newRent, newDeposit, rentSplit, depositSplit
   if (!mt) return
   mt.rentFee = newRent
   mt.deposit = newDeposit
-  mt.paymentSplit = { rentSplit, depositSplit }
-  if (!Array.isArray(mt.paySplitAudits)) mt.paySplitAudits = []
-  mt.paySplitAudits.push(audit)
+  if (!Array.isArray(mt.priceChanges)) mt.priceChanges = []
+  mt.priceChanges.unshift(...changeRecords)
 }
 const assignVehicleRef = ref()
 const handleAssignVehicle = () => {
@@ -145,6 +182,13 @@ const cancelOrderRef = ref()
 const handleOpenCancelModal = () => {
   cancelOrderRef.value?.open()
 }
+
+// 证件照片占位图（离线可用，可点击预览）
+const photoSrc = (seed) =>
+  'data:image/svg+xml;charset=utf-8,' +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="160"><rect width="100%" height="100%" fill="#eef0f3"/><text x="50%" y="50%" font-size="13" fill="#8c8c8c" text-anchor="middle" dominant-baseline="middle">${seed}</text></svg>`,
+  )
 
 // 与列表同构的模拟数据，保证详情与列表展示一致
 const mockOrders = [
@@ -172,7 +216,7 @@ const mockOrders = [
     renewType: 'USER_APPLY',
     renewStatus: 'PENDING',
     subOrderNo: 'PKG202608260015',
-    // 主单资金明细：改价 / 支付
+    // 主订单资金明细：改价 / 支付
     priceChanges: [
       {
         changeNo: 'GJ202608190001',
@@ -586,6 +630,19 @@ const mockOrders = [
   },
 ]
 
+// 为主订单统一补充实名信息示例，保证详情展示实名资料
+mockOrders.forEach((o, i) => {
+  if (!o.realNameInfo) {
+    o.realNameInfo = {
+      name: o.account,
+      idNo: '3171011990030' + String(100 + i).slice(-3) + '012',
+      driverNo: '1311011990030' + String(100 + i).slice(-3) + '518',
+      idPhotos: [{ id: 'id' + i, time: '2026-08-20 10:00:00', url: photoSrc('身份证照片') }],
+      driverPhotos: [{ id: 'dl' + i, time: '2026-08-20 10:00:00', url: photoSrc('驾驶证照片') }],
+    }
+  }
+})
+
 // TODO: 接入订单详情接口，当前取列表同构模拟数据
 const orderDetail = ref({
   storeName: '-',
@@ -596,6 +653,17 @@ const orderDetail = ref({
   centralNo: '-',
   vin: '-',
   ...(mockOrders.find((o) => o.orderNo === route.query.orderNo) || mockOrders[0]),
+})
+
+// 租赁时间 = 主订单起 ~ 最后续租单止（合并为连续区间）
+const leaseTimeRange = computed(() => {
+  const d = orderDetail.value
+  if (!d) return '-'
+  const start = d.rentStart || '-'
+  const renews = d.renewSubOrders || []
+  const lastRentEnd = renews.length ? renews[renews.length - 1].newRentEnd : d.rentEnd
+  const end = lastRentEnd || '-'
+  return `${start} ~ ${end}`
 })
 </script>
 
