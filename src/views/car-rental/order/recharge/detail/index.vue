@@ -111,12 +111,6 @@
         }}</a-descriptions-item>
       </a-descriptions>
 
-      <a-descriptions title="用户信息" :column="4">
-        <a-descriptions-item label="账号">{{ order.account || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="手机号">{{ order.phone || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="邮箱">{{ order.email || '-' }}</a-descriptions-item>
-      </a-descriptions>
-
       <a-descriptions title="充值明细" :column="4">
         <a-descriptions-item label="充值金额">{{
           `${getCurrencySymbol()} ${order.amount || 0}`

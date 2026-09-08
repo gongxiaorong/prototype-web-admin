@@ -20,6 +20,7 @@
           orderDetail.storeName || '-'
         }}</a-descriptions-item>
         <a-descriptions-item label="订单编号">{{ orderDetail.orderNo || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="租赁时间">{{ leaseTimeRange }}</a-descriptions-item>
         <a-descriptions-item label="自动续租">
           <a-switch
             :checked="autoRenewOn"
@@ -37,11 +38,7 @@
           orderDetail.completeTime || '-'
         }}</a-descriptions-item>
       </a-descriptions>
-      <a-descriptions title="用户信息" :column="4">
-        <a-descriptions-item label="账号">{{ orderDetail.account || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="手机号">{{ orderDetail.phone || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="邮箱">{{ orderDetail.email || '-' }}</a-descriptions-item>
-      </a-descriptions>
+
     </a-card>
 
     <!-- 费用明细/资金操作：公共 fee-detail（order-fund-panel），表格与操作弹窗组件内自含 -->
@@ -104,6 +101,17 @@ const orderStatusColorMap = {
 }
 const getOrderStatusText = (status) => orderStatusMap[status] || status
 const getOrderStatusColor = (status) => orderStatusColorMap[status] || 'default'
+
+// 租赁时间 = 主订单起 ~ 最后续租单止（合并为连续区间）
+const leaseTimeRange = computed(() => {
+  const d = orderDetail.value
+  if (!d) return '-'
+  const start = d.rentStart || '-'
+  const renews = d.renewSubOrders || []
+  const lastRentEnd = renews.length ? renews[renews.length - 1].newRentEnd : d.rentEnd
+  const end = lastRentEnd || '-'
+  return `${start} ~ ${end}`
+})
 
 // 证件照片占位图（离线可用，可点击预览）
 const photoSrc = (seed) =>

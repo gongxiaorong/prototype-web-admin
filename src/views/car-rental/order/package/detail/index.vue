@@ -33,11 +33,7 @@
           orderDetail.completeTime || '-'
         }}</a-descriptions-item>
       </a-descriptions>
-      <a-descriptions title="用户信息" :column="4">
-        <a-descriptions-item label="账号">{{ orderDetail.account || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="手机号">{{ orderDetail.phone || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="邮箱">{{ orderDetail.email || '-' }}</a-descriptions-item>
-      </a-descriptions>
+
 
     </a-card>
 
