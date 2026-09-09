@@ -26,10 +26,10 @@
         <a-card title="用户钱包">
           <a-descriptions :column="2" size="small">
             <a-descriptions-item label="总余额">{{
-              wallet.totalBalance != null ? `Rp ${wallet.totalBalance}` : '-'
+              `Rp ${totalBalance}`
             }}</a-descriptions-item>
             <a-descriptions-item label="可用余额">{{
-              wallet.availableBalance != null ? `Rp ${wallet.availableBalance}` : '-'
+              `Rp ${availableBalance}`
             }}</a-descriptions-item>
             <a-descriptions-item label="充值余额">
               <span>Rp {{ wallet.rechargeBalance ?? '-' }}</span>
@@ -164,7 +164,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Modal, message } from 'ant-design-vue'
 import LedgerModal from '../wallet/ledger/modal.vue'
@@ -210,15 +210,23 @@ const userInfo = reactive({
   bindVehicleCount: 4,
 })
 
-// 钱包概览（香港钱包：充值余额 / 赠送余额 / 双冻结 / 可用余额）
+// 钱包概览（香港钱包）
+// 充值余额 / 赠送余额 = 各自可用部分（不含冻结）；冻结单独列示
+// 可用余额 = 充值余额 + 赠送余额
+// 总余额   = 可用余额 + 充值冻结 + 赠送冻结
 const wallet = reactive({
-  rechargeBalance: 50000,
-  giftBalance: 2000,
-  frozenRecharge: 20000,
-  frozenGift: 0,
-  availableBalance: 32000,
-  totalBalance: 52000,
+  rechargeBalance: 30000, // 充值余额可用部分
+  giftBalance: 2000, // 赠送余额可用部分
+  frozenRecharge: 20000, // 充值余额冻结部分
+  frozenGift: 0, // 赠送余额冻结部分
 })
+const availableBalance = computed(
+  () => (wallet.rechargeBalance || 0) + (wallet.giftBalance || 0),
+)
+const totalBalance = computed(
+  () =>
+    availableBalance.value + (wallet.frozenRecharge || 0) + (wallet.frozenGift || 0),
+)
 
 const ledgerRef = ref()
 const editRef = ref()
