@@ -134,9 +134,6 @@
                     style="width: 100px"
                   />
                   <span>天自动续租</span>
-                  <a-tooltip title="距离订单到期 N 天自动续租；填 0 代表到期当天自动续租">
-                    <question-circle-outlined />
-                  </a-tooltip>
                 </div>
                 <div class="rule-item">
                   <span>连续扣款失败</span>
