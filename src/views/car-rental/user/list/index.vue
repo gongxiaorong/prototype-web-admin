@@ -15,22 +15,25 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="账号">
-              <a-input v-model:value="queryParams.account" :maxlength="64" placeholder="请输入账号" />
+              <a-input
+                v-model:value="queryParams.account"
+                :maxlength="64"
+                placeholder="请输入账号"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="手机号">
-              <a-input v-model:value="queryParams.phone" :maxlength="15" placeholder="请输入手机号" />
+              <a-input
+                v-model:value="queryParams.phone"
+                :maxlength="15"
+                placeholder="请输入手机号"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="邮箱">
               <a-input v-model:value="queryParams.email" :maxlength="64" placeholder="请输入邮箱" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="昵称">
-              <a-input v-model:value="queryParams.nickName" :maxlength="64" placeholder="请输入昵称" />
             </a-form-item>
           </a-col>
           <a-col :span="6">

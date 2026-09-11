@@ -198,13 +198,18 @@ const mockOrders = [
     renewType: 'AGENT',
     renewStatus: 'APPROVED',
     subOrderNo: 'YD202608260013',
-    // 主订单资金明细：改价 / 支付（本单未改价）
+    // 主订单资金明细：改价 / 支付（本单未改价），支付含 3 个渠道
     priceChanges: [],
     paymentSplit: {
-      rentSplit: [{ method: '2C2P', amount: 150000 }],
+      rentSplit: [
+        { method: '2C2P', amount: 80000 },
+        { method: 'OFFLINE', amount: 40000 },
+        { method: 'WALLET', amount: 30000 },
+      ],
       depositSplit: [
-        { method: '2C2P', amount: 150000 },
-        { method: 'OFFLINE', amount: 150000 },
+        { method: '2C2P', amount: 120000 },
+        { method: 'OFFLINE', amount: 100000 },
+        { method: 'WALLET', amount: 80000 },
       ],
     },
     // 真实支付流水（按渠道聚合 = 应付 450000）
@@ -212,7 +217,7 @@ const mockOrders = [
       {
         payItemNo: 'PAY202608240001',
         paySource: '2C2P',
-        amount: 300000,
+        amount: 200000,
         channelTradeNo: '2C2P202608240012',
         payTime: '2026-08-24 08:40:00',
         operator: '-',
@@ -224,6 +229,14 @@ const mockOrders = [
         channelTradeNo: 'CASH202608240013',
         payTime: '2026-08-24 08:40:00',
         operator: 'op_admin',
+      },
+      {
+        payItemNo: 'PAY202608240003',
+        paySource: 'WALLET',
+        amount: 100000,
+        channelTradeNo: 'WALLET202608240012',
+        payTime: '2026-08-24 08:40:00',
+        operator: '-',
       },
     ],
     // 改价审计：每次提交沉淀一条（当前拆分=最新一条，覆盖式）
@@ -242,16 +255,39 @@ const mockOrders = [
         after: {
           rentFee: 150000,
           deposit: 300000,
-          rentSplit: [{ method: '2C2P', amount: 150000 }],
+          rentSplit: [
+            { method: '2C2P', amount: 80000 },
+            { method: 'OFFLINE', amount: 40000 },
+            { method: 'WALLET', amount: 30000 },
+          ],
           depositSplit: [
-            { method: '2C2P', amount: 150000 },
-            { method: 'OFFLINE', amount: 150000 },
+            { method: '2C2P', amount: 120000 },
+            { method: 'OFFLINE', amount: 100000 },
+            { method: 'WALLET', amount: 80000 },
           ],
         },
       },
     ],
-    // 退款记录：独立于改价记录（改价/拆分）
-    refundRecords: [],
+    // 退款记录：独立于改价记录（改价/拆分），退款含 3 个渠道
+    refundRecords: [
+      {
+        refundNo: 'TK202608250001',
+        refundTime: '2026-08-25 14:20:00',
+        operator: 'op_admin',
+        reason: '部分退款',
+        rentAmount: 50000,
+        depositAmount: 100000,
+        refundStatus: 'SUCCESS',
+        items: [
+          { part: 'rent', method: '2C2P', amount: 20000 },
+          { part: 'rent', method: 'OFFLINE', amount: 15000 },
+          { part: 'rent', method: 'WALLET', amount: 15000 },
+          { part: 'deposit', method: '2C2P', amount: 40000 },
+          { part: 'deposit', method: 'OFFLINE', amount: 30000 },
+          { part: 'deposit', method: 'WALLET', amount: 30000 },
+        ],
+      },
+    ],
     // 续租单（以子单为主线，不含改价/支付明细）
     renewSubOrders: [
       {

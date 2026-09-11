@@ -1,32 +1,16 @@
 <template>
   <a-card title="费用明细" class="mb-4">
-    <!-- 支付合计 / 退款合计：左右等分 -->
-    <a-row :gutter="16">
-      <a-col :span="12">
-        <!-- 支付合计表格：主单 + 续租单的已支付金额，行=渠道 -->
-        <a-table
-          :columns="summaryColumns('支付渠道')"
-          :data-source="paySummaryRows"
-          :pagination="false"
-          size="small"
-          row-key="method"
-          class="mb-4"
-        >
-        </a-table>
-      </a-col>
-      <a-col :span="12">
-        <!-- 退款合计表格：行=渠道 -->
-        <a-table
-          :columns="summaryColumns('退款渠道')"
-          :data-source="refundSummaryRows"
-          :pagination="false"
-          size="small"
-          row-key="method"
-          class="mb-4"
-        >
-        </a-table>
-      </a-col>
-    </a-row>
+    <!-- 支付/退款合计合并表：分组表头，行=渠道 -->
+    <a-table
+      :columns="combinedColumns"
+      :data-source="combinedSummaryRows"
+      :pagination="false"
+      size="small"
+      row-key="method"
+      :row-class-name="(record) => (record.method === 'total' ? 'row-total' : '')"
+      class="mb-4"
+    >
+    </a-table>
 
     <a-table
       style="margin-bottom: 20px"
@@ -120,7 +104,6 @@ const channelRank = (m) => (m in channelOrder ? channelOrder[m] : 99)
 const renderAmountCell = (amount) =>
   h(
     'div',
-    { style: 'font-weight:600' },
     amount != null ? `${getCurrencySymbol()} ${round2(amount).toFixed(2)}` : '-',
   )
 const renderRentCell = ({ record }) => renderAmountCell(record.rentFee)
@@ -388,31 +371,36 @@ const refundDepositByChannel = computed(() => {
   )
   return map
 })
-// ===== 支付/退款合计表格：行=渠道，列=租金/押金/合计，末行总计 =====
-const summaryColumns = (channelTitle) => [
+// ===== 支付/退款合计合并表：分组表头，行=渠道，末行总计 =====
+const renderField = (field) => ({ record }) =>
+  `${getCurrencySymbol()} ${fmt2(record[field])}`
+const combinedColumns = [
   {
-    title: channelTitle,
+    title: '渠道',
     key: 'method',
+    fixed: 'left',
     customRender: ({ record }) =>
-      record.method === 'total' ? '总计' : payMethodText(record.method),
+      record.method === 'total' ? '合计' : payMethodText(record.method),
   },
   {
-    title: '租金（IDR）',
-    key: 'rent',
-    customRender: ({ record }) => `${getCurrencySymbol()} ${fmt2(record.rent)}`,
+    title: '支付',
+    children: [
+      { title: '租金（IDR）', key: 'payRent', customRender: renderField('payRent') },
+      { title: '押金（IDR）', key: 'payDeposit', customRender: renderField('payDeposit') },
+      { title: '合计（IDR）', key: 'payTotal', customRender: renderField('payTotal') },
+    ],
   },
   {
-    title: '押金（IDR）',
-    key: 'deposit',
-    customRender: ({ record }) => `${getCurrencySymbol()} ${fmt2(record.deposit)}`,
-  },
-  {
-    title: '合计（IDR）',
-    key: 'total',
-    customRender: ({ record }) => `${getCurrencySymbol()} ${fmt2(record.total)}`,
+    title: '退款',
+    children: [
+      { title: '租金（IDR）', key: 'refundRent', customRender: renderField('refundRent') },
+      { title: '押金（IDR）', key: 'refundDeposit', customRender: renderField('refundDeposit') },
+      { title: '合计（IDR）', key: 'refundTotal', customRender: renderField('refundTotal') },
+    ],
   },
 ]
 
+// 支付合计：行=渠道（租金/押金按渠道拆分），末行总计
 const paySummaryRows = computed(() => {
   const methods = new Set([
     ...feeSummary.value.rentItems.map((i) => i.method),
@@ -435,6 +423,7 @@ const paySummaryRows = computed(() => {
   return rows
 })
 
+// 退款合计：行=渠道，末行总计
 const refundSummaryRows = computed(() => {
   const methods = new Set([
     ...Object.keys(refundRentByChannel.value),
@@ -453,6 +442,44 @@ const refundSummaryRows = computed(() => {
     rent: round2(refundedRent.value),
     deposit: round2(refundedDeposit.value),
     total: round2(refundedRent.value + refundedDeposit.value),
+  })
+  return rows
+})
+
+// 合并：按渠道对齐支付与退款，缺省补 0
+const combinedSummaryRows = computed(() => {
+  const payMap = new Map(
+    paySummaryRows.value.filter((r) => r.method !== 'total').map((r) => [r.method, r]),
+  )
+  const refundMap = new Map(
+    refundSummaryRows.value.filter((r) => r.method !== 'total').map((r) => [r.method, r]),
+  )
+  const methods = Array.from(new Set([...payMap.keys(), ...refundMap.keys()])).sort(
+    (a, b) => channelRank(a) - channelRank(b),
+  )
+  const rows = methods.map((m) => {
+    const p = payMap.get(m) || { rent: 0, deposit: 0, total: 0 }
+    const rf = refundMap.get(m) || { rent: 0, deposit: 0, total: 0 }
+    return {
+      method: m,
+      payRent: p.rent,
+      payDeposit: p.deposit,
+      payTotal: p.total,
+      refundRent: rf.rent,
+      refundDeposit: rf.deposit,
+      refundTotal: rf.total,
+    }
+  })
+  const pt = paySummaryRows.value.find((r) => r.method === 'total')
+  const rt = refundSummaryRows.value.find((r) => r.method === 'total')
+  rows.push({
+    method: 'total',
+    payRent: pt.rent,
+    payDeposit: pt.deposit,
+    payTotal: pt.total,
+    refundRent: rt.rent,
+    refundDeposit: rt.deposit,
+    refundTotal: rt.total,
   })
   return rows
 })
@@ -624,3 +651,9 @@ const handleConfirmPay = (record) => {
 
 defineExpose({ openEndModal })
 </script>
+
+<style scoped>
+.row-total td {
+  font-weight: 700;
+}
+</style>
