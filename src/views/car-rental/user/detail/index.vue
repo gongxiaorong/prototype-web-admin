@@ -72,7 +72,12 @@
               <a @click="goVehicleDetail(record)">{{ record.frameNo }}</a>
             </template>
             <template v-else-if="column.key === 'orderNo'">
-              <a v-if="record.orderNo && record.orderNo !== '-'">{{ record.orderNo }}</a>
+              <a
+                v-if="
+                  record.useType !== 'SHARE' && record.orderNo && record.orderNo !== '-'
+                "
+                >{{ record.orderNo }}</a
+              >
               <template v-else>-</template>
             </template>
             <template v-else-if="column.key === 'useType'">
