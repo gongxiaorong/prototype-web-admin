@@ -37,7 +37,6 @@
         <a-form :label-col="{ span: 8 }" :wrapper-col="{ span: 14 }">
           <a-form-item
             label="充值金额"
-            required
             :extra="`可退 ${getCurrencySymbol()} ${order.amount}`"
           >
             <a-input-number
@@ -52,7 +51,6 @@
           </a-form-item>
           <a-form-item
             label="赠送金额"
-            required
             :extra="`可退 ${getCurrencySymbol()} ${order.giftAmount}`"
           >
             <a-input-number
