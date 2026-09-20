@@ -213,7 +213,6 @@
               </a-upload>
               <div class="upload-tip">
                 <p>尺寸：454px × 454px</p>
-                <p>格式：PNG 透明底，大小：不超过 1MB</p>
               </div>
             </a-form-item>
           </a-col>
@@ -233,7 +232,6 @@
               </a-upload>
               <div class="upload-tip">
                 <p>尺寸：170px × 170px</p>
-                <p>格式：PNG 透明底，大小：不超过 512KB</p>
               </div>
             </a-form-item>
           </a-col>
@@ -467,16 +465,6 @@ const handleView = (record) => {
 
 // 主图上传校验
 const beforeUpload = (file) => {
-  const isPng = file.type === 'image/png'
-  if (!isPng) {
-    message.error('请上传 PNG 格式图片')
-    return false
-  }
-  const isLt1M = file.size / 1024 / 1024 < 1
-  if (!isLt1M) {
-    message.error('图片大小不能超过 1MB')
-    return false
-  }
   const reader = new FileReader()
   reader.readAsDataURL(file)
   reader.onload = (e) => {
@@ -510,16 +498,6 @@ const handleRemove = () => {
 
 // 缩略图上传校验
 const beforeThumbnailUpload = (file) => {
-  const isPng = file.type === 'image/png'
-  if (!isPng) {
-    message.error('请上传 PNG 格式图片')
-    return false
-  }
-  const isLt512K = file.size / 1024 < 512
-  if (!isLt512K) {
-    message.error('图片大小不能超过 512KB')
-    return false
-  }
   const reader = new FileReader()
   reader.readAsDataURL(file)
   reader.onload = (e) => {
