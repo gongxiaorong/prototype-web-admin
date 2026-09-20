@@ -468,24 +468,16 @@ const beforeUpload = (file) => {
   const reader = new FileReader()
   reader.readAsDataURL(file)
   reader.onload = (e) => {
-    const img = new Image()
-    img.src = e.target.result
-    img.onload = () => {
-      if (img.width !== 454 || img.height !== 454) {
-        message.error('图片尺寸必须为 454px × 454px')
-        return
-      }
-      fileList.value = [
-        {
-          uid: file.uid,
-          name: file.name,
-          status: 'done',
-          url: e.target.result,
-        },
-      ]
-      formData.mainImage = e.target.result
-      formRef.value?.clearValidate('mainImage')
-    }
+    fileList.value = [
+      {
+        uid: file.uid,
+        name: file.name,
+        status: 'done',
+        url: e.target.result,
+      },
+    ]
+    formData.mainImage = e.target.result
+    formRef.value?.clearValidate('mainImage')
   }
   return false
 }
@@ -501,24 +493,16 @@ const beforeThumbnailUpload = (file) => {
   const reader = new FileReader()
   reader.readAsDataURL(file)
   reader.onload = (e) => {
-    const img = new Image()
-    img.src = e.target.result
-    img.onload = () => {
-      if (img.width !== 170 || img.height !== 170) {
-        message.error('图片尺寸必须为 170px × 170px')
-        return
-      }
-      thumbnailFileList.value = [
-        {
-          uid: file.uid,
-          name: file.name,
-          status: 'done',
-          url: e.target.result,
-        },
-      ]
-      formData.thumbnailImage = e.target.result
-      formRef.value?.clearValidate('thumbnailImage')
-    }
+    thumbnailFileList.value = [
+      {
+        uid: file.uid,
+        name: file.name,
+        status: 'done',
+        url: e.target.result,
+      },
+    ]
+    formData.thumbnailImage = e.target.result
+    formRef.value?.clearValidate('thumbnailImage')
   }
   return false
 }
