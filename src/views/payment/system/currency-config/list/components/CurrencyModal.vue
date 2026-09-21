@@ -6,11 +6,29 @@
     @cancel="handleCancel"
   >
     <a-form ref="formRef" :model="formState" :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-      <a-form-item label="国家/地区" name="country" :rules="[{ required: true, message: '请输入国家/地区' }]">
-        <a-input v-model:value="formState.country" placeholder="请输入" :maxlength="64" show-count />
+      <a-form-item
+        label="国家/地区"
+        name="country"
+        :rules="[{ required: true, message: '请输入国家/地区' }]"
+      >
+        <a-input
+          v-model:value="formState.country"
+          placeholder="请输入"
+          :maxlength="64"
+          show-count
+        />
       </a-form-item>
-      <a-form-item label="币种名称" name="currencyName" :rules="[{ required: true, message: '请输入币种名称' }]">
-        <a-input v-model:value="formState.currencyName" placeholder="请输入" :maxlength="64" show-count />
+      <a-form-item
+        label="币种名称"
+        name="currencyName"
+        :rules="[{ required: true, message: '请输入币种名称' }]"
+      >
+        <a-input
+          v-model:value="formState.currencyName"
+          placeholder="请输入"
+          :maxlength="64"
+          show-count
+        />
       </a-form-item>
       <a-form-item
         label="币种代码"
@@ -29,6 +47,15 @@
           @input="formState.currencyCode = (formState.currencyCode || '').toUpperCase()"
         />
       </a-form-item>
+      <a-form-item label="小数位数" name="decimalPlaces">
+        <a-input-number
+          v-model:value="formState.decimalPlaces"
+          :min="0"
+          :max="6"
+          :precision="0"
+          style="width: 100%"
+        />
+      </a-form-item>
     </a-form>
     <template #footer>
       <a-button @click="handleCancel">取消</a-button>
@@ -39,7 +66,6 @@
 
 <script setup>
 import { ref, reactive, watch } from 'vue'
-import { message } from 'ant-design-vue'
 
 const props = defineProps({
   modelValue: {
@@ -57,6 +83,7 @@ const formState = reactive({
   country: '',
   currencyName: '',
   currencyCode: '',
+  decimalPlaces: 2,
 })
 
 // 打开弹窗时回填（编辑）或清空（新增）
@@ -70,6 +97,7 @@ watch(
         country: props.currency.country || '',
         currencyName: props.currency.currencyName || '',
         currencyCode: props.currency.currencyCode || '',
+        decimalPlaces: props.currency.decimalPlaces ?? 2,
       })
     } else {
       Object.assign(formState, {
@@ -77,10 +105,11 @@ watch(
         country: '',
         currencyName: '',
         currencyCode: '',
+        decimalPlaces: 2,
       })
     }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 const handleCancel = () => {

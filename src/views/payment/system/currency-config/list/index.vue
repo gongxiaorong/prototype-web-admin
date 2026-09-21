@@ -43,7 +43,7 @@
         >
           <template #bodyCell="{ record, column }">
             <template v-if="column.key === 'decimals'">
-              {{ getCurrencyDecimals(record.currencyCode) }}
+              {{ record.decimalPlaces }}
             </template>
             <template v-else-if="column.key === 'action'">
               <a-space>
@@ -71,35 +71,23 @@ const currencyList = ref([
     country: '中国',
     currencyName: '人民币',
     currencyCode: 'CNY',
+    decimalPlaces: 2,
   },
   {
     id: 8,
     country: '中国香港',
     currencyName: '港币',
     currencyCode: 'HKD',
+    decimalPlaces: 2,
   },
   {
     id: 4,
     country: '印度尼西亚',
     currencyName: '印尼盾',
     currencyCode: 'IDR',
+    decimalPlaces: 2,
   },
 ])
-
-// 根据币种代码推导小数位数（ISO 4217 次要货币单位位数），借助 Intl 内置 ICU 数据，无需维护映射表
-const getCurrencyDecimals = (code) => {
-  try {
-    const fraction = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: code,
-    })
-      .formatToParts(1)
-      .find((part) => part.type === 'fraction')
-    return fraction ? fraction.value.length : 0
-  } catch {
-    return 2
-  }
-}
 
 // 按 currencyCode 字母升序输出（ISO 4217 国际惯例）
 const sortedCurrencyList = computed(() =>
