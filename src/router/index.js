@@ -167,7 +167,7 @@ const router = createRouter({
         {
           path: '/battery-swap',
           name: 'battery-swap',
-          meta: { title: '换电系统', icon: 'icon-tuijian', flat: true },
+          meta: { title: '换电系统-新增', icon: 'icon-tuijian', flat: true },
           component: BlankLayout,
           redirect: () => ({ name: 'battery-swap-platform-dashboard' }),
           children: [
@@ -907,8 +907,7 @@ const router = createRouter({
                   path: '/car-rental/battery/list/detail/:id',
                   name: 'car-rental-battery-info-detail',
                   meta: { title: '电池详情', hideInMenu: true },
-                  component: () =>
-                    import('@/views/car-rental/battery/list/detail/index.vue'),
+                  component: () => import('@/views/car-rental/battery/list/detail/index.vue'),
                 },
               ],
             },
