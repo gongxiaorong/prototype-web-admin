@@ -80,7 +80,7 @@
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleCopy(record)">复制</a>
               <a-popconfirm title="确认删除？" ok-text="确认" cancel-text="取消" @confirm="handleDelete(record)">
-                <a danger>删除</a>
+                <a class="text-danger">删除</a>
               </a-popconfirm>
             </a-space>
           </template>

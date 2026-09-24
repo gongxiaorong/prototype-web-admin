@@ -6,3 +6,11 @@ a {
     color: #007aff;
   }
 }
+
+/* 危险操作（删除/禁用）统一红色字体 */
+.text-danger {
+  color: #ff4d4f;
+  &:hover {
+    color: #ff4d4f;
+  }
+}

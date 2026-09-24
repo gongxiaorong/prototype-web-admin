@@ -117,7 +117,7 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEditCountry(record)">编辑</a>
-              <a @click="handleToggleCountryStatus(record)">
+              <a :class="record.status === 'ENABLE' ? 'text-danger' : ''" @click="handleToggleCountryStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
             </a-space>
@@ -184,7 +184,7 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEditProvince(record)">编辑</a>
-              <a @click="handleToggleProvinceStatus(record)">
+              <a :class="record.status === 'ENABLE' ? 'text-danger' : ''" @click="handleToggleProvinceStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
             </a-space>

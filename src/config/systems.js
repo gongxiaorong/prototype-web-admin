@@ -10,9 +10,16 @@ export const systems = [
   },
   {
     key: 'battery-swap',
-    title: '换电系统-新增',
+    title: '换电系统-新',
     path: '/battery-swap',
     description: '平台、品牌与加盟商换电业务运营',
+    icon: 'ThunderboltOutlined',
+  },
+  {
+    key: 'battery-swap-old',
+    title: '换电系统-旧-管理平台',
+    path: '/battery-swap-old',
+    description: '旧版平台端换电业务管理',
     icon: 'ThunderboltOutlined',
   },
   {

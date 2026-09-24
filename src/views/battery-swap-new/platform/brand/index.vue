@@ -69,7 +69,7 @@
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleAccount(record)">账号</a>
               <a @click="handleViewFranchise(record)">加盟商</a>
-              <a @click="handleToggleStatus(record)">
+              <a :class="record.status === 'ENABLE' ? 'text-danger' : ''" @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
             </a-space>
