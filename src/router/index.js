@@ -816,6 +816,29 @@ const router = createRouter({
                 },
               ],
             },
+            {
+              path: '/battery-swap-old/system',
+              name: 'battery-swap-old-system',
+              meta: { title: '系统管理', icon: 'icon-tuijian' },
+              component: BlankLayout,
+              redirect: () => ({ name: 'battery-swap-old-system-role' }),
+              children: [
+                {
+                  path: '/battery-swap-old/system/role',
+                  name: 'battery-swap-old-system-role',
+                  meta: { title: '角色管理' },
+                  component: () =>
+                    import('@/views/battery-swap-old/system/role/list/index.vue'),
+                },
+                {
+                  path: '/battery-swap-old/system/account',
+                  name: 'battery-swap-old-system-account',
+                  meta: { title: '账号管理' },
+                  component: () =>
+                    import('@/views/battery-swap-old/system/account/list/index.vue'),
+                },
+              ],
+            },
           ],
         },
         {
