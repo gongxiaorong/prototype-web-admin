@@ -132,6 +132,7 @@
             <a-space>
               <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
+              <a @click="handleChangeShop(record)">更换门店</a>
             </a-space>
           </template>
         </template>
@@ -177,6 +178,34 @@
             />
           </a-form-item>
         </template>
+      </a-form>
+    </a-modal>
+
+    <!-- 更换门店弹窗 -->
+    <a-modal
+      v-model:open="shopModalVisible"
+      title="更换门店"
+      width="600px"
+      @ok="handleShopModalOk"
+      @cancel="handleShopModalCancel"
+    >
+      <a-form
+        ref="shopFormRef"
+        :model="shopFormData"
+        :rules="shopRules"
+        :label-col="{ span: 6 }"
+        :wrapper-col="{ span: 16 }"
+      >
+        <a-form-item label="电池编号">
+          <div>{{ shopFormData.batteryNo || '-' }}</div>
+        </a-form-item>
+        <a-form-item label="所属门店" name="shopId">
+          <a-select v-model:value="shopFormData.shopId" placeholder="请选择">
+            <a-select-option v-for="item in shopOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
+          </a-select>
+        </a-form-item>
       </a-form>
     </a-modal>
   </div>
@@ -229,6 +258,13 @@ const shopOptions = [
   { label: '雅迪城东店', value: '2' },
   { label: '雅迪城西店', value: '3' },
 ]
+
+// 门店 id → 名称映射（更换门店 / 编辑共用）
+const shopNameMap = {
+  1: '雅迪中心店',
+  2: '雅迪城东店',
+  3: '雅迪城西店',
+}
 
 const loading = ref(false)
 const dataList = ref([
@@ -389,7 +425,6 @@ const handleModalOk = async () => {
     return
   }
   const statusTextMap = { 0: '空闲', 1: '占用中', 2: '租用中' }
-  const shopNameMap = { 1: '雅迪中心店', 2: '雅迪城东店', 3: '雅迪城西店' }
   if (formData.id) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
     if (index !== -1) {
@@ -417,6 +452,46 @@ const handleModalOk = async () => {
 
 const handleModalCancel = () => {
   modalVisible.value = false
+}
+
+// 更换门店：弹窗选择新门店，直接更新该电池归属门店
+const shopModalVisible = ref(false)
+const shopFormRef = ref()
+const shopFormData = reactive({ id: null, batteryNo: '', shopId: undefined })
+const shopRules = {
+  shopId: [{ required: true, message: '请选择所属门店', trigger: 'change' }],
+}
+
+const handleChangeShop = (record) => {
+  Object.assign(shopFormData, {
+    id: record.id,
+    batteryNo: record.batteryNo,
+    shopId: record.shopId,
+  })
+  shopModalVisible.value = true
+}
+
+const handleShopModalOk = async () => {
+  try {
+    await shopFormRef.value.validate()
+  } catch {
+    return
+  }
+  const index = dataList.value.findIndex((item) => item.id === shopFormData.id)
+  if (index !== -1) {
+    dataList.value[index] = {
+      ...dataList.value[index],
+      shopId: shopFormData.shopId,
+      shopName: shopNameMap[shopFormData.shopId] || '',
+    }
+  }
+  message.success('门店已更换')
+  shopModalVisible.value = false
+}
+
+const handleShopModalCancel = () => {
+  shopModalVisible.value = false
+  shopFormRef.value?.resetFields()
 }
 </script>
 

@@ -93,9 +93,11 @@
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleConfig(record)">定价</a>
+              <!-- 更换门店：仅禁用状态可操作 -->
               <a @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
+              <a v-if="record.status === 'DISABLE'" @click="handleChangeShop(record)">更换门店</a>
             </a-space>
           </template>
         </template>
@@ -142,6 +144,34 @@
             :controls="false"
             placeholder="请输入"
           />
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
+    <!-- 更换门店弹窗：仅禁用状态的设备可操作 -->
+    <a-modal
+      v-model:open="shopModalVisible"
+      title="更换门店"
+      width="600px"
+      @ok="handleShopModalOk"
+      @cancel="handleShopModalCancel"
+    >
+      <a-form
+        ref="shopFormRef"
+        :model="shopFormData"
+        :rules="shopRules"
+        :label-col="{ span: 7 }"
+        :wrapper-col="{ span: 16 }"
+      >
+        <a-form-item label="设备编号">
+          <span>{{ shopFormData.deviceNo || '-' }}</span>
+        </a-form-item>
+        <a-form-item label="所属门店" name="shopId">
+          <a-select v-model:value="shopFormData.shopId" placeholder="请选择">
+            <a-select-option v-for="item in shopOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
+          </a-select>
         </a-form-item>
       </a-form>
     </a-modal>
@@ -207,7 +237,6 @@ const usageStatusColor = {
 }
 
 const columns = [
-  { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 140 },
   { title: '设备编号', dataIndex: 'deviceNo', key: 'deviceNo', width: 140 },
   { title: '设备地址', dataIndex: 'address', key: 'address', width: 240 },
   { title: '单价', dataIndex: 'price', key: 'price', width: 160 },
@@ -215,7 +244,7 @@ const columns = [
   { title: '启用状态', dataIndex: 'status', key: 'status', width: 100 },
   { title: '使用状态', dataIndex: 'usageStatus', key: 'usageStatus', width: 100 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
-  { title: '操作', key: 'action', fixed: 'right', width: 160 },
+  { title: '操作', key: 'action', fixed: 'right', width: 200 },
 ]
 
 const queryParams = reactive({
@@ -328,6 +357,52 @@ const handleToggleStatus = (record) => {
       fetchData()
     },
   })
+}
+
+// 更换门店：仅禁用状态的设备允许操作
+const shopModalVisible = ref(false)
+const shopFormRef = ref()
+const shopFormData = reactive({
+  id: null,
+  deviceNo: '',
+  shopId: undefined,
+})
+const shopRules = {
+  shopId: [{ required: true, message: '请选择所属门店', trigger: 'change' }],
+}
+
+const handleChangeShop = (record) => {
+  if (record.status !== 'DISABLE') {
+    message.warning('请先禁用设备后再更换门店')
+    return
+  }
+  Object.assign(shopFormData, {
+    id: record.id,
+    deviceNo: record.deviceNo,
+    shopId: record.shopId,
+  })
+  shopModalVisible.value = true
+}
+
+const handleShopModalCancel = () => {
+  shopModalVisible.value = false
+  shopFormRef.value?.resetFields()
+}
+
+const handleShopModalOk = async () => {
+  try {
+    await shopFormRef.value.validate()
+  } catch {
+    return
+  }
+  const target = allData.find((item) => item.id === shopFormData.id)
+  if (target) {
+    target.shopId = shopFormData.shopId
+    target.shopName = shopOptions.find((item) => item.value === shopFormData.shopId)?.label || ''
+  }
+  message.success('门店已更换')
+  shopModalVisible.value = false
+  fetchData()
 }
 
 const handleConfig = (record) => {

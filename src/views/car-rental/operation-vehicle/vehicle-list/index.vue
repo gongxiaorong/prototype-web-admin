@@ -141,6 +141,7 @@
             <a-space>
               <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
+              <a @click="handleChangeShop(record)">更换门店</a>
             </a-space>
           </template>
         </template>
@@ -196,7 +197,33 @@
       </a-form>
     </a-modal>
 
-
+    <!-- 更换门店弹窗 -->
+    <a-modal
+      v-model:open="shopModalVisible"
+      title="更换门店"
+      width="600px"
+      @ok="handleShopModalOk"
+      @cancel="handleShopModalCancel"
+    >
+      <a-form
+        ref="shopFormRef"
+        :model="shopFormData"
+        :rules="shopRules"
+        :label-col="{ span: 6 }"
+        :wrapper-col="{ span: 16 }"
+      >
+        <a-form-item label="车架号">
+          <div>{{ shopFormData.vin || '-' }}</div>
+        </a-form-item>
+        <a-form-item label="所属门店" name="shopId">
+          <a-select v-model:value="shopFormData.shopId" placeholder="请选择">
+            <a-select-option v-for="item in shopOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
+          </a-select>
+        </a-form-item>
+      </a-form>
+    </a-modal>
   </div>
 </template>
 
@@ -223,6 +250,13 @@ const shopOptions = [
   { label: '雅迪代理商A', value: '2' },
   { label: '雅迪门店B', value: '3' },
 ]
+
+// 门店 id → 名称映射（更换门店复用）
+const shopNameMap = {
+  1: '雅迪总店',
+  2: '雅迪代理商A',
+  3: '雅迪门店B',
+}
 
 // 搜索：门店 → 车型选项
 const shopModelMap = {
@@ -401,7 +435,7 @@ const columns = [
   { title: '电机状态', dataIndex: 'motorStatusText', key: 'motorStatus', width: 100 },
   { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
-  { title: '操作', key: 'action', width: 80, fixed: 'right' },
+  { title: '操作', key: 'action', width: 180, fixed: 'right' },
 ]
 
 const defaultForm = () => ({
@@ -473,6 +507,46 @@ const handleModalOk = async () => {
 const handleModalCancel = () => {
   Object.assign(formData, defaultForm())
   modalVisible.value = false
+}
+
+// 更换门店：弹窗选择新门店，直接更新该车辆归属门店
+const shopModalVisible = ref(false)
+const shopFormRef = ref()
+const shopFormData = reactive({ id: null, vin: '', shopId: undefined })
+const shopRules = {
+  shopId: [{ required: true, message: '请选择所属门店', trigger: 'change' }],
+}
+
+const handleChangeShop = (record) => {
+  Object.assign(shopFormData, {
+    id: record.id,
+    vin: record.vin,
+    shopId: record.shopId,
+  })
+  shopModalVisible.value = true
+}
+
+const handleShopModalOk = async () => {
+  try {
+    await shopFormRef.value.validate()
+  } catch {
+    return
+  }
+  const index = dataList.value.findIndex((item) => item.id === shopFormData.id)
+  if (index !== -1) {
+    dataList.value[index] = {
+      ...dataList.value[index],
+      shopId: shopFormData.shopId,
+      shopName: shopNameMap[shopFormData.shopId] || '',
+    }
+  }
+  message.success('门店已更换')
+  shopModalVisible.value = false
+}
+
+const handleShopModalCancel = () => {
+  shopModalVisible.value = false
+  shopFormRef.value?.resetFields()
 }
 
 const fetchData = async () => {
