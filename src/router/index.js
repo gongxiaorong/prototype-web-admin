@@ -828,6 +828,18 @@ const router = createRouter({
                   component: () => import('@/views/car-rental/order/package/detail/index.vue'),
                 },
                 {
+                  path: '/car-rental/order/charging/list',
+                  name: 'car-rental-order-charging-list',
+                  meta: { title: '充电订单' },
+                  component: () => import('@/views/car-rental/order/charging/list/index.vue'),
+                },
+                {
+                  path: '/car-rental/order/charging/detail',
+                  name: 'car-rental-order-charging-detail',
+                  meta: { title: '充电订单详情', hideInMenu: true },
+                  component: () => import('@/views/car-rental/order/charging/detail/index.vue'),
+                },
+                {
                   path: '/car-rental/order/recharge/list',
                   name: 'car-rental-order-recharge-list',
                   meta: { title: '充值订单' },
@@ -930,6 +942,21 @@ const router = createRouter({
                   name: 'car-rental-package-detail',
                   meta: { title: '套餐详情', hideInMenu: true },
                   component: () => import('@/views/car-rental/package/detail/index.vue'),
+                },
+              ],
+            },
+            {
+              path: '/car-rental/charging',
+              name: 'car-rental-charging',
+              meta: { title: '充电管理', icon: 'icon-tuijian', flat: true },
+              component: BlankLayout,
+              redirect: () => ({ name: 'car-rental-charging-list' }),
+              children: [
+                {
+                  path: '/car-rental/charging/list',
+                  name: 'car-rental-charging-list',
+                  meta: { title: '充电设备' },
+                  component: () => import('@/views/car-rental/charging/list/index.vue'),
                 },
               ],
             },

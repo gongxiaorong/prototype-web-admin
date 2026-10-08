@@ -13,7 +13,7 @@
           </a-button>
           <a-button
             v-if="['PAID', 'PARTIAL_REFUND'].includes(order.payStatus)"
-            danger
+            type="primary"
             @click="openRefund"
           >
             退款

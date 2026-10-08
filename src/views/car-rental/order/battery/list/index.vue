@@ -90,12 +90,20 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="开始时间">
-              <a-range-picker style="width: 100%" placeholder="开始日期" :allow-clear="true" />
+              <a-range-picker
+                style="width: 100%"
+                show-time
+                format="YYYY-MM-DD HH:mm:ss"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="结束时间">
-              <a-range-picker style="width: 100%" placeholder="结束日期" :allow-clear="true" />
+              <a-range-picker
+                style="width: 100%"
+                show-time
+                format="YYYY-MM-DD HH:mm:ss"
+              />
             </a-form-item>
           </a-col>
         </a-row>
