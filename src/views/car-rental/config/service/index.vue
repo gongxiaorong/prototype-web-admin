@@ -125,9 +125,7 @@ const queryParams = reactive({
 // 客服电话功能总开关
 const featureEnabled = ref(true)
 
-const handleFeatureToggle = (checked) => {
-  message.success(checked ? '客服电话功能已开启' : '客服电话功能已关闭')
-}
+const handleFeatureToggle = () => {}
 
 const loading = ref(false)
 const dataList = ref([

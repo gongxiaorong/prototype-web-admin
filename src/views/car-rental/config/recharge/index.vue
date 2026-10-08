@@ -146,16 +146,12 @@ const queryParams = reactive({
 // 充值功能总开关
 const rechargeEnabled = ref(true)
 
-const handleRechargeToggle = (checked) => {
-  message.success(checked ? '充值功能已开启' : '充值功能已关闭')
-}
+const handleRechargeToggle = () => {}
 
 // 允许自定义金额开关
 const allowCustomAmount = ref(false)
 
-const handleAllowCustomToggle = (checked) => {
-  message.success(checked ? '已允许自定义金额' : '已禁止自定义金额')
-}
+const handleAllowCustomToggle = () => {}
 
 const loading = ref(false)
 const dataList = ref([
