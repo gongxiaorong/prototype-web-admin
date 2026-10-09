@@ -19,6 +19,7 @@ export const chargingOrderMock = [
     payTime: '2026-09-01 10:12:00',
     startTime: '2026-09-01 10:11:00',
     endTime: '2026-09-01 11:11:00',
+    completeTime: '2026-09-01 11:11:00',
     createTime: '2026-09-01 10:11:00',
     refundRecords: [],
   },
@@ -82,6 +83,7 @@ export const chargingOrderMock = [
     payTime: '2026-09-07 08:30:15',
     startTime: '2026-09-07 08:30:00',
     endTime: '2026-09-07 10:00:00',
+    completeTime: '2026-09-07 10:00:00',
     createTime: '2026-09-07 08:30:00',
     refundRecords: [
       {
@@ -114,6 +116,7 @@ export const chargingOrderMock = [
     payTime: '2026-09-08 11:15:10',
     startTime: '2026-09-08 11:15:00',
     endTime: '2026-09-08 14:15:00',
+    completeTime: '2026-09-08 14:15:00',
     createTime: '2026-09-08 11:15:00',
     refundRecords: [
       {

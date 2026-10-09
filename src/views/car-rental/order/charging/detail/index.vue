@@ -43,8 +43,9 @@
         <a-descriptions-item v-if="order.cancelTime" label="取消时间">{{
           order.cancelTime
         }}</a-descriptions-item>
-        <a-descriptions-item v-if="order.completeTime" label="完成时间">{{
-          order.completeTime
+        <!-- 完成时间：仅已完成状态展示 -->
+        <a-descriptions-item v-if="order.orderStatus === 'FINISHED'" label="完成时间">{{
+          order.completeTime || '-'
         }}</a-descriptions-item>
       </a-descriptions>
 
