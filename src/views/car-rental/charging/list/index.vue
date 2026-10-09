@@ -4,15 +4,6 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="所属门店">
-              <a-select v-model:value="queryParams.shopId" placeholder="请选择" allow-clear>
-                <a-select-option v-for="item in shopOptions" :key="item.value" :value="item.value">
-                  {{ item.label }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="设备编号">
               <a-input
                 v-model:value="queryParams.deviceNo"
@@ -223,7 +214,7 @@ import { EnvironmentOutlined } from '@ant-design/icons-vue'
 import dayjs from '@/utils/dayjs'
 import { getCurrencySymbol } from '@/utils/utils'
 
-// 搜索：所属门店选项
+// 更换门店：门店选项
 const shopOptions = [
   { label: '雅迪总店', value: '1' },
   { label: '雅迪代理商A', value: '2' },
@@ -248,7 +239,6 @@ const columns = [
 ]
 
 const queryParams = reactive({
-  shopId: undefined,
   deviceNo: '',
   status: undefined,
   usageStatus: undefined,
@@ -300,7 +290,6 @@ const fetchData = () => {
   loading.value = true
   try {
     let list = allData.slice()
-    if (queryParams.shopId) list = list.filter((i) => i.shopId === queryParams.shopId)
     if (queryParams.deviceNo) list = list.filter((i) => i.deviceNo.includes(queryParams.deviceNo))
     if (queryParams.status) list = list.filter((i) => i.status === queryParams.status)
     if (queryParams.usageStatus !== undefined)
@@ -319,7 +308,6 @@ const handleSearch = () => {
 
 const handleReset = () => {
   Object.assign(queryParams, {
-    shopId: undefined,
     deviceNo: '',
     status: undefined,
     usageStatus: undefined,
