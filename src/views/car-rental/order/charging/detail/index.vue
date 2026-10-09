@@ -14,7 +14,7 @@
           <a-button v-if="canViewRefundRecord" @click="refundRecordVisible = true">
             退款记录
           </a-button>
-          <a-button v-if="canEnd" type="primary" @click="handleEnd">结束订单</a-button>
+          <a-button v-if="canEnd" danger @click="handleEnd">结束订单</a-button>
         </a-space>
       </template>
 
