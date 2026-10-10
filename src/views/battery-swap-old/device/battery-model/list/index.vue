@@ -13,7 +13,6 @@
               />
             </a-form-item>
           </a-col>
-          <!-- 厂家筛选暂时注释
           <a-col :span="6">
             <a-form-item label="厂家">
               <a-select
@@ -24,7 +23,6 @@
               />
             </a-form-item>
           </a-col>
-          -->
         </a-row>
         <a-row justify="end">
           <a-col>
@@ -43,15 +41,13 @@
       </template>
       <a-table :columns="columns" :data-source="dataList" :loading="loading" :pagination="pagination">
         <template #bodyCell="{ column, record }">
-          <!-- 厂家、协议列暂时注释
           <template v-if="column.key === 'factoryId'">
             {{ getOptionLabel(factoryOptions, record.factoryId) }}
           </template>
           <template v-else-if="column.key === 'agreementId'">
             {{ getOptionLabel(batteryAgreementOptions, record.agreementId) }}
           </template>
-          -->
-          <template v-if="column.key === 'action'">
+          <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
               <a-popconfirm
@@ -86,7 +82,6 @@
         <a-form-item label="型号名称" name="name">
           <a-input v-model:value="formData.name" placeholder="请输入" :maxlength="64" />
         </a-form-item>
-        <!-- 厂家、协议暂时注释
         <a-form-item label="厂家" name="factoryId">
           <a-select v-model:value="formData.factoryId" placeholder="请选择" :options="factoryOptions" />
         </a-form-item>
@@ -97,7 +92,6 @@
             :options="batteryAgreementOptions"
           />
         </a-form-item>
-        -->
       </a-form>
     </a-modal>
   </div>
@@ -106,23 +100,23 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { message } from 'ant-design-vue'
-import { batteryDeviceList, batteryModelList } from '../../../mock.js'
+import { batteryDeviceList, batteryModelList, factoryOptions, agreementOptions } from '../../../mock.js'
 
-// 电池只能绑定电池类型的协议（厂家、协议暂时注释）
-// const batteryAgreementOptions = agreementOptions.filter((item) => item.type === 'battery')
+// 电池只能绑定电池类型的协议
+const batteryAgreementOptions = agreementOptions.filter((item) => item.type === 'battery')
 
 // 设备数量：统计电池列表中绑定该型号的设备数
 const getDeviceCount = (modelId) =>
   batteryDeviceList.filter((item) => item.modelId === modelId).length
 
-// const getOptionLabel = (options, value) => {
-//   const target = options.find((item) => item.value === value)
-//   return target ? target.label : '-'
-// }
+const getOptionLabel = (options, value) => {
+  const target = options.find((item) => item.value === value)
+  return target ? target.label : '-'
+}
 
 const queryParams = reactive({
   name: '',
-  // factoryId: undefined,
+  factoryId: undefined,
 })
 
 const loading = ref(false)
@@ -142,9 +136,8 @@ const pagination = ref({
 
 const columns = [
   { title: '型号名称', dataIndex: 'name', key: 'name', width: 220 },
-  // 厂家、协议列暂时注释
-  // { title: '厂家', dataIndex: 'factoryId', key: 'factoryId', width: 120 },
-  // { title: '协议', dataIndex: 'agreementId', key: 'agreementId', width: 160 },
+  { title: '厂家', dataIndex: 'factoryId', key: 'factoryId', width: 120 },
+  { title: '协议', dataIndex: 'agreementId', key: 'agreementId', width: 160 },
   { title: '设备数量', dataIndex: 'deviceCount', key: 'deviceCount', width: 100 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '操作', key: 'action', width: 120, fixed: 'right' },
@@ -156,8 +149,8 @@ const fetchData = async () => {
     // 模拟请求：按筛选条件过滤
     const filtered = allList.value.filter((item) => {
       const nameMatch = !queryParams.name || item.name.includes(queryParams.name.trim())
-      // const factoryMatch = queryParams.factoryId == null || item.factoryId === queryParams.factoryId
-      return nameMatch
+      const factoryMatch = queryParams.factoryId == null || item.factoryId === queryParams.factoryId
+      return nameMatch && factoryMatch
     })
     dataList.value = filtered.map((item) => ({
       ...item,
@@ -176,7 +169,7 @@ const handleSearch = () => {
 
 const handleReset = () => {
   queryParams.name = ''
-  // queryParams.factoryId = undefined
+  queryParams.factoryId = undefined
   pagination.value.current = 1
   fetchData()
 }
@@ -188,8 +181,8 @@ const formRef = ref()
 const getEmptyForm = () => ({
   id: null,
   name: '',
-  // factoryId: undefined,
-  // agreementId: undefined,
+  factoryId: undefined,
+  agreementId: undefined,
 })
 
 const formData = reactive(getEmptyForm())
@@ -199,7 +192,7 @@ const rules = {
     { required: true, message: '请输入型号名称', trigger: 'blur' },
     { max: 64, message: '型号名称不能超过 64 个字符', trigger: 'blur' },
   ],
-  // agreementId: [{ required: true, message: '请选择协议', trigger: 'change' }],
+  agreementId: [{ required: true, message: '请选择协议', trigger: 'change' }],
 }
 
 const handleAdd = () => {
