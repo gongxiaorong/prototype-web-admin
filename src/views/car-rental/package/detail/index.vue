@@ -44,9 +44,11 @@
         <a-col :span="8"
           >周租：{{ detailData ? formatPrice(detailData.baseWeekPrice) : '-' }}</a-col
         >
+        <a-col :span="8">周租天数：{{ detailData?.baseWeekDays ?? '-' }}</a-col>
         <a-col :span="8"
           >月租：{{ detailData ? formatPrice(detailData.baseMonthPrice) : '-' }}</a-col
         >
+        <a-col :span="8">月租天数：{{ detailData?.baseMonthDays ?? '-' }}</a-col>
         <a-col :span="8">押金：{{ detailData ? formatPrice(detailData.deposit) : '-' }}</a-col>
         <a-col :span="8">排序：{{ detailData?.sort ?? '-' }}</a-col>
         <a-col :span="8">创建时间：{{ detailData?.createTime || '-' }}</a-col>
@@ -138,7 +140,9 @@ const packageFields = [
   '时租',
   '日租',
   '周租',
+  '周租天数',
   '月租',
+  '月租天数',
   '押金',
   '排序',
 ]

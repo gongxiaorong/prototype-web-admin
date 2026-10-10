@@ -103,9 +103,6 @@
             <a-form-item name="baseHourPrice" :required="formData.rentalPeriod.includes('hour')">
               <template #label>
                 时租
-                <a-tooltip title="按小时计算">
-                  <question-circle-outlined class="ml-1" />
-                </a-tooltip>
               </template>
               <a-input-number
                 v-model:value="formData.baseHourPrice"
@@ -141,9 +138,6 @@
             <a-form-item name="baseWeekPrice" :required="formData.rentalPeriod.includes('week')">
               <template #label>
                 周租
-                <a-tooltip title="按 7 天计算">
-                  <question-circle-outlined class="ml-1" />
-                </a-tooltip>
               </template>
               <a-input-number
                 v-model:value="formData.baseWeekPrice"
@@ -158,12 +152,22 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
+            <a-form-item label="周租天数" name="baseWeekDays">
+              <a-input-number
+                v-model:value="formData.baseWeekDays"
+                style="width: 100%"
+                :min="0"
+                :max="366"
+                :precision="0"
+                placeholder="请输入"
+                :disabled="!formData.rentalPeriod.includes('week')"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
             <a-form-item name="baseMonthPrice" :required="formData.rentalPeriod.includes('month')">
               <template #label>
                 月租
-                <a-tooltip title="按 30 天计算">
-                  <question-circle-outlined class="ml-1" />
-                </a-tooltip>
               </template>
               <a-input-number
                 v-model:value="formData.baseMonthPrice"
@@ -172,6 +176,19 @@
                 :precision="2"
                 :addon-before="getCurrencySymbol()"
                 :controls="false"
+                placeholder="请输入"
+                :disabled="!formData.rentalPeriod.includes('month')"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="月租天数" name="baseMonthDays">
+              <a-input-number
+                v-model:value="formData.baseMonthDays"
+                style="width: 100%"
+                :min="0"
+                :max="366"
+                :precision="0"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('month')"
               />
@@ -212,7 +229,6 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { message } from 'ant-design-vue'
 import { vehicleModelList } from '../mock.js'
-import { QuestionCircleOutlined } from '@ant-design/icons-vue'
 import { getCurrencySymbol } from '@/utils/utils'
 
 const router = useRouter()
@@ -313,6 +329,8 @@ const formData = reactive({
   baseDayPrice: null,
   baseWeekPrice: null,
   baseMonthPrice: null,
+  baseWeekDays: 7,
+  baseMonthDays: 30,
   deposit: null,
 })
 
@@ -380,6 +398,46 @@ const rules = {
             callback(new Error('请输入月租'))
           } else if (value < 0) {
             callback(new Error('月租不能小于 0'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
+  baseWeekDays: [
+    {
+      validator: (_rule, value, callback) => {
+        if (formData.rentalPeriod.includes('week')) {
+          if (value == null || value === '') {
+            callback(new Error('请输入周租天数'))
+          } else if (value < 0) {
+            callback(new Error('基准天数不能小于 0'))
+          } else if (value > 366) {
+            callback(new Error('基准天数不能大于 366'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
+  baseMonthDays: [
+    {
+      validator: (_rule, value, callback) => {
+        if (formData.rentalPeriod.includes('month')) {
+          if (value == null || value === '') {
+            callback(new Error('请输入月租天数'))
+          } else if (value < 0) {
+            callback(new Error('基准天数不能小于 0'))
+          } else if (value > 366) {
+            callback(new Error('基准天数不能大于 366'))
           } else {
             callback()
           }

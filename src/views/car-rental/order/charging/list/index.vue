@@ -88,19 +88,9 @@
         </a-row>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="开始时间">
+            <a-form-item label="创建时间">
               <a-range-picker
-                v-model:value="queryParams.startTimeRange"
-                style="width: 100%"
-                show-time
-                format="YYYY-MM-DD HH:mm:ss"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="结束时间">
-              <a-range-picker
-                v-model:value="queryParams.endTimeRange"
+                v-model:value="queryParams.createTimeRange"
                 style="width: 100%"
                 show-time
                 format="YYYY-MM-DD HH:mm:ss"
@@ -247,8 +237,7 @@ const queryParams = reactive({
   orderStatus: null,
   payChannel: null,
   payStatus: null,
-  startTimeRange: null,
-  endTimeRange: null,
+  createTimeRange: null,
 })
 
 const pagination = ref({
@@ -293,15 +282,10 @@ const fetchData = () => {
       list = list.filter((i) => i.orderStatus === queryParams.orderStatus)
     if (queryParams.payChannel) list = list.filter((i) => i.payChannel === queryParams.payChannel)
     if (queryParams.payStatus) list = list.filter((i) => i.payStatus === queryParams.payStatus)
-    if (queryParams.startTimeRange && queryParams.startTimeRange.length === 2) {
-      const start = dayjs(queryParams.startTimeRange[0]).format('YYYY-MM-DD HH:mm:ss')
-      const end = dayjs(queryParams.startTimeRange[1]).format('YYYY-MM-DD HH:mm:ss')
-      list = list.filter((i) => i.startTime >= start && i.startTime <= end)
-    }
-    if (queryParams.endTimeRange && queryParams.endTimeRange.length === 2) {
-      const start = dayjs(queryParams.endTimeRange[0]).format('YYYY-MM-DD HH:mm:ss')
-      const end = dayjs(queryParams.endTimeRange[1]).format('YYYY-MM-DD HH:mm:ss')
-      list = list.filter((i) => i.endTime >= start && i.endTime <= end)
+    if (queryParams.createTimeRange && queryParams.createTimeRange.length === 2) {
+      const start = dayjs(queryParams.createTimeRange[0]).format('YYYY-MM-DD HH:mm:ss')
+      const end = dayjs(queryParams.createTimeRange[1]).format('YYYY-MM-DD HH:mm:ss')
+      list = list.filter((i) => i.createTime >= start && i.createTime <= end)
     }
     list.sort(
       (a, b) =>
@@ -325,8 +309,7 @@ const handleReset = () => {
     orderStatus: null,
     payChannel: null,
     payStatus: null,
-    startTimeRange: null,
-    endTimeRange: null,
+    createTimeRange: null,
   })
   pagination.value.current = 1
   fetchData()

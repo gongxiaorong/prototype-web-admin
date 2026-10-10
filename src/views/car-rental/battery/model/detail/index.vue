@@ -25,23 +25,16 @@
         <a-col :span="8">租赁方案：{{ formatRentalPeriod(detailData?.rentalPeriod) }}</a-col>
         <a-col :span="8">
           时租：{{ formatPrice(detailData?.baseHourPrice) }}
-          <a-tooltip title="按小时计算">
-            <question-circle-outlined class="ml-1" />
-          </a-tooltip>
         </a-col>
         <a-col :span="8">日租：{{ formatPrice(detailData?.baseDayPrice) }}</a-col>
         <a-col :span="8">
           周租：{{ formatPrice(detailData?.baseWeekPrice) }}
-          <a-tooltip title="按 7 天计算">
-            <question-circle-outlined class="ml-1" />
-          </a-tooltip>
         </a-col>
+        <a-col :span="8">周租天数：{{ detailData?.baseWeekDays ?? '-' }}</a-col>
         <a-col :span="8">
           月租：{{ formatPrice(detailData?.baseMonthPrice) }}
-          <a-tooltip title="按 30 天计算">
-            <question-circle-outlined class="ml-1" />
-          </a-tooltip>
         </a-col>
+        <a-col :span="8">月租天数：{{ detailData?.baseMonthDays ?? '-' }}</a-col>
         <a-col :span="8">押金：{{ formatPrice(detailData?.deposit) }}</a-col>
         <a-col :span="8">排序：{{ detailData?.sort ?? '-' }}</a-col>
         <a-col :span="8">创建时间：{{ detailData?.createTime || '-' }}</a-col>
@@ -100,7 +93,6 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { QuestionCircleOutlined } from '@ant-design/icons-vue'
 import { batteryModelList, operationList, batteryFields } from '../mock.js'
 
 const route = useRoute()

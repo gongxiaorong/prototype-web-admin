@@ -162,6 +162,24 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
+            <a-form-item label="状态" name="status">
+              <a-radio-group v-model:value="formData.status">
+                <a-radio value="ENABLE">上架</a-radio>
+                <a-radio value="DISABLE">下架</a-radio>
+              </a-radio-group>
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="排序" name="sort">
+              <a-input-number
+                v-model:value="formData.sort"
+                style="width: 100%"
+                :min="0"
+                placeholder="请输入排序"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
             <a-form-item label="关联车型" name="vehicleId">
               <a-select v-model:value="formData.vehicleId" placeholder="请选择车型" allow-clear>
                 <a-select-option v-for="item in vehicleOptions" :key="item.id" :value="item.id">
@@ -217,7 +235,7 @@
               </div>
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="24">
             <a-form-item label="租赁方案">
               <a-checkbox-group v-model:value="formData.rentalPeriod">
                 <a-checkbox value="hour">时租</a-checkbox>
@@ -228,21 +246,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="状态" name="status">
-              <a-radio-group v-model:value="formData.status">
-                <a-radio value="ENABLE">上架</a-radio>
-                <a-radio value="DISABLE">下架</a-radio>
-              </a-radio-group>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item name="baseHourPrice" :required="formData.rentalPeriod.includes('hour')">
-              <template #label>
-                时租
-                <a-tooltip title="按小时计算">
-                  <question-circle-outlined class="ml-1" />
-                </a-tooltip>
-              </template>
+            <a-form-item label="时租" name="baseHourPrice" :required="formData.rentalPeriod.includes('hour')">
               <a-input-number
                 v-model:value="formData.baseHourPrice"
                 style="width: 100%"
@@ -256,13 +260,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item name="baseDayPrice" :required="formData.rentalPeriod.includes('day')">
-              <template #label>
-                日租
-                <a-tooltip title="按天计算">
-                  <question-circle-outlined class="ml-1" />
-                </a-tooltip>
-              </template>
+            <a-form-item label="日租" name="baseDayPrice" :required="formData.rentalPeriod.includes('day')">
               <a-input-number
                 v-model:value="formData.baseDayPrice"
                 style="width: 100%"
@@ -276,13 +274,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item name="baseWeekPrice" :required="formData.rentalPeriod.includes('week')">
-              <template #label>
-                周租
-                <a-tooltip title="按 7 天计算">
-                  <question-circle-outlined class="ml-1" />
-                </a-tooltip>
-              </template>
+            <a-form-item label="周租" name="baseWeekPrice" :required="formData.rentalPeriod.includes('week')">
               <a-input-number
                 v-model:value="formData.baseWeekPrice"
                 style="width: 100%"
@@ -296,13 +288,19 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item name="baseMonthPrice" :required="formData.rentalPeriod.includes('month')">
-              <template #label>
-                月租
-                <a-tooltip title="按 30 天计算">
-                  <question-circle-outlined class="ml-1" />
-                </a-tooltip>
-              </template>
+            <a-form-item label="周租天数" name="baseWeekDays">
+              <a-input-number
+                v-model:value="formData.baseWeekDays"
+                style="width: 100%"
+                :min="0" :max="366"
+                :precision="0"
+                placeholder="请输入"
+                :disabled="!formData.rentalPeriod.includes('week')"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="月租" name="baseMonthPrice" :required="formData.rentalPeriod.includes('month')">
               <a-input-number
                 v-model:value="formData.baseMonthPrice"
                 style="width: 100%"
@@ -310,6 +308,18 @@
                 :precision="2"
                 :addon-before="getCurrencySymbol()"
                 :controls="false"
+                placeholder="请输入"
+                :disabled="!formData.rentalPeriod.includes('month')"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="月租天数" name="baseMonthDays">
+              <a-input-number
+                v-model:value="formData.baseMonthDays"
+                style="width: 100%"
+                :min="0" :max="366"
+                :precision="0"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('month')"
               />
@@ -349,7 +359,7 @@
 import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { message, Modal } from 'ant-design-vue'
-import { PlusOutlined, QuestionCircleOutlined } from '@ant-design/icons-vue'
+import { PlusOutlined } from '@ant-design/icons-vue'
 import { getPackageStatusText, getPackageStatusColor, getCurrencySymbol } from '@/utils/utils'
 import { mockData } from './mock'
 
@@ -414,6 +424,7 @@ const columns = [
   { title: '月租（IDR）', dataIndex: 'baseMonthPrice', key: 'baseMonthPrice', width: 150 },
   { title: '押金（IDR）', dataIndex: 'deposit', key: 'deposit', width: 150 },
   { title: '状态', dataIndex: 'status', key: 'status', width: 100 },
+  { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
   { title: '操作', key: 'action', width: 220, fixed: 'right' },
@@ -508,6 +519,7 @@ const formData = reactive({
   packageName: '',
   vehicleId: null,
   batteryId: null,
+  sort: null,
   status: 'ENABLE',
   mainImage: '',
   thumbnailImage: '',
@@ -516,6 +528,8 @@ const formData = reactive({
   baseDayPrice: null,
   baseWeekPrice: null,
   baseMonthPrice: null,
+  baseWeekDays: 7,
+  baseMonthDays: 30,
   deposit: null,
   remark: '',
 })
@@ -533,6 +547,7 @@ const rules = {
   ],
   vehicleId: [{ required: true, message: '请选择关联车型', trigger: 'change' }],
   batteryId: [{ required: true, message: '请选择关联电池', trigger: 'change' }],
+  sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   mainImage: [
     {
@@ -619,6 +634,46 @@ const rules = {
       trigger: 'blur',
     },
   ],
+  baseWeekDays: [
+    {
+      validator: (_rule, value, callback) => {
+        if (formData.rentalPeriod.includes('week')) {
+          if (value == null || value === '') {
+            callback(new Error('请输入周租天数'))
+          } else if (value < 0) {
+            callback(new Error('基准天数不能小于 0'))
+          } else if (value > 366) {
+            callback(new Error('基准天数不能大于 366'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
+  baseMonthDays: [
+    {
+      validator: (_rule, value, callback) => {
+        if (formData.rentalPeriod.includes('month')) {
+          if (value == null || value === '') {
+            callback(new Error('请输入月租天数'))
+          } else if (value < 0) {
+            callback(new Error('基准天数不能小于 0'))
+          } else if (value > 366) {
+            callback(new Error('基准天数不能大于 366'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
   deposit: [{ type: 'number', min: 0, message: '押金不能小于 0', trigger: 'blur' }],
 }
 
@@ -661,6 +716,7 @@ const handleAdd = () => {
     packageName: '',
     vehicleId: null,
     batteryId: null,
+    sort: null,
     status: 'ENABLE',
     mainImage: '',
     thumbnailImage: '',
@@ -669,6 +725,8 @@ const handleAdd = () => {
     baseDayPrice: null,
     baseWeekPrice: null,
     baseMonthPrice: null,
+    baseWeekDays: 7,
+    baseMonthDays: 30,
     deposit: null,
     remark: '',
   })
