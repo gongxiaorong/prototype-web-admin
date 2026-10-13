@@ -630,7 +630,7 @@ const handleConfirmPay = (record) => {
         d.payStatus = 'PAID'
         d.orderStatus = 'READY'
         d.payTime = nowStr()
-        message.success('已确认收款，订单待取用')
+        message.success('已确认收款，订单待绑定')
       } else {
         const sub = (props.orderDetail.renewSubOrders || []).find(
           (s) => s.subOrderNo === record.orderNo,

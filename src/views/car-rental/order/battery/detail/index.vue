@@ -130,11 +130,11 @@ const autoRenewEnabled = ref(true)
 // 退款记录弹窗已抽为公共组件（order/refund-record/modal.vue），列表 / 合计在组件内完成
 const orderStatusMap = {
   CREATED: '已创建',
-  READY: '待取用',
-  IN_USE: '进行中',
-  TO_RETURN: '待归还',
-  OVERDUE: '已超期',
-  BREACH: '已违约',
+  READY: '待绑定',
+  IN_USE: '租赁中',
+  TO_RETURN: '即将到期',
+  OVERDUE: '逾期未还',
+  BREACH: '违约锁单',
   COMPLETED: '已完成',
   CANCELLED: '已取消',
 }

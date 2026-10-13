@@ -49,7 +49,7 @@
           <span>地图区域</span>
         </div>
         <div class="track-device-panel">
-          <!-- 已创建/待取用：设备尚未绑定，但订单已带型号 -->
+          <!-- 已创建/待绑定：设备尚未绑定，但订单已带型号 -->
           <template
             v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
           >
@@ -57,7 +57,7 @@
               <div class="device-info">
                 <span class="device-model">{{ modelLabel }}</span>
               </div>
-              <!-- 仅待取用显示绑定入口，已创建不显示 -->
+              <!-- 仅待绑定显示绑定入口，已创建不显示 -->
               <a-space v-if="orderDetail.orderStatus === 'READY'" :size="4">
                 <a-button type="primary" @click.stop="onAssign">{{ assignBtnText }}</a-button>
               </a-space>

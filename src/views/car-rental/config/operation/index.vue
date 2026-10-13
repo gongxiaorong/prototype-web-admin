@@ -27,30 +27,33 @@
           <div class="section-title">订单状态流转</div>
           <div class="section-body">
             <div class="rule-item">
-              <span>订单结束前</span>
+              <span>到期前</span>
               <a-input-number
                 v-model:value="statusFlowConfig.preEndDays"
                 :min="1"
                 :max="365"
                 style="width: 100px"
               />
-              <span>天，自动变更为「待还车」状态</span>
+              <span>天，自动变更为「即将到期」状态</span>
             </div>
             <div class="rule-item">
-              <span>订单超期</span>
+              <span>逾期未还</span>
               <a-input-number
                 v-model:value="statusFlowConfig.overdueDays"
                 :min="1"
                 :max="365"
                 style="width: 100px"
               />
-              <span>天，自动变更为「已违约」状态</span>
+              <span>天，自动变更为「违约锁单」状态</span>
             </div>
             <div class="rule-sub">
               <div class="rule-item">
                 <a-checkbox v-model:checked="statusFlowConfig.autoLockVehicle" />
                 <span>自动锁车</span>
-                <a-checkbox v-model:checked="statusFlowConfig.autoLockBattery" style="margin-left: 24px" />
+                <a-checkbox
+                  v-model:checked="statusFlowConfig.autoLockBattery"
+                  style="margin-left: 24px"
+                />
                 <span>自动锁电池</span>
               </div>
             </div>
@@ -208,10 +211,10 @@ const selectedStoreId = ref(1)
 
 // 允许续租的订单状态选项（与订单列表一致）
 const renewableStatusOptions = [
-  { value: 'IN_USE', label: '进行中' },
-  { value: 'TO_RETURN', label: '待归还' },
-  { value: 'OVERDUE', label: '已超期' },
-  { value: 'BREACH', label: '已违约' },
+  { value: 'IN_USE', label: '租赁中' },
+  { value: 'TO_RETURN', label: '即将到期' },
+  { value: 'OVERDUE', label: '逾期未还' },
+  { value: 'BREACH', label: '违约锁单' },
 ]
 
 // 自动续租订单类型选项（大类维度）
