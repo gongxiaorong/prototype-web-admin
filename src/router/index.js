@@ -961,6 +961,21 @@ const router = createRouter({
               ],
             },
             {
+              path: '/car-rental/store',
+              name: 'car-rental-store',
+              meta: { title: '门店管理', icon: 'icon-tuijian', flat: true },
+              component: BlankLayout,
+              redirect: () => ({ name: 'car-rental-store-config' }),
+              children: [
+                {
+                  path: '/car-rental/store/config',
+                  name: 'car-rental-store-config',
+                  meta: { title: '门店配置' },
+                  component: () => import('@/views/car-rental/store/config/index.vue'),
+                },
+              ],
+            },
+            {
               path: '/car-rental/config',
               name: 'car-rental-config',
               meta: { title: '运营配置', icon: 'icon-tuijian', flat: true },

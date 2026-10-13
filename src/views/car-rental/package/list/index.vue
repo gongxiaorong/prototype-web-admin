@@ -292,7 +292,7 @@
               <a-input-number
                 v-model:value="formData.baseWeekDays"
                 style="width: 100%"
-                :min="0" :max="366"
+                :min="0" :max="365"
                 :precision="0"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('week')"
@@ -318,7 +318,7 @@
               <a-input-number
                 v-model:value="formData.baseMonthDays"
                 style="width: 100%"
-                :min="0" :max="366"
+                :min="0" :max="365"
                 :precision="0"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('month')"
@@ -346,6 +346,24 @@
                 :rows="3"
                 :maxlength="255"
                
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="以租代购" name="rentToOwn">
+              <a-switch v-model:checked="formData.rentToOwn" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="缴费次数" name="rentToOwnTimes">
+              <a-input-number
+                v-model:value="formData.rentToOwnTimes"
+                style="width: 100%"
+                :min="1"
+                :max="999"
+                :precision="0"
+                :disabled="!formData.rentToOwn"
+                placeholder="请输入缴费次数"
               />
             </a-form-item>
           </a-col>
@@ -531,6 +549,8 @@ const formData = reactive({
   baseWeekDays: 7,
   baseMonthDays: 30,
   deposit: null,
+  rentToOwn: false,
+  rentToOwnTimes: null,
   remark: '',
 })
 
@@ -549,6 +569,24 @@ const rules = {
   batteryId: [{ required: true, message: '请选择关联电池', trigger: 'change' }],
   sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
+  rentToOwnTimes: [
+    {
+      validator: (_rule, value, callback) => {
+        if (formData.rentToOwn) {
+          if (value == null || value === '') {
+            callback(new Error('请输入缴费次数'))
+          } else if (value < 1) {
+            callback(new Error('缴费次数不能小于 1'))
+          } else {
+            callback()
+          }
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur',
+    },
+  ],
   mainImage: [
     {
       required: true,
@@ -642,8 +680,8 @@ const rules = {
             callback(new Error('请输入周租天数'))
           } else if (value < 0) {
             callback(new Error('基准天数不能小于 0'))
-          } else if (value > 366) {
-            callback(new Error('基准天数不能大于 366'))
+          } else if (value > 365) {
+            callback(new Error('基准天数不能大于 365'))
           } else {
             callback()
           }
@@ -662,8 +700,8 @@ const rules = {
             callback(new Error('请输入月租天数'))
           } else if (value < 0) {
             callback(new Error('基准天数不能小于 0'))
-          } else if (value > 366) {
-            callback(new Error('基准天数不能大于 366'))
+          } else if (value > 365) {
+            callback(new Error('基准天数不能大于 365'))
           } else {
             callback()
           }
@@ -728,6 +766,8 @@ const handleAdd = () => {
     baseWeekDays: 7,
     baseMonthDays: 30,
     deposit: null,
+    rentToOwn: false,
+    rentToOwnTimes: null,
     remark: '',
   })
   modalVisible.value = true
@@ -736,6 +776,8 @@ const handleAdd = () => {
 const handleEdit = (record) => {
   isEdit.value = true
   Object.assign(formData, {
+    rentToOwn: false,
+    rentToOwnTimes: null,
     ...record,
     rentalPeriod: record.rentalPeriod || ['hour', 'day', 'week', 'month'],
   })
@@ -789,10 +831,16 @@ const handleModalOk = async () => {
   } catch {
     return
   }
+  // 关闭以租代购时清空缴费次数，避免残留
+  const rentToOwnTimes = formData.rentToOwn ? formData.rentToOwnTimes : null
   if (isEdit.value) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
     if (index !== -1) {
-      dataList.value[index] = { ...formData, updateTime: new Date().toLocaleString() }
+      dataList.value[index] = {
+        ...formData,
+        rentToOwnTimes,
+        updateTime: new Date().toLocaleString(),
+      }
     }
     message.success('编辑成功')
   } else {
@@ -800,6 +848,7 @@ const handleModalOk = async () => {
     const newId = (ids.length ? Math.max(...ids) : 0) + 1
     dataList.value.push({
       ...formData,
+      rentToOwnTimes,
       id: newId,
       createTime: new Date().toLocaleString(),
       updateTime: new Date().toLocaleString(),

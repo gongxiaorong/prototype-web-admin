@@ -50,7 +50,13 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="订单状态">
-              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
+              <a-select
+                v-model:value="queryParams.orderStatuses"
+                mode="multiple"
+                placeholder="请选择"
+                style="width: 100%"
+                :allow-clear="true"
+              >
                 <a-select-option
                   v-for="(text, value) in orderStatusMap"
                   :key="value"
@@ -63,46 +69,54 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="租赁方案">
-              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
-                <a-select-option v-for="(text, value) in rentTypeMap" :key="value" :value="value">
-                  {{ text }}
-                </a-select-option>
+              <a-select
+                v-model:value="queryParams.rentType"
+                placeholder="请选择"
+                style="width: 100%"
+                allow-clear
+              >
+                <a-select-option value="hourly">时租</a-select-option>
+                <a-select-option value="daily">日租</a-select-option>
+                <a-select-option value="weekly">周租</a-select-option>
+                <a-select-option value="monthly">月租</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="支付渠道">
-              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
-                <a-select-option v-for="(text, value) in payChannelMap" :key="value" :value="value">
-                  {{ text }}
-                </a-select-option>
+              <a-select
+                v-model:value="queryParams.payChannel"
+                placeholder="请选择"
+                style="width: 100%"
+                allow-clear
+              >
+                <a-select-option value="2C2P">2C2P</a-select-option>
+                <a-select-option value="OFFLINE">线下支付</a-select-option>
+                <a-select-option value="WALLET">钱包</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="6">
             <a-form-item label="支付状态">
-              <a-select placeholder="请选择" style="width: 100%" :allow-clear="true">
-                <a-select-option v-for="(text, value) in payStatusMap" :key="value" :value="value">
-                  {{ text }}
-                </a-select-option>
+              <a-select
+                v-model:value="queryParams.payStatus"
+                placeholder="请选择"
+                style="width: 100%"
+                allow-clear
+              >
+                <a-select-option value="PAID">已支付</a-select-option>
+                <a-select-option value="UNPAID">待支付</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="开始时间">
+            <a-form-item label="租赁时间">
               <a-range-picker
+                v-model:value="queryParams.rentTimeRange"
                 style="width: 100%"
                 show-time
                 format="YYYY-MM-DD HH:mm:ss"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="结束时间">
-              <a-range-picker
-                style="width: 100%"
-                show-time
-                format="YYYY-MM-DD HH:mm:ss"
+                :placeholder="['开始时间', '结束时间']"
               />
             </a-form-item>
           </a-col>
@@ -111,8 +125,8 @@
           <a-col>
             <a-form-item>
               <a-space>
-                <a-button type="primary">搜索</a-button>
-                <a-button>重置</a-button>
+                <a-button type="primary" @click="handleSearch">搜索</a-button>
+                <a-button @click="handleReset">重置</a-button>
               </a-space>
             </a-form-item>
           </a-col>
@@ -134,10 +148,16 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'rentFee'">
-            IDR {{ record.rentFee.toLocaleString() }}
+            <div>{{ rentLines(record).paid }}</div>
+            <div class="amount-sub-text">{{ rentLines(record).due }}</div>
           </template>
           <template v-else-if="column.key === 'deposit'">
-            IDR {{ record.deposit.toLocaleString() }}
+            <div>{{ depositLines(record).paid }}</div>
+            <div class="amount-sub-text">{{ depositLines(record).due }}</div>
+          </template>
+          <template v-else-if="column.key === 'total'">
+            <div>{{ totalLines(record).paid }}</div>
+            <div class="amount-sub-text">{{ totalLines(record).due }}</div>
           </template>
           <template v-else-if="column.key === 'rentType'">
             <a-tag color="blue"
@@ -145,13 +165,11 @@
               }}{{ rentTypeUnitMap[record.rentType] }}</a-tag
             >
           </template>
-          <template v-else-if="column.key === 'rentStart'">
-            {{ record.rentStart }} ~ {{ record.rentEnd }}
-          </template>
           <template v-else-if="column.key === 'payStatus'">
-            <a-tag :color="getPayStatusColor(record.payStatus, record.orderStatus)">
-              {{ getPayStatusText(record.payStatus, record.orderStatus) }}
-            </a-tag>
+            <a-tag :color="payStatusColor(record)">{{ payStatusText(record) }}</a-tag>
+          </template>
+          <template v-else-if="column.key === 'rentStart'">
+            {{ getLeaseRange(record) }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -167,6 +185,19 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
+import dayjs from '@/utils/dayjs'
+import { formatAmount } from '@/utils/utils'
+import {
+  getLeasePeriod,
+  getLeaseRange,
+  getLifecycleDeposit,
+  getLifecyclePaidDeposit,
+  getLifecyclePaidRent,
+  getLifecyclePaidTotal,
+  getLifecycleRentFee,
+  getLifecycleTotal,
+  isMainPaid,
+} from '../../../utils/orderLifecycle.js'
 
 const router = useRouter()
 
@@ -200,20 +231,15 @@ const orderStatusColorMap = {
   COMPLETED: 'green',
   CANCELLED: 'default',
 }
-const payStatusMap = {
-  UNPAID: '待支付',
-  PAID: '已支付',
+const batteryModelMap = {
+  'YD-BAT-001': 'YD-BAT-001',
+  'YD-BAT-002': 'YD-BAT-002',
+  'YD-BAT-003': 'YD-BAT-003',
 }
-const payStatusColorMap = {
-  UNPAID: 'orange',
-  PAID: 'green',
-}
-const payChannelMap = {
-  '2C2P': '2C2P',
-  ALIPAY: '支付宝',
-  WECHAT: '微信',
-  OFFLINE: '线下支付',
-}
+const getOrderStatusText = (s) => orderStatusMap[s] || s
+const getOrderStatusColor = (s) => orderStatusColorMap[s] || 'default'
+
+// 租赁方案
 const rentTypeMap = {
   hourly: '时租',
   daily: '日租',
@@ -226,16 +252,35 @@ const rentTypeUnitMap = {
   weekly: '周',
   monthly: '月',
 }
-const batteryModelMap = {
-  'YD-BAT-001': 'YD-BAT-001',
-  'YD-BAT-002': 'YD-BAT-002',
-  'YD-BAT-003': 'YD-BAT-003',
+const getRentTypeText = (type) => rentTypeMap[type] || type
+
+// 支付渠道映射（列表支付信息仅取主订单口径，续租单渠道见订单详情）
+const payChannelMap = {
+  '2C2P': '2C2P',
+  OFFLINE: '线下支付',
+  WALLET: '钱包',
+  ALIPAY: '支付宝',
+  WECHAT: '微信',
 }
-const getOrderStatusText = (s) => orderStatusMap[s] || s
-const getOrderStatusColor = (s) => orderStatusColorMap[s] || 'default'
-const getPayStatusText = (_s, orderStatus) => (orderStatus === 'CREATED' ? '待支付' : '已支付')
-const getPayStatusColor = (_s, orderStatus) => (orderStatus === 'CREATED' ? 'orange' : 'green')
-const getRentTypeText = (t) => rentTypeMap[t] || t
+
+// 主订单支付状态：以主订单支付时间判断（与金额列的已付/待付同源）
+const payStatusText = (record) => (isMainPaid(record) ? '已支付' : '待支付')
+const payStatusColor = (record) => (isMainPaid(record) ? 'green' : 'orange')
+
+// 金额副行：分「已付 / 待付」两行展示（待付 = 应收 - 已付）
+const paidDueLines = (amount, paid) => ({
+  paid: `已付 ${formatAmount(paid)}`,
+  due: `待付 ${formatAmount(Math.max(amount - paid, 0))}`,
+})
+
+const rentLines = (record) =>
+  paidDueLines(getLifecycleRentFee(record), getLifecyclePaidRent(record))
+const depositLines = (record) =>
+  paidDueLines(getLifecycleDeposit(record), getLifecyclePaidDeposit(record))
+const totalLines = (record) =>
+  paidDueLines(getLifecycleTotal(record), getLifecyclePaidTotal(record))
+
+
 
 const columns = [
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo' },
@@ -247,21 +292,29 @@ const columns = [
   { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus' },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
   { title: '租赁时间', dataIndex: 'rentStart', key: 'rentStart' },
-  { title: '租金(IDR)', dataIndex: 'rentFee', key: 'rentFee' },
-  { title: '押金(IDR)', dataIndex: 'deposit', key: 'deposit' },
+  { title: '租金 (IDR)', dataIndex: 'rentFee', key: 'rentFee' },
+  { title: '押金 (IDR)', dataIndex: 'deposit', key: 'deposit' },
+  { title: '合计 (IDR)', key: 'total' },
   {
     title: '支付渠道',
     dataIndex: 'payChannel',
     key: 'payChannel',
-    customRender: ({ text }) => payChannelMap[text] || text,
+    // 仅主订单渠道（续租单渠道见订单详情）
+    customRender: ({ text }) => payChannelMap[text] || text || '-',
   },
-  { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus' },
+  { title: '支付状态', key: 'payStatus' },
   { title: '支付时间', dataIndex: 'payTime', key: 'payTime' },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
   { title: '操作', key: 'action', fixed: 'right', width: 100 },
 ]
 
-const queryParams = reactive({})
+const queryParams = reactive({
+  rentType: undefined, // 租赁方案
+  payChannel: undefined, // 支付渠道（仅主订单）
+  payStatus: undefined, // 支付状态（仅主订单）
+  orderStatuses: [], // 订单状态（多选）
+  rentTimeRange: null, // 租赁时间（租赁周期与所选时间段有交集即命中）
+})
 const pagination = ref({
   current: 1,
   pageSize: 20,
@@ -282,14 +335,50 @@ const fetchData = async () => {
     dataList.value = [
       {
         orderNo: 'BAT202608240013',
+        // 续租单（生命周期口径：租金/合计/租赁时间聚合未取消的续租单）
+        renewSubOrders: [
+          {
+            subOrderNo: 'BAT202608260014',
+            renewType: 'MANUAL',
+            newRentStart: '2026-08-25 09:00:00',
+            newRentEnd: '2026-08-30 09:00:00',
+            renewRentFee: 20000,
+            subPayStatus: '待支付',
+          },
+          {
+            subOrderNo: 'BAT202608300015',
+            renewType: 'AUTO',
+            newRentStart: '2026-08-30 09:00:00',
+            newRentEnd: '2026-09-04 09:00:00',
+            renewRentFee: 20000,
+            subPayStatus: '已支付',
+          },
+        ],
         account: 'siti_rahayu',
         phone: '081344455566',
         email: 'siti@example.com',
         batteryModel: 'YD-BAT-002',
         batteryNo: 'BAT-80010',
         orderStatus: 'IN_USE',
-        rentFee: 20000,
+        rentFee: 18000,
         deposit: 100000,
+        // 改价记录（主订单）：租金 20000 → 18000，列表展示现价并划线原价
+        priceChanges: [
+          {
+            changeNo: 'GJ202608220001',
+            changeType: 'RENT',
+            oldAmount: 20000,
+            newAmount: 18000,
+            diffAmount: -2000,
+            oldDeposit: 100000,
+            newDeposit: 100000,
+            diffDeposit: 0,
+            reason: '电池租赁优惠',
+            operator: 'op_admin',
+            status: 'EFFECTIVE',
+            createTime: '2026-08-22 10:00:00',
+          },
+        ],
         rentType: 'daily',
         rentCount: 5,
         rentStart: '2026-08-20 09:00:00',
@@ -337,6 +426,16 @@ const fetchData = async () => {
       },
       {
         orderNo: 'BAT202608130003',
+        renewSubOrders: [
+          {
+            subOrderNo: 'BAT202610130016',
+            renewType: 'AUTO',
+            newRentStart: '2026-10-13 09:00:00',
+            newRentEnd: '2026-11-13 09:00:00',
+            renewRentFee: 400000,
+            subPayStatus: '已支付',
+          },
+        ],
         account: 'user_annie',
         phone: '081234567890',
         email: 'annie@example.com',
@@ -409,6 +508,25 @@ const fetchData = async () => {
       },
       {
         orderNo: 'BAT202608110004',
+        renewSubOrders: [
+          {
+            subOrderNo: 'BAT202608250024',
+            renewType: 'MANUAL',
+            newRentStart: '2026-08-18 08:00:00',
+            newRentEnd: '2026-08-25 08:00:00',
+            renewRentFee: 120000,
+            subPayStatus: '已支付',
+          },
+          {
+            subOrderNo: 'BAT202608250025',
+            renewType: 'MANUAL',
+            newRentStart: '2026-08-25 08:00:00',
+            newRentEnd: '2026-09-01 08:00:00',
+            renewRentFee: 120000,
+            subPayStatus: '待支付',
+            cancelRenew: true,
+          },
+        ],
         account: 'siti_nurhaliza',
         phone: '081255599877',
         email: 'siti@example.com',
@@ -577,6 +695,33 @@ const fetchData = async () => {
         createTime: '2026-08-21 12:30:00',
       },
     ]
+    // 租赁方案筛选
+    if (queryParams.rentType) {
+      dataList.value = dataList.value.filter((item) => item.rentType === queryParams.rentType)
+    }
+    // 支付渠道 / 支付状态筛选（仅主订单口径）
+    if (queryParams.payChannel) {
+      dataList.value = dataList.value.filter((item) => item.payChannel === queryParams.payChannel)
+    }
+    if (queryParams.payStatus) {
+      const wantPaid = queryParams.payStatus === 'PAID'
+      dataList.value = dataList.value.filter((item) => isMainPaid(item) === wantPaid)
+    }
+    // 按订单状态筛选（多选）
+    if (queryParams.orderStatuses.length) {
+      dataList.value = dataList.value.filter((item) =>
+        queryParams.orderStatuses.includes(item.orderStatus),
+      )
+    }
+    // 按租赁时间筛选：租赁周期（主订单 + 未取消续租单）与所选时间段有交集即命中
+    if (queryParams.rentTimeRange && queryParams.rentTimeRange.length === 2) {
+      const start = dayjs(queryParams.rentTimeRange[0]).format('YYYY-MM-DD HH:mm:ss')
+      const end = dayjs(queryParams.rentTimeRange[1]).format('YYYY-MM-DD HH:mm:ss')
+      dataList.value = dataList.value.filter((item) => {
+        const period = getLeasePeriod(item)
+        return period.start <= end && period.end >= start
+      })
+    }
     // 按订单状态顺序排列（已创建 → 已取消）
     dataList.value.sort(
       (a, b) => (orderStatusOrder[a.orderStatus] || 99) - (orderStatusOrder[b.orderStatus] || 99),
@@ -585,6 +730,21 @@ const fetchData = async () => {
   } finally {
     loading.value = false
   }
+}
+
+const handleSearch = () => {
+  pagination.value.current = 1
+  fetchData()
+}
+
+const handleReset = () => {
+  queryParams.rentType = undefined
+  queryParams.payChannel = undefined
+  queryParams.payStatus = undefined
+  queryParams.orderStatuses = []
+  queryParams.rentTimeRange = null
+  pagination.value.current = 1
+  fetchData()
 }
 
 const handleView = (record) => {
@@ -601,4 +761,11 @@ fetchData()
 .danger-text {
   color: #ff4d4f;
 }
+
+.amount-sub-text {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+  line-height: 20px;
+}
+
 </style>

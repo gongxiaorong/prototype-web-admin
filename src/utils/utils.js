@@ -239,13 +239,13 @@ export const rentTypeMap = {
   monthly: '月租',
 }
 
-// 币种符号配置
+// 币种符号配置（decimals 与「币种配置」页的小数位数口径一致）
 export const currencyConfig = {
-  CNY: { symbol: '¥', name: '人民币', code: 'CNY' },
-  IDR: { symbol: 'Rp', name: '印尼盾', code: 'IDR' },
-  USD: { symbol: '$', name: '美元', code: 'USD' },
-  EUR: { symbol: '€', name: '欧元', code: 'EUR' },
-  THB: { symbol: '฿', name: '泰铢', code: 'THB' },
+  CNY: { symbol: '¥', name: '人民币', code: 'CNY', decimals: 2 },
+  IDR: { symbol: 'Rp', name: '印尼盾', code: 'IDR', decimals: 0 },
+  USD: { symbol: '$', name: '美元', code: 'USD', decimals: 2 },
+  EUR: { symbol: '€', name: '欧元', code: 'EUR', decimals: 2 },
+  THB: { symbol: '฿', name: '泰铢', code: 'THB', decimals: 2 },
 }
 
 // ============ 获取文本/颜色函数 ============
@@ -461,6 +461,19 @@ export const formatPrice = (price, currencyId = 'IDR') => {
   }
   const symbol = getCurrencySymbol(currencyId)
   return `${symbol} ${Number(price).toFixed(2)}`
+}
+
+// 统一金额格式化：币种符号 + 千分位 + 币种小数位（全站金额展示统一走这里）
+export const formatAmount = (amount, currencyId = 'IDR') => {
+  if (amount === null || amount === undefined || isNaN(amount)) {
+    return '-'
+  }
+  const { symbol = '$', decimals = 2 } = currencyConfig[currencyId] || {}
+  const value = Number(amount).toLocaleString('en-US', {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  })
+  return `${symbol} ${value}`
 }
 
 // 格式化日期时间

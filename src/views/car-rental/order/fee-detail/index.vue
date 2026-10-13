@@ -72,7 +72,7 @@
 <script setup>
 import { computed, h, ref } from 'vue'
 import { message, Modal } from 'ant-design-vue'
-import { getCurrencySymbol } from '@/utils/utils'
+import { formatAmount, getCurrencySymbol } from '@/utils/utils'
 import PriceChangeModal from '../price-change/modal.vue'
 import OperationRecordsModal from '../operation-records/modal.vue'
 import RefundChannelModal from '../refund-channel/modal.vue'
@@ -101,17 +101,14 @@ const payMethodText = (m) => payChannelMap[m] || m
 const channelOrder = { '2C2P': 0, OFFLINE: 1, WALLET: 2 }
 const channelRank = (m) => (m in channelOrder ? channelOrder[m] : 99)
 // 金额单元格：仅展示金额（渠道统一见「支付渠道」列）
-const renderAmountCell = (amount) =>
-  h(
-    'div',
-    amount != null ? `${getCurrencySymbol()} ${round2(amount).toFixed(2)}` : '-',
-  )
+const renderAmountCell = (amount) => h('div', amount != null ? formatAmount(amount) : '-')
 const renderRentCell = ({ record }) => renderAmountCell(record.rentFee)
 const renderDepositCell = ({ record }) => renderAmountCell(record.deposit)
 const renderTotalCell = ({ record }) =>
   renderAmountCell((Number(record.rentFee) || 0) + (Number(record.deposit) || 0))
 
-const renewModeMap = { USER_APPLY: '手动续租', AGENT: '手动续租', AUTO: '自动续租' }
+// 续租方式仅两类：手动续租（用户申请 / 客服代客统一归为手动）、自动续租
+const renewModeMap = { MANUAL: '手动续租', AUTO: '自动续租' }
 const PAY_STATUS_TEXT = {
   PAYING: '支付中',
   PAID: '已支付',
@@ -372,8 +369,7 @@ const refundDepositByChannel = computed(() => {
   return map
 })
 // ===== 支付/退款合计合并表：分组表头，行=渠道，末行总计 =====
-const renderField = (field) => ({ record }) =>
-  `${getCurrencySymbol()} ${fmt2(record[field])}`
+const renderField = (field) => ({ record }) => formatAmount(fmt2(record[field]))
 const combinedColumns = [
   {
     title: '渠道',

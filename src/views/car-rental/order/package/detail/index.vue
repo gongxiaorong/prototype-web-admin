@@ -120,6 +120,7 @@ import CancelOrderModal from '../../cancel-order/modal.vue'
 import OrderTopActions from '../../order-top-actions/index.vue'
 import AssignBatteryModal from '../../assign-battery/modal.vue'
 import AssignVehicleModal from '../../assign-vehicle/modal.vue'
+import { getLeaseRange } from '../../../utils/orderLifecycle.js'
 
 const route = useRoute()
 
@@ -203,7 +204,7 @@ const mockOrders = [
     capacity: '48V 24Ah',
     orderStatus: 'IN_USE',
     rentFee: 100000,
-    deposit: 100000,
+    deposit: 90000,
     rentType: 'daily',
     rentCount: 7,
     rentStart: '2026-08-18 09:00:00',
@@ -213,7 +214,7 @@ const mockOrders = [
     payTime: '2026-08-18 08:50:00',
     createTime: '2026-08-18 08:40:00',
     renewNo: 'XN202608220003',
-    renewType: 'USER_APPLY',
+    renewType: 'MANUAL',
     renewStatus: 'PENDING',
     subOrderNo: 'PKG202608260015',
     // 主订单资金明细：改价 / 支付
@@ -222,8 +223,11 @@ const mockOrders = [
         changeNo: 'GJ202608190001',
         changeType: 'DEPOSIT',
         oldAmount: 100000,
-        newAmount: 90000,
-        diffAmount: -10000,
+        newAmount: 100000,
+        diffAmount: 0,
+        oldDeposit: 100000,
+        newDeposit: 90000,
+        diffDeposit: -10000,
         reason: '套餐押金优惠',
         operator: 'op_admin',
         status: 'EFFECTIVE',
@@ -272,7 +276,7 @@ const mockOrders = [
     renewSubOrders: [
       {
         subOrderNo: 'PKG202608260015',
-        renewType: 'USER_APPLY',
+        renewType: 'MANUAL',
         rentType: 'daily',
         rentCount: 5,
         newRentStart: '2026-08-25 09:00:00',
@@ -287,6 +291,29 @@ const mockOrders = [
             amount: 100000,
             channelTradeNo: '-',
             payTime: '2026-08-26 09:10:00',
+            operator: '-',
+          },
+        ],
+      },
+      {
+        subOrderNo: 'PKG202608300016',
+        renewType: 'AUTO',
+        rentType: 'daily',
+        rentCount: 5,
+        newRentStart: '2026-08-30 09:00:00',
+        newRentEnd: '2026-09-04 09:00:00',
+        renewRentFee: 100000,
+        payChannel: 'WALLET',
+        subPayStatus: '已支付',
+        payTime: '2026-08-30 09:05:00',
+        priceChanges: [],
+        payItems: [
+          {
+            payItemNo: 'PAY202608300016',
+            paySource: 'WALLET',
+            amount: 100000,
+            channelTradeNo: '-',
+            payTime: '2026-08-30 09:05:00',
             operator: '-',
           },
         ],
@@ -375,6 +402,20 @@ const mockOrders = [
     createTime: '2026-08-13 09:12:33',
     payTime: '2026-08-13 09:12:58',
     pickupTime: '2026-08-13 09:30:00',
+    renewSubOrders: [
+      {
+        subOrderNo: 'PKG202609100017',
+        renewType: 'AUTO',
+        rentType: 'weekly',
+        rentCount: 2,
+        newRentStart: '2026-08-27 09:00:00',
+        newRentEnd: '2026-09-10 09:00:00',
+        renewRentFee: 300000,
+        payChannel: '2C2P',
+        subPayStatus: '已支付',
+        payTime: '2026-08-27 09:10:00',
+      },
+    ],
   },
   {
     orderNo: 'PKG202608150007',
@@ -464,6 +505,32 @@ const mockOrders = [
     createTime: '2026-08-11 08:30:00',
     payTime: '2026-08-11 08:30:22',
     pickupTime: '2026-08-11 09:00:00',
+    renewSubOrders: [
+      {
+        subOrderNo: 'PKG202608250024',
+        renewType: 'MANUAL',
+        rentType: 'daily',
+        rentCount: 7,
+        newRentStart: '2026-08-18 08:00:00',
+        newRentEnd: '2026-08-25 08:00:00',
+        renewRentFee: 100000,
+        payChannel: '2C2P',
+        subPayStatus: '已支付',
+        payTime: '2026-08-18 08:05:00',
+      },
+      {
+        subOrderNo: 'PKG202608250025',
+        renewType: 'MANUAL',
+        rentType: 'daily',
+        rentCount: 7,
+        newRentStart: '2026-08-25 08:00:00',
+        newRentEnd: '2026-09-01 08:00:00',
+        renewRentFee: 100000,
+        payChannel: '2C2P',
+        subPayStatus: '待支付',
+        cancelRenew: true,
+      },
+    ],
   },
   {
     orderNo: 'PKG202608090005',
@@ -655,16 +722,10 @@ const orderDetail = ref({
   ...(mockOrders.find((o) => o.orderNo === route.query.orderNo) || mockOrders[0]),
 })
 
-// 租赁时间 = 主订单起 ~ 最后续租单止（合并为连续区间）
-const leaseTimeRange = computed(() => {
-  const d = orderDetail.value
-  if (!d) return '-'
-  const start = d.rentStart || '-'
-  const renews = d.renewSubOrders || []
-  const lastRentEnd = renews.length ? renews[renews.length - 1].newRentEnd : d.rentEnd
-  const end = lastRentEnd || '-'
-  return `${start} ~ ${end}`
-})
+// 租赁时间 = 主订单起 ~ 最后一个未取消续租单止（与列表同口径，见 ADR 0006）
+const leaseTimeRange = computed(() =>
+  orderDetail.value ? getLeaseRange(orderDetail.value) : '-',
+)
 </script>
 
 <style scoped>

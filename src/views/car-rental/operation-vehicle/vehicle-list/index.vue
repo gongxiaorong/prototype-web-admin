@@ -141,7 +141,8 @@
             <a-space>
               <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
-              <a @click="handleChangeShop(record)">更换门店</a>
+              <!-- 更换门店：仅空闲状态（operationStatus=0）可操作 -->
+              <a v-if="record.operationStatus === 0" @click="handleChangeShop(record)">更换门店</a>
             </a-space>
           </template>
         </template>
@@ -517,7 +518,12 @@ const shopRules = {
   shopId: [{ required: true, message: '请选择所属门店', trigger: 'change' }],
 }
 
+// 更换门店：仅空闲状态（operationStatus=0）的车辆允许操作
 const handleChangeShop = (record) => {
+  if (record.operationStatus !== 0) {
+    message.warning('请先将车辆置为空闲状态后再更换门店')
+    return
+  }
   Object.assign(shopFormData, {
     id: record.id,
     vin: record.vin,

@@ -122,6 +122,7 @@ import CancelOrderModal from '../cancel-order/modal.vue'
 import OrderTopActions from '../order-top-actions/index.vue'
 import AssignVehicleModal from '../assign-vehicle/modal.vue'
 import { renewConfig } from '../../config/operation/renewConfigStore.js'
+import { getLeaseRange } from '../../utils/orderLifecycle.js'
 
 const route = useRoute()
 
@@ -148,16 +149,10 @@ const orderStatusColorMap = {
 const getOrderStatusText = (status) => orderStatusMap[status] || status
 const getOrderStatusColor = (status) => orderStatusColorMap[status] || 'default'
 
-// 租赁时间 = 主订单起 ~ 最后续租单止（合并为连续区间）
-const leaseTimeRange = computed(() => {
-  const d = orderDetail.value
-  if (!d) return '-'
-  const start = d.rentStart || '-'
-  const renews = d.renewSubOrders || []
-  const lastRentEnd = renews.length ? renews[renews.length - 1].newRentEnd : d.rentEnd
-  const end = lastRentEnd || '-'
-  return `${start} ~ ${end}`
-})
+// 租赁时间 = 主订单起 ~ 最后一个未取消续租单止（与列表同口径，见 ADR 0006）
+const leaseTimeRange = computed(() =>
+  orderDetail.value ? getLeaseRange(orderDetail.value) : '-',
+)
 
 // 证件照片占位图（离线可用，可点击预览）
 const photoSrc = (seed) =>
@@ -195,7 +190,7 @@ const mockOrders = [
     payStatus: 'PAID',
     payTime: '2026-08-24 08:40:00',
     renewNo: 'XN202608230001',
-    renewType: 'AGENT',
+    renewType: 'MANUAL',
     renewStatus: 'APPROVED',
     subOrderNo: 'YD202608260013',
     // 主订单资金明细：改价 / 支付（本单未改价），支付含 3 个渠道
@@ -292,7 +287,7 @@ const mockOrders = [
     renewSubOrders: [
       {
         subOrderNo: 'YD202608260013',
-        renewType: 'AGENT',
+        renewType: 'MANUAL',
         rentType: 'daily',
         rentCount: 3,
         newRentStart: '2026-08-25 09:00:00',
@@ -300,6 +295,18 @@ const mockOrders = [
         renewRentFee: 150000,
         payChannel: '2C2P',
         subPayStatus: '待支付',
+      },
+      {
+        subOrderNo: 'YD202608280014',
+        renewType: 'AUTO',
+        rentType: 'daily',
+        rentCount: 2,
+        newRentStart: '2026-08-28 09:00:00',
+        newRentEnd: '2026-08-30 09:00:00',
+        renewRentFee: 100000,
+        payChannel: '2C2P',
+        subPayStatus: '已支付',
+        payTime: '2026-08-28 09:05:00',
       },
     ],
   },
@@ -411,6 +418,20 @@ const mockOrders = [
     payChannel: '2C2P',
     payTime: '2026-08-13 09:12:58',
     pickupTime: '2026-08-13 09:30:00',
+    renewSubOrders: [
+      {
+        subOrderNo: 'YD202610130023',
+        renewType: 'AUTO',
+        rentType: 'monthly',
+        rentCount: 1,
+        newRentStart: '2026-10-13 09:00:00',
+        newRentEnd: '2026-11-13 09:00:00',
+        renewRentFee: 1200000,
+        payChannel: '2C2P',
+        subPayStatus: '已支付',
+        payTime: '2026-10-10 09:20:00',
+      },
+    ],
     refundRecords: [
       {
         refundNo: 'TK202608300001',
@@ -501,6 +522,32 @@ const mockOrders = [
     payChannel: '2C2P',
     payTime: '2026-08-11 08:30:22',
     pickupTime: '2026-08-11 09:00:00',
+    renewSubOrders: [
+      {
+        subOrderNo: 'YD202608250024',
+        renewType: 'MANUAL',
+        rentType: 'weekly',
+        rentCount: 1,
+        newRentStart: '2026-08-18 08:00:00',
+        newRentEnd: '2026-08-25 08:00:00',
+        renewRentFee: 450000,
+        payChannel: '2C2P',
+        subPayStatus: '已支付',
+        payTime: '2026-08-18 08:05:00',
+      },
+      {
+        subOrderNo: 'YD202608250025',
+        renewType: 'MANUAL',
+        rentType: 'weekly',
+        rentCount: 1,
+        newRentStart: '2026-08-25 08:00:00',
+        newRentEnd: '2026-09-01 08:00:00',
+        renewRentFee: 450000,
+        payChannel: '2C2P',
+        subPayStatus: '待支付',
+        cancelRenew: true,
+      },
+    ],
   },
   {
     orderNo: 'YD202608090005',

@@ -125,7 +125,18 @@
 
               <div class="rule-sub">
                 <div class="rule-item">
-                  <span>到期前</span>
+                  <span>时租订单到期前</span>
+                  <a-input-number
+                    v-model:value="renewConfig.autoRenewAdvanceMinutes"
+                    :min="10"
+                    :max="30"
+                    :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
+                    style="width: 100px"
+                  />
+                  <span>分钟自动续租</span>
+                </div>
+                <div class="rule-item">
+                  <span>其它订单到期前</span>
                   <a-input-number
                     v-model:value="renewConfig.autoRenewAdvanceDays"
                     :min="0"
@@ -139,7 +150,7 @@
                   <span>连续扣款失败</span>
                   <a-input-number
                     v-model:value="renewConfig.failThreshold"
-                    :min="1"
+                    :min="0"
                     :max="10"
                     :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
                     style="width: 100px"

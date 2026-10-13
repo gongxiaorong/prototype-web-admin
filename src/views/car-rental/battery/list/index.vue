@@ -132,7 +132,8 @@
             <a-space>
               <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
-              <a @click="handleChangeShop(record)">更换门店</a>
+              <!-- 更换门店：仅空闲状态（status=0）可操作 -->
+              <a v-if="record.status === 0" @click="handleChangeShop(record)">更换门店</a>
             </a-space>
           </template>
         </template>
@@ -462,7 +463,12 @@ const shopRules = {
   shopId: [{ required: true, message: '请选择所属门店', trigger: 'change' }],
 }
 
+// 更换门店：仅空闲状态（status=0）的电池允许操作
 const handleChangeShop = (record) => {
+  if (record.status !== 0) {
+    message.warning('请先将电池置为空闲状态后再更换门店')
+    return
+  }
   Object.assign(shopFormData, {
     id: record.id,
     batteryNo: record.batteryNo,
