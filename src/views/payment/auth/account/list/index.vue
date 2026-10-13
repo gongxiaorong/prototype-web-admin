@@ -61,8 +61,8 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
-              <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
-              <a @click="handleToggleStatus(record)">
+              <a v-if="record.isSystem !== 'YES'" class="text-danger" @click="handleDelete(record)">删除</a>
+              <a :class="record.status === 'ENABLE' ? 'text-danger' : ''" @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
               <a @click="handleChangePassword(record)">修改密码</a>

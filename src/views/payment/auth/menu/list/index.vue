@@ -75,7 +75,7 @@
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
-              <a @click="handleToggleStatus(record)">
+              <a :class="record.status === 'ENABLE' ? 'text-danger' : ''" @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
               </a>
               <a
@@ -84,7 +84,7 @@
                 >添加下级</a
               >
               <!-- <a v-if="record.type === 'BUTTON'" @click="handlePermission(record)">权限配置</a> -->
-              <a v-if="record.isSystem !== 'YES'" @click="handleDelete(record)">删除</a>
+              <a v-if="record.isSystem !== 'YES'" class="text-danger" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
         </template>

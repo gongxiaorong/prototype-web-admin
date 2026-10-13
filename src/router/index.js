@@ -167,7 +167,7 @@ const router = createRouter({
         {
           path: '/battery-swap',
           name: 'battery-swap',
-          meta: { title: '换电系统', icon: 'icon-tuijian', flat: true },
+          meta: { title: '换电系统-新', icon: 'icon-tuijian', flat: true },
           component: BlankLayout,
           redirect: () => ({ name: 'battery-swap-platform-dashboard' }),
           children: [
@@ -189,14 +189,15 @@ const router = createRouter({
                       path: '/battery-swap/platform/dashboard',
                       name: 'battery-swap-platform-dashboard',
                       meta: { title: '数据概览' },
-                      component: () => import('@/views/battery-swap/platform/dashboard/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/platform/dashboard/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/report/overview',
                       name: 'battery-swap-platform-report-overview',
                       meta: { title: '运营大屏' },
                       component: () =>
-                        import('@/views/battery-swap/platform/report/overview/index.vue'),
+                        import('@/views/battery-swap-new/platform/report/overview/index.vue'),
                     },
                   ],
                 },
@@ -211,13 +212,14 @@ const router = createRouter({
                       path: '/battery-swap/platform/brand',
                       name: 'battery-swap-platform-brand',
                       meta: { title: '品牌管理' },
-                      component: () => import('@/views/battery-swap/platform/brand/index.vue'),
+                      component: () => import('@/views/battery-swap-new/platform/brand/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/franchise',
                       name: 'battery-swap-platform-franchise',
                       meta: { title: '加盟商管理' },
-                      component: () => import('@/views/battery-swap/platform/franchise/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/platform/franchise/index.vue'),
                     },
                   ],
                 },
@@ -233,28 +235,28 @@ const router = createRouter({
                       name: 'battery-swap-platform-device-register',
                       meta: { title: '设备录入' },
                       component: () =>
-                        import('@/views/battery-swap/platform/device/register/index.vue'),
+                        import('@/views/battery-swap-new/platform/device/register/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/cabinet',
                       name: 'battery-swap-platform-device-cabinet',
                       meta: { title: '换电柜管理' },
                       component: () =>
-                        import('@/views/battery-swap/platform/device/cabinet/index.vue'),
+                        import('@/views/battery-swap-new/platform/device/cabinet/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/battery',
                       name: 'battery-swap-platform-device-battery',
                       meta: { title: '电池管理' },
                       component: () =>
-                        import('@/views/battery-swap/platform/device/battery/index.vue'),
+                        import('@/views/battery-swap-new/platform/device/battery/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/device/maintenance',
                       name: 'battery-swap-platform-device-maintenance',
                       meta: { title: '维护工单汇总' },
                       component: () =>
-                        import('@/views/battery-swap/platform/device/maintenance/index.vue'),
+                        import('@/views/battery-swap-new/platform/device/maintenance/index.vue'),
                     },
                   ],
                 },
@@ -270,14 +272,14 @@ const router = createRouter({
                       name: 'battery-swap-platform-marketing-advertisement',
                       meta: { title: '广告管理' },
                       component: () =>
-                        import('@/views/battery-swap/platform/marketing/advertisement/index.vue'),
+                        import('@/views/battery-swap-new/platform/marketing/advertisement/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/marketing/notice',
                       name: 'battery-swap-platform-marketing-notice',
                       meta: { title: '公告管理' },
                       component: () =>
-                        import('@/views/battery-swap/platform/marketing/notice/index.vue'),
+                        import('@/views/battery-swap-new/platform/marketing/notice/index.vue'),
                     },
                   ],
                 },
@@ -285,7 +287,7 @@ const router = createRouter({
                   path: '/battery-swap/platform/user',
                   name: 'battery-swap-platform-user',
                   meta: { title: '用户总览' },
-                  component: () => import('@/views/battery-swap/platform/user/index.vue'),
+                  component: () => import('@/views/battery-swap-new/platform/user/index.vue'),
                 },
                 {
                   path: '/battery-swap/platform/order',
@@ -298,28 +300,29 @@ const router = createRouter({
                       path: '/battery-swap/platform/order/list',
                       name: 'battery-swap-platform-order-list',
                       meta: { title: '订单流水' },
-                      component: () => import('@/views/battery-swap/platform/order/list/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/platform/order/list/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/order/exception',
                       name: 'battery-swap-platform-order-exception',
                       meta: { title: '异常订单' },
                       component: () =>
-                        import('@/views/battery-swap/platform/order/exception/index.vue'),
+                        import('@/views/battery-swap-new/platform/order/exception/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/order/settlement',
                       name: 'battery-swap-platform-order-settlement',
                       meta: { title: '跨品牌清算' },
                       component: () =>
-                        import('@/views/battery-swap/platform/order/settlement/index.vue'),
+                        import('@/views/battery-swap-new/platform/order/settlement/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/order/complaint',
                       name: 'battery-swap-platform-order-complaint',
                       meta: { title: '投诉处理' },
                       component: () =>
-                        import('@/views/battery-swap/platform/order/complaint/index.vue'),
+                        import('@/views/battery-swap-new/platform/order/complaint/index.vue'),
                     },
                   ],
                 },
@@ -335,28 +338,28 @@ const router = createRouter({
                       name: 'battery-swap-platform-finance-withdraw',
                       meta: { title: '提现审核' },
                       component: () =>
-                        import('@/views/battery-swap/platform/finance/withdraw/index.vue'),
+                        import('@/views/battery-swap-new/platform/finance/withdraw/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/finance/flow',
                       name: 'battery-swap-platform-finance-flow',
                       meta: { title: '资金流水' },
                       component: () =>
-                        import('@/views/battery-swap/platform/finance/flow/index.vue'),
+                        import('@/views/battery-swap-new/platform/finance/flow/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/finance/invoice',
                       name: 'battery-swap-platform-finance-invoice',
                       meta: { title: '发票管理' },
                       component: () =>
-                        import('@/views/battery-swap/platform/finance/invoice/index.vue'),
+                        import('@/views/battery-swap-new/platform/finance/invoice/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/finance/deposit',
                       name: 'battery-swap-platform-finance-deposit',
                       meta: { title: '押金监管' },
                       component: () =>
-                        import('@/views/battery-swap/platform/finance/deposit/index.vue'),
+                        import('@/views/battery-swap-new/platform/finance/deposit/index.vue'),
                     },
                   ],
                 },
@@ -371,19 +374,22 @@ const router = createRouter({
                       path: '/battery-swap/platform/risk/rules',
                       name: 'battery-swap-platform-risk-rules',
                       meta: { title: '风控模板' },
-                      component: () => import('@/views/battery-swap/platform/risk/rules/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/platform/risk/rules/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/risk/alert',
                       name: 'battery-swap-platform-risk-alert',
                       meta: { title: '风控告警' },
-                      component: () => import('@/views/battery-swap/platform/risk/alert/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/platform/risk/alert/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/risk/audit',
                       name: 'battery-swap-platform-risk-audit',
                       meta: { title: '安全审计' },
-                      component: () => import('@/views/battery-swap/platform/risk/audit/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/platform/risk/audit/index.vue'),
                     },
                   ],
                 },
@@ -399,7 +405,7 @@ const router = createRouter({
                       name: 'battery-swap-platform-report-custom',
                       meta: { title: '自定义报表' },
                       component: () =>
-                        import('@/views/battery-swap/platform/report/custom/index.vue'),
+                        import('@/views/battery-swap-new/platform/report/custom/index.vue'),
                     },
                   ],
                 },
@@ -415,14 +421,14 @@ const router = createRouter({
                       name: 'battery-swap-platform-config-city',
                       meta: { title: '城市管理' },
                       component: () =>
-                        import('@/views/battery-swap/platform/config/city/index.vue'),
+                        import('@/views/battery-swap-new/platform/config/city/index.vue'),
                     },
                     {
                       path: '/battery-swap/platform/config/device-dict',
                       name: 'battery-swap-platform-config-device-dict',
                       meta: { title: '设备字典配置' },
                       component: () =>
-                        import('@/views/battery-swap/platform/config/device-dict/index.vue'),
+                        import('@/views/battery-swap-new/platform/config/device-dict/index.vue'),
                     },
                   ],
                 },
@@ -430,7 +436,7 @@ const router = createRouter({
                   path: '/battery-swap/platform/account',
                   name: 'battery-swap-platform-account',
                   meta: { title: '账号管理' },
-                  component: () => import('@/views/battery-swap/platform/account/index.vue'),
+                  component: () => import('@/views/battery-swap-new/platform/account/index.vue'),
                 },
               ],
             },
@@ -452,7 +458,7 @@ const router = createRouter({
                       path: '/battery-swap/brand/dashboard',
                       name: 'battery-swap-brand-dashboard',
                       meta: { title: '数据概览' },
-                      component: () => import('@/views/battery-swap/brand/dashboard/index.vue'),
+                      component: () => import('@/views/battery-swap-new/brand/dashboard/index.vue'),
                     },
                   ],
                 },
@@ -467,42 +473,43 @@ const router = createRouter({
                       path: '/battery-swap/brand/device/import',
                       name: 'battery-swap-brand-device-import',
                       meta: { title: '设备导入' },
-                      component: () => import('@/views/battery-swap/brand/device/import/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/brand/device/import/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/device/monitor',
                       name: 'battery-swap-brand-device-monitor',
                       meta: { title: '设备监控' },
                       component: () =>
-                        import('@/views/battery-swap/brand/device/monitor/index.vue'),
+                        import('@/views/battery-swap-new/brand/device/monitor/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/device/maintenance',
                       name: 'battery-swap-brand-device-maintenance',
                       meta: { title: '设备维护' },
                       component: () =>
-                        import('@/views/battery-swap/brand/device/maintenance/index.vue'),
+                        import('@/views/battery-swap-new/brand/device/maintenance/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/device/dispatch',
                       name: 'battery-swap-brand-device-dispatch',
                       meta: { title: '设备调度' },
                       component: () =>
-                        import('@/views/battery-swap/brand/device/dispatch/index.vue'),
+                        import('@/views/battery-swap-new/brand/device/dispatch/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/device/cabinet',
                       name: 'battery-swap-brand-device-cabinet',
                       meta: { title: '换电柜管理' },
                       component: () =>
-                        import('@/views/battery-swap/brand/device/cabinet/index.vue'),
+                        import('@/views/battery-swap-new/brand/device/cabinet/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/device/battery',
                       name: 'battery-swap-brand-device-battery',
                       meta: { title: '电池管理' },
                       component: () =>
-                        import('@/views/battery-swap/brand/device/battery/index.vue'),
+                        import('@/views/battery-swap-new/brand/device/battery/index.vue'),
                     },
                   ],
                 },
@@ -518,14 +525,14 @@ const router = createRouter({
                       name: 'battery-swap-brand-marketing-advertisement',
                       meta: { title: '广告管理' },
                       component: () =>
-                        import('@/views/battery-swap/brand/marketing/advertisement/index.vue'),
+                        import('@/views/battery-swap-new/brand/marketing/advertisement/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/marketing/notice',
                       name: 'battery-swap-brand-marketing-notice',
                       meta: { title: '公告管理' },
                       component: () =>
-                        import('@/views/battery-swap/brand/marketing/notice/index.vue'),
+                        import('@/views/battery-swap-new/brand/marketing/notice/index.vue'),
                     },
                   ],
                 },
@@ -533,7 +540,7 @@ const router = createRouter({
                   path: '/battery-swap/brand/user',
                   name: 'battery-swap-brand-user',
                   meta: { title: '用户管理' },
-                  component: () => import('@/views/battery-swap/brand/user/index.vue'),
+                  component: () => import('@/views/battery-swap-new/brand/user/index.vue'),
                 },
                 {
                   path: '/battery-swap/brand/operation',
@@ -545,13 +552,13 @@ const router = createRouter({
                       path: '/battery-swap/brand/franchise',
                       name: 'battery-swap-brand-franchise',
                       meta: { title: '加盟商管理' },
-                      component: () => import('@/views/battery-swap/brand/franchise/index.vue'),
+                      component: () => import('@/views/battery-swap-new/brand/franchise/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/station',
                       name: 'battery-swap-brand-station',
                       meta: { title: '换电站管理' },
-                      component: () => import('@/views/battery-swap/brand/station/index.vue'),
+                      component: () => import('@/views/battery-swap-new/brand/station/index.vue'),
                     },
                   ],
                 },
@@ -566,21 +573,22 @@ const router = createRouter({
                       path: '/battery-swap/brand/order/list',
                       name: 'battery-swap-brand-order-list',
                       meta: { title: '订单流水' },
-                      component: () => import('@/views/battery-swap/brand/order/list/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/brand/order/list/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/order/complaint',
                       name: 'battery-swap-brand-order-complaint',
                       meta: { title: '投诉处理' },
                       component: () =>
-                        import('@/views/battery-swap/brand/order/complaint/index.vue'),
+                        import('@/views/battery-swap-new/brand/order/complaint/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/order/exception',
                       name: 'battery-swap-brand-order-exception',
                       meta: { title: '异常订单' },
                       component: () =>
-                        import('@/views/battery-swap/brand/order/exception/index.vue'),
+                        import('@/views/battery-swap-new/brand/order/exception/index.vue'),
                     },
                   ],
                 },
@@ -595,28 +603,29 @@ const router = createRouter({
                       path: '/battery-swap/brand/finance/flow',
                       name: 'battery-swap-brand-finance-flow',
                       meta: { title: '资金流水' },
-                      component: () => import('@/views/battery-swap/brand/finance/flow/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/brand/finance/flow/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/finance/withdraw',
                       name: 'battery-swap-brand-finance-withdraw',
                       meta: { title: '提现管理' },
                       component: () =>
-                        import('@/views/battery-swap/brand/finance/withdraw/index.vue'),
+                        import('@/views/battery-swap-new/brand/finance/withdraw/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/finance/invoice',
                       name: 'battery-swap-brand-finance-invoice',
                       meta: { title: '发票管理' },
                       component: () =>
-                        import('@/views/battery-swap/brand/finance/invoice/index.vue'),
+                        import('@/views/battery-swap-new/brand/finance/invoice/index.vue'),
                     },
                     {
                       path: '/battery-swap/brand/finance/deposit',
                       name: 'battery-swap-brand-finance-deposit',
                       meta: { title: '押金管理' },
                       component: () =>
-                        import('@/views/battery-swap/brand/finance/deposit/index.vue'),
+                        import('@/views/battery-swap-new/brand/finance/deposit/index.vue'),
                     },
                   ],
                 },
@@ -624,7 +633,7 @@ const router = createRouter({
                   path: '/battery-swap/brand/account',
                   name: 'battery-swap-brand-account',
                   meta: { title: '账号管理' },
-                  component: () => import('@/views/battery-swap/brand/account/index.vue'),
+                  component: () => import('@/views/battery-swap-new/brand/account/index.vue'),
                 },
               ],
             },
@@ -646,7 +655,8 @@ const router = createRouter({
                       path: '/battery-swap/franchise/dashboard',
                       name: 'battery-swap-franchise-dashboard',
                       meta: { title: '数据概览' },
-                      component: () => import('@/views/battery-swap/franchise/dashboard/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/franchise/dashboard/index.vue'),
                     },
                   ],
                 },
@@ -661,14 +671,14 @@ const router = createRouter({
                       name: 'battery-swap-franchise-cabinet',
                       meta: { title: '换电柜管理' },
                       component: () =>
-                        import('@/views/battery-swap/franchise/device/cabinet/index.vue'),
+                        import('@/views/battery-swap-new/franchise/device/cabinet/index.vue'),
                     },
                     {
                       path: '/battery-swap/franchise/battery',
                       name: 'battery-swap-franchise-battery',
                       meta: { title: '电池管理' },
                       component: () =>
-                        import('@/views/battery-swap/franchise/device/battery/index.vue'),
+                        import('@/views/battery-swap-new/franchise/device/battery/index.vue'),
                     },
                   ],
                 },
@@ -676,7 +686,7 @@ const router = createRouter({
                   path: '/battery-swap/franchise/user',
                   name: 'battery-swap-franchise-user',
                   meta: { title: '用户管理' },
-                  component: () => import('@/views/battery-swap/franchise/user/index.vue'),
+                  component: () => import('@/views/battery-swap-new/franchise/user/index.vue'),
                 },
                 {
                   path: '/battery-swap/franchise/operation',
@@ -688,13 +698,15 @@ const router = createRouter({
                       path: '/battery-swap/franchise/station',
                       name: 'battery-swap-franchise-station',
                       meta: { title: '换电站管理' },
-                      component: () => import('@/views/battery-swap/franchise/station/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/franchise/station/index.vue'),
                     },
                     {
                       path: '/battery-swap/franchise/package',
                       name: 'battery-swap-franchise-package',
                       meta: { title: '套餐管理' },
-                      component: () => import('@/views/battery-swap/franchise/package/index.vue'),
+                      component: () =>
+                        import('@/views/battery-swap-new/franchise/package/index.vue'),
                     },
                   ],
                 },
@@ -702,7 +714,128 @@ const router = createRouter({
                   path: '/battery-swap/franchise/order',
                   name: 'battery-swap-franchise-order',
                   meta: { title: '交易管理' },
-                  component: () => import('@/views/battery-swap/franchise/order/index.vue'),
+                  component: () => import('@/views/battery-swap-new/franchise/order/index.vue'),
+                },
+              ],
+            },
+          ],
+        },
+        {
+          path: '/battery-swap-old',
+          name: 'battery-swap-old',
+          meta: { title: '换电系统-旧-管理平台', icon: 'icon-tuijian', flat: true },
+          component: BlankLayout,
+          redirect: () => ({ name: 'battery-swap-old-device-cabinet' }),
+          children: [
+            {
+              path: '/battery-swap-old/supplier',
+              name: 'battery-swap-old-supplier',
+              meta: { title: '供应商管理', icon: 'icon-tuijian' },
+              component: BlankLayout,
+              redirect: () => ({ name: 'battery-swap-old-supplier-info' }),
+              children: [
+                {
+                  path: '/battery-swap-old/supplier/info',
+                  name: 'battery-swap-old-supplier-info',
+                  meta: { title: '厂家列表' },
+                  component: () => import('@/views/battery-swap-old/supplier/info/list/index.vue'),
+                },
+                {
+                  path: '/battery-swap-old/supplier/agreement',
+                  name: 'battery-swap-old-supplier-agreement',
+                  meta: { title: '协议列表' },
+                  component: () =>
+                    import('@/views/battery-swap-old/supplier/agreement/list/index.vue'),
+                },
+              ],
+            },
+            {
+              path: '/battery-swap-old/device/cabinet',
+              name: 'battery-swap-old-device-cabinet',
+              meta: { title: '换电柜管理', icon: 'icon-tuijian', flat: true },
+              component: BlankLayout,
+              redirect: () => ({ name: 'battery-swap-old-device-cabinet-model' }),
+              children: [
+                {
+                  path: '/battery-swap-old/device/cabinet/model',
+                  name: 'battery-swap-old-device-cabinet-model',
+                  meta: { title: '换电柜型号' },
+                  component: () =>
+                    import('@/views/battery-swap-old/device/cabinet-model/list/index.vue'),
+                },
+                {
+                  path: '/battery-swap-old/device/cabinet/list',
+                  name: 'battery-swap-old-device-cabinet-list',
+                  meta: { title: '换电柜列表' },
+                  component: () => import('@/views/battery-swap-old/device/cabinet/list/index.vue'),
+                },
+              ],
+            },
+            {
+              path: '/battery-swap-old/device/battery',
+              name: 'battery-swap-old-device-battery',
+              meta: { title: '电池管理', icon: 'icon-tuijian', flat: true },
+              component: BlankLayout,
+              redirect: () => ({ name: 'battery-swap-old-device-battery-model' }),
+              children: [
+                {
+                  path: '/battery-swap-old/device/battery/model',
+                  name: 'battery-swap-old-device-battery-model',
+                  meta: { title: '电池型号' },
+                  component: () =>
+                    import('@/views/battery-swap-old/device/battery-model/list/index.vue'),
+                },
+                {
+                  path: '/battery-swap-old/device/battery/list',
+                  name: 'battery-swap-old-device-battery-list',
+                  meta: { title: '电池列表' },
+                  component: () => import('@/views/battery-swap-old/device/battery/list/index.vue'),
+                },
+              ],
+            },
+            {
+              path: '/battery-swap-old/franchise',
+              name: 'battery-swap-old-franchise',
+              meta: { title: '加盟商管理', icon: 'icon-tuijian' },
+              component: BlankLayout,
+              redirect: () => ({ name: 'battery-swap-old-franchise-list' }),
+              children: [
+                {
+                  path: '/battery-swap-old/franchise/list',
+                  name: 'battery-swap-old-franchise-list',
+                  meta: { title: '加盟商列表' },
+                  component: () =>
+                    import('@/views/battery-swap-old/franchise/list/index.vue'),
+                },
+                {
+                  path: '/battery-swap-old/franchise/detail',
+                  name: 'battery-swap-old-franchise-detail',
+                  meta: { title: '加盟商详情', hideInMenu: true },
+                  component: () =>
+                    import('@/views/battery-swap-old/franchise/detail/index.vue'),
+                },
+              ],
+            },
+            {
+              path: '/battery-swap-old/system',
+              name: 'battery-swap-old-system',
+              meta: { title: '系统管理', icon: 'icon-tuijian' },
+              component: BlankLayout,
+              redirect: () => ({ name: 'battery-swap-old-system-role' }),
+              children: [
+                {
+                  path: '/battery-swap-old/system/role',
+                  name: 'battery-swap-old-system-role',
+                  meta: { title: '角色管理' },
+                  component: () =>
+                    import('@/views/battery-swap-old/system/role/list/index.vue'),
+                },
+                {
+                  path: '/battery-swap-old/system/account',
+                  name: 'battery-swap-old-system-account',
+                  meta: { title: '账号管理' },
+                  component: () =>
+                    import('@/views/battery-swap-old/system/account/list/index.vue'),
                 },
               ],
             },
@@ -919,8 +1052,7 @@ const router = createRouter({
                   path: '/car-rental/battery/list/detail/:id',
                   name: 'car-rental-battery-info-detail',
                   meta: { title: '电池详情', hideInMenu: true },
-                  component: () =>
-                    import('@/views/car-rental/battery/list/detail/index.vue'),
+                  component: () => import('@/views/car-rental/battery/list/detail/index.vue'),
                 },
               ],
             },

@@ -78,7 +78,7 @@
             <template v-if="column.key === 'action'">
               <a-space>
                 <a @click="handleEdit2c2p(record)">编辑</a>
-                <a @click="handleToggleStatus(record)">
+                <a :class="record.status === 'ENABLE' ? 'text-danger' : ''" @click="handleToggleStatus(record)">
                   {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
                 </a>
                 <a @click="handleOpenWallet(record)">钱包</a>
@@ -105,7 +105,7 @@
             <template v-if="column.key === 'action'">
               <a-space>
                 <a @click="handleEditAntom(record)">编辑</a>
-                <a @click="handleToggleStatus(record)">
+                <a :class="record.status === 'ENABLE' ? 'text-danger' : ''" @click="handleToggleStatus(record)">
                   {{ record.status === 'ENABLE' ? '禁用' : '启用' }}
                 </a>
                 <a @click="handleOpenWallet(record)">钱包</a>
