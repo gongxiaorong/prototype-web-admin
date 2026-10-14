@@ -99,10 +99,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item name="baseHourPrice" :required="formData.rentalPeriod.includes('hour')">
-              <template #label>
-                时租
-              </template>
+            <a-form-item
+              label="时租"
+              name="baseHourPrice"
+              :required="formData.rentalPeriod.includes('hour')"
+            >
               <a-input-number
                 v-model:value="formData.baseHourPrice"
                 style="width: 100%"
@@ -116,10 +117,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item name="baseDayPrice" :required="formData.rentalPeriod.includes('day')">
-              <template #label>
-                日租
-              </template>
+            <a-form-item
+              label="日租"
+              name="baseDayPrice"
+              :required="formData.rentalPeriod.includes('day')"
+            >
               <a-input-number
                 v-model:value="formData.baseDayPrice"
                 style="width: 100%"
@@ -133,10 +135,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item name="baseWeekPrice" :required="formData.rentalPeriod.includes('week')">
-              <template #label>
-                周租
-              </template>
+            <a-form-item
+              label="周租"
+              name="baseWeekPrice"
+              :required="formData.rentalPeriod.includes('week')"
+            >
               <a-input-number
                 v-model:value="formData.baseWeekPrice"
                 style="width: 100%"
@@ -150,7 +153,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="周租天数" name="baseWeekDays">
+            <a-form-item
+              label="周租天数"
+              name="baseWeekDays"
+              :required="formData.rentalPeriod.includes('week')"
+            >
               <a-input-number
                 v-model:value="formData.baseWeekDays"
                 style="width: 100%"
@@ -163,10 +170,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item name="baseMonthPrice" :required="formData.rentalPeriod.includes('month')">
-              <template #label>
-                月租
-              </template>
+            <a-form-item
+              label="月租"
+              name="baseMonthPrice"
+              :required="formData.rentalPeriod.includes('month')"
+            >
               <a-input-number
                 v-model:value="formData.baseMonthPrice"
                 style="width: 100%"
@@ -180,7 +188,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="月租天数" name="baseMonthDays">
+            <a-form-item
+              label="月租天数"
+              name="baseMonthDays"
+              :required="formData.rentalPeriod.includes('month')"
+            >
               <a-input-number
                 v-model:value="formData.baseMonthDays"
                 style="width: 100%"
@@ -330,13 +342,12 @@ const formData = reactive({
 
 const rules = {
   sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
+  // 空值统一由表单项的必填规则（:required 动态标记 + 标签文案）提示，校验器只负责取值范围，避免同一条提示出现两次
   baseHourPrice: [
     {
       validator: (_rule, value, callback) => {
         if (formData.rentalPeriod.includes('hour')) {
-          if (value == null || value === '') {
-            callback(new Error('请输入时租'))
-          } else if (value < 0) {
+          if (value < 0) {
             callback(new Error('时租不能小于 0'))
           } else {
             callback()
@@ -352,9 +363,7 @@ const rules = {
     {
       validator: (_rule, value, callback) => {
         if (formData.rentalPeriod.includes('day')) {
-          if (value == null || value === '') {
-            callback(new Error('请输入日租'))
-          } else if (value < 0) {
+          if (value < 0) {
             callback(new Error('日租不能小于 0'))
           } else {
             callback()
@@ -370,9 +379,7 @@ const rules = {
     {
       validator: (_rule, value, callback) => {
         if (formData.rentalPeriod.includes('week')) {
-          if (value == null || value === '') {
-            callback(new Error('请输入周租'))
-          } else if (value < 0) {
+          if (value < 0) {
             callback(new Error('周租不能小于 0'))
           } else {
             callback()
@@ -388,9 +395,7 @@ const rules = {
     {
       validator: (_rule, value, callback) => {
         if (formData.rentalPeriod.includes('month')) {
-          if (value == null || value === '') {
-            callback(new Error('请输入月租'))
-          } else if (value < 0) {
+          if (value < 0) {
             callback(new Error('月租不能小于 0'))
           } else {
             callback()
@@ -406,9 +411,7 @@ const rules = {
     {
       validator: (_rule, value, callback) => {
         if (formData.rentalPeriod.includes('week')) {
-          if (value == null || value === '') {
-            callback(new Error('请输入周租天数'))
-          } else if (value < 0) {
+          if (value < 0) {
             callback(new Error('基准天数不能小于 0'))
           } else if (value > 365) {
             callback(new Error('基准天数不能大于 365'))
@@ -426,9 +429,7 @@ const rules = {
     {
       validator: (_rule, value, callback) => {
         if (formData.rentalPeriod.includes('month')) {
-          if (value == null || value === '') {
-            callback(new Error('请输入月租天数'))
-          } else if (value < 0) {
+          if (value < 0) {
             callback(new Error('基准天数不能小于 0'))
           } else if (value > 365) {
             callback(new Error('基准天数不能大于 365'))
