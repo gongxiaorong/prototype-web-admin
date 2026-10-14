@@ -253,8 +253,10 @@ const mockData = reactive({
 })
 
 const detailData = computed(() => {
+  // 原型仅一份 mock 数据：自订单列表跳入时参数为车架号（非数字），同样展示 mock
+  // TODO: 接入接口后按 id / 车架号查询
   const id = Number(route.params.id)
-  return id === 1 ? mockData : {}
+  return Number.isNaN(id) || id === 1 ? mockData : {}
 })
 
 // 运营状态：0-空闲 1-占用中 2-租用中

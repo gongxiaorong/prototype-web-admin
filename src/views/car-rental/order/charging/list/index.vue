@@ -118,7 +118,12 @@
         @change="handleTableChange"
       >
         <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'orderStatus'">
+          <template v-if="column.key === 'accountInfo'">
+            <a class="contact-link" @click="goUserDetail(record)">{{ record.account }}</a>
+            <a class="contact-link" @click="goUserDetail(record)">{{ record.phone }}</a>
+            <a class="contact-link" @click="goUserDetail(record)">{{ record.email }}</a>
+          </template>
+          <template v-else-if="column.key === 'orderStatus'">
             <a-tag :color="getOrderStatusColor(record.orderStatus)">
               {{ getOrderStatusText(record.orderStatus) }}
             </a-tag>
@@ -212,9 +217,7 @@ const getPayStatusColor = (status) => payStatusColorMap[status] || 'default'
 const columns = [
   { title: '所属门店', dataIndex: 'storeName', key: 'storeName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 180 },
-  { title: '账号', dataIndex: 'account', key: 'account', width: 180 },
-  { title: '手机号', dataIndex: 'phone', key: 'phone', width: 140 },
-  { title: '邮箱', dataIndex: 'email', key: 'email', width: 200 },
+  { title: '用户账号', key: 'accountInfo', width: 220 },
   { title: '设备编号', dataIndex: 'deviceNo', key: 'deviceNo', width: 160 },
   { title: '单价（IDR）', dataIndex: 'unitPrice', key: 'unitPrice', width: 140 },
   { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus', width: 100 },
@@ -321,6 +324,11 @@ const handleTableChange = (pag) => {
   fetchData()
 }
 
+// 跳转用户详情
+const goUserDetail = (record) => {
+  router.push({ name: 'car-rental-user-detail', query: { account: record.account } })
+}
+
 const handleView = (record) => {
   router.push({ name: 'car-rental-order-charging-detail', query: { orderNo: record.orderNo } })
 }
@@ -329,3 +337,11 @@ const handleView = (record) => {
 
 fetchData()
 </script>
+
+<style scoped>
+.contact-link {
+  display: block;
+  font-size: 12px;
+  line-height: 20px;
+}
+</style>

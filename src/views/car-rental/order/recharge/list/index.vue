@@ -97,7 +97,12 @@
         @change="handleTableChange"
       >
         <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'amount'">
+          <template v-if="column.key === 'accountInfo'">
+            <a class="contact-link" @click="goUserDetail(record)">{{ record.account }}</a>
+            <a class="contact-link" @click="goUserDetail(record)">{{ record.phone }}</a>
+            <a class="contact-link" @click="goUserDetail(record)">{{ record.email }}</a>
+          </template>
+          <template v-else-if="column.key === 'amount'">
             {{ getCurrencySymbol() }} {{ record.amount }}
           </template>
           <template v-else-if="column.key === 'giftAmount'">
@@ -177,9 +182,7 @@ const payStatusOrder = {
 const columns = [
   { title: '所属门店', dataIndex: 'storeName', key: 'storeName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 160 },
-  { title: '账号', dataIndex: 'account', key: 'account', width: 180 },
-  { title: '手机号', dataIndex: 'phone', key: 'phone', width: 140 },
-  { title: '邮箱', dataIndex: 'email', key: 'email', width: 200, ellipsis: true },
+  { title: '用户账号', key: 'accountInfo', width: 220 },
   { title: '充值金额（IDR）', dataIndex: 'amount', key: 'amount', width: 140 },
   { title: '赠送金额（IDR）', dataIndex: 'giftAmount', key: 'giftAmount', width: 140 },
   { title: '支付渠道', dataIndex: 'payChannel', key: 'payChannel', width: 120 },
@@ -266,9 +269,22 @@ const handleTableChange = (pag) => {
   fetchData()
 }
 
+// 跳转用户详情
+const goUserDetail = (record) => {
+  router.push({ name: 'car-rental-user-detail', query: { account: record.account } })
+}
+
 const handleView = (record) => {
   router.push({ name: 'car-rental-order-recharge-detail', query: { orderNo: record.orderNo } })
 }
 
 fetchData()
 </script>
+
+<style scoped>
+.contact-link {
+  display: block;
+  font-size: 12px;
+  line-height: 20px;
+}
+</style>

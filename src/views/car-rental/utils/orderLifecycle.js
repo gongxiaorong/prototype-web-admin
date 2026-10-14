@@ -37,10 +37,10 @@ export const getLifecycleDeposit = (record) => Number(record?.deposit) || 0
 export const getLifecycleTotal = (record) =>
   getLifecycleRentFee(record) + getLifecycleDeposit(record)
 
-// 主订单是否已支付：无支付时间（'-'）视为未付
+// 主订单是否已支付：无支付时间（'-'）视为未支付
 export const isMainPaid = (record) => !!record?.payTime && record.payTime !== '-'
 
-// 生命周期已付租金 = 主订单已付租金 + Σ 已支付的未取消续租单租金
+// 生命周期已支付租金 = 主订单已支付租金 + Σ 已支付的未取消续租单租金
 export const getLifecyclePaidRent = (record) => {
   const mainPaid = isMainPaid(record) ? Number(record?.rentFee) || 0 : 0
   const renewPaid = getActiveRenewals(record)
@@ -49,11 +49,11 @@ export const getLifecyclePaidRent = (record) => {
   return mainPaid + renewPaid
 }
 
-// 生命周期已付押金：押金仅主订单，未付则为 0
+// 生命周期已支付押金：押金仅主订单，未支付则为 0
 export const getLifecyclePaidDeposit = (record) =>
   isMainPaid(record) ? Number(record?.deposit) || 0 : 0
 
-// 生命周期已付合计
+// 生命周期已支付合计
 export const getLifecyclePaidTotal = (record) =>
   getLifecyclePaidRent(record) + getLifecyclePaidDeposit(record)
 

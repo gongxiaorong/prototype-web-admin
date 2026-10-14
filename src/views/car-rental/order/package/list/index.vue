@@ -153,22 +153,35 @@
         :pagination="pagination"
       >
         <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'orderStatus'">
+          <template v-if="column.key === 'accountInfo'">
+            <a class="contact-link" @click="goUserDetail(record)">{{ record.account }}</a>
+            <a class="contact-link" @click="goUserDetail(record)">{{ record.phone }}</a>
+            <a class="contact-link" @click="goUserDetail(record)">{{ record.email }}</a>
+          </template>
+          <template v-else-if="column.key === 'vin'">
+            <a v-if="record.vin" @click="goVehicleDetail(record)">{{ record.vin }}</a>
+            <span v-else>-</span>
+          </template>
+          <template v-else-if="column.key === 'batteryNo'">
+            <a v-if="record.batteryNo" @click="goBatteryDetail(record)">{{ record.batteryNo }}</a>
+            <span v-else>-</span>
+          </template>
+          <template v-else-if="column.key === 'orderStatus'">
             <a-tag :color="getOrderStatusColor(record.orderStatus)">
               {{ getOrderStatusText(record.orderStatus) }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'rentFee'">
-            <div>{{ rentLines(record).paid }}</div>
-            <div class="amount-sub-text">{{ rentLines(record).due }}</div>
+            <div class="amount-text">{{ rentLines(record).paid }}</div>
+            <div class="amount-text amount-sub-text">{{ rentLines(record).due }}</div>
           </template>
           <template v-else-if="column.key === 'deposit'">
-            <div>{{ depositLines(record).paid }}</div>
-            <div class="amount-sub-text">{{ depositLines(record).due }}</div>
+            <div class="amount-text">{{ depositLines(record).paid }}</div>
+            <div class="amount-text amount-sub-text">{{ depositLines(record).due }}</div>
           </template>
           <template v-else-if="column.key === 'total'">
-            <div>{{ totalLines(record).paid }}</div>
-            <div class="amount-sub-text">{{ totalLines(record).due }}</div>
+            <div class="amount-text">{{ totalLines(record).paid }}</div>
+            <div class="amount-text amount-sub-text">{{ totalLines(record).due }}</div>
           </template>
           <template v-else-if="column.key === 'rentType'">
             <a-tag color="blue"
@@ -319,14 +332,14 @@ const payChannelMap = {
   WECHAT: '微信',
 }
 
-// 主订单支付状态：以主订单支付时间判断（与金额列的已付/待付同源）
+// 主订单支付状态：以主订单支付时间判断（与金额列的已支付/待支付同源）
 const payStatusText = (record) => (isMainPaid(record) ? '已支付' : '待支付')
 const payStatusColor = (record) => (isMainPaid(record) ? 'green' : 'orange')
 
-// 金额副行：分「已付 / 待付」两行展示（待付 = 应收 - 已付）
+// 金额副行：分「已支付 / 待支付」两行展示（待支付 = 应收 - 已支付）
 const paidDueLines = (amount, paid) => ({
-  paid: `已付 ${formatAmount(paid)}`,
-  due: `待付 ${formatAmount(Math.max(amount - paid, 0))}`,
+  paid: `已支付 ${formatAmount(paid)}`,
+  due: `待支付 ${formatAmount(Math.max(amount - paid, 0))}`,
 })
 
 const rentLines = (record) =>
@@ -341,9 +354,7 @@ const totalLines = (record) =>
 const columns = [
   { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo' },
-  { title: '账号', dataIndex: 'account', key: 'account' },
-  { title: '手机号', dataIndex: 'phone', key: 'phone' },
-  { title: '邮箱', dataIndex: 'email', key: 'email' },
+  { title: '用户账号', key: 'accountInfo' },
   { title: '套餐名称', dataIndex: 'packageName', key: 'packageName' },
   { title: '车架号', dataIndex: 'vin', key: 'vin' },
   { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo' },
@@ -847,6 +858,21 @@ const handleReset = () => {
   fetchData()
 }
 
+// 跳转用户详情
+const goUserDetail = (record) => {
+  router.push({ name: 'car-rental-user-detail', query: { account: record.account } })
+}
+
+// 跳转车辆详情（原型以车架号作为定位参数）
+const goVehicleDetail = (record) => {
+  router.push({ name: 'car-rental-vehicle-info-detail', params: { id: record.vin } })
+}
+
+// 跳转电池详情（原型以电池编号作为定位参数）
+const goBatteryDetail = (record) => {
+  router.push({ name: 'car-rental-battery-info-detail', params: { id: record.batteryNo } })
+}
+
 const handleView = (record) => {
   router.push({
     name: 'car-rental-order-package-detail',
@@ -862,10 +888,18 @@ fetchData()
   color: #ff4d4f;
 }
 
-.amount-sub-text {
+.amount-text {
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.45);
   line-height: 20px;
 }
 
+.amount-sub-text {
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.contact-link {
+  display: block;
+  font-size: 12px;
+  line-height: 20px;
+}
 </style>
