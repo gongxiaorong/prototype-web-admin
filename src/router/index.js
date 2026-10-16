@@ -1121,16 +1121,22 @@ const router = createRouter({
                   component: () => import('@/views/car-rental/config/operation/index.vue'),
                 },
                 {
-                  path: '/car-rental/config/service',
-                  name: 'car-rental-config-service',
-                  meta: { title: '客服配置' },
-                  component: () => import('@/views/car-rental/config/service/index.vue'),
-                },
-                {
                   path: '/car-rental/config/recharge',
                   name: 'car-rental-config-recharge',
                   meta: { title: '充值配置' },
                   component: () => import('@/views/car-rental/config/recharge/index.vue'),
+                },
+                {
+                  path: '/car-rental/config/notice',
+                  name: 'car-rental-config-notice',
+                  meta: { title: '消息通知' },
+                  component: () => import('@/views/car-rental/config/notice/index.vue'),
+                },
+                {
+                  path: '/car-rental/config/service',
+                  name: 'car-rental-config-service',
+                  meta: { title: '客服配置' },
+                  component: () => import('@/views/car-rental/config/service/index.vue'),
                 },
               ],
             },
