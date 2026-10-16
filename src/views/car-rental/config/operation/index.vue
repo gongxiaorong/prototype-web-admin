@@ -150,7 +150,7 @@
                   <span>天自动续租</span>
                 </div>
                 <div class="rule-item">
-                  <span>连续扣款失败</span>
+                  <span>连续扣款失败次数上限</span>
                   <a-input-number
                     v-model:value="renewConfig.failThreshold"
                     :min="0"
@@ -158,7 +158,7 @@
                     :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
                     style="width: 100px"
                   />
-                  <span>次后关闭订单自动续租</span>
+                  <span>次</span>
                 </div>
               </div>
             </div>
@@ -283,7 +283,6 @@ const handleSave = () => {
 .rule-sub {
   margin-top: 12px;
   padding-left: 28px;
-  border-left: 2px solid #f0f0f0;
 }
 
 .rule-sub + .rule-item {
