@@ -166,7 +166,7 @@ const columns = [
     key: 'refundCompleteTime',
   },
   {
-    title: '失败原因',
+    title: '退款失败原因',
     dataIndex: 'refundFailReason',
     key: 'refundFailReason',
   },

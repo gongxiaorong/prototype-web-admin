@@ -9,6 +9,12 @@
     <a-space direction="vertical">
       <div>
         <a-descriptions title="交易信息">
+          <a-descriptions-item label="平台订单号">{{
+            transactionFlow?.order_no || '-'
+          }}</a-descriptions-item>
+          <a-descriptions-item label="应用订单号">{{
+            transactionFlow?.business_order_no || '-'
+          }}</a-descriptions-item>
           <a-descriptions-item label="渠道订单号">{{
             transactionFlow?.channel_flow_no
           }}</a-descriptions-item>
@@ -17,12 +23,6 @@
           }}</a-descriptions-item>
           <a-descriptions-item label="交易渠道">{{
             getChannelText(transactionFlow?.channel_id)
-          }}</a-descriptions-item>
-          <a-descriptions-item label="平台订单号">{{
-            transactionFlow?.order_no || '-'
-          }}</a-descriptions-item>
-          <a-descriptions-item label="应用订单号">{{
-            transactionFlow?.business_order_no || '-'
           }}</a-descriptions-item>
           <a-descriptions-item label="交易时间">{{
             transactionFlow?.transaction_time

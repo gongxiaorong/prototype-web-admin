@@ -35,7 +35,7 @@
       <template v-if="diff?.diff_type === 'PLATFORM_HAS_CHANNEL_NO'">
         <a-descriptions title="平台侧信息">
           <a-descriptions-item label="平台订单号">{{ diff?.order_no || '-' }}</a-descriptions-item>
-          <a-descriptions-item label="业务订单号">{{
+          <a-descriptions-item label="应用订单号">{{
             diff?.business_order_no || '-'
           }}</a-descriptions-item>
           <a-descriptions-item label="订单状态">
@@ -78,7 +78,7 @@
           <a-descriptions-item label="渠道订单号">{{
             diff?.channel_flow_no || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="业务订单号">{{
+          <a-descriptions-item label="应用订单号">{{
             diff?.business_order_no || '-'
           }}</a-descriptions-item>
         </a-descriptions>
@@ -102,7 +102,7 @@
           <a-descriptions-item label="渠道订单号">{{
             diff?.channel_flow_no || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="业务订单号">{{
+          <a-descriptions-item label="应用订单号">{{
             diff?.business_order_no || '-'
           }}</a-descriptions-item>
         </a-descriptions>
@@ -129,7 +129,7 @@
           <a-descriptions-item label="渠道订单号">{{
             diff?.channel_flow_no || '-'
           }}</a-descriptions-item>
-          <a-descriptions-item label="业务订单号">{{
+          <a-descriptions-item label="应用订单号">{{
             diff?.business_order_no || '-'
           }}</a-descriptions-item>
         </a-descriptions>

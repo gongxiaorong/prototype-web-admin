@@ -9,8 +9,12 @@
     <a-space direction="vertical">
       <div>
         <a-descriptions title="订单信息">
-          <a-descriptions-item label="退款订单号">{{ refundOrder?.refundNo }}</a-descriptions-item>
-          <a-descriptions-item label="支付订单号">{{ refundOrder?.orderNo }}</a-descriptions-item>
+          <a-descriptions-item label="平台退款订单号">{{
+            refundOrder?.refundNo
+          }}</a-descriptions-item>
+          <a-descriptions-item label="平台支付订单号">{{
+            refundOrder?.orderNo
+          }}</a-descriptions-item>
           <a-descriptions-item label="退款状态">
             <a-space>
               <a-tag
@@ -44,22 +48,22 @@
           <a-descriptions-item label="所属应用">{{
             refundOrder?.appName || '测试应用'
           }}</a-descriptions-item>
-          <a-descriptions-item label="应用支付订单号">{{
-            refundOrder?.businessOrderNo
-          }}</a-descriptions-item>
           <a-descriptions-item label="应用退款订单号">{{
             refundOrder?.businessRefundNo
+          }}</a-descriptions-item>
+          <a-descriptions-item label="应用支付订单号">{{
+            refundOrder?.businessOrderNo
           }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions title="渠道信息">
           <a-descriptions-item label="交易渠道">{{
             refundOrder?.channelId || '2C2P'
           }}</a-descriptions-item>
-          <a-descriptions-item label="渠道支付订单号">{{
-            refundOrder?.channelOrderNo
-          }}</a-descriptions-item>
           <a-descriptions-item label="渠道退款订单号">{{
             refundOrder?.channelRefundNo
+          }}</a-descriptions-item>
+          <a-descriptions-item label="渠道支付订单号">{{
+            refundOrder?.channelOrderNo
           }}</a-descriptions-item>
         </a-descriptions>
         <a-descriptions title="金额信息">
@@ -111,11 +115,7 @@
 </template>
 
 <script setup>
-import {
-  getAmountText,
-  getRefundStatusColor,
-  refundStatusMap,
-} from '@/utils/utils'
+import { getAmountText, getRefundStatusColor, refundStatusMap } from '@/utils/utils'
 
 defineProps({
   modelValue: {
