@@ -58,7 +58,8 @@
                 target="_blank"
                 class="text-blue-500 truncate"
                 style="max-width: 180px"
-              >{{ record.downloadUrl }}</a>
+                >{{ record.downloadUrl }}</a
+              >
               <a
                 class="text-gray-500 hover:text-blue-500"
                 title="复制链接"
@@ -78,7 +79,8 @@
                 v-if="record.status === 'draft'"
                 @click="handlePublish(record)"
                 :style="{ color: '#52c41a' }"
-              >发布</a>
+                >发布</a
+              >
               <!-- 仅草稿状态可删除 -->
               <a-popconfirm
                 v-if="record.status === 'draft'"
@@ -203,10 +205,18 @@ const handleEdit = (record) => {
 const handleSave = (record) => {
   if (isEdit.value) {
     versionStore.saveVersion(record, true)
-    message.success(record.status === 'active' ? '版本已更新，已自动将同端同平台旧已发布版本置为已下线' : '版本已更新')
+    message.success(
+      record.status === 'active'
+        ? '版本已更新，已自动将同端同平台旧已发布版本置为已下线'
+        : '版本已更新',
+    )
   } else {
     versionStore.saveVersion(record, false)
-    message.success(record.status === 'active' ? '版本已新增，已自动将同端同平台旧已发布版本置为已下线' : '版本已新增，默认草稿，可稍后发布')
+    message.success(
+      record.status === 'active'
+        ? '版本已新增，已自动将同端同平台旧已发布版本置为已下线'
+        : '版本已新增，默认草稿，可稍后发布',
+    )
   }
 }
 
@@ -224,7 +234,6 @@ const handlePublish = (record) => {
     },
   })
 }
-
 
 const handleCopy = async (record) => {
   const url = record.downloadUrl || ''

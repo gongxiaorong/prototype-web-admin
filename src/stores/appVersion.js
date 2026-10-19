@@ -46,9 +46,9 @@ export const statusColor = (v) =>
 
 // 更新提示策略枚举（页面下拉、标签颜色统一从这里取，无硬编码枚举）
 export const UPDATE_POLICY_OPTIONS = [
-  { value: 'silent', label: '静默更新', color: 'cyan', desc: '后台自动更新，用户无感知' },
-  { value: 'suggest', label: '建议更新', color: 'blue', desc: '进入 APP 弹窗提示，用户可取消' },
-  { value: 'force', label: '强制更新', color: 'red', desc: '弹窗不可关闭，不更新将无法继续使用' },
+  { value: 'silent', label: '静默更新', color: 'cyan' },
+  { value: 'suggest', label: '建议更新', color: 'blue' },
+  { value: 'force', label: '强制更新', color: 'red' },
 ]
 
 export const updatePolicyLabel = (v) =>

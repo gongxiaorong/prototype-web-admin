@@ -30,7 +30,7 @@
             />
           </a-form-item>
         </a-col>
-        <a-col :span="24">
+        <a-col :span="12">
           <a-form-item label="系统平台" required name="platformChildren">
             <a-select
               v-model:value="formState.platformChildren"
@@ -51,22 +51,13 @@
             />
           </a-form-item>
         </a-col>
-        <a-col :span="12">
-          <a-form-item label="状态" name="status">
-            <a-switch
-              v-model:checked="statusChecked"
-              checked-children="启用"
-              un-checked-children="禁用"
-            />
-          </a-form-item>
-        </a-col>
         <a-col :span="24">
           <a-form-item label="备注" name="remark">
             <a-textarea
               v-model:value="formState.remark"
               placeholder="请输入备注"
               :rows="3"
-              maxlength="64"
+              maxlength="255"
               show-count
             />
           </a-form-item>
@@ -77,7 +68,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, watch, computed } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { useAppClientStore, PLATFORM_OPTIONS } from '@/stores/appClient'
 
 const props = defineProps({
@@ -89,10 +80,6 @@ const emit = defineEmits(['update:modelValue', 'save'])
 
 const clientStore = useAppClientStore()
 const formRef = ref()
-const statusChecked = computed({
-  get: () => formState.status === 1,
-  set: (v) => (formState.status = v ? 1 : 0),
-})
 
 const createEmpty = () => ({
   id: null,
@@ -110,8 +97,8 @@ const rules = {
   clientCode: [
     { required: true, message: '请输入应用编码' },
     {
-      pattern: /^[a-zA-Z_]+$/,
-      message: '仅支持英文字母和下划线',
+      pattern: /^[a-zA-Z0-9_]+$/,
+      message: '应用编码仅支持字母、数字、下划线',
     },
     {
       validator: async (_rule, value) => {
@@ -123,7 +110,7 @@ const rules = {
     },
   ],
   clientName: [{ required: true, message: '请输入应用名称' }],
-  platformChildren: [{ required: true, message: '请选择至少一个平台', type: 'array', min: 1 }],
+  platformChildren: [{ required: true, message: '请至少选择一个平台', type: 'array', min: 1 }],
 }
 
 // 打开弹窗时填充数据
