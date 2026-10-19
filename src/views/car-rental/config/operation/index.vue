@@ -26,33 +26,69 @@
         <div>
           <div class="section-title">订单状态流转</div>
           <div class="section-body">
-            <div class="rule-item">
-              <span>到期前</span>
-              <a-input-number
-                v-model:value="statusFlowConfig.preEndDays"
-                :min="1"
-                :max="365"
-                style="width: 100px"
-              />
-              <span>天，自动变更为「即将到期」状态</span>
-            </div>
-            <div class="rule-item">
-              <span>逾期未还</span>
-              <a-input-number
-                v-model:value="statusFlowConfig.overdueDays"
-                :min="1"
-                :max="365"
-                style="width: 100px"
-              />
-              <span>天，自动变更为「违约锁单」状态</span>
-            </div>
+            <div class="rule-item rule-scope">时租方案</div>
             <div class="rule-sub">
               <div class="rule-item">
-                <a-checkbox v-model:checked="statusFlowConfig.autoLockVehicle" />
+                <span>到期前</span>
+                <a-input-number
+                  v-model:value="statusFlowConfig.hourly.preEndMinutes"
+                  :min="1"
+                  :max="1440"
+                  style="width: 100px"
+                />
+                <span>分钟，自动变更为「即将到期」状态</span>
+              </div>
+              <div class="rule-item">
+                <span>已到期</span>
+                <a-input-number
+                  v-model:value="statusFlowConfig.hourly.overdueMinutes"
+                  :min="1"
+                  :max="1440"
+                  style="width: 100px"
+                />
+                <span>分钟，自动变更为「违约锁单」状态</span>
+                <a-checkbox
+                  v-model:checked="statusFlowConfig.hourly.autoLockVehicle"
+                  style="margin-left: 12px"
+                />
                 <span>自动锁车</span>
                 <a-checkbox
-                  v-model:checked="statusFlowConfig.autoLockBattery"
-                  style="margin-left: 24px"
+                  v-model:checked="statusFlowConfig.hourly.autoLockBattery"
+                  style="margin-left: 12px"
+                />
+                <span>自动锁电池</span>
+              </div>
+            </div>
+
+            <div class="rule-item rule-scope">其它方案</div>
+            <div class="rule-sub">
+              <div class="rule-item">
+                <span>到期前</span>
+                <a-input-number
+                  v-model:value="statusFlowConfig.other.preEndDays"
+                  :min="1"
+                  :max="365"
+                  style="width: 100px"
+                />
+                <span>天，自动变更为「即将到期」状态</span>
+              </div>
+              <div class="rule-item">
+                <span>已到期</span>
+                <a-input-number
+                  v-model:value="statusFlowConfig.other.overdueDays"
+                  :min="0"
+                  :max="365"
+                  style="width: 100px"
+                />
+                <span>天，自动变更为「违约锁单」状态</span>
+                <a-checkbox
+                  v-model:checked="statusFlowConfig.other.autoLockVehicle"
+                  style="margin-left: 12px"
+                />
+                <span>自动锁车</span>
+                <a-checkbox
+                  v-model:checked="statusFlowConfig.other.autoLockBattery"
+                  style="margin-left: 12px"
                 />
                 <span>自动锁电池</span>
               </div>
@@ -115,36 +151,41 @@
                 </div>
               </div>
 
-              <div class="rule-item">
+              <div class="rule-item rule-scope">
                 <span>允许自动续租</span>
-                <a-switch
-                  v-model:checked="renewConfig.allowAuto"
-                  :disabled="!renewConfig.enabled"
-                />
                 <a-tooltip title="开启后，订单到期时将优先从用户钱包余额自动扣款完成续租">
                   <question-circle-outlined />
                 </a-tooltip>
               </div>
-
               <div class="rule-sub">
                 <div class="rule-item">
-                  <span>时租订单到期前</span>
+                  <span>时租方案</span>
+                  <a-switch
+                    v-model:checked="renewConfig.allowAutoHourly"
+                    :disabled="!renewConfig.enabled"
+                  />
+                  <span>到期前</span>
                   <a-input-number
                     v-model:value="renewConfig.autoRenewAdvanceMinutes"
-                    :min="10"
-                    :max="30"
-                    :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
+                    :min="0"
+                    :max="60"
+                    :disabled="!renewConfig.enabled || !renewConfig.allowAutoHourly"
                     style="width: 100px"
                   />
                   <span>分钟自动续租</span>
                 </div>
                 <div class="rule-item">
-                  <span>其它订单到期前</span>
+                  <span>其它方案</span>
+                  <a-switch
+                    v-model:checked="renewConfig.allowAutoOther"
+                    :disabled="!renewConfig.enabled"
+                  />
+                  <span>到期前</span>
                   <a-input-number
                     v-model:value="renewConfig.autoRenewAdvanceDays"
                     :min="0"
                     :max="30"
-                    :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
+                    :disabled="!renewConfig.enabled || !renewConfig.allowAutoOther"
                     style="width: 100px"
                   />
                   <span>天自动续租</span>
@@ -155,7 +196,10 @@
                     v-model:value="renewConfig.failThreshold"
                     :min="0"
                     :max="10"
-                    :disabled="!renewConfig.enabled || !renewConfig.allowAuto"
+                    :disabled="
+                      !renewConfig.enabled ||
+                      (!renewConfig.allowAutoHourly && !renewConfig.allowAutoOther)
+                    "
                     style="width: 100px"
                   />
                   <span>次</span>
@@ -213,7 +257,7 @@ const selectedStoreId = ref(1)
 const renewableStatusOptions = [
   { value: 'IN_USE', label: '租赁中' },
   { value: 'TO_RETURN', label: '即将到期' },
-  { value: 'OVERDUE', label: '逾期未还' },
+  { value: 'OVERDUE', label: '已到期' },
   { value: 'BREACH', label: '违约锁单' },
 ]
 
@@ -235,8 +279,12 @@ const handleStoreChange = () => {
 loadStoreConfig(selectedStoreId.value)
 
 const handleSave = () => {
-  // 开启自动续租时，至少选择一种订单类型
-  if (renewConfig.allowAuto && !renewConfig.autoRenewOrderTypes.length) {
+  // 开启自动续租（时租或其它方案任一）时，至少选择一种订单类型
+  if (
+    renewConfig.enabled &&
+    (renewConfig.allowAutoHourly || renewConfig.allowAutoOther) &&
+    !renewConfig.autoRenewOrderTypes.length
+  ) {
     message.warning('请至少选择一种自动续租订单类型')
     return
   }
@@ -278,6 +326,10 @@ const handleSave = () => {
 
 .rule-item + .rule-item {
   margin-top: 12px;
+}
+
+.rule-scope {
+  font-weight: 600;
 }
 
 .rule-sub {

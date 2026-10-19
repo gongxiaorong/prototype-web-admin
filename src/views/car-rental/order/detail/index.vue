@@ -131,7 +131,7 @@ const orderStatusMap = {
   READY: '待绑定',
   IN_USE: '租赁中',
   TO_RETURN: '即将到期',
-  OVERDUE: '逾期未还',
+  OVERDUE: '已到期',
   BREACH: '违约锁单',
   COMPLETED: '已完成',
   CANCELLED: '已取消',
@@ -882,13 +882,14 @@ const orderDetail = ref({
   ...(mockOrders.find((o) => o.orderNo === route.query.orderNo) || mockOrders[0]),
 })
 
-// 自动续租开关（订单维度 opt-in，默认关闭；是否可操作由订单配置联动）
+// 自动续租开关（订单维度 opt-in，默认关闭；是否可操作由订单配置联动，按时租/其它订单区分）
 const orderType = orderDetail.value.orderType || 'VEHICLE'
+const isHourlyOrder = orderDetail.value.rentType === 'hourly'
 const autoRenewOn = ref(!!orderDetail.value.autoRenew)
 const autoRenewEnabled = computed(
   () =>
     renewConfig.enabled &&
-    renewConfig.allowAuto &&
+    (isHourlyOrder ? renewConfig.allowAutoHourly : renewConfig.allowAutoOther) &&
     renewConfig.autoRenewOrderTypes.includes(orderType),
 )
 const onAutoRenewChange = (checked) => {

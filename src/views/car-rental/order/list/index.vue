@@ -214,7 +214,7 @@ const orderStatusMap = {
   READY: '待绑定',
   IN_USE: '租赁中',
   TO_RETURN: '即将到期',
-  OVERDUE: '逾期未还',
+  OVERDUE: '已到期',
   BREACH: '违约锁单',
   COMPLETED: '已完成',
   CANCELLED: '已取消',

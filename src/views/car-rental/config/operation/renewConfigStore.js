@@ -2,17 +2,33 @@ import { reactive } from 'vue'
 
 // 默认门店订单配置（状态流转 + 续租 + 实名，D18）
 export const defaultStoreConfig = {
-  statusFlow: { preEndDays: 1, overdueDays: 1, autoLockVehicle: false, autoLockBattery: false },
+  statusFlow: {
+    // 时租方案（单位：分钟）
+    hourly: {
+      preEndMinutes: 10,
+      overdueMinutes: 10,
+      autoLockVehicle: true,
+      autoLockBattery: true,
+    },
+    // 其它方案：天租、周租、月租（单位：天）
+    other: {
+      preEndDays: 1,
+      overdueDays: 0,
+      autoLockVehicle: true,
+      autoLockBattery: true,
+    },
+  },
   requireRealName: false, // 是否必须上传实名信息（开启后 C 端下单必须选择实名信息）
   renew: {
     enabled: true, // 订单续租总开关
     allowManual: true, // 允许手动续租（用户申请 / 客服代客）
-    allowStatuses: ['IN_USE', 'TO_RETURN'], // 手动续租：允许续租的订单状态
-    allowAuto: false, // 允许自动续租（opt-in，仅为功能能力开关）
-    autoRenewAdvanceDays: 1, // 自动续租：非时租订单到期前 N 天触发
-    autoRenewAdvanceMinutes: 15, // 自动续租：时租订单到期前 N 分钟触发
+    allowStatuses: ['IN_USE', 'TO_RETURN', 'OVERDUE', 'BREACH'], // 手动续租：允许续租的订单状态
+    allowAutoHourly: true, // 允许时租方案自动续租（opt-in，仅为功能能力开关）
+    allowAutoOther: true, // 允许其它方案（天租、周租、月租）自动续租
+    autoRenewAdvanceDays: 0, // 自动续租：非时租方案到期前 N 天触发
+    autoRenewAdvanceMinutes: 10, // 自动续租：时租方案到期前 N 分钟触发
     autoRenewOrderTypes: ['VEHICLE', 'BATTERY', 'PACKAGE'], // 自动续租适用订单类型
-    failThreshold: 3, // 连续扣款失败 N 次后关闭订单自动续租
+    failThreshold: 10, // 连续扣款失败次数上限
   },
 }
 
@@ -30,13 +46,17 @@ export const renewConfig = reactive({ ...defaultStoreConfig.renew })
 export const loadStoreConfig = (storeId) => {
   const c = storeConfigMap[storeId]
   if (!c) return
-  Object.assign(statusFlowConfig, c.statusFlow)
+  Object.assign(statusFlowConfig, {
+    hourly: { ...c.statusFlow.hourly },
+    other: { ...c.statusFlow.other },
+  })
   Object.assign(realNameConfig, { requireRealName: c.requireRealName })
   Object.assign(renewConfig, {
     enabled: c.renew.enabled,
     allowManual: c.renew.allowManual,
     allowStatuses: [...c.renew.allowStatuses],
-    allowAuto: c.renew.allowAuto,
+    allowAutoHourly: c.renew.allowAutoHourly,
+    allowAutoOther: c.renew.allowAutoOther,
     autoRenewAdvanceDays: c.renew.autoRenewAdvanceDays,
     autoRenewAdvanceMinutes: c.renew.autoRenewAdvanceMinutes,
     autoRenewOrderTypes: [...c.renew.autoRenewOrderTypes],
@@ -47,13 +67,17 @@ export const loadStoreConfig = (storeId) => {
 // 保存共享配置回指定门店
 export const saveStoreConfig = (storeId) => {
   storeConfigMap[storeId] = {
-    statusFlow: { ...statusFlowConfig },
+    statusFlow: {
+      hourly: { ...statusFlowConfig.hourly },
+      other: { ...statusFlowConfig.other },
+    },
     requireRealName: realNameConfig.requireRealName,
     renew: {
       enabled: renewConfig.enabled,
       allowManual: renewConfig.allowManual,
       allowStatuses: [...renewConfig.allowStatuses],
-      allowAuto: renewConfig.allowAuto,
+      allowAutoHourly: renewConfig.allowAutoHourly,
+      allowAutoOther: renewConfig.allowAutoOther,
       autoRenewAdvanceDays: renewConfig.autoRenewAdvanceDays,
       autoRenewAdvanceMinutes: renewConfig.autoRenewAdvanceMinutes,
       autoRenewOrderTypes: [...renewConfig.autoRenewOrderTypes],
