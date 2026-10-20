@@ -237,12 +237,10 @@
 import { ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { QuestionCircleOutlined } from '@ant-design/icons-vue'
-import { getCurrencySymbol } from '@/utils/utils'
 import {
   renewConfig,
   statusFlowConfig,
   realNameConfig,
-  storeConfigMap,
   loadStoreConfig,
   saveStoreConfig,
 } from './renewConfigStore.js'
@@ -301,6 +299,10 @@ const handleSave = () => {
 </script>
 
 <style scoped>
+.text-right {
+  text-align: right;
+}
+
 .section-title {
   display: flex;
   align-items: center;
