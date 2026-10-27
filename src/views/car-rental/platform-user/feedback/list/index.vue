@@ -36,15 +36,6 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="问题描述">
-              <a-input
-                v-model:value="queryParams.content"
-                placeholder="请输入问题与意见"
-                allow-clear
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="处理状态">
               <a-select v-model:value="queryParams.handleStatus" placeholder="请选择" allow-clear>
                 <a-select-option
@@ -86,9 +77,12 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'userInfo'">
-            <div>{{ record.account }}</div>
-            <div>{{ record.phone }}</div>
-            <div>{{ record.email }}</div>
+            <template v-if="record.account || record.phone || record.email">
+              <div>{{ record.account || '-' }}</div>
+              <div>{{ record.phone || '-' }}</div>
+              <div>{{ record.email || '-' }}</div>
+            </template>
+            <template v-else>-</template>
           </template>
           <template v-else-if="column.key === 'type'">
             <a-tag :color="getTypeColor(record.type)">
@@ -136,10 +130,16 @@
     >
       <a-space direction="vertical" style="width: 100%">
         <a-descriptions title="基本信息">
+          <a-descriptions-item label="所属品牌">
+            {{ detailRecord?.brandName || '-' }}
+          </a-descriptions-item>
           <a-descriptions-item label="反馈类型">
             <a-tag :color="getTypeColor(detailRecord?.type)">
               {{ getTypeText(detailRecord?.type) }}
             </a-tag>
+          </a-descriptions-item>
+          <a-descriptions-item label="反馈时间">
+            {{ detailRecord?.createTime || '-' }}
           </a-descriptions-item>
           <a-descriptions-item label="账号">
             {{ detailRecord?.account || '-' }}
@@ -150,17 +150,13 @@
           <a-descriptions-item label="邮箱">
             {{ detailRecord?.email || '-' }}
           </a-descriptions-item>
-          <a-descriptions-item label="反馈时间">
-            {{ detailRecord?.createTime || '-' }}
-          </a-descriptions-item>
         </a-descriptions>
-        <a-descriptions title="问题描述">
-          <a-descriptions-item label="问题与意见" :span="3">
+        <a-descriptions>
+          <a-descriptions-item label="问题描述" :span="3">
             {{ detailRecord?.content || '-' }}
           </a-descriptions-item>
         </a-descriptions>
         <div>
-          <div class="image-title">问题截图</div>
           <div class="image-list">
             <a-image
               v-for="(img, index) in detailRecord?.images || []"
@@ -270,9 +266,7 @@ const handleStatusOptions = [
 
 // 品牌选项（实际应从接口获取）
 const brandOptions = [
-  { label: '雅迪', value: '1' },
-  { label: '爱玛', value: '2' },
-  { label: '台铃', value: '3' },
+  { label: 'Yadea Test', value: '1' },
 ]
 
 const filterBrandOption = (input, option) =>
@@ -281,7 +275,6 @@ const filterBrandOption = (input, option) =>
 const queryParams = reactive({
   brandId: undefined,
   type: undefined,
-  content: '',
   handleStatus: undefined,
 })
 
@@ -302,7 +295,7 @@ const dataList = ref([
     id: 1,
     account: 'zhangsan',
     brandId: '1',
-    brandName: '雅迪',
+    brandName: 'Yadea Test',
     email: 'zhangsan@example.com',
     phone: '+62 81234567890',
     type: 'CONSULT',
@@ -314,8 +307,8 @@ const dataList = ref([
   {
     id: 2,
     account: 'lisi',
-    brandId: '2',
-    brandName: '爱玛',
+    brandId: '1',
+    brandName: 'Yadea Test',
     email: 'lisi@example.com',
     phone: '+62 81298765432',
     type: 'PROBLEM',
@@ -333,8 +326,8 @@ const dataList = ref([
   {
     id: 3,
     account: 'wangwu',
-    brandId: '3',
-    brandName: '台铃',
+    brandId: '1',
+    brandName: 'Yadea Test',
     email: 'wangwu@example.com',
     phone: '+62 81276543210',
     type: 'OPTIMIZE',
@@ -347,7 +340,7 @@ const dataList = ref([
     id: 4,
     account: 'zhaoliu',
     brandId: '1',
-    brandName: '雅迪',
+    brandName: 'Yadea Test',
     email: 'zhaoliu@example.com',
     phone: '+62 81255556666',
     type: 'HELP',
@@ -362,8 +355,8 @@ const dataList = ref([
   {
     id: 5,
     account: 'sunqi',
-    brandId: '2',
-    brandName: '爱玛',
+    brandId: '1',
+    brandName: 'Yadea Test',
     email: 'sunqi@example.com',
     phone: '+62 81233334444',
     type: 'SITE_REPORT',
@@ -381,8 +374,8 @@ const dataList = ref([
   {
     id: 6,
     account: 'zhouba',
-    brandId: '3',
-    brandName: '台铃',
+    brandId: '1',
+    brandName: 'Yadea Test',
     email: 'zhouba@example.com',
     phone: '+62 81211112222',
     type: 'OTHER',
@@ -391,12 +384,25 @@ const dataList = ref([
     createTime: '2026-10-27 11:05:00',
     handleStatus: 'PENDING',
   },
+  {
+    id: 7,
+    account: '',
+    brandId: '1',
+    brandName: 'Yadea Test',
+    email: '',
+    phone: '',
+    type: 'PROBLEM',
+    content: '未登录状态下提交：取车站点定位与实际位置有偏差。',
+    images: ['https://placehold.co/240x240/ff4d4f/fff?text=Feedback-07'],
+    createTime: '2026-10-27 12:20:00',
+    handleStatus: 'PENDING',
+  },
 ])
 
 const pagination = ref({
   current: 1,
   pageSize: 10,
-  total: 6,
+  total: 7,
   position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
@@ -414,7 +420,6 @@ const fetchData = () => {
 const handleReset = () => {
   queryParams.brandId = undefined
   queryParams.type = undefined
-  queryParams.content = ''
   queryParams.handleStatus = undefined
   fetchData()
 }
@@ -497,10 +502,6 @@ const handleReplyCancel = () => {
 }
 .image-list :deep(.ant-image) {
   flex: none;
-}
-.image-title {
-  margin-bottom: 8px;
-  font-weight: 500;
 }
 .image-empty {
   color: #999;
