@@ -247,10 +247,10 @@
               />
             </a-form-item>
           </a-col>
-          <a-col v-if="isPriceChanged" :span="24">
-            <a-form-item label="同步订单">
+          <a-col :span="24">
+            <a-form-item label="同步订单定价">
               <a-checkbox v-model:checked="syncOrders">
-                同步 {{ syncOrderCount }} 个订单为新价格，同步后无法回退，请谨慎操作
+                同步 {{ syncOrderCount }} 个订单为新定价，同步后无法回退，请谨慎操作
               </a-checkbox>
             </a-form-item>
           </a-col>
@@ -499,27 +499,19 @@ const rules = {
   ],
 }
 
-// 价格字段：编辑打开时记录原价格快照，变动后提示同步已有订单
-const PRICE_FIELDS = ['baseHourPrice', 'baseDayPrice', 'baseWeekPrice', 'baseMonthPrice', 'deposit']
-const originPrice = ref(null)
+// 同步订单定价：编辑打开时默认显示，勾选后保存前需二次确认
 const syncOrders = ref(false)
-
-const isPriceChanged = computed(() => {
-  if (!originPrice.value) return false
-  return PRICE_FIELDS.some((key) => (formData[key] ?? null) !== (originPrice.value[key] ?? null))
-})
 
 // 已有订单数为占位值：按 id 取固定数（原型，后续接入真实统计）
 const syncOrderCount = computed(() => 3 + (((Number(formData.id) || 1) * 7) % 20))
 
 const handleEdit = (record) => {
-  originPrice.value = Object.fromEntries(PRICE_FIELDS.map((key) => [key, record[key] ?? null]))
   syncOrders.value = false
   Object.assign(formData, { rentToOwn: false, rentToOwnTimes: null, ...record })
   modalVisible.value = true
 }
 
-// 实际保存（勾选同步订单时由二次确认的 onOk 调用）
+// 实际保存（勾选同步订单定价时由二次确认的 onOk 调用）
 const doSave = () => {
   const submitData = {
     ...formData,
@@ -534,8 +526,8 @@ const doSave = () => {
     }
   }
   message.success(
-    isPriceChanged.value && syncOrders.value
-      ? `编辑成功，已同步 ${syncOrderCount.value} 个订单为新价格`
+    syncOrders.value
+      ? `编辑成功，已同步 ${syncOrderCount.value} 个订单为新定价`
       : '编辑成功',
   )
   modalVisible.value = false
@@ -547,11 +539,11 @@ const handleModalOk = async () => {
   } catch {
     return
   }
-  // 勾选同步订单需二次确认，确认后才保存并同步已有订单
-  if (isPriceChanged.value && syncOrders.value) {
+  // 勾选同步订单定价需二次确认，确认后才保存并同步已有订单
+  if (syncOrders.value) {
     Modal.confirm({
-      title: '同步订单',
-      content: `确定同步 ${syncOrderCount.value} 个订单为新价格吗？同步后无法回退，请谨慎操作。`,
+      title: '同步订单定价',
+      content: `确定同步 ${syncOrderCount.value} 个订单为新定价吗？同步后无法回退，请谨慎操作。`,
       onOk: doSave,
     })
     return
