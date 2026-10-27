@@ -246,6 +246,13 @@
               />
             </a-form-item>
           </a-col>
+          <a-col v-if="isPriceChanged" :span="24">
+            <a-form-item label="同步订单">
+              <a-checkbox v-model:checked="syncOrders">
+                同步 {{ syncOrderCount }} 个订单为新价格，同步后无法回退，请谨慎操作
+              </a-checkbox>
+            </a-form-item>
+          </a-col>
         </a-row>
       </a-form>
     </a-modal>
@@ -253,9 +260,9 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { message } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 import { batteryModelList } from '../mock.js'
 import { getCurrencySymbol } from '@/utils/utils'
 
@@ -500,7 +507,22 @@ const handleReset = () => {
   fetchData()
 }
 
+// 价格字段：编辑打开时记录原价格快照，变动后提示同步已有订单
+const PRICE_FIELDS = ['baseHourPrice', 'baseDayPrice', 'baseWeekPrice', 'baseMonthPrice', 'deposit']
+const originPrice = ref(null)
+const syncOrders = ref(false)
+
+const isPriceChanged = computed(() => {
+  if (!originPrice.value) return false
+  return PRICE_FIELDS.some((key) => (formData[key] ?? null) !== (originPrice.value[key] ?? null))
+})
+
+// 已有订单数为占位值：按 id 取固定数（原型，后续接入真实统计）
+const syncOrderCount = computed(() => 3 + (((Number(formData.id) || 1) * 7) % 20))
+
 const handleEdit = (record) => {
+  originPrice.value = Object.fromEntries(PRICE_FIELDS.map((key) => [key, record[key] ?? null]))
+  syncOrders.value = false
   Object.assign(formData, {
     rentToOwn: false,
     rentToOwnTimes: null,
@@ -510,12 +532,8 @@ const handleEdit = (record) => {
   modalVisible.value = true
 }
 
-const handleModalOk = async () => {
-  try {
-    await formRef.value.validate()
-  } catch {
-    return
-  }
+// 实际保存（勾选同步订单时由二次确认的 onOk 调用）
+const doSave = () => {
   const index = dataList.value.findIndex((item) => item.id === formData.id)
   if (index !== -1) {
     dataList.value[index] = {
@@ -523,8 +541,30 @@ const handleModalOk = async () => {
       rentToOwnTimes: formData.rentToOwn ? formData.rentToOwnTimes : null,
     }
   }
-  message.success('编辑成功')
+  message.success(
+    isPriceChanged.value && syncOrders.value
+      ? `编辑成功，已同步 ${syncOrderCount.value} 个订单为新价格`
+      : '编辑成功',
+  )
   modalVisible.value = false
+}
+
+const handleModalOk = async () => {
+  try {
+    await formRef.value.validate()
+  } catch {
+    return
+  }
+  // 勾选同步订单需二次确认，确认后才保存并同步已有订单
+  if (isPriceChanged.value && syncOrders.value) {
+    Modal.confirm({
+      title: '同步订单',
+      content: `确定同步 ${syncOrderCount.value} 个订单为新价格吗？同步后无法回退，请谨慎操作。`,
+      onOk: doSave,
+    })
+    return
+  }
+  doSave()
 }
 </script>
 

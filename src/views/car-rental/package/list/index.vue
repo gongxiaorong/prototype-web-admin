@@ -157,7 +157,6 @@
                 v-model:value="formData.packageName"
                 placeholder="请输入套餐名称"
                 :maxlength="64"
-               
               />
             </a-form-item>
           </a-col>
@@ -246,7 +245,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="时租" name="baseHourPrice" :required="formData.rentalPeriod.includes('hour')">
+            <a-form-item
+              label="时租"
+              name="baseHourPrice"
+              :required="formData.rentalPeriod.includes('hour')"
+            >
               <a-input-number
                 v-model:value="formData.baseHourPrice"
                 style="width: 100%"
@@ -260,7 +263,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="日租" name="baseDayPrice" :required="formData.rentalPeriod.includes('day')">
+            <a-form-item
+              label="日租"
+              name="baseDayPrice"
+              :required="formData.rentalPeriod.includes('day')"
+            >
               <a-input-number
                 v-model:value="formData.baseDayPrice"
                 style="width: 100%"
@@ -274,7 +281,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="周租" name="baseWeekPrice" :required="formData.rentalPeriod.includes('week')">
+            <a-form-item
+              label="周租"
+              name="baseWeekPrice"
+              :required="formData.rentalPeriod.includes('week')"
+            >
               <a-input-number
                 v-model:value="formData.baseWeekPrice"
                 style="width: 100%"
@@ -296,7 +307,8 @@
               <a-input-number
                 v-model:value="formData.baseWeekDays"
                 style="width: 100%"
-                :min="0" :max="365"
+                :min="0"
+                :max="365"
                 :precision="0"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('week')"
@@ -304,7 +316,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="月租" name="baseMonthPrice" :required="formData.rentalPeriod.includes('month')">
+            <a-form-item
+              label="月租"
+              name="baseMonthPrice"
+              :required="formData.rentalPeriod.includes('month')"
+            >
               <a-input-number
                 v-model:value="formData.baseMonthPrice"
                 style="width: 100%"
@@ -326,7 +342,8 @@
               <a-input-number
                 v-model:value="formData.baseMonthDays"
                 style="width: 100%"
-                :min="0" :max="365"
+                :min="0"
+                :max="365"
                 :precision="0"
                 placeholder="请输入"
                 :disabled="!formData.rentalPeriod.includes('month')"
@@ -353,7 +370,6 @@
                 placeholder="请输入备注"
                 :rows="3"
                 :maxlength="255"
-               
               />
             </a-form-item>
           </a-col>
@@ -373,6 +389,13 @@
                 :disabled="!formData.rentToOwn"
                 placeholder="请输入缴费次数"
               />
+            </a-form-item>
+          </a-col>
+          <a-col v-if="isPriceChanged" :span="24">
+            <a-form-item label="同步订单">
+              <a-checkbox v-model:checked="syncOrders">
+                同步 {{ syncOrderCount }} 个订单为新价格，同步后无法回退，请谨慎操作
+              </a-checkbox>
             </a-form-item>
           </a-col>
         </a-row>
@@ -568,6 +591,19 @@ const displayShopName = computed(() => {
   return match ? match.label : '雅迪总店（占位）'
 })
 
+// 价格字段：编辑打开时记录原价格快照，变动后提示同步已有订单
+const PRICE_FIELDS = ['baseHourPrice', 'baseDayPrice', 'baseWeekPrice', 'baseMonthPrice', 'deposit']
+const originPrice = ref(null)
+const syncOrders = ref(false)
+
+const isPriceChanged = computed(() => {
+  if (!originPrice.value) return false
+  return PRICE_FIELDS.some((key) => (formData[key] ?? null) !== (originPrice.value[key] ?? null))
+})
+
+// 已有订单数为占位值：按 id 取固定数（原型，后续接入真实统计）
+const syncOrderCount = computed(() => 3 + (((Number(formData.id) || 1) * 7) % 20))
+
 const rules = {
   packageName: [
     { required: true, message: '请输入套餐名称', trigger: 'blur' },
@@ -743,6 +779,8 @@ const handleReset = () => {
 
 const handleAdd = () => {
   isEdit.value = false
+  originPrice.value = null
+  syncOrders.value = false
   fileList.value = []
   thumbnailFileList.value = []
   Object.assign(formData, {
@@ -772,6 +810,8 @@ const handleAdd = () => {
 
 const handleEdit = (record) => {
   isEdit.value = true
+  originPrice.value = Object.fromEntries(PRICE_FIELDS.map((key) => [key, record[key] ?? null]))
+  syncOrders.value = false
   Object.assign(formData, {
     rentToOwn: false,
     rentToOwnTimes: null,
@@ -822,12 +862,8 @@ const handleToggleStatus = (record) => {
   })
 }
 
-const handleModalOk = async () => {
-  try {
-    await formRef.value.validate()
-  } catch {
-    return
-  }
+// 实际保存（勾选同步订单时由二次确认的 onOk 调用）
+const doSave = () => {
   // 关闭以租代购时清空缴费次数，避免残留
   const rentToOwnTimes = formData.rentToOwn ? formData.rentToOwnTimes : null
   if (isEdit.value) {
@@ -839,7 +875,11 @@ const handleModalOk = async () => {
         updateTime: new Date().toLocaleString(),
       }
     }
-    message.success('编辑成功')
+    message.success(
+      isPriceChanged.value && syncOrders.value
+        ? `编辑成功，已同步 ${syncOrderCount.value} 个订单为新价格`
+        : '编辑成功',
+    )
   } else {
     const ids = dataList.value.map((item) => item.id)
     const newId = (ids.length ? Math.max(...ids) : 0) + 1
@@ -853,6 +893,24 @@ const handleModalOk = async () => {
     message.success('新增成功')
   }
   modalVisible.value = false
+}
+
+const handleModalOk = async () => {
+  try {
+    await formRef.value.validate()
+  } catch {
+    return
+  }
+  // 勾选同步订单需二次确认，确认后才保存并同步已有订单
+  if (isPriceChanged.value && syncOrders.value) {
+    Modal.confirm({
+      title: '同步订单',
+      content: `确定同步 ${syncOrderCount.value} 个订单为新价格吗？同步后无法回退，请谨慎操作。`,
+      onOk: doSave,
+    })
+    return
+  }
+  doSave()
 }
 </script>
 
