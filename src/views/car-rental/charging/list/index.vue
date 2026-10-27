@@ -182,6 +182,9 @@
         :label-col="{ span: 7 }"
         :wrapper-col="{ span: 16 }"
       >
+        <a-form-item label="门店">
+          <div>{{ deviceFormData.shopName || '-' }}</div>
+        </a-form-item>
         <a-form-item label="设备编号" name="deviceNo">
           <a-input
             v-model:value="deviceFormData.deviceNo"
@@ -429,6 +432,7 @@ const deviceModalVisible = ref(false)
 const deviceFormRef = ref()
 const deviceFormData = reactive({
   id: null,
+  shopName: '',
   deviceNo: '',
   address: '',
 })
@@ -438,7 +442,7 @@ const deviceRules = {
 }
 
 const handleAdd = () => {
-  Object.assign(deviceFormData, { id: null, deviceNo: '', address: '' })
+  Object.assign(deviceFormData, { id: null, shopName: '', deviceNo: '', address: '' })
   deviceModalVisible.value = true
 }
 
@@ -455,6 +459,7 @@ const handleAddMenuClick = ({ key }) => {
 const handleEdit = (record) => {
   Object.assign(deviceFormData, {
     id: record.id,
+    shopName: record.shopName || '',
     deviceNo: record.deviceNo,
     address: record.address || '',
   })
