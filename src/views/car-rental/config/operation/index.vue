@@ -211,14 +211,14 @@
 
         <a-divider class="group-divider" />
 
-        <!-- 三、实名信息 -->
+        <!-- 三、用车人 -->
         <div>
-          <div class="section-title">实名信息</div>
+          <div class="section-title">用车人</div>
           <div class="section-body">
             <div class="rule-item">
-              <span>必须上传实名信息</span>
+              <span>必须上传用车人信息</span>
               <a-switch v-model:checked="realNameConfig.requireRealName" />
-              <a-tooltip title="开启后，用户在下单时必须选择实名信息，否则无法提交订单">
+              <a-tooltip title="开启后，用户在下单时必须选择用车人，否则无法提交订单">
                 <question-circle-outlined />
               </a-tooltip>
             </div>

@@ -1,6 +1,6 @@
 import { reactive } from 'vue'
 
-// 默认门店订单配置（状态流转 + 续租 + 实名，D18）
+// 默认门店订单配置（状态流转 + 续租 + 用车人，D18）
 export const defaultStoreConfig = {
   statusFlow: {
     // 时租方案（单位：分钟）
@@ -18,7 +18,7 @@ export const defaultStoreConfig = {
       autoLockBattery: true,
     },
   },
-  requireRealName: false, // 是否必须上传实名信息（开启后 C 端下单必须选择实名信息）
+  requireRealName: false, // 是否必须上传用车人信息（开启后 C 端下单必须选择用车人）
   renew: {
     enabled: true, // 订单续租总开关
     allowManual: true, // 允许手动续租（用户申请 / 客服代客）
@@ -86,11 +86,11 @@ export const saveStoreConfig = (storeId) => {
   }
 }
 
-// 下单实名校验（C 端提交订单时调用）
-// 开启「必须上传实名信息」且本次下单未选择实名信息时，返回 ok:false 阻止提交
+// 下单用车人校验（C 端提交订单时调用）
+// 开启「必须上传用车人信息」且本次下单未选择用车人时，返回 ok:false 阻止提交
 export const validateOrderRealName = (realNameSelected) => {
   if (realNameConfig.requireRealName && !realNameSelected) {
-    return { ok: false, message: '请先选择实名信息' }
+    return { ok: false, message: '请先选择用车人' }
   }
   return { ok: true }
 }

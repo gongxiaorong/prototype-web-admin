@@ -55,7 +55,7 @@
         >
       </a-descriptions>
 
-      <a-descriptions title="实名信息" :column="3">
+      <a-descriptions title="用车人" :column="3">
         <a-descriptions-item label="姓名">{{
           orderDetail.realNameInfo?.name || '—'
         }}</a-descriptions-item>
@@ -858,7 +858,7 @@ const mockOrders = [
   },
 ]
 
-// 为主订单统一补充实名信息示例，保证详情「用户资料」有模拟数据展示
+// 为主订单统一补充用车人示例，保证详情「用户资料」有模拟数据展示
 mockOrders.forEach((o, i) => {
   if (!o.realNameInfo) {
     o.realNameInfo = {
