@@ -22,7 +22,7 @@
         showTotal: (total) => `共 ${total} 条`,
       }"
       :row-key="(r) => r.rowKey"
-      :scroll="{ x: 1650 }"
+      :scroll="{ x: 1820 }"
     >
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'payStatus'">
@@ -264,6 +264,7 @@ const orderList = computed(() => {
     payStatusText: getPayStatusText(d.payStatus, d.orderStatus),
     payStatusColor: getPayStatusColor(d.payStatus, d.orderStatus),
     payTime: d.payTime || '-',
+    createTime: d.createTime || '-',
     canOperate: getPayStatusText(d.payStatus, d.orderStatus) === '待支付',
     paymentSplit: d.paymentSplit,
     refundRecords: d.refundRecords || (d.refundRecords = []),
@@ -292,6 +293,7 @@ const orderList = computed(() => {
           ? 'green'
           : 'orange',
       payTime: r.payTime || r.subPayTime || '-',
+      createTime: r.createTime || '-',
       canOperate: !cancelled && (r.subPayStatus || '') === '待支付',
       cancelled,
       paymentSplit: r.paymentSplit,
@@ -325,6 +327,7 @@ const orderListColumns = [
     width: 240,
     customRender: ({ record }) => `${record.rentStart || '-'} ~ ${record.rentEnd || '-'}`,
   },
+  { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
   { title: '租金 (IDR)', key: 'rentFee', width: 140, customRender: renderRentCell },
   { title: '押金 (IDR)', key: 'deposit', width: 140, customRender: renderDepositCell },
   { title: '合计 (IDR)', key: 'total', width: 140, customRender: renderTotalCell },
