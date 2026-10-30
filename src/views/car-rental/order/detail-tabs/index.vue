@@ -49,16 +49,22 @@
           <span>地图区域</span>
         </div>
         <div class="track-device-panel">
-          <!-- 已创建/待绑定：设备尚未绑定，但订单已带型号 -->
+          <!-- 已创建/待绑定：设备尚未绑定 -->
           <template
             v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
           >
-            <div class="device-item">
+            <!-- 已创建：显示订单车型信息，无绑定入口 -->
+            <div v-if="orderDetail.orderStatus === 'CREATED'" class="device-item">
               <div class="device-info">
                 <span class="device-model">{{ modelLabel }}</span>
               </div>
-              <!-- 仅待绑定显示绑定入口，已创建不显示 -->
-              <a-space v-if="orderDetail.orderStatus === 'READY'" :size="4">
+            </div>
+            <!-- 待绑定：保留车型信息展示，并显示绑定按钮 -->
+            <div v-else class="device-item">
+              <div class="device-info">
+                <span class="device-model">{{ modelLabel }}</span>
+              </div>
+              <a-space :size="4">
                 <a-button type="primary" @click.stop="onAssign">{{ assignBtnText }}</a-button>
               </a-space>
             </div>
@@ -170,13 +176,15 @@ const batteryGroups = [
 ]
 const isBattery = computed(() => activeKey.value === 'battery')
 const currentGroups = computed(() => (isBattery.value ? batteryGroups : vehicleGroups))
-// 设备面板型号：显示订单已定的车型/电池型号（车辆订单 vehicleModel，套餐订单 carModel），无值展示 '-'
-const modelLabel = computed(() =>
-  isBattery.value
-    ? props.orderDetail.batteryModel || '-'
-    : props.orderDetail.vehicleModel || props.orderDetail.carModel || '-',
-)
-const deviceName = computed(() => (isBattery.value ? '电池' : '车辆'))
+// 设备面板型号：限制了车型/电池型号 → 名称「、」拼接展示；未限制 → 展示「任意车型」「任意型号」
+const modelLabel = computed(() => {
+  const limit = isBattery.value
+    ? props.orderDetail.batteryModelList
+    : props.orderDetail.carModelList || props.orderDetail.vehicleModelList
+  const list = Array.isArray(limit) ? limit : limit ? [limit] : []
+  if (list.length) return list.join('、')
+  return isBattery.value ? '任意型号' : '任意车型'
+})
 const assignBtnText = computed(() => (isBattery.value ? '绑定电池' : '绑定车辆'))
 const replaceBtnText = computed(() => (isBattery.value ? '换绑电池' : '换绑车辆'))
 const inUse = computed(() =>

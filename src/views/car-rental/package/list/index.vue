@@ -20,9 +20,10 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="关联车型">
+            <a-form-item label="适用车型">
               <a-select
                 v-model:value="queryParams.vehicleId"
+                mode="multiple"
                 placeholder="请选择"
                 style="width: 100%"
                 allow-clear
@@ -34,9 +35,10 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="关联电池">
+            <a-form-item label="适用电池">
               <a-select
                 v-model:value="queryParams.batteryId"
+                mode="multiple"
                 placeholder="请选择"
                 style="width: 100%"
                 allow-clear
@@ -179,8 +181,13 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="关联车型" name="vehicleId">
-              <a-select v-model:value="formData.vehicleId" placeholder="请选择车型" allow-clear>
+            <a-form-item label="适用车型" name="vehicleId">
+              <a-select
+                v-model:value="formData.vehicleId"
+                mode="multiple"
+                placeholder="请选择车型"
+                allow-clear
+              >
                 <a-select-option v-for="item in vehicleOptions" :key="item.id" :value="item.id">
                   {{ item.vehicleName }}
                 </a-select-option>
@@ -188,8 +195,13 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="关联电池" name="batteryId">
-              <a-select v-model:value="formData.batteryId" placeholder="请选择电池" allow-clear>
+            <a-form-item label="适用电池" name="batteryId">
+              <a-select
+                v-model:value="formData.batteryId"
+                mode="multiple"
+                placeholder="请选择电池"
+                allow-clear
+              >
                 <a-select-option v-for="item in batteryOptions" :key="item.id" :value="item.id">
                   {{ item.modelName }}
                 </a-select-option>
@@ -450,22 +462,26 @@ const batteryOptions = ref([
   { id: 2, modelName: 'YD-BAT-002' },
 ])
 
-const getVehicleName = (id) => {
-  const item = vehicleOptions.value.find((v) => v.id === id)
-  return item ? item.vehicleName : '-'
+const formatNames = (ids, options, labelKey) => {
+  const list = Array.isArray(ids) ? ids : ids != null ? [ids] : []
+  if (!list.length) return '-'
+  const names = list.map((id) => {
+    const item = options.value.find((o) => o.id === id)
+    return item ? item[labelKey] : null
+  })
+  return names.filter(Boolean).join('、') || '-'
 }
 
-const getBatteryName = (id) => {
-  const item = batteryOptions.value.find((b) => b.id === id)
-  return item ? item.modelName : '-'
-}
+const getVehicleName = (ids) => formatNames(ids, vehicleOptions, 'vehicleName')
+
+const getBatteryName = (ids) => formatNames(ids, batteryOptions, 'modelName')
 
 const columns = [
   { title: '套餐名称', dataIndex: 'packageName', key: 'packageName' },
   { title: '套餐主图', dataIndex: 'mainImage', key: 'mainImage' },
   { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage' },
-  { title: '关联车型', dataIndex: 'vehicleId', key: 'vehicleId', width: 160 },
-  { title: '关联电池', dataIndex: 'batteryId', key: 'batteryId', width: 140 },
+  { title: '适用车型', dataIndex: 'vehicleId', key: 'vehicleId', width: 160 },
+  { title: '适用电池', dataIndex: 'batteryId', key: 'batteryId', width: 140 },
   { title: '租赁方案', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
   { title: '时租（IDR）', dataIndex: 'baseHourPrice', key: 'baseHourPrice', width: 150 },
   { title: '日租（IDR）', dataIndex: 'baseDayPrice', key: 'baseDayPrice', width: 150 },
@@ -482,8 +498,8 @@ const columns = [
 const queryParams = reactive({
   shopId: undefined,
   packageName: '',
-  vehicleId: null,
-  batteryId: null,
+  vehicleId: [],
+  batteryId: [],
   status: null,
 })
 
@@ -566,8 +582,8 @@ const formData = reactive({
   id: null,
   shopId: undefined,
   packageName: '',
-  vehicleId: null,
-  batteryId: null,
+  vehicleId: [],
+  batteryId: [],
   sort: null,
   status: 'ENABLE',
   mainImage: '',
@@ -602,8 +618,6 @@ const rules = {
     { required: true, message: '请输入套餐名称', trigger: 'blur' },
     { max: 64, message: '套餐名称最多64位', trigger: 'blur' },
   ],
-  vehicleId: [{ required: true, message: '请选择关联车型', trigger: 'change' }],
-  batteryId: [{ required: true, message: '请选择关联电池', trigger: 'change' }],
   sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   rentToOwnTimes: [
@@ -763,8 +777,8 @@ const handleSearch = () => {
 const handleReset = () => {
   queryParams.shopId = undefined
   queryParams.packageName = ''
-  queryParams.vehicleId = null
-  queryParams.batteryId = null
+  queryParams.vehicleId = []
+  queryParams.batteryId = []
   queryParams.status = null
   pagination.value.current = 1
   fetchData()
@@ -779,8 +793,8 @@ const handleAdd = () => {
     id: null,
     shopId: undefined,
     packageName: '',
-    vehicleId: null,
-    batteryId: null,
+    vehicleId: [],
+    batteryId: [],
     sort: null,
     status: 'ENABLE',
     mainImage: '',
@@ -807,6 +821,17 @@ const handleEdit = (record) => {
     rentToOwn: false,
     rentToOwnTimes: null,
     ...record,
+    // 车型/电池兼容旧单值数据，统一转为数组（多选）
+    vehicleId: Array.isArray(record.vehicleId)
+      ? record.vehicleId
+      : record.vehicleId != null
+        ? [record.vehicleId]
+        : [],
+    batteryId: Array.isArray(record.batteryId)
+      ? record.batteryId
+      : record.batteryId != null
+        ? [record.batteryId]
+        : [],
     rentalPeriod: record.rentalPeriod || ['hour', 'day', 'week', 'month'],
   })
   // 编辑时回显主图

@@ -51,13 +51,22 @@ const vinOptions = [
 const visible = ref(false)
 const vin = ref('')
 
+// 车型文案与轨迹面板一致：限制了 → 名称「、」拼接；未限制 → 「任意车型」
+const modelText = computed(() => {
+  const limit = props.orderDetail?.[`${props.modelKey}List`]
+  const list = Array.isArray(limit) ? limit : limit ? [limit] : []
+  if (list.length) return list.join('、')
+  return '任意车型'
+})
+
 const title = computed(() =>
   props.orderDetail?.orderStatus === 'READY' ? '绑定车辆' : '换绑车辆',
 )
-const modelText = computed(() => props.orderDetail?.[props.modelKey] || '-')
 
 const open = () => {
-  vin.value = props.orderDetail?.vin || ''
+  // 详情 mock 的占位值 '-' 视为未绑定，避免被 select 当作选中项展示
+  const raw = props.orderDetail?.vin
+  vin.value = raw && raw !== '-' ? raw : ''
   visible.value = true
 }
 defineExpose({ open })

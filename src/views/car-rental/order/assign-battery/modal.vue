@@ -8,7 +8,7 @@
   >
     <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
       <a-form-item label="电池型号">
-        <span>{{ props.orderDetail?.batteryModel || '-' }}</span>
+        <span>{{ modelText }}</span>
       </a-form-item>
       <a-form-item v-if="props.orderDetail?.orderStatus !== 'READY'" label="原电池编号">
         <span>{{ props.orderDetail?.batteryNo || '-' }}</span>
@@ -49,6 +49,14 @@ const batteryNoOptions = [
 
 const visible = ref(false)
 const batteryNo = ref('')
+
+// 型号文案与轨迹面板一致：限制了 → 名称「、」拼接；未限制 → 「任意型号」
+const modelText = computed(() => {
+  const limit = props.orderDetail?.batteryModelList
+  const list = Array.isArray(limit) ? limit : limit ? [limit] : []
+  if (list.length) return list.join('、')
+  return '任意型号'
+})
 
 const title = computed(() =>
   props.orderDetail?.orderStatus === 'READY' ? '绑定电池' : '换绑电池',

@@ -33,8 +33,8 @@
           >
           <span v-else>-</span>
         </a-col>
-        <a-col :span="8">关联车型：{{ getVehicleName(detailData?.vehicleId) }}</a-col>
-        <a-col :span="8">关联电池：{{ getBatteryName(detailData?.batteryId) }}</a-col>
+        <a-col :span="8">适用车型：{{ getVehicleName(detailData?.vehicleId) }}</a-col>
+        <a-col :span="8">适用电池：{{ getBatteryName(detailData?.batteryId) }}</a-col>
 
         <a-col :span="8">租赁方案：{{ formatRentalPeriod(detailData?.rentalPeriod) }}</a-col>
         <a-col :span="8"
@@ -138,8 +138,8 @@ const contentVisible = ref(false)
 const contentRecord = ref({})
 
 const packageFields = [
-  '关联车型',
-  '关联电池',
+  '适用车型',
+  '适用电池',
   '租赁方案',
   '时租',
   '日租',
@@ -165,15 +165,23 @@ const formatPrice = (price) => {
   if (price == null || isNaN(price)) return '-'
   return `Rp ${Number(price).toFixed(2)}`
 }
-const getVehicleName = (id) => {
-  if (id == null) return '-'
-  const item = vehicleOptions.find((v) => String(v.id) === String(id))
-  return item ? item.vehicleName : '-'
+const getVehicleName = (ids) => {
+  const list = Array.isArray(ids) ? ids : ids != null ? [ids] : []
+  if (!list.length) return '-'
+  const names = list.map((id) => {
+    const item = vehicleOptions.find((v) => String(v.id) === String(id))
+    return item ? item.vehicleName : null
+  })
+  return names.filter(Boolean).join('、') || '-'
 }
-const getBatteryName = (id) => {
-  if (id == null) return '-'
-  const item = batteryOptions.find((b) => String(b.id) === String(id))
-  return item ? item.modelName : '-'
+const getBatteryName = (ids) => {
+  const list = Array.isArray(ids) ? ids : ids != null ? [ids] : []
+  if (!list.length) return '-'
+  const names = list.map((id) => {
+    const item = batteryOptions.find((b) => String(b.id) === String(id))
+    return item ? item.modelName : null
+  })
+  return names.filter(Boolean).join('、') || '-'
 }
 
 const operationColumns = [
@@ -191,8 +199,8 @@ const operationList = ref([
     type: '创建',
     before: {},
     after: {
-      关联车型: '电动两轮-标准版',
-      关联电池: 'YD-BAT-001',
+      适用车型: '电动两轮-标准版',
+      适用电池: 'YD-BAT-001',
       租赁方案: '时租、日租、周租、月租',
       时租: 'Rp 8.00',
       日租: 'Rp 50.00',
@@ -208,16 +216,16 @@ const operationList = ref([
     time: '2024-03-10 09:15:42',
     type: '编辑',
     before: {
-      关联车型: '电动两轮-标准版',
-      关联电池: 'YD-BAT-001',
+      适用车型: '电动两轮-标准版',
+      适用电池: 'YD-BAT-001',
       时租: 'Rp 8.00',
       日租: 'Rp 50.00',
       周租: 'Rp 300.00',
       月租: 'Rp 1000.00',
     },
     after: {
-      关联车型: '电动两轮-标准版',
-      关联电池: 'YD-BAT-001',
+      适用车型: '电动两轮-标准版',
+      适用电池: 'YD-BAT-001',
       时租: 'Rp 10.00',
       日租: 'Rp 60.00',
       周租: 'Rp 350.00',
@@ -230,15 +238,15 @@ const operationList = ref([
     time: '2024-03-12 16:48:05',
     type: '编辑',
     before: {
-      关联车型: '电动两轮-标准版',
-      关联电池: 'YD-BAT-001',
+      适用车型: '电动两轮-标准版',
+      适用电池: 'YD-BAT-001',
       租赁方案: '时租、日租、周租、月租',
       押金: 'Rp 350.00',
       排序: '1',
     },
     after: {
-      关联车型: '电动两轮-标准版',
-      关联电池: 'YD-BAT-002',
+      适用车型: '电动两轮-标准版',
+      适用电池: 'YD-BAT-002',
       租赁方案: '日租、周租、月租',
       押金: 'Rp 400.00',
       排序: '2',
