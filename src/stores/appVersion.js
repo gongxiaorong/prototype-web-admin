@@ -56,6 +56,12 @@ export const updatePolicyLabel = (v) =>
 export const updatePolicyColor = (v) =>
   UPDATE_POLICY_OPTIONS.find((p) => p.value === v)?.color || 'default'
 
+// iOS 走 App Store 分发，无法后台静默安装，因此不支持「静默更新」
+export const updatePolicyOptionsByPlatform = (platform) =>
+  Number(platform) === PLATFORM_IOS
+    ? UPDATE_POLICY_OPTIONS.filter((p) => p.value !== 'silent')
+    : UPDATE_POLICY_OPTIONS
+
 export const useAppVersionStore = defineStore('appVersion', () => {
   const versions = ref([
     // ===================== 用户端（clientId=1）=====================
@@ -146,7 +152,7 @@ export const useAppVersionStore = defineStore('appVersion', () => {
       versionName: '3.4.0',
       updateTitle: 'iOS 历史稳定包',
       updateContent: '历史版本，已被 3.4.2 替代下线',
-      updatePolicy: 'silent',
+      updatePolicy: 'suggest',
       downloadUrl: 'https://apps.apple.com/app/yadea-rental/id3-4-0',
       status: 'offline',
       createTime: '2026-03-02 11:00:00',

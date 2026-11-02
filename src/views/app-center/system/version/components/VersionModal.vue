@@ -60,7 +60,7 @@
         <a-col :span="12">
           <a-form-item label="更新策略" name="updatePolicy">
             <a-select v-model:value="formState.updatePolicy" placeholder="请选择更新策略">
-              <a-select-option v-for="p in UPDATE_POLICY_OPTIONS" :key="p.value" :value="p.value">
+              <a-select-option v-for="p in policyOptions" :key="p.value" :value="p.value">
                 {{ p.label }}
               </a-select-option>
             </a-select>
@@ -126,7 +126,7 @@ import { reactive, ref, watch, computed } from 'vue'
 import { message } from 'ant-design-vue'
 import { UploadOutlined } from '@ant-design/icons-vue'
 import { useAppClientStore } from '@/stores/appClient'
-import { useAppVersionStore, UPDATE_POLICY_OPTIONS, compareVersions } from '@/stores/appVersion'
+import { useAppVersionStore, updatePolicyOptionsByPlatform, compareVersions } from '@/stores/appVersion'
 
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
@@ -150,7 +150,7 @@ const createEmpty = () => ({
   versionName: '',
   updateTitle: '',
   updateContent: '',
-  updatePolicy: 'suggest',
+  updatePolicy: undefined,
   status: 'draft',
   downloadUrl: '',
   iOSDownloadUrl: '',
@@ -166,6 +166,17 @@ const platformOptions = computed(() => {
   return app.children
     .map((ch) => ({ value: ch.platform, label: names[ch.platform] || `平台${ch.platform}` }))
     .filter((p) => p.label)
+})
+
+// 更新策略选项：iOS 不支持静默更新，只给建议/强制两档；
+// 存量 iOS 版本若历史值为 silent，回显时仍展示原值（不让编辑回显为空）
+const policyOptions = computed(() => {
+  const opts = updatePolicyOptionsByPlatform(formState.platform)
+  const current = formState.updatePolicy
+  if (current && !opts.some((p) => p.value === current)) {
+    return [...opts, ...updatePolicyOptionsByPlatform(1).filter((p) => p.value === current)]
+  }
+  return opts
 })
 
 // 版本号格式 + 递增校验（不能小于同端同平台已存在最大版本号）
