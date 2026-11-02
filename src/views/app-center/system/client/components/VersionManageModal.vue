@@ -29,7 +29,7 @@
 
     <a-card :bordered="false">
       <template #extra>
-        <a-button type="primary" @click="handleAdd"> <plus-outlined /> 新增 </a-button>
+        <a-button type="primary" @click="handleAdd">新增</a-button>
       </template>
       <a-table
         :columns="columns"
@@ -109,7 +109,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { message, Modal } from 'ant-design-vue'
-import { PlusOutlined, CopyOutlined } from '@ant-design/icons-vue'
+import { CopyOutlined } from '@ant-design/icons-vue'
 import { storeToRefs } from 'pinia'
 import {
   useAppVersionStore,

@@ -31,7 +31,7 @@
         </a-col>
         <a-col :span="12">
           <!-- 平台字段：从版本管理进入时锁定，否则从应用已有平台中选择 -->
-          <a-form-item label="系统平台" required name="platform">
+          <a-form-item label="系统平台" name="platform">
             <!-- 锁定只读 -->
             <a-tag
               v-if="props.defaultPlatform !== undefined"
@@ -197,7 +197,6 @@ const rules = computed(() => {
     updateContent: [{ message: '请输入更新日志' }],
     updatePolicy: [{ required: true, message: '请选择更新策略' }],
   }
-  base.platform = [{ required: true, message: '请选择平台' }]
   return base
 })
 
