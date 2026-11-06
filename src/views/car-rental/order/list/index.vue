@@ -172,6 +172,12 @@
               >{{ getRentTypeText(record.rentType) }} × {{ record.rentCount
               }}{{ rentTypeUnitMap[record.rentType] }}</a-tag
             >
+            <div
+              v-if="record.totalPeriods"
+              style="margin-top: 2px; font-size: 12px; color: rgba(0, 0, 0, 0.45)"
+            >
+              已租 {{ record.rentCount }} / {{ record.totalPeriods }} 期
+            </div>
           </template>
           <template v-else-if="column.key === 'payStatus'">
             <a-tag :color="payStatusColor(record)">{{ payStatusText(record) }}</a-tag>
@@ -732,6 +738,10 @@ const fetchData = async () => {
       (a, b) => (orderStatusOrder[a.orderStatus] || 99) - (orderStatusOrder[b.orderStatus] || 99),
     )
     pagination.value.total = dataList.value.length
+    // 总期数（原型：统一 920 期，实际应来自定价配置快照）
+    dataList.value.forEach((item) => {
+      item.totalPeriods = 920
+    })
   } finally {
     loading.value = false
   }
@@ -765,7 +775,7 @@ const goUserDetail = (record) => {
 
 // 跳转车辆详情（原型以车架号作为定位参数）
 const goVehicleDetail = (record) => {
-  router.push({ name: 'car-rental-vehicle-info-detail', params: { id: record.vin } })
+  router.push({ name: 'car-rental-device-vehicle-detail', params: { id: record.vin } })
 }
 
 const handleView = (record) => {

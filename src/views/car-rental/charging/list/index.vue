@@ -41,7 +41,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="充电设备">
+    <a-card title="充电桩列表">
       <template #extra>
         <a-dropdown>
           <a-button type="primary"> 新增设备 </a-button>

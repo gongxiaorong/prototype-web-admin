@@ -1,4 +1,5 @@
 // 电池型号列表 mock 数据（列表页与详情页共用）
+// 定价结构：rentalPeriod 开放档位 + pricing 档位明细（租金 = Σ明细）+ versions 版本快照
 
 export const batteryModelList = [
   {
@@ -11,13 +12,71 @@ export const batteryModelList = [
     batteryCount: 100,
     sort: 1,
     rentalPeriod: ['hour', 'day', 'week', 'month'],
-    baseHourPrice: 3,
-    baseDayPrice: 20,
-    baseWeekPrice: 120,
-    baseMonthPrice: 400,
-    baseWeekDays: 7,
-    baseMonthDays: 30,
-    deposit: 150,
+    pricing: {
+      hour: {
+        deposit: 150,
+        items: [{ id: 'b1-h-1', name: '基础租金', amount: 3 }],
+      },
+      day: {
+        deposit: 150,
+        items: [
+          { id: 'b1-d-1', name: '基础租金', amount: 18 },
+          { id: 'b1-d-2', name: '手续费', amount: 2 },
+        ],
+      },
+      week: {
+        deposit: 150,
+        days: 7,
+        items: [
+          { id: 'b1-w-1', name: '基础租金', amount: 110 },
+          { id: 'b1-w-2', name: '手续费', amount: 10 },
+        ],
+      },
+      month: {
+        deposit: 150,
+        days: 30,
+        items: [
+          { id: 'b1-m-1', name: '基础租金', amount: 380 },
+          { id: 'b1-m-2', name: '手续费', amount: 20 },
+        ],
+      },
+    },
+    versions: [
+      {
+        id: 1,
+        time: '2024-01-10 09:00:00',
+        rentalPeriod: ['hour', 'day', 'week', 'month'],
+        pricing: {
+          hour: {
+            deposit: 150,
+            items: [{ id: 'b1-h-1', name: '基础租金', amount: 3 }],
+          },
+          day: {
+            deposit: 150,
+            items: [
+              { id: 'b1-d-1', name: '基础租金', amount: 18 },
+              { id: 'b1-d-2', name: '手续费', amount: 2 },
+            ],
+          },
+          week: {
+            deposit: 150,
+            days: 7,
+            items: [
+              { id: 'b1-w-1', name: '基础租金', amount: 110 },
+              { id: 'b1-w-2', name: '手续费', amount: 10 },
+            ],
+          },
+          month: {
+            deposit: 150,
+            days: 30,
+            items: [
+              { id: 'b1-m-1', name: '基础租金', amount: 380 },
+              { id: 'b1-m-2', name: '手续费', amount: 20 },
+            ],
+          },
+        },
+      },
+    ],
     remark: '标准电池型号，适配大多数车型',
     createTime: '2024-01-10 09:00:00',
     updateTime: '2024-03-20 11:20:00',
@@ -32,13 +91,63 @@ export const batteryModelList = [
     batteryCount: 50,
     sort: 2,
     rentalPeriod: ['day', 'week', 'month'],
-    baseHourPrice: null,
-    baseDayPrice: 30,
-    baseWeekPrice: 180,
-    baseMonthPrice: 600,
-    baseWeekDays: 7,
-    baseMonthDays: 30,
-    deposit: 300,
+    pricing: {
+      day: {
+        mode: 'unified',
+        deposit: 300,
+        price: 30,
+        items: [{ id: 'b2-d-1', name: '基础租金', amount: 30 }],
+      },
+      week: {
+        mode: 'unified',
+        deposit: 300,
+        days: 7,
+        price: 180,
+        items: [
+          { id: 'b2-w-1', name: '基础租金', amount: 170 },
+          { id: 'b2-w-2', name: '服务费', amount: 10 },
+        ],
+      },
+      month: {
+        mode: 'unified',
+        deposit: 300,
+        days: 30,
+        price: 600,
+        items: [
+          { id: 'b2-m-1', name: '基础租金', amount: 570 },
+          { id: 'b2-m-2', name: '服务费', amount: 30 },
+        ],
+      },
+    },
+    versions: [
+      {
+        id: 1,
+        time: '2024-02-15 14:30:00',
+        rentalPeriod: ['day', 'week', 'month'],
+        pricing: {
+          day: {
+            deposit: 300,
+            items: [{ id: 'b2-d-1', name: '基础租金', amount: 30 }],
+          },
+          week: {
+            deposit: 300,
+            days: 7,
+            items: [
+              { id: 'b2-w-1', name: '基础租金', amount: 170 },
+              { id: 'b2-w-2', name: '服务费', amount: 10 },
+            ],
+          },
+          month: {
+            deposit: 300,
+            days: 30,
+            items: [
+              { id: 'b2-m-1', name: '基础租金', amount: 570 },
+              { id: 'b2-m-2', name: '服务费', amount: 30 },
+            ],
+          },
+        },
+      },
+    ],
     remark: '高容量长续航电池',
     createTime: '2024-02-15 14:30:00',
     updateTime: '2024-04-18 16:45:00',
@@ -49,46 +158,86 @@ export const operationList = [
   {
     key: '1',
     index: 1,
+    type: '基础信息',
     operator: '李志函',
     operatorPhone: '15390846647',
     time: '2024-03-20 11:20:00',
-    before: {
-      租赁方案: '时租、日租、周租、月租',
-      时租: 'Rp 2.00',
-      日租: 'Rp 18.00',
-      周租: 'Rp 100.00',
-      月租: 'Rp 350.00',
-      押金: 'Rp 100.00',
-      排序: '2',
-    },
-    after: {
-      租赁方案: '时租、日租、周租、月租',
-      时租: 'Rp 3.00',
-      日租: 'Rp 20.00',
-      周租: 'Rp 120.00',
-      月租: 'Rp 400.00',
-      押金: 'Rp 150.00',
-      排序: '1',
-    },
+    before: { 排序: '2' },
+    after: { 排序: '1' },
   },
   {
     key: '2',
     index: 2,
+    type: '基础信息',
     operator: '张三',
     operatorPhone: '13800138000',
     time: '2024-01-10 09:00:00',
     before: {},
-    after: { 租赁方案: '时租、日租、周租、月租', 月租: 'Rp 400.00', 排序: '1' },
+    after: { 排序: '1' },
   },
   {
     key: '3',
     index: 3,
+    type: '基础信息',
     operator: '王五',
     operatorPhone: '13900139000',
     time: '2024-04-18 16:45:00',
     before: { 排序: '1' },
     after: { 排序: '2' },
   },
+  {
+    key: '4',
+    index: 4,
+    type: '定价方案',
+    operator: '张三',
+    operatorPhone: '13800138000',
+    time: '2024-05-06 10:12:00',
+    before: {},
+    after: {},
+    beforePricing: {
+      rentalPeriod: ['day', 'week'],
+      pricing: {
+        day: {
+          mode: 'detail',
+          deposit: 300,
+          items: [{ id: 'bb-d-1', name: '基础租金', amount: 28 }],
+        },
+        week: {
+          mode: 'detail',
+          deposit: 300,
+          days: 7,
+          items: [{ id: 'bb-w-1', name: '基础租金', amount: 170 }],
+        },
+      },
+    },
+    afterPricing: {
+      rentalPeriod: ['day', 'week', 'month'],
+      pricing: {
+        day: {
+          mode: 'unified',
+          deposit: 300,
+          price: 30,
+          items: [{ id: 'ba-d-1', name: '基础租金', amount: 28 }],
+        },
+        week: {
+          mode: 'unified',
+          deposit: 300,
+          days: 7,
+          price: 180,
+          items: [{ id: 'ba-w-1', name: '基础租金', amount: 170 }],
+        },
+        month: {
+          mode: 'detail',
+          deposit: 300,
+          days: 30,
+          items: [
+            { id: 'ba-m-1', name: '基础租金', amount: 570 },
+            { id: 'ba-m-2', name: '服务费', amount: 30 },
+          ],
+        },
+      },
+    },
+  },
 ]
 
-export const batteryFields = ['租赁方案', '时租', '日租', '周租', '月租', '押金', '排序']
+export const batteryFields = ['排序']

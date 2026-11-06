@@ -195,12 +195,12 @@ const goOrderDetail = (record) => {
 
 // 跳转车辆详情
 const goVehicleDetail = (record) => {
-  router.push({ name: 'car-rental-vehicle-detail', query: { id: record.frameNo } })
+  router.push({ name: 'car-rental-product-vehicle-model-detail', query: { id: record.frameNo } })
 }
 
 // 跳转电池详情
 const goBatteryDetail = (record) => {
-  router.push({ name: 'car-rental-battery-info-detail', query: { id: record.batteryNo } })
+  router.push({ name: 'car-rental-device-battery-detail', query: { id: record.batteryNo } })
 }
 
 // TODO: 接口接入 - 用户详情

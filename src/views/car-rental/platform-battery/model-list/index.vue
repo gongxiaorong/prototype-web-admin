@@ -162,6 +162,7 @@
 
 <script setup>
 import { ref, reactive } from 'vue'
+import dayjs from '@/utils/dayjs'
 import { message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 
@@ -372,7 +373,7 @@ const handleModalOk = async () => {
     }
     message.success('编辑成功')
   } else {
-    dataList.value.push({ ...formData, id: Date.now(), createTime: new Date().toLocaleString() })
+    dataList.value.push({ ...formData, id: Date.now(), createTime: dayjs().format('YYYY-MM-DD HH:mm:ss') })
     message.success('新增成功')
   }
   modalVisible.value = false

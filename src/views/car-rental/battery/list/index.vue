@@ -386,7 +386,7 @@ const modelOptions = [
 ]
 
 const handleDetail = (record) => {
-  router.push({ name: 'car-rental-battery-info-detail', params: { id: record.id } })
+  router.push({ name: 'car-rental-device-battery-detail', params: { id: record.id } })
 }
 
 const handleAdd = () => {

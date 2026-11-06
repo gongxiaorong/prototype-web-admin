@@ -107,28 +107,39 @@
           <template v-else-if="column.key === 'batteryId'">
             {{ getBatteryName(record.batteryId) }}
           </template>
-          <template v-else-if="column.key === 'rentalPeriod'">
-            {{ formatRentalPeriod(record.rentalPeriod) }}
+          <template v-else-if="column.key === 'hourRent'">
+            <template v-if="record.rentalPeriod?.includes('hour')">
+              <div>租金 {{ formatPrice(getPeriodRent(record, 'hour')) }}</div>
+              <div>押金 {{ formatPrice(record.pricing?.hour?.deposit) }}</div>
+            </template>
+            <span v-else>-</span>
           </template>
-          <template v-else-if="column.key === 'baseHourPrice'">
-            {{ formatPrice(record.baseHourPrice) }}
+          <template v-else-if="column.key === 'dayRent'">
+            <template v-if="record.rentalPeriod?.includes('day')">
+              <div>租金 {{ formatPrice(getPeriodRent(record, 'day')) }}</div>
+              <div>押金 {{ formatPrice(record.pricing?.day?.deposit) }}</div>
+            </template>
+            <span v-else>-</span>
           </template>
-          <template v-else-if="column.key === 'baseDayPrice'">
-            {{ formatPrice(record.baseDayPrice) }}
+          <template v-else-if="column.key === 'weekRent'">
+            <template v-if="record.rentalPeriod?.includes('week')">
+              <div>租金 {{ formatPrice(getPeriodRent(record, 'week')) }}</div>
+              <div>押金 {{ formatPrice(record.pricing?.week?.deposit) }}</div>
+            </template>
+            <span v-else>-</span>
           </template>
-          <template v-else-if="column.key === 'baseWeekPrice'">
-            {{ formatPrice(record.baseWeekPrice) }}
-          </template>
-          <template v-else-if="column.key === 'baseMonthPrice'">
-            {{ formatPrice(record.baseMonthPrice) }}
-          </template>
-          <template v-else-if="column.key === 'deposit'">
-            {{ formatPrice(record.deposit) }}
+          <template v-else-if="column.key === 'monthRent'">
+            <template v-if="record.rentalPeriod?.includes('month')">
+              <div>租金 {{ formatPrice(getPeriodRent(record, 'month')) }}</div>
+              <div>押金 {{ formatPrice(record.pricing?.month?.deposit) }}</div>
+            </template>
+            <span v-else>-</span>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleView(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
+              <a @click="handlePricing(record)">定价</a>
               <a @click="handleToggleStatus(record)">
                 {{ record.status === 'ENABLE' ? '下架' : '上架' }}
               </a>
@@ -138,11 +149,12 @@
       </a-table>
     </a-card>
 
-    <!-- 新增/编辑弹窗 -->
+    <!-- 新增/编辑弹窗：仅维护基础信息 -->
     <a-modal
       v-model:open="modalVisible"
       :title="isEdit ? '编辑套餐' : '新增套餐'"
-      width="800px"
+      width="900px"
+      destroy-on-close
       @ok="handleModalOk"
       @cancel="modalVisible = false"
     >
@@ -247,135 +259,6 @@
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item label="租赁方案">
-              <a-checkbox-group v-model:value="formData.rentalPeriod">
-                <a-checkbox value="hour">时租</a-checkbox>
-                <a-checkbox value="day">日租</a-checkbox>
-                <a-checkbox value="week">周租</a-checkbox>
-                <a-checkbox value="month">月租</a-checkbox>
-              </a-checkbox-group>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item
-              label="时租"
-              name="baseHourPrice"
-              :required="formData.rentalPeriod.includes('hour')"
-            >
-              <a-input-number
-                v-model:value="formData.baseHourPrice"
-                style="width: 100%"
-                :min="0"
-                :precision="2"
-                :addon-before="getCurrencySymbol()"
-                :controls="false"
-                placeholder="请输入"
-                :disabled="!formData.rentalPeriod.includes('hour')"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item
-              label="日租"
-              name="baseDayPrice"
-              :required="formData.rentalPeriod.includes('day')"
-            >
-              <a-input-number
-                v-model:value="formData.baseDayPrice"
-                style="width: 100%"
-                :min="0"
-                :precision="2"
-                :addon-before="getCurrencySymbol()"
-                :controls="false"
-                placeholder="请输入"
-                :disabled="!formData.rentalPeriod.includes('day')"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item
-              label="周租"
-              name="baseWeekPrice"
-              :required="formData.rentalPeriod.includes('week')"
-            >
-              <a-input-number
-                v-model:value="formData.baseWeekPrice"
-                style="width: 100%"
-                :min="0"
-                :precision="2"
-                :addon-before="getCurrencySymbol()"
-                :controls="false"
-                placeholder="请输入"
-                :disabled="!formData.rentalPeriod.includes('week')"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item
-              label="周租天数"
-              name="baseWeekDays"
-              :required="formData.rentalPeriod.includes('week')"
-            >
-              <a-input-number
-                v-model:value="formData.baseWeekDays"
-                style="width: 100%"
-                :min="0"
-                :max="365"
-                :precision="0"
-                placeholder="请输入"
-                :disabled="!formData.rentalPeriod.includes('week')"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item
-              label="月租"
-              name="baseMonthPrice"
-              :required="formData.rentalPeriod.includes('month')"
-            >
-              <a-input-number
-                v-model:value="formData.baseMonthPrice"
-                style="width: 100%"
-                :min="0"
-                :precision="2"
-                :addon-before="getCurrencySymbol()"
-                :controls="false"
-                placeholder="请输入"
-                :disabled="!formData.rentalPeriod.includes('month')"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item
-              label="月租天数"
-              name="baseMonthDays"
-              :required="formData.rentalPeriod.includes('month')"
-            >
-              <a-input-number
-                v-model:value="formData.baseMonthDays"
-                style="width: 100%"
-                :min="0"
-                :max="365"
-                :precision="0"
-                placeholder="请输入"
-                :disabled="!formData.rentalPeriod.includes('month')"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="押金" name="deposit">
-              <a-input-number
-                v-model:value="formData.deposit"
-                style="width: 100%"
-                :min="0"
-                :precision="2"
-                :addon-before="getCurrencySymbol()"
-                :controls="false"
-                placeholder="请输入"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="24">
             <a-form-item label="备注" name="remark">
               <a-textarea
                 v-model:value="formData.remark"
@@ -385,6 +268,7 @@
               />
             </a-form-item>
           </a-col>
+          <!-- 以租代购、缴费次数暂不开放，先隐藏
           <a-col :span="12">
             <a-form-item label="以租代购" name="rentToOwn">
               <a-switch v-model:checked="formData.rentToOwn" />
@@ -403,45 +287,49 @@
               />
             </a-form-item>
           </a-col>
-          <a-col v-if="isEdit" :span="24">
-            <a-form-item label="同步订单定价">
-              <a-checkbox v-model:checked="syncOrders">
-                同步 {{ syncOrderCount }} 个订单为新定价，同步后无法回退，请谨慎操作
-              </a-checkbox>
-            </a-form-item>
-          </a-col>
+          -->
         </a-row>
       </a-form>
+    </a-modal>
+
+    <!-- 定价弹窗：仅维护定价方案 -->
+    <a-modal
+      v-model:open="pricingModalVisible"
+      title="定价"
+      width="900px"
+      destroy-on-close
+      @ok="handlePricingOk"
+      @cancel="pricingModalVisible = false"
+    >
+      <PriceSchemeEditor
+        ref="pricingRef"
+        v-model:rental-period="pricingData.rentalPeriod"
+        v-model:pricing="pricingData.pricing"
+        v-model:sync-orders="syncOrders"
+        :sync-order-count="syncOrderCount"
+      />
     </a-modal>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
+import dayjs from '@/utils/dayjs'
 import { useRouter } from 'vue-router'
 import { message, Modal } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
-import { getPackageStatusText, getPackageStatusColor, getCurrencySymbol } from '@/utils/utils'
+import { getPackageStatusText, getPackageStatusColor } from '@/utils/utils'
 import { mockData } from './mock'
+import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
+import {
+  formatPrice,
+  getPeriodRent,
+  appendVersion,
+  normalizePricing,
+  getSyncOrderCount,
+} from '@/views/car-rental/utils/pricing'
 
 const router = useRouter()
-
-const formatPrice = (price) => {
-  if (price == null || isNaN(price)) return '-'
-  return `Rp ${Number(price).toFixed(2)}`
-}
-
-const rentalPeriodMap = {
-  hour: '时租',
-  day: '日租',
-  week: '周租',
-  month: '月租',
-}
-
-const formatRentalPeriod = (periods) => {
-  if (!periods || !periods.length) return '-'
-  return periods.map((p) => rentalPeriodMap[p] || p).join('、')
-}
 
 // 所属门店选项（实际应从接口获取）
 const shopOptions = [
@@ -477,22 +365,20 @@ const getVehicleName = (ids) => formatNames(ids, vehicleOptions, 'vehicleName')
 const getBatteryName = (ids) => formatNames(ids, batteryOptions, 'modelName')
 
 const columns = [
-  { title: '套餐名称', dataIndex: 'packageName', key: 'packageName' },
-  { title: '套餐主图', dataIndex: 'mainImage', key: 'mainImage' },
-  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage' },
+  { title: '套餐名称', dataIndex: 'packageName', key: 'packageName', width: 120 },
+  { title: '套餐主图', dataIndex: 'mainImage', key: 'mainImage', width: 80 },
+  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 80 },
   { title: '适用车型', dataIndex: 'vehicleId', key: 'vehicleId', width: 160 },
   { title: '适用电池', dataIndex: 'batteryId', key: 'batteryId', width: 140 },
-  { title: '租赁方案', dataIndex: 'rentalPeriod', key: 'rentalPeriod', width: 180 },
-  { title: '时租（IDR）', dataIndex: 'baseHourPrice', key: 'baseHourPrice', width: 150 },
-  { title: '日租（IDR）', dataIndex: 'baseDayPrice', key: 'baseDayPrice', width: 150 },
-  { title: '周租（IDR）', dataIndex: 'baseWeekPrice', key: 'baseWeekPrice', width: 150 },
-  { title: '月租（IDR）', dataIndex: 'baseMonthPrice', key: 'baseMonthPrice', width: 150 },
-  { title: '押金（IDR）', dataIndex: 'deposit', key: 'deposit', width: 150 },
+  { title: '时租（IDR）', dataIndex: 'hourRent', key: 'hourRent', width: 150 },
+  { title: '日租（IDR）', dataIndex: 'dayRent', key: 'dayRent', width: 150 },
+  { title: '周租（IDR）', dataIndex: 'weekRent', key: 'weekRent', width: 150 },
+  { title: '月租（IDR）', dataIndex: 'monthRent', key: 'monthRent', width: 150 },
   { title: '状态', dataIndex: 'status', key: 'status', width: 100 },
   { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
-  { title: '操作', key: 'action', width: 220, fixed: 'right' },
+  { title: '操作', key: 'action', width: 240, fixed: 'right' },
 ]
 
 const queryParams = reactive({
@@ -525,7 +411,7 @@ const thumbnailFileList = ref([])
 
 // 详情跳转（独立详情页，与车型/电池 model-detail 一致）
 const handleView = (record) => {
-  router.push({ name: 'car-rental-package-detail', query: { id: record.id } })
+  router.push({ name: 'car-rental-product-package-detail', query: { id: record.id } })
 }
 
 // 主图上传校验
@@ -589,13 +475,8 @@ const formData = reactive({
   mainImage: '',
   thumbnailImage: '',
   rentalPeriod: ['hour', 'day', 'week', 'month'],
-  baseHourPrice: null,
-  baseDayPrice: null,
-  baseWeekPrice: null,
-  baseMonthPrice: null,
-  baseWeekDays: 7,
-  baseMonthDays: 30,
-  deposit: null,
+  pricing: {},
+  versions: [],
   rentToOwn: false,
   rentToOwnTimes: null,
   remark: '',
@@ -607,11 +488,8 @@ const displayShopName = computed(() => {
   return match ? match.label : '雅迪总店（占位）'
 })
 
-// 同步订单定价：编辑打开时默认显示，勾选后保存前需二次确认
-const syncOrders = ref(false)
-
-// 已有订单数为占位值：按 id 取固定数（原型，后续接入真实统计）
-const syncOrderCount = computed(() => 3 + (((Number(formData.id) || 1) * 7) % 20))
+// 定价方案编辑器（仅定价弹窗使用）
+const pricingRef = ref()
 
 const rules = {
   packageName: [
@@ -620,24 +498,25 @@ const rules = {
   ],
   sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
-  rentToOwnTimes: [
-    {
-      validator: (_rule, value, callback) => {
-        if (formData.rentToOwn) {
-          if (value == null || value === '') {
-            callback(new Error('请输入缴费次数'))
-          } else if (value < 1) {
-            callback(new Error('缴费次数不能小于 1'))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur',
-    },
-  ],
+  // 缴费次数暂不开放，先隐藏校验
+  // rentToOwnTimes: [
+  //   {
+  //     validator: (_rule, value, callback) => {
+  //       if (formData.rentToOwn) {
+  //         if (value == null || value === '') {
+  //           callback(new Error('请输入缴费次数'))
+  //         } else if (value < 1) {
+  //           callback(new Error('缴费次数不能小于 1'))
+  //         } else {
+  //           callback()
+  //         }
+  //       } else {
+  //         callback()
+  //       }
+  //     },
+  //     trigger: 'blur',
+  //   },
+  // ],
   mainImage: [
     {
       required: true,
@@ -651,108 +530,6 @@ const rules = {
       trigger: 'change',
     },
   ],
-  // 空值统一由表单项的必填规则（:required 动态标记 + 标签文案）提示，校验器只负责取值范围，避免同一条提示出现两次
-  baseHourPrice: [
-    {
-      validator: (_rule, value, callback) => {
-        if (formData.rentalPeriod.includes('hour')) {
-          if (value < 0) {
-            callback(new Error('时租不能小于 0'))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur',
-    },
-  ],
-  baseDayPrice: [
-    {
-      validator: (_rule, value, callback) => {
-        if (formData.rentalPeriod.includes('day')) {
-          if (value < 0) {
-            callback(new Error('日租不能小于 0'))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur',
-    },
-  ],
-  baseWeekPrice: [
-    {
-      validator: (_rule, value, callback) => {
-        if (formData.rentalPeriod.includes('week')) {
-          if (value < 0) {
-            callback(new Error('周租不能小于 0'))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur',
-    },
-  ],
-  baseMonthPrice: [
-    {
-      validator: (_rule, value, callback) => {
-        if (formData.rentalPeriod.includes('month')) {
-          if (value < 0) {
-            callback(new Error('月租不能小于 0'))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur',
-    },
-  ],
-  baseWeekDays: [
-    {
-      validator: (_rule, value, callback) => {
-        if (formData.rentalPeriod.includes('week')) {
-          if (value < 0) {
-            callback(new Error('基准天数不能小于 0'))
-          } else if (value > 365) {
-            callback(new Error('基准天数不能大于 365'))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur',
-    },
-  ],
-  baseMonthDays: [
-    {
-      validator: (_rule, value, callback) => {
-        if (formData.rentalPeriod.includes('month')) {
-          if (value < 0) {
-            callback(new Error('基准天数不能小于 0'))
-          } else if (value > 365) {
-            callback(new Error('基准天数不能大于 365'))
-          } else {
-            callback()
-          }
-        } else {
-          callback()
-        }
-      },
-      trigger: 'blur',
-    },
-  ],
-  deposit: [{ type: 'number', min: 0, message: '押金不能小于 0', trigger: 'blur' }],
 }
 
 const fetchData = async () => {
@@ -786,7 +563,6 @@ const handleReset = () => {
 
 const handleAdd = () => {
   isEdit.value = false
-  syncOrders.value = false
   fileList.value = []
   thumbnailFileList.value = []
   Object.assign(formData, {
@@ -800,13 +576,8 @@ const handleAdd = () => {
     mainImage: '',
     thumbnailImage: '',
     rentalPeriod: ['hour', 'day', 'week', 'month'],
-    baseHourPrice: null,
-    baseDayPrice: null,
-    baseWeekPrice: null,
-    baseMonthPrice: null,
-    baseWeekDays: 7,
-    baseMonthDays: 30,
-    deposit: null,
+    pricing: {},
+    versions: [],
     rentToOwn: false,
     rentToOwnTimes: null,
     remark: '',
@@ -816,7 +587,6 @@ const handleAdd = () => {
 
 const handleEdit = (record) => {
   isEdit.value = true
-  syncOrders.value = false
   Object.assign(formData, {
     rentToOwn: false,
     rentToOwnTimes: null,
@@ -832,8 +602,11 @@ const handleEdit = (record) => {
       : record.batteryId != null
         ? [record.batteryId]
         : [],
-    rentalPeriod: record.rentalPeriod || ['hour', 'day', 'week', 'month'],
   })
+  // 深拷贝定价方案，取消编辑时不污染列表数据
+  formData.rentalPeriod = [...(record.rentalPeriod || [])]
+  formData.pricing = normalizePricing(record)
+  formData.versions = record.versions ? JSON.parse(JSON.stringify(record.versions)) : []
   // 编辑时回显主图
   if (record.mainImage) {
     fileList.value = [
@@ -878,7 +651,7 @@ const handleToggleStatus = (record) => {
   })
 }
 
-// 实际保存（勾选同步订单定价时由二次确认的 onOk 调用）
+// 实际保存：仅提交基础信息，定价由「定价」弹窗单独维护
 const doSave = () => {
   // 关闭以租代购时清空缴费次数，避免残留
   const rentToOwnTimes = formData.rentToOwn ? formData.rentToOwnTimes : null
@@ -888,14 +661,10 @@ const doSave = () => {
       dataList.value[index] = {
         ...formData,
         rentToOwnTimes,
-        updateTime: new Date().toLocaleString(),
+        updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       }
     }
-    message.success(
-      syncOrders.value
-        ? `编辑成功，已同步 ${syncOrderCount.value} 个订单为新定价`
-        : '编辑成功',
-    )
+    message.success('编辑成功')
   } else {
     const ids = dataList.value.map((item) => item.id)
     const newId = (ids.length ? Math.max(...ids) : 0) + 1
@@ -903,8 +672,8 @@ const doSave = () => {
       ...formData,
       rentToOwnTimes,
       id: newId,
-      createTime: new Date().toLocaleString(),
-      updateTime: new Date().toLocaleString(),
+      createTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+      updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     })
     message.success('新增成功')
   }
@@ -917,16 +686,65 @@ const handleModalOk = async () => {
   } catch {
     return
   }
-  // 勾选同步订单定价需二次确认，确认后才保存并同步已有订单
+  doSave()
+}
+
+// 定价弹窗：只维护租赁方案与计价方式，不改动基础信息
+const pricingModalVisible = ref(false)
+
+const pricingData = reactive({
+  id: null,
+  rentalPeriod: [],
+  pricing: {},
+  versions: [],
+})
+
+const handlePricing = (record) => {
+  pricingData.id = record.id
+  pricingData.rentalPeriod = [...(record.rentalPeriod || [])]
+  pricingData.pricing = normalizePricing(record)
+  pricingData.versions = record.versions ? JSON.parse(JSON.stringify(record.versions)) : []
+  syncOrders.value = false
+  pricingModalVisible.value = true
+}
+
+// 同步进行中订单（勾选后保存时二次确认）
+const syncOrders = ref(false)
+const syncOrderCount = computed(() => getSyncOrderCount(pricingData.id))
+
+// 实际保存定价
+const doSavePricing = () => {
+  const versions = appendVersion(pricingData.versions, pricingData)
+  const index = dataList.value.findIndex((item) => item.id === pricingData.id)
+  if (index !== -1) {
+    dataList.value[index] = {
+      ...dataList.value[index],
+      rentalPeriod: [...pricingData.rentalPeriod],
+      pricing: JSON.parse(JSON.stringify(pricingData.pricing)),
+      versions,
+      updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    }
+  }
+  message.success(
+    syncOrders.value
+      ? `定价已保存，已同步 ${syncOrderCount.value} 个订单为新定价`
+      : '定价已保存',
+  )
+  pricingModalVisible.value = false
+}
+
+const handlePricingOk = async () => {
+  if (!(await pricingRef.value?.validate())) return
+  // 勾选同步订单需二次确认，确认后才保存并同步订单
   if (syncOrders.value) {
     Modal.confirm({
       title: '同步订单定价',
       content: `确定同步 ${syncOrderCount.value} 个订单为新定价吗？同步后无法回退，请谨慎操作。`,
-      onOk: doSave,
+      onOk: doSavePricing,
     })
     return
   }
-  doSave()
+  doSavePricing()
 }
 </script>
 

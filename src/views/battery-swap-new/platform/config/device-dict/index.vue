@@ -230,7 +230,7 @@ const handleAdd = () => {
 }
 const handleEdit = (record) => {
   isEdit.value = true; currentRecord.value = record
-  Object.assign(formData, { ...record, specs: [...record.specs.map(s => ({ ...s }))] })
+  Object.assign(formData, { ...record, specs: record.specs.map(s => ({ ...s })) })
   modalVisible.value = true
 }
 const handleCopy = (record) => {

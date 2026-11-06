@@ -324,7 +324,7 @@ const router = useRouter()
 const modalVisible = ref(false)
 
 const handleDetail = (record) => {
-  router.push({ name: 'car-rental-vehicle-info-detail', params: { id: record.id } })
+  router.push({ name: 'car-rental-device-vehicle-detail', params: { id: record.id } })
 }
 
 const formData = reactive({

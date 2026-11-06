@@ -143,7 +143,7 @@ const orderTrendData = ref([
   { date: '2026-05-02', count: 10890, amount: 119790, swapCount: 26790 },
   { date: '2026-05-03', count: 11250, amount: 123750, swapCount: 27650 },
   { date: '2026-05-04', count: 10580, amount: 116380, swapCount: 26040 },
-  { date: '2026-05-05', count: 11520, count: 125680, swapCount: 28560 },
+  { date: '2026-05-05', count: 11520, amount: 125680, swapCount: 28560 },
   { date: '2026-05-06', count: 11890, amount: 130790, swapCount: 29240 },
   { date: '2026-05-07', count: 12345, amount: 134560, swapCount: 30380 },
 ])

@@ -102,7 +102,29 @@ const channelOrder = { '2C2P': 0, OFFLINE: 1, WALLET: 2 }
 const channelRank = (m) => (m in channelOrder ? channelOrder[m] : 99)
 // 金额单元格：仅展示金额（渠道统一见「支付渠道」列）
 const renderAmountCell = (amount) => h('div', amount != null ? formatAmount(amount) : '-')
-const renderRentCell = ({ record }) => renderAmountCell(record.rentFee)
+// 租金单元格：金额下方展示该订单/续租单的定价明细构成
+const RENT_BREAKDOWN_STYLE = {
+  marginTop: '2px',
+  fontSize: '12px',
+  fontWeight: 400,
+  color: 'rgba(0, 0, 0, 0.45)',
+  whiteSpace: 'nowrap',
+}
+const renderRentCell = ({ record }) => {
+  const amount = record.rentFee != null ? formatAmount(record.rentFee) : '-'
+  const items = record.pricingSnapshot?.items || []
+  if (!items.length) return h('div', amount)
+  return h('div', [
+    h('div', amount),
+    ...items.map((item) =>
+      h(
+        'div',
+        { class: 'rent-breakdown-item', style: RENT_BREAKDOWN_STYLE },
+        `${item.name}：${formatAmount(item.amount)}`,
+      ),
+    ),
+  ])
+}
 const renderDepositCell = ({ record }) => renderAmountCell(record.deposit)
 const renderTotalCell = ({ record }) =>
   renderAmountCell((Number(record.rentFee) || 0) + (Number(record.deposit) || 0))
@@ -255,6 +277,7 @@ const orderList = computed(() => {
     orderNo: d.orderNo,
     rentFee: d.rentFee,
     deposit: d.deposit,
+    pricingSnapshot: d.pricingSnapshot,
     rentType: d.rentType,
     rentCount: d.rentCount,
     rentStart: d.rentStart,
@@ -280,6 +303,7 @@ const orderList = computed(() => {
       orderNo: r.subOrderNo,
       rentFee: r.renewRentFee,
       deposit: 0,
+      pricingSnapshot: r.pricingSnapshot,
       rentType: r.rentType,
       rentCount: r.rentCount,
       rentStart: r.newRentStart,
@@ -328,7 +352,7 @@ const orderListColumns = [
     customRender: ({ record }) => `${record.rentStart || '-'} ~ ${record.rentEnd || '-'}`,
   },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
-  { title: '租金 (IDR)', key: 'rentFee', width: 140, customRender: renderRentCell },
+  { title: '租金 (IDR)', key: 'rentFee', width: 180, customRender: renderRentCell },
   { title: '押金 (IDR)', key: 'deposit', width: 140, customRender: renderDepositCell },
   { title: '合计 (IDR)', key: 'total', width: 140, customRender: renderTotalCell },
   {

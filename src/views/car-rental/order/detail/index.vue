@@ -21,6 +21,9 @@
         }}</a-descriptions-item>
         <a-descriptions-item label="订单编号">{{ orderDetail.orderNo || '-' }}</a-descriptions-item>
         <a-descriptions-item label="租赁时间">{{ leaseTimeRange }}</a-descriptions-item>
+        <a-descriptions-item v-if="orderDetail.totalPeriods" label="已租期数">
+          {{ orderDetail.rentCount }} / {{ orderDetail.totalPeriods }} 期
+        </a-descriptions-item>
         <a-descriptions-item label="自动续租">
           <a-switch
             :checked="autoRenewOn"
@@ -859,7 +862,35 @@ const mockOrders = [
 ]
 
 // 为主订单统一补充用车人示例，保证详情「用户资料」有模拟数据展示
+const PERIOD_KEY_MAP = { hourly: 'hour', daily: 'day', weekly: 'week', monthly: 'month' }
+const PERIOD_LABEL_MAP = { hourly: '时租', daily: '日租', weekly: '周租', monthly: '月租' }
+// 定价快照：历史订单按统一价处理，这里补齐明细便于费用明细展示租金构成
+const buildPricingSnapshot = (no, rentType, rent, deposit) => {
+  const safeRent = Number(rent) || 0
+  const base = Math.round(safeRent * 0.8)
+  return {
+    periodKey: PERIOD_KEY_MAP[rentType] || 'day',
+    periodLabel: PERIOD_LABEL_MAP[rentType] || '日租',
+    mode: 'detail',
+    rent: safeRent,
+    deposit: Number(deposit) || 0,
+    items: [
+      { id: `${no}-base`, name: '基础租金', amount: base },
+      { id: `${no}-service`, name: '增值服务费', amount: safeRent - base },
+    ],
+  }
+}
 mockOrders.forEach((o, i) => {
+  // 总期数（原型：统一 920 期，实际应来自定价配置快照）
+  if (!o.totalPeriods) o.totalPeriods = 920
+  if (!o.pricingSnapshot) {
+    o.pricingSnapshot = buildPricingSnapshot(o.orderNo, o.rentType, o.rentFee, o.deposit)
+  }
+  ;(o.renewSubOrders || []).forEach((r) => {
+    if (!r.pricingSnapshot && r.renewRentFee) {
+      r.pricingSnapshot = buildPricingSnapshot(r.subOrderNo, r.rentType, r.renewRentFee, 0)
+    }
+  })
   if (!o.realNameInfo) {
     o.realNameInfo = {
       name: o.account,

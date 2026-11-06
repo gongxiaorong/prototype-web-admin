@@ -910,7 +910,7 @@ const router = createRouter({
           name: 'car-rental',
           meta: { title: '租车系统-运营平台', icon: 'icon-tuijian', flat: true },
           component: BlankLayout,
-          redirect: () => ({ name: 'car-rental-vehicle-list' }),
+          redirect: () => ({ name: 'car-rental-product-vehicle-model-list' }),
           children: [
             {
               path: '/car-rental/user',
@@ -1003,107 +1003,89 @@ const router = createRouter({
               ],
             },
             {
-              path: '/car-rental/vehicle',
-              name: 'car-rental-vehicle',
-              meta: { title: '车辆管理', icon: 'icon-tuijian', flat: true },
+              path: '/car-rental/product',
+              name: 'car-rental-product',
+              meta: { title: '产品管理', icon: 'icon-tuijian', flat: true },
               component: BlankLayout,
-              redirect: () => ({ name: 'car-rental-vehicle-list' }),
+              redirect: () => ({ name: 'car-rental-product-vehicle-model-list' }),
               children: [
                 {
-                  path: '/car-rental/vehicle/list',
-                  name: 'car-rental-vehicle-list',
+                  path: '/car-rental/product/vehicle-model',
+                  name: 'car-rental-product-vehicle-model-list',
                   meta: { title: '车型列表' },
                   component: () =>
                     import('@/views/car-rental/operation-vehicle/model-list/index.vue'),
                 },
                 {
-                  path: '/car-rental/vehicle/detail',
-                  name: 'car-rental-vehicle-detail',
+                  path: '/car-rental/product/vehicle-model/detail',
+                  name: 'car-rental-product-vehicle-model-detail',
                   meta: { title: '车型详情', hideInMenu: true },
                   component: () =>
                     import('@/views/car-rental/operation-vehicle/model-detail/index.vue'),
                 },
                 {
-                  path: '/car-rental/vehicle/vehicle-list',
-                  name: 'car-rental-vehicle-list-detail',
-                  meta: { title: '车辆列表' },
-                  component: () =>
-                    import('@/views/car-rental/operation-vehicle/vehicle-list/index.vue'),
-                },
-                {
-                  path: '/car-rental/vehicle/vehicle-detail/:id',
-                  name: 'car-rental-vehicle-info-detail',
-                  meta: { title: '车辆详情', hideInMenu: true },
-                  component: () =>
-                    import('@/views/car-rental/operation-vehicle/vehicle-detail/index.vue'),
-                },
-              ],
-            },
-            {
-              path: '/car-rental/battery',
-              name: 'car-rental-battery',
-              meta: { title: '电池管理', icon: 'icon-tuijian', flat: true },
-              component: BlankLayout,
-              redirect: () => ({ name: 'car-rental-battery-model-list' }),
-              children: [
-                {
-                  path: '/car-rental/battery/model/list',
-                  name: 'car-rental-battery-model-list',
+                  path: '/car-rental/product/battery-model',
+                  name: 'car-rental-product-battery-model-list',
                   meta: { title: '电池型号' },
                   component: () => import('@/views/car-rental/battery/model/list/index.vue'),
                 },
                 {
-                  path: '/car-rental/battery/model/detail',
-                  name: 'battery-model-detail',
+                  path: '/car-rental/product/battery-model/detail',
+                  name: 'car-rental-product-battery-model-detail',
                   meta: { title: '电池型号详情', hideInMenu: true },
                   component: () => import('@/views/car-rental/battery/model/detail/index.vue'),
                 },
                 {
-                  path: '/car-rental/battery/list',
-                  name: 'car-rental-battery-list',
-                  meta: { title: '电池列表' },
-                  component: () => import('@/views/car-rental/battery/list/index.vue'),
-                },
-                {
-                  path: '/car-rental/battery/list/detail/:id',
-                  name: 'car-rental-battery-info-detail',
-                  meta: { title: '电池详情', hideInMenu: true },
-                  component: () => import('@/views/car-rental/battery/list/detail/index.vue'),
-                },
-              ],
-            },
-            {
-              path: '/car-rental/package',
-              name: 'car-rental-package',
-              meta: { title: '套餐管理', icon: 'icon-tuijian', flat: true },
-              component: BlankLayout,
-              redirect: () => ({ name: 'car-rental-package-list' }),
-              children: [
-                {
-                  path: '/car-rental/package/list',
-                  name: 'car-rental-package-list',
+                  path: '/car-rental/product/package',
+                  name: 'car-rental-product-package-list',
                   meta: { title: '套餐列表' },
                   component: () => import('@/views/car-rental/package/list/index.vue'),
                 },
                 {
-                  path: '/car-rental/package/detail',
-                  name: 'car-rental-package-detail',
+                  path: '/car-rental/product/package/detail',
+                  name: 'car-rental-product-package-detail',
                   meta: { title: '套餐详情', hideInMenu: true },
                   component: () => import('@/views/car-rental/package/detail/index.vue'),
                 },
               ],
             },
             {
-              path: '/car-rental/charging',
-              name: 'car-rental-charging',
-              meta: { title: '充电管理', icon: 'icon-tuijian', flat: true },
+              path: '/car-rental/device',
+              name: 'car-rental-device',
+              meta: { title: '设备管理', icon: 'icon-tuijian', flat: true },
               component: BlankLayout,
-              redirect: () => ({ name: 'car-rental-charging-list' }),
+              redirect: () => ({ name: 'car-rental-device-vehicle-list' }),
               children: [
                 {
-                  path: '/car-rental/charging/list',
-                  name: 'car-rental-charging-list',
-                  meta: { title: '充电设备' },
+                  path: '/car-rental/device/vehicle',
+                  name: 'car-rental-device-vehicle-list',
+                  meta: { title: '车辆列表' },
+                  component: () =>
+                    import('@/views/car-rental/operation-vehicle/vehicle-list/index.vue'),
+                },
+                {
+                  path: '/car-rental/device/vehicle/detail/:id',
+                  name: 'car-rental-device-vehicle-detail',
+                  meta: { title: '车辆详情', hideInMenu: true },
+                  component: () =>
+                    import('@/views/car-rental/operation-vehicle/vehicle-detail/index.vue'),
+                },
+                {
+                  path: '/car-rental/device/battery',
+                  name: 'car-rental-device-battery-list',
+                  meta: { title: '电池列表' },
+                  component: () => import('@/views/car-rental/battery/list/index.vue'),
+                },
+                {
+                  path: '/car-rental/device/battery/detail/:id',
+                  name: 'car-rental-device-battery-detail',
+                  meta: { title: '电池详情', hideInMenu: true },
+                  component: () => import('@/views/car-rental/battery/list/detail/index.vue'),
+                },
+                {
+                  path: '/car-rental/device/charging-pile',
+                  name: 'car-rental-device-charging-pile-list',
+                  meta: { title: '充电桩列表' },
                   component: () => import('@/views/car-rental/charging/list/index.vue'),
                 },
               ],
