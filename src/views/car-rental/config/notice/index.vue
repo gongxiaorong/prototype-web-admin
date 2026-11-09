@@ -21,10 +21,10 @@
       </a-form>
     </a-card>
 
-    <!-- 消息通知总开关（独立卡片，结构与客服电话/充值配置一致） -->
+    <!-- 消息推送总开关（独立卡片，结构与客服电话/充值配置一致） -->
     <a-card class="mb-4">
       <a-space size="large" align="center">
-        <span class="font-medium">消息通知</span>
+        <span class="font-medium">消息推送</span>
         <a-switch v-model:checked="msgCfg.enabled" />
       </a-space>
     </a-card>
@@ -77,10 +77,10 @@
 import { ref, reactive } from 'vue'
 import { message } from 'ant-design-vue'
 
-// 推送渠道枚举：CENTER = 消息中心（站内），OS = 手机通知（系统推送）
+// 推送渠道枚举：OS = 手机系统，EMAIL = 邮件
 const CHANNELS = [
-  { value: 'CENTER', label: '消息中心' },
-  { value: 'OS', label: '手机通知' },
+  { value: 'OS', label: '手机系统' },
+  { value: 'EMAIL', label: '邮件' },
 ]
 
 // 事件字典（大类 → 事件），触发时机由「订单配置」页管理
@@ -147,7 +147,7 @@ const storeOptions = [{ id: 1, storeName: '默认门店' }]
 // 当前选中的门店
 const selectedStoreId = ref(1)
 
-// 各门店的消息通知配置（原型：内存保存，按门店区分）
+// 各门店的消息推送配置（原型：内存保存，按门店区分）
 const storeMsgCfgMap = reactive({ 1: cloneCfg(defaultCfg) })
 
 // 当前编辑中的配置
@@ -212,7 +212,7 @@ const handleSave = () => {
     storeMsgCfgMap[selectedStoreId.value] = cloneCfg(msgCfg)
     saving.value = false
     const store = storeOptions.find((item) => item.id === selectedStoreId.value)
-    message.success(`${store ? store.storeName + ' ' : ''}消息通知配置保存成功`)
+    message.success(`${store ? store.storeName + ' ' : ''}消息推送配置保存成功`)
   }, 400)
 }
 </script>

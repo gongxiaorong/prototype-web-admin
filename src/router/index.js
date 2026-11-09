@@ -1127,7 +1127,7 @@ const router = createRouter({
                 {
                   path: '/car-rental/config/notice',
                   name: 'car-rental-config-notice',
-                  meta: { title: '消息通知' },
+                  meta: { title: '消息推送' },
                   component: () => import('@/views/car-rental/config/notice/index.vue'),
                 },
                 {
