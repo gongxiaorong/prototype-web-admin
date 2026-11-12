@@ -107,34 +107,6 @@
           <template v-else-if="column.key === 'batteryId'">
             {{ getBatteryName(record.batteryId) }}
           </template>
-          <template v-else-if="column.key === 'hourRent'">
-            <template v-if="record.rentalPeriod?.includes('hour')">
-              <div>租金 {{ formatPrice(getPeriodRent(record, 'hour')) }}</div>
-              <div>押金 {{ formatPrice(record.pricing?.hour?.deposit) }}</div>
-            </template>
-            <span v-else>-</span>
-          </template>
-          <template v-else-if="column.key === 'dayRent'">
-            <template v-if="record.rentalPeriod?.includes('day')">
-              <div>租金 {{ formatPrice(getPeriodRent(record, 'day')) }}</div>
-              <div>押金 {{ formatPrice(record.pricing?.day?.deposit) }}</div>
-            </template>
-            <span v-else>-</span>
-          </template>
-          <template v-else-if="column.key === 'weekRent'">
-            <template v-if="record.rentalPeriod?.includes('week')">
-              <div>租金 {{ formatPrice(getPeriodRent(record, 'week')) }}</div>
-              <div>押金 {{ formatPrice(record.pricing?.week?.deposit) }}</div>
-            </template>
-            <span v-else>-</span>
-          </template>
-          <template v-else-if="column.key === 'monthRent'">
-            <template v-if="record.rentalPeriod?.includes('month')">
-              <div>租金 {{ formatPrice(getPeriodRent(record, 'month')) }}</div>
-              <div>押金 {{ formatPrice(record.pricing?.month?.deposit) }}</div>
-            </template>
-            <span v-else>-</span>
-          </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleView(record)">详情</a>
@@ -322,8 +294,6 @@ import { getPackageStatusText, getPackageStatusColor } from '@/utils/utils'
 import { mockData } from './mock'
 import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
 import {
-  formatPrice,
-  getPeriodRent,
   appendVersion,
   normalizePricing,
   getSyncOrderCount,
@@ -370,10 +340,6 @@ const columns = [
   { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 80 },
   { title: '适用车型', dataIndex: 'vehicleId', key: 'vehicleId', width: 160 },
   { title: '适用电池', dataIndex: 'batteryId', key: 'batteryId', width: 140 },
-  { title: '时租（IDR）', dataIndex: 'hourRent', key: 'hourRent', width: 150 },
-  { title: '日租（IDR）', dataIndex: 'dayRent', key: 'dayRent', width: 150 },
-  { title: '周租（IDR）', dataIndex: 'weekRent', key: 'weekRent', width: 150 },
-  { title: '月租（IDR）', dataIndex: 'monthRent', key: 'monthRent', width: 150 },
   { title: '状态', dataIndex: 'status', key: 'status', width: 100 },
   { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },

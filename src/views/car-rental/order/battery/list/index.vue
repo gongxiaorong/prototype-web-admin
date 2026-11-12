@@ -68,9 +68,24 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="业务类型">
+              <a-select
+                v-model:value="queryParams.businessModes"
+                mode="multiple"
+                placeholder="请选择"
+                style="width: 100%"
+                allow-clear
+              >
+                <a-select-option value="lease">租赁</a-select-option>
+                <a-select-option value="rentToOwn">以租代购</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="租赁方案">
               <a-select
-                v-model:value="queryParams.rentType"
+                v-model:value="queryParams.rentTypes"
+                mode="multiple"
                 placeholder="请选择"
                 style="width: 100%"
                 allow-clear
@@ -83,34 +98,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="支付渠道">
-              <a-select
-                v-model:value="queryParams.payChannel"
-                placeholder="请选择"
-                style="width: 100%"
-                allow-clear
-              >
-                <a-select-option value="2C2P">2C2P</a-select-option>
-                <a-select-option value="OFFLINE">线下支付</a-select-option>
-                <a-select-option value="WALLET">钱包</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="支付状态">
-              <a-select
-                v-model:value="queryParams.payStatus"
-                placeholder="请选择"
-                style="width: 100%"
-                allow-clear
-              >
-                <a-select-option value="PAID">已支付</a-select-option>
-                <a-select-option value="UNPAID">待支付</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="租赁时间">
+            <a-form-item label="租期">
               <a-range-picker
                 v-model:value="queryParams.rentTimeRange"
                 style="width: 100%"
@@ -168,20 +156,24 @@
             <div class="amount-text">{{ totalLines(record).paid }}</div>
             <div class="amount-text amount-sub-text">{{ totalLines(record).due }}</div>
           </template>
+          <template v-else-if="column.key === 'businessMode'">
+            <a-tag :color="record.businessMode === 'rentToOwn' ? 'gold' : 'green'">
+              {{ record.businessMode === 'rentToOwn' ? '以租代购' : '租赁' }}
+            </a-tag>
+          </template>
           <template v-else-if="column.key === 'rentType'">
-            <a-tag color="blue"
-              >{{ getRentTypeText(record.rentType) }} × {{ record.rentCount
-              }}{{ rentTypeUnitMap[record.rentType] }}</a-tag
-            >
+            <a-tag color="blue">
+              {{ getRentTypeText(record.rentType) }}
+              <template v-if="record.businessMode !== 'rentToOwn'">
+                × {{ record.rentCount }}{{ rentTypeUnitMap[record.rentType] }}
+              </template>
+            </a-tag>
             <div
-              v-if="record.totalPeriods"
+              v-if="record.businessMode === 'rentToOwn' && record.totalPeriods"
               style="margin-top: 2px; font-size: 12px; color: rgba(0, 0, 0, 0.45)"
             >
-              已租 {{ record.rentCount }} / {{ record.totalPeriods }} 期
+              {{ record.rentCount }} / {{ record.totalPeriods }} 期
             </div>
-          </template>
-          <template v-else-if="column.key === 'payStatus'">
-            <a-tag :color="payStatusColor(record)">{{ payStatusText(record) }}</a-tag>
           </template>
           <template v-else-if="column.key === 'rentStart'">
             {{ getLeaseRange(record) }}
@@ -203,6 +195,7 @@ import { useRouter } from 'vue-router'
 import dayjs from '@/utils/dayjs'
 import { formatAmount } from '@/utils/utils'
 import {
+  attachMockInstallmentBills,
   getLeasePeriod,
   getLeaseRange,
   getLifecycleDeposit,
@@ -211,7 +204,6 @@ import {
   getLifecyclePaidTotal,
   getLifecycleRentFee,
   getLifecycleTotal,
-  isMainPaid,
 } from '../../../utils/orderLifecycle.js'
 
 const router = useRouter()
@@ -224,6 +216,7 @@ const orderStatusMap = {
   OVERDUE: '已到期',
   BREACH: '违约锁单',
   COMPLETED: '已完成',
+  BUYOUT: '已买断',
   CANCELLED: '已取消',
 }
 const orderStatusOrder = {
@@ -234,7 +227,8 @@ const orderStatusOrder = {
   OVERDUE: 5,
   BREACH: 6,
   COMPLETED: 7,
-  CANCELLED: 8,
+  BUYOUT: 8,
+  CANCELLED: 9,
 }
 const orderStatusColorMap = {
   CREATED: 'default',
@@ -244,6 +238,7 @@ const orderStatusColorMap = {
   OVERDUE: 'red',
   BREACH: 'volcano',
   COMPLETED: 'green',
+  BUYOUT: 'gold',
   CANCELLED: 'default',
 }
 const batteryModelMap = {
@@ -269,19 +264,6 @@ const rentTypeUnitMap = {
 }
 const getRentTypeText = (type) => rentTypeMap[type] || type
 
-// 支付渠道映射（列表支付信息仅取主订单口径，续租单渠道见订单详情）
-const payChannelMap = {
-  '2C2P': '2C2P',
-  OFFLINE: '线下支付',
-  WALLET: '钱包',
-  ALIPAY: '支付宝',
-  WECHAT: '微信',
-}
-
-// 主订单支付状态：以主订单支付时间判断（与金额列的已支付/待支付同源）
-const payStatusText = (record) => (isMainPaid(record) ? '已支付' : '待支付')
-const payStatusColor = (record) => (isMainPaid(record) ? 'green' : 'orange')
-
 // 金额副行：分「已支付 / 待支付」两行展示（待支付 = 应收 - 已支付）
 const paidDueLines = (amount, paid) => ({
   paid: `已支付 ${formatAmount(paid)}`,
@@ -303,29 +285,20 @@ const columns = [
   { title: '用户账号', key: 'accountInfo' },
   { title: '电池型号', dataIndex: 'batteryModel', key: 'batteryModel' },
   { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo' },
-  { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus' },
+  { title: '业务类型', key: 'businessMode', width: 110 },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
-  { title: '租赁时间', dataIndex: 'rentStart', key: 'rentStart' },
+  { title: '租期', dataIndex: 'rentStart', key: 'rentStart' },
+  { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus' },
   { title: '租金 (IDR)', dataIndex: 'rentFee', key: 'rentFee' },
   { title: '押金 (IDR)', dataIndex: 'deposit', key: 'deposit' },
   { title: '合计 (IDR)', key: 'total' },
-  {
-    title: '支付渠道',
-    dataIndex: 'payChannel',
-    key: 'payChannel',
-    // 仅主订单渠道（续租单渠道见订单详情）
-    customRender: ({ text }) => payChannelMap[text] || text || '-',
-  },
-  { title: '支付状态', key: 'payStatus' },
-  { title: '支付时间', dataIndex: 'payTime', key: 'payTime' },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime' },
   { title: '操作', key: 'action', fixed: 'right', width: 100 },
 ]
 
 const queryParams = reactive({
-  rentType: undefined, // 租赁方案
-  payChannel: undefined, // 支付渠道（仅主订单）
-  payStatus: undefined, // 支付状态（仅主订单）
+  businessModes: [], // 业务类型（多选：租赁 / 以租代购）
+  rentTypes: [], // 租赁方案（多选）
   orderStatuses: [], // 订单状态（多选）
   rentTimeRange: null, // 租赁时间（租赁周期与所选时间段有交集即命中）
 })
@@ -717,17 +690,17 @@ const fetchData = async () => {
       ...item,
       storeName: storeNames[index % storeNames.length],
     }))
-    // 租赁方案筛选
-    if (queryParams.rentType) {
-      dataList.value = dataList.value.filter((item) => item.rentType === queryParams.rentType)
+    // 业务类型筛选（多选，缺省视为租赁）
+    if (queryParams.businessModes.length) {
+      dataList.value = dataList.value.filter((item) =>
+        queryParams.businessModes.includes(item.businessMode || 'lease'),
+      )
     }
-    // 支付渠道 / 支付状态筛选（仅主订单口径）
-    if (queryParams.payChannel) {
-      dataList.value = dataList.value.filter((item) => item.payChannel === queryParams.payChannel)
-    }
-    if (queryParams.payStatus) {
-      const wantPaid = queryParams.payStatus === 'PAID'
-      dataList.value = dataList.value.filter((item) => isMainPaid(item) === wantPaid)
+    // 租赁方案筛选（多选）
+    if (queryParams.rentTypes.length) {
+      dataList.value = dataList.value.filter((item) =>
+        queryParams.rentTypes.includes(item.rentType),
+      )
     }
     // 按订单状态筛选（多选）
     if (queryParams.orderStatuses.length) {
@@ -750,8 +723,10 @@ const fetchData = async () => {
     )
     pagination.value.total = dataList.value.length
     // 总期数（原型：统一 920 期，实际应来自定价配置快照）
+    // 原型演示：固定订单为以租代购，生成 2..12 期账期（与详情页 mock 保持同一单）
     dataList.value.forEach((item) => {
       item.totalPeriods = 920
+      if (item.orderNo === 'BAT202608240013') attachMockInstallmentBills(item, 12)
     })
   } finally {
     loading.value = false
@@ -764,9 +739,8 @@ const handleSearch = () => {
 }
 
 const handleReset = () => {
-  queryParams.rentType = undefined
-  queryParams.payChannel = undefined
-  queryParams.payStatus = undefined
+  queryParams.businessModes = []
+  queryParams.rentTypes = []
   queryParams.orderStatuses = []
   queryParams.rentTimeRange = null
   pagination.value.current = 1

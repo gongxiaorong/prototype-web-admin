@@ -171,16 +171,17 @@ const mockData = reactive({
   lastLocationTime: '2026-08-04 09:15:30',
 })
 
+// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断（已售出）
 const statusColor = {
-  0: 'default',
+  0: 'green',
   1: 'blue',
-  2: 'green',
-  3: 'red',
+  2: 'red',
+  3: 'default',
 }
 
 // 在线状态：0-离线 1-在线
 const onlineStatusColor = {
-  0: 'default',
+  0: 'red',
   1: 'green',
 }
 

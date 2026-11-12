@@ -54,13 +54,13 @@
             v-if="orderDetail.orderStatus === 'CREATED' || orderDetail.orderStatus === 'READY'"
           >
             <!-- 已创建：显示订单车型信息，无绑定入口 -->
-            <div v-if="orderDetail.orderStatus === 'CREATED'" class="device-item">
+            <div v-if="orderDetail.orderStatus === 'CREATED'" class="device-item device-item--row">
               <div class="device-info">
                 <span class="device-model">{{ modelLabel }}</span>
               </div>
             </div>
             <!-- 待绑定：保留车型信息展示，并显示绑定按钮 -->
-            <div v-else class="device-item">
+            <div v-else class="device-item device-item--row">
               <div class="device-info">
                 <span class="device-model">{{ modelLabel }}</span>
               </div>
@@ -80,20 +80,25 @@
                 :class="{ active: item.id === activeDeviceId }"
                 @click="activeDeviceId = item.id"
               >
-                <div class="device-info">
+                <div class="device-top">
                   <span class="device-model">{{ item.model }}</span>
-                  <span class="device-sn">{{ item.sn }}</span>
-                  <span v-if="item.bindTime" class="device-time">{{ item.bindTime }}</span>
+                  <a class="device-detail-link" @click.stop="goDeviceDetail(item)">设备详情</a>
                 </div>
-                <a-space :size="4">
-                  <a-button
-                    v-if="item.status === 'bound' && inUse"
-                    type="primary"
-                    @click.stop="onAssign"
-                    >{{ replaceBtnText }}</a-button
-                  >
-                  <a-tag v-if="item.status !== 'bound'" color="orange">已解绑</a-tag>
-                </a-space>
+                <div class="device-bottom">
+                  <div class="device-meta">
+                    <span class="device-sn">{{ item.sn }}</span>
+                    <span v-if="item.bindTime" class="device-time">{{ item.bindTime }}</span>
+                  </div>
+                  <a-space :size="4">
+                    <a-button
+                      v-if="item.status === 'bound' && inUse"
+                      type="primary"
+                      @click.stop="onAssign"
+                      >{{ replaceBtnText }}</a-button
+                    >
+                    <a-tag v-if="item.status !== 'bound'" color="orange">已解绑</a-tag>
+                  </a-space>
+                </div>
               </div>
             </div>
           </template>
@@ -105,8 +110,11 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import { useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import { CalendarOutlined, CaretRightOutlined, EnvironmentOutlined } from '@ant-design/icons-vue'
+
+const router = useRouter()
 
 const props = defineProps({
   orderDetail: { type: Object, required: true },
@@ -202,6 +210,16 @@ const onAssign = () => {
   if (isBattery.value) emit('assignBattery')
   else emit('assignVehicle')
 }
+// 跳转对应设备详情：车辆按 vin、电池按电池编号
+const goDeviceDetail = (item) => {
+  if (!item?.sn) return
+  router.push({
+    name: isBattery.value
+      ? 'car-rental-device-battery-detail'
+      : 'car-rental-device-vehicle-detail',
+    params: { id: item.sn },
+  })
+}
 </script>
 
 <style scoped>
@@ -245,8 +263,8 @@ const onAssign = () => {
 }
 .device-item {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  gap: 6px;
   padding: 8px 12px;
   border: 1px solid #f0f0f0;
   border-radius: 6px;
@@ -261,9 +279,32 @@ const onAssign = () => {
   border-color: #1677ff;
   background: #e6f4ff;
 }
+.device-item--row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
 .device-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+}
+.device-top,
+.device-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.device-detail-link {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #1677ff;
+}
+.device-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 .device-model {
   font-weight: 500;

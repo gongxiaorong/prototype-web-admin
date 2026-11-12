@@ -51,34 +51,6 @@
               style="object-fit: cover; border-radius: 4px"
             />
           </template>
-          <template v-else-if="column.key === 'hourRent'">
-            <template v-if="record.rentalPeriod?.includes('hour')">
-              <div>租金 {{ formatPrice(getPeriodRent(record, 'hour')) }}</div>
-              <div>押金 {{ formatPrice(record.pricing?.hour?.deposit) }}</div>
-            </template>
-            <span v-else>-</span>
-          </template>
-          <template v-else-if="column.key === 'dayRent'">
-            <template v-if="record.rentalPeriod?.includes('day')">
-              <div>租金 {{ formatPrice(getPeriodRent(record, 'day')) }}</div>
-              <div>押金 {{ formatPrice(record.pricing?.day?.deposit) }}</div>
-            </template>
-            <span v-else>-</span>
-          </template>
-          <template v-else-if="column.key === 'weekRent'">
-            <template v-if="record.rentalPeriod?.includes('week')">
-              <div>租金 {{ formatPrice(getPeriodRent(record, 'week')) }}</div>
-              <div>押金 {{ formatPrice(record.pricing?.week?.deposit) }}</div>
-            </template>
-            <span v-else>-</span>
-          </template>
-          <template v-else-if="column.key === 'monthRent'">
-            <template v-if="record.rentalPeriod?.includes('month')">
-              <div>租金 {{ formatPrice(getPeriodRent(record, 'month')) }}</div>
-              <div>押金 {{ formatPrice(record.pricing?.month?.deposit) }}</div>
-            </template>
-            <span v-else>-</span>
-          </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleDetail(record)">详情</a>
@@ -164,8 +136,6 @@ import { message, Modal } from 'ant-design-vue'
 import { vehicleModelList } from '../mock.js'
 import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
 import {
-  formatPrice,
-  getPeriodRent,
   appendVersion,
   normalizePricing,
   getSyncOrderCount,
@@ -191,10 +161,6 @@ const columns = [
   { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 80 },
   { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 80 },
   { title: '车辆数量', dataIndex: 'vehicleCount', key: 'vehicleCount', width: 100 },
-  { title: '时租（IDR）', dataIndex: 'hourRent', key: 'hourRent', width: 150 },
-  { title: '日租（IDR）', dataIndex: 'dayRent', key: 'dayRent', width: 150 },
-  { title: '周租（IDR）', dataIndex: 'weekRent', key: 'weekRent', width: 150 },
-  { title: '月租（IDR）', dataIndex: 'monthRent', key: 'monthRent', width: 150 },
   { title: '排序', dataIndex: 'sort', key: 'sort', width: 100 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
   { title: '操作', key: 'action', width: 180, fixed: 'right' },

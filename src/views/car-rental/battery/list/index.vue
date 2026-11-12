@@ -55,6 +55,7 @@
                 <a-select-option :value="0">空闲</a-select-option>
                 <a-select-option :value="1">占用中</a-select-option>
                 <a-select-option :value="2">租用中</a-select-option>
+                <a-select-option :value="3">已买断</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -229,18 +230,19 @@ const columns = [
   { title: '操作', key: 'action', width: 180, fixed: 'right' },
 ]
 
-// 运营状态：0-空闲 1-占用中 2-租用中（与车辆一致）
+// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断（已售出）（与车辆一致）
 const statusColor = {
-  0: 'default',
+  0: 'green',
   1: 'blue',
-  2: 'green',
+  2: 'red',
+  3: 'default',
 }
 
 
 
 // 在线状态：0-离线 1-在线（与车辆一致）
 const onlineStatusColor = {
-  0: 'default',
+  0: 'red',
   1: 'green',
 }
 
@@ -316,12 +318,28 @@ const dataList = ref([
     createTime: '2026-05-22 09:12:48',
     lastLocationTime: '2026-08-04 07:50:05',
   },
+  {
+    id: 4,
+    batteryNo: 'BAT-2024-0004',
+    shopId: '2',
+    modelId: '2',
+    modelName: 'YD-BAT-002',
+    boundUser: 'user004',
+    userContact: '+86 13700002222',
+    onlineStatus: 0,
+    status: 3,
+    statusText: '已买断',
+    dischargeStatus: 'forbid',
+    sort: 4,
+    createTime: '2026-03-12 11:00:00',
+    lastLocationTime: '2026-07-20 16:30:12',
+  },
 ])
 
 const pagination = ref({
   current: 1,
   pageSize: 10,
-  total: 3,
+  total: 4,
   position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
@@ -425,7 +443,7 @@ const handleModalOk = async () => {
   } catch {
     return
   }
-  const statusTextMap = { 0: '空闲', 1: '占用中', 2: '租用中' }
+  const statusTextMap = { 0: '空闲', 1: '占用中', 2: '租用中', 3: '已买断' }
   if (formData.id) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
     if (index !== -1) {

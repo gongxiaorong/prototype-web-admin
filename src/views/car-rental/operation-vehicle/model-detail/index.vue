@@ -12,11 +12,11 @@
         <a-col :span="8">车型介绍：{{ detailData?.modelIntro || '-' }}</a-col>
         <a-col :span="8">
           车型主图：
-          <a-link class="view-link" @click="handlePreview(detailData?.modelImage, '车型主图')">查看</a-link>
+          <a class="view-link" @click="handlePreview(detailData?.modelImage, '车型主图')">查看</a>
         </a-col>
         <a-col :span="8">
           缩略图：
-          <a-link class="view-link" @click="handlePreview(detailData?.thumbnailImage, '缩略图')">查看</a-link>
+          <a class="view-link" @click="handlePreview(detailData?.thumbnailImage, '缩略图')">查看</a>
         </a-col>
         <a-col :span="8">数量：{{ detailData?.vehicleCount ?? '-' }}辆</a-col>
         <!-- 以租代购、缴费次数暂不开放，先隐藏
@@ -30,8 +30,15 @@
       </a-row>
     </a-card>
 
-    <a-card title="定价方案" style="margin-top: 16px">
+    <a-card
+      title="定价方案"
+      style="margin-top: 16px"
+      :tab-list="pricingTabList"
+      :active-tab-key="pricingTab"
+      @tab-change="(key) => (pricingTab = key)"
+    >
       <PriceSchemeDisplay
+        :mode="pricingTab"
         :rental-period="detailData?.rentalPeriod"
         :pricing="detailData?.pricing"
       />
@@ -46,7 +53,7 @@
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'changeContent'">
-            <a-link class="view-link" @click="handleViewContent(record)">详情</a-link>
+            <a class="view-link" @click="handleViewContent(record)">详情</a>
           </template>
         </template>
       </a-table>
@@ -146,6 +153,13 @@ import {
 } from '@/views/car-rental/utils/pricing'
 
 const route = useRoute()
+
+// 定价方案按业务模式分页签展示
+const pricingTab = ref('lease')
+const pricingTabList = [
+  { key: 'lease', tab: '租赁' },
+  { key: 'rentToOwn', tab: '以租代购' },
+]
 
 const detailData = ref({})
 const loadDetail = () => {

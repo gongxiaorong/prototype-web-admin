@@ -12,14 +12,14 @@
         <a-col :span="8">电池介绍：{{ detailData?.remark || '-' }}</a-col>
         <a-col :span="8">
           电池主图：
-          <a-link class="view-link" @click="handlePreview(detailData?.mainImage, '电池主图')"
-            >查看</a-link
+          <a class="view-link" @click="handlePreview(detailData?.mainImage, '电池主图')"
+            >查看</a
           >
         </a-col>
         <a-col :span="8">
           缩略图：
-          <a-link class="view-link" @click="handlePreview(detailData?.thumbnailImage, '缩略图')"
-            >查看</a-link
+          <a class="view-link" @click="handlePreview(detailData?.thumbnailImage, '缩略图')"
+            >查看</a
           >
         </a-col>
         <a-col :span="8">电压：{{ detailData?.voltage ?? '-' }}V</a-col>
@@ -37,8 +37,15 @@
       </a-row>
     </a-card>
 
-    <a-card title="定价方案" style="margin-top: 16px">
+    <a-card
+      title="定价方案"
+      style="margin-top: 16px"
+      :tab-list="pricingTabList"
+      :active-tab-key="pricingTab"
+      @tab-change="(key) => (pricingTab = key)"
+    >
       <PriceSchemeDisplay
+        :mode="pricingTab"
         :rental-period="detailData?.rentalPeriod"
         :pricing="detailData?.pricing"
       />
@@ -53,7 +60,7 @@
       >
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'changeContent'">
-            <a-link class="view-link" @click="handleViewContent(record)">详情</a-link>
+            <a class="view-link" @click="handleViewContent(record)">详情</a>
           </template>
         </template>
       </a-table>
@@ -153,6 +160,13 @@ import {
 } from '@/views/car-rental/utils/pricing'
 
 const route = useRoute()
+
+// 定价方案按业务模式分页签展示
+const pricingTab = ref('lease')
+const pricingTabList = [
+  { key: 'lease', tab: '租赁' },
+  { key: 'rentToOwn', tab: '以租代购' },
+]
 
 const detailData = ref({})
 const loadDetail = () => {

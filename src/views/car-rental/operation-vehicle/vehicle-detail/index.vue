@@ -55,9 +55,11 @@
         <span class="last-report-time">最后信号时间：{{ detailData?.lastReportTime || '-' }}</span>
       </template>
       <a-descriptions :column="5">
-        <a-descriptions-item label="在线状态">{{
-          detailData?.onlineStatus === 1 ? '在线' : '离线'
-        }}</a-descriptions-item>
+        <a-descriptions-item label="在线状态">
+          <a-tag :color="onlineStatusColor[detailData?.onlineStatus]">
+            {{ detailData?.onlineStatus === 1 ? '在线' : '离线' }}
+          </a-tag>
+        </a-descriptions-item>
         <a-descriptions-item label="休眠状态">{{
           detailData?.sleepStatus || '-'
         }}</a-descriptions-item>
@@ -259,11 +261,18 @@ const detailData = computed(() => {
   return Number.isNaN(id) || id === 1 ? mockData : {}
 })
 
-// 运营状态：0-空闲 1-占用中 2-租用中
+// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断（已售出）
 const statusColor = {
-  0: 'default',
+  0: 'green',
   1: 'blue',
-  2: 'green',
+  2: 'red',
+  3: 'default',
+}
+
+// 在线状态：0-离线 1-在线
+const onlineStatusColor = {
+  0: 'red',
+  1: 'green',
 }
 
 // 电机状态：0-未锁 1-已锁

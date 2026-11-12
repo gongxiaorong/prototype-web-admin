@@ -41,32 +41,34 @@
           style="width: 100%"
         />
       </a-form-item>
-      <!-- 押金分区（单渠道：原支付渠道） -->
-      <a-divider orientation="left">押金</a-divider>
-      <a-alert
-        v-if="depositDiff > 0"
-        type="info"
-        show-icon
-        class="mb-2"
-        :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(depositSum)}，当前增加 ${getCurrencySymbol()} ${fmt(depositDiff)}`"
-      />
-      <a-alert
-        v-if="depositDiff < 0"
-        type="warning"
-        show-icon
-        class="mb-2"
-        :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(depositSum)}，当前减少 ${getCurrencySymbol()} ${fmt(-depositDiff)}`"
-      />
-      <a-form-item :label="channelText" name="newDeposit">
-        <a-input-number
-          v-model:value="form.newDeposit"
-          :min="0"
-          :precision="2"
-          :addon-before="getCurrencySymbol()"
-          :controls="false"
-          style="width: 100%"
+      <!-- 押金分区（单渠道：原支付渠道）；账期无押金时整段隐藏 -->
+      <template v-if="hasDeposit">
+        <a-divider orientation="left">押金</a-divider>
+        <a-alert
+          v-if="depositDiff > 0"
+          type="info"
+          show-icon
+          class="mb-2"
+          :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(depositSum)}，当前增加 ${getCurrencySymbol()} ${fmt(depositDiff)}`"
         />
-      </a-form-item>
+        <a-alert
+          v-if="depositDiff < 0"
+          type="warning"
+          show-icon
+          class="mb-2"
+          :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(depositSum)}，当前减少 ${getCurrencySymbol()} ${fmt(-depositDiff)}`"
+        />
+        <a-form-item :label="channelText" name="newDeposit">
+          <a-input-number
+            v-model:value="form.newDeposit"
+            :min="0"
+            :precision="2"
+            :addon-before="getCurrencySymbol()"
+            :controls="false"
+            style="width: 100%"
+          />
+        </a-form-item>
+      </template>
       <a-form-item label="备注" name="reason">
         <a-textarea
           v-model:value="form.reason"
@@ -98,11 +100,6 @@ const form = reactive({
   reason: '',
 })
 
-const rules = {
-  newRent: [{ required: true, message: '请输入新租金' }],
-  newDeposit: [{ required: true, message: '请输入新押金' }],
-}
-
 const fmt = (n) => (Number(n) || 0).toFixed(2)
 const round2 = (n) => Number((Number(n) || 0).toFixed(2))
 
@@ -121,6 +118,13 @@ const channelText = computed(
 // 当前订单金额（决定是否展示对应分区提示）
 const rentPart = computed(() => (current.value ? round2(current.value.rentFee) : 0))
 const depositPart = computed(() => (current.value ? round2(current.value.deposit) : 0))
+// 是否有押金分区（账期 deposit 传 null）
+const hasDeposit = computed(() => current.value?.deposit != null)
+// 账期无押金时只校验租金
+const rules = computed(() => ({
+  newRent: [{ required: true, message: '请输入新租金' }],
+  ...(hasDeposit.value ? { newDeposit: [{ required: true, message: '请输入新押金' }] } : {}),
+}))
 // 各渠道合计 = 调整后的金额（单渠道即输入值）
 const rentSum = computed(() => round2(Number(form.newRent) || 0))
 const depositSum = computed(() => round2(Number(form.newDeposit) || 0))
@@ -140,7 +144,7 @@ const open = (record) => {
   current.value = record
   Object.assign(form, {
     newRent: record.rentFee,
-    newDeposit: record.deposit,
+    newDeposit: record.deposit ?? 0,
     reason: '',
   })
   visible.value = true

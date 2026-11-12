@@ -20,6 +20,7 @@
 import { computed } from 'vue'
 
 // 订单详情顶部危险操作外壳：车辆 / 电池 / 套餐订单统一使用
+// 买断仅由 C 端用户自助发起，后台不提供买断入口
 const props = defineProps({
   orderStatus: { type: String, required: true },
 })

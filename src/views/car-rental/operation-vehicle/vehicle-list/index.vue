@@ -58,6 +58,7 @@
                 <a-select-option :value="0">空闲</a-select-option>
                 <a-select-option :value="1">占用中</a-select-option>
                 <a-select-option :value="2">租用中</a-select-option>
+                <a-select-option :value="3">已买断</a-select-option>
               </a-select>
             </a-form-item>
           </a-col>
@@ -133,7 +134,7 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'motorStatus'">
-            <a-tag :color="record.motorStatus === 1 ? 'green' : 'default'">
+            <a-tag :color="record.motorStatus === 1 ? 'red' : 'green'">
               {{ record.motorStatusText }}
             </a-tag>
           </template>
@@ -294,16 +295,17 @@ const queryParams = reactive({
   lastLocationTime: null,
 })
 
-// 运营状态：0-空闲 1-占用中 2-租用中
+// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断（已售出）
 const operationStatusColor = {
-  0: 'default',
+  0: 'green',
   1: 'blue',
-  2: 'green',
+  2: 'red',
+  3: 'default',
 }
 
 // 在线状态：0-离线 1-在线
 const onlineStatusColor = {
-  0: 'default',
+  0: 'red',
   1: 'green',
 }
 
@@ -423,6 +425,24 @@ const dataList = ref([
     motorStatusText: '未锁',
     lastLocationTime: '2026-08-04 10:02:18',
     createTime: '2026-08-04 08:00:00',
+  },
+  {
+    id: 5,
+    shopId: '2',
+    shopName: '雅迪代理商A',
+    modelId: '2',
+    modelName: '电动两轮-高配版',
+    vin: 'L66667777888899990',
+    controllerNo: 'KZ-2026-0045',
+    onlineStatus: 0,
+    boundUser: 'user004',
+    userContact: '+86 13700002222',
+    operationStatus: 3,
+    operationStatusText: '已买断',
+    motorStatus: 0,
+    motorStatusText: '未锁',
+    lastLocationTime: '2026-07-20 16:30:12',
+    createTime: '2026-03-12 11:00:00',
   },
 ])
 

@@ -18,21 +18,21 @@
         </a-col>
         <a-col :span="8">
           套餐主图：
-          <a-link
+          <a
             v-if="detailData?.mainImage"
             class="view-link"
             @click="handlePreview(detailData?.mainImage, '套餐主图')"
-            >查看</a-link
+            >查看</a
           >
           <span v-else>-</span>
         </a-col>
         <a-col :span="8">
           缩略图：
-          <a-link
+          <a
             v-if="detailData?.thumbnailImage"
             class="view-link"
             @click="handlePreview(detailData?.thumbnailImage, '缩略图')"
-            >查看</a-link
+            >查看</a
           >
           <span v-else>-</span>
         </a-col>
@@ -51,8 +51,15 @@
       </a-row>
     </a-card>
 
-    <a-card title="定价方案" style="margin-top: 16px">
+    <a-card
+      title="定价方案"
+      style="margin-top: 16px"
+      :tab-list="pricingTabList"
+      :active-tab-key="pricingTab"
+      @tab-change="(key) => (pricingTab = key)"
+    >
       <PriceSchemeDisplay
+        :mode="pricingTab"
         :rental-period="detailData?.rentalPeriod"
         :pricing="detailData?.pricing"
       />
@@ -70,7 +77,7 @@
             {{ index + 1 }}
           </template>
           <template v-else-if="column.key === 'changeContent'">
-            <a-link class="view-link" @click="handleViewContent(record)">详情</a-link>
+            <a class="view-link" @click="handleViewContent(record)">详情</a>
           </template>
         </template>
       </a-table>
@@ -266,6 +273,13 @@ import {
 
 const route = useRoute()
 
+// 定价方案按业务模式分页签展示
+const pricingTab = ref('lease')
+const pricingTabList = [
+  { key: 'lease', tab: '租赁' },
+  { key: 'rentToOwn', tab: '以租代购' },
+]
+
 // 车型/电池选项（实际应从接口获取）
 const vehicleOptions = [
   { id: 1, vehicleName: '电动两轮-标准版' },
@@ -408,6 +422,23 @@ const operationList = ref([
           days: 7,
           items: [{ id: 'pb-w-1', name: '基础租金', amount: 440 }],
         },
+        rto: {
+          periods: {
+            day: {
+              mode: 'detail',
+              deposit: 1200,
+              items: [{ id: 'pb-d-1-rto', name: '基础租金', amount: 75 }],
+              totalPeriods: 12,
+            },
+            week: {
+              mode: 'detail',
+              deposit: 1200,
+              days: 7,
+              items: [{ id: 'pb-w-1-rto', name: '基础租金', amount: 440 }],
+              totalPeriods: 12,
+            },
+          },
+        },
       },
     },
     afterPricing: {
@@ -434,6 +465,32 @@ const operationList = ref([
             { id: 'pa-m-1', name: '基础租金', amount: 1450 },
             { id: 'pa-m-2', name: '服务费', amount: 50 },
           ],
+        },
+        rto: {
+          periods: {
+            day: {
+              mode: 'unified',
+              deposit: 1200,
+              price: 96,
+              items: [{ id: 'pa-d-1-rto', name: '基础租金', amount: 75 }],
+              totalPeriods: 24,
+            },
+            week: {
+              mode: 'unified',
+              deposit: 1200,
+              days: 7,
+              price: 552,
+              items: [{ id: 'pa-w-1-rto', name: '基础租金', amount: 440 }],
+              totalPeriods: 24,
+            },
+            month: {
+              mode: 'detail',
+              deposit: 1200,
+              days: 30,
+              items: [{ id: 'pa-m-1-rto', name: '基础租金', amount: 1450 }],
+              totalPeriods: 12,
+            },
+          },
         },
       },
     },

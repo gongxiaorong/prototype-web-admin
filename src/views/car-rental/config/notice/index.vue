@@ -89,24 +89,32 @@ const categories = [
     key: 'orderStatus',
     name: '订单状态',
     events: [
-      { key: 'orderCreated', name: '订单已创建' },
-      { key: 'orderPaid', name: '订单支付成功' },
-      { key: 'deviceBound', name: '订单已开始' },
       { key: 'orderExpiring', name: '订单即将到期' },
-      { key: 'renewReminder', name: '订单自动续租' },
-      { key: 'renewSuccess', name: '自动续租成功' },
-      { key: 'renewFailed', name: '自动续租失败' },
       { key: 'orderOverdue', name: '订单已到期' },
       { key: 'orderBreach', name: '车辆/电池已远程锁定' },
-      { key: 'orderCompleted', name: '订单已完成' },
-      { key: 'orderCancelled', name: '订单已取消' },
+    ],
+  },
+  {
+    key: 'renew',
+    name: '订单续租',
+    events: [
+      { key: 'renewSuccess', name: '自动续租成功' },
+      { key: 'renewFailed', name: '自动续租失败' },
+    ],
+  },
+  {
+    key: 'billing',
+    name: '订单账期',
+    events: [
+      { key: 'billingPaid', name: '账期扣款成功' },
+      { key: 'billingFailed', name: '账期扣款失败' },
+      { key: 'billingOverdue', name: '账期已逾期' },
     ],
   },
   {
     key: 'feeRefund',
     name: '费用与退款',
     events: [
-      { key: 'orderAdjusted', name: '订单金额已调整' },
       { key: 'orderRefunding', name: '退款处理中' },
       { key: 'orderRefunded', name: '退款成功' },
     ],
@@ -125,7 +133,7 @@ const createDefaultCfg = () => {
   })
   return {
     enabled: true,
-    cats: { orderStatus: true, feeRefund: true },
+    cats: { orderStatus: true, renew: true, billing: true, feeRefund: true },
     events,
     channel,
   }
@@ -167,7 +175,7 @@ const loadMsgCfg = (storeId) => {
 }
 
 // 分组级推送渠道（显示值，作用于该分组下全部事件）
-const msgChannel = reactive({ orderStatus: [], feeRefund: [] })
+const msgChannel = reactive({ orderStatus: [], renew: [], billing: [], feeRefund: [] })
 
 // 从当前配置重算分组级渠道（取组内第一个事件的渠道）
 function syncGroupChannel() {

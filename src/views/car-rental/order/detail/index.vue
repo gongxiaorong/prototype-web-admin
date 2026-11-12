@@ -20,11 +20,16 @@
           orderDetail.storeName || '-'
         }}</a-descriptions-item>
         <a-descriptions-item label="订单编号">{{ orderDetail.orderNo || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="租赁时间">{{ leaseTimeRange }}</a-descriptions-item>
-        <a-descriptions-item v-if="orderDetail.totalPeriods" label="已租期数">
+        <a-descriptions-item label="业务类型">
+          <a-tag :color="isRentToOwn ? 'gold' : 'green'">
+            {{ isRentToOwn ? '以租代购' : '租赁' }}
+          </a-tag>
+        </a-descriptions-item>
+        <a-descriptions-item label="租期">{{ leaseTimeRange }}</a-descriptions-item>
+        <a-descriptions-item v-if="isRentToOwn && orderDetail.totalPeriods" label="已租">
           {{ orderDetail.rentCount }} / {{ orderDetail.totalPeriods }} 期
         </a-descriptions-item>
-        <a-descriptions-item label="自动续租">
+        <a-descriptions-item v-if="!isRentToOwn" label="自动续租">
           <a-switch
             :checked="autoRenewOn"
             :disabled="!autoRenewEnabled"
@@ -125,7 +130,11 @@ import CancelOrderModal from '../cancel-order/modal.vue'
 import OrderTopActions from '../order-top-actions/index.vue'
 import AssignVehicleModal from '../assign-vehicle/modal.vue'
 import { renewConfig } from '../../config/operation/renewConfigStore.js'
-import { getLeaseRange } from '../../utils/orderLifecycle.js'
+import {
+  attachMockInstallmentBills,
+  getLeaseRange,
+  isRentToOwnOrder,
+} from '../../utils/orderLifecycle.js'
 
 const route = useRoute()
 
@@ -137,6 +146,7 @@ const orderStatusMap = {
   OVERDUE: '已到期',
   BREACH: '违约锁单',
   COMPLETED: '已完成',
+  BUYOUT: '已买断',
   CANCELLED: '已取消',
 }
 const orderStatusColorMap = {
@@ -147,6 +157,7 @@ const orderStatusColorMap = {
   OVERDUE: 'red',
   BREACH: 'volcano',
   COMPLETED: 'green',
+  BUYOUT: 'gold',
   CANCELLED: 'default',
 }
 const getOrderStatusText = (status) => orderStatusMap[status] || status
@@ -883,6 +894,8 @@ const buildPricingSnapshot = (no, rentType, rent, deposit) => {
 mockOrders.forEach((o, i) => {
   // 总期数（原型：统一 920 期，实际应来自定价配置快照）
   if (!o.totalPeriods) o.totalPeriods = 920
+  // 原型演示：指定订单为以租代购，一次性生成 2..12 期账期（与列表保持一致）
+  if (o.orderNo === 'YD202608240012') attachMockInstallmentBills(o, 12)
   if (!o.pricingSnapshot) {
     o.pricingSnapshot = buildPricingSnapshot(o.orderNo, o.rentType, o.rentFee, o.deposit)
   }
@@ -938,6 +951,14 @@ const onPaySplitSaved = ({ orderNo, newRent, newDeposit, changeRecords }) => {
   const d = orderDetail.value
   const mock = mockOrders.find((o) => o.orderNo === d.orderNo)
   if (!mock) return
+  // 账期改价：只更新该期租金
+  const bill = (mock.installmentBills || []).find((b) => b.billNo === orderNo)
+  if (bill) {
+    bill.rentAmount = newRent
+    if (!Array.isArray(bill.priceChanges)) bill.priceChanges = []
+    bill.priceChanges.unshift(...changeRecords)
+    return
+  }
   const mt =
     orderNo === d.orderNo ? mock : (mock.renewSubOrders || []).find((r) => r.subOrderNo === orderNo)
   if (!mt) return
@@ -955,6 +976,9 @@ const cancelOrderRef = ref()
 const handleOpenCancelModal = () => {
   cancelOrderRef.value?.open()
 }
+
+// 买断仅由 C 端用户自助发起，后台不提供买断入口
+const isRentToOwn = computed(() => isRentToOwnOrder(orderDetail.value))
 </script>
 
 <style scoped>

@@ -1,5 +1,6 @@
 // 套餐列表 mock 数据（列表页与详情页共用）
 // 定价结构：rentalPeriod 开放档位 + pricing 档位明细（租金 = Σ明细）+ versions 版本快照
+import { attachMockRtoPricing } from '@/views/car-rental/utils/pricing'
 
 export const mockData = [
   {
@@ -155,3 +156,6 @@ export const mockData = [
     updateTime: '2024-03-12 16:50:20',
   },
 ]
+
+// 原型 mock：为每个套餐补充以租代购价格
+mockData.forEach((item) => attachMockRtoPricing(item))

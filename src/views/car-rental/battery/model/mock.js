@@ -1,5 +1,6 @@
 // 电池型号列表 mock 数据（列表页与详情页共用）
 // 定价结构：rentalPeriod 开放档位 + pricing 档位明细（租金 = Σ明细）+ versions 版本快照
+import { attachMockRtoPricing } from '@/views/car-rental/utils/pricing'
 
 export const batteryModelList = [
   {
@@ -154,6 +155,9 @@ export const batteryModelList = [
   },
 ]
 
+// 原型 mock：为每个电池型号补充以租代购价格
+batteryModelList.forEach((item) => attachMockRtoPricing(item))
+
 export const operationList = [
   {
     key: '1',
@@ -208,6 +212,23 @@ export const operationList = [
           days: 7,
           items: [{ id: 'bb-w-1', name: '基础租金', amount: 170 }],
         },
+        rto: {
+          periods: {
+            day: {
+              mode: 'detail',
+              deposit: 450,
+              items: [{ id: 'bb-d-1-rto', name: '基础租金', amount: 28 }],
+              totalPeriods: 12,
+            },
+            week: {
+              mode: 'detail',
+              deposit: 450,
+              days: 7,
+              items: [{ id: 'bb-w-1-rto', name: '基础租金', amount: 170 }],
+              totalPeriods: 12,
+            },
+          },
+        },
       },
     },
     afterPricing: {
@@ -234,6 +255,32 @@ export const operationList = [
             { id: 'ba-m-1', name: '基础租金', amount: 570 },
             { id: 'ba-m-2', name: '服务费', amount: 30 },
           ],
+        },
+        rto: {
+          periods: {
+            day: {
+              mode: 'unified',
+              deposit: 450,
+              price: 36,
+              items: [{ id: 'ba-d-1-rto', name: '基础租金', amount: 28 }],
+              totalPeriods: 24,
+            },
+            week: {
+              mode: 'unified',
+              deposit: 450,
+              days: 7,
+              price: 216,
+              items: [{ id: 'ba-w-1-rto', name: '基础租金', amount: 170 }],
+              totalPeriods: 24,
+            },
+            month: {
+              mode: 'detail',
+              deposit: 450,
+              days: 30,
+              items: [{ id: 'ba-m-1-rto', name: '基础租金', amount: 570 }],
+              totalPeriods: 12,
+            },
+          },
         },
       },
     },

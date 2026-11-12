@@ -6,6 +6,8 @@ import dayjs from '@/utils/dayjs'
 // record.pricing[key] = { mode, deposit, days?, price, items: [{ id, name, amount }] }
 //   mode = 'unified' | 'detail'  每个租期方案可单独选择计费方式
 //   unified：租金取 price；detail：租金 = Σitems（两种数据都保留，切换不丢数据）
+// record.pricing.rto = { enabled, periods: { [key]: { mode, deposit, days?, price, items, totalPeriods } } }
+//   以租代购独立定价：与租赁价格分开配置；periods 内的方案同理，totalPeriods 为期数 N（必填）
 // record.versions = [{ id, time, rentalPeriod, pricing }]  保存自动生成的版本快照（只读）
 
 export const PERIOD_KEYS = ['hour', 'day', 'week', 'month']
@@ -23,6 +25,16 @@ export const PRICING_MODE_LABELS = {
   unified: '统一价',
   detail: '费用明细',
 }
+
+// 业务模式（顶层 Tab）：租赁 / 以租代购，两者可同时支持且价格独立
+export const BUSINESS_MODES = ['lease', 'rentToOwn']
+
+export const BUSINESS_MODE_LABELS = {
+  lease: '租赁',
+  rentToOwn: '以租代购',
+}
+
+export const RTO_KEY = 'rto'
 
 let itemSeq = 0
 
@@ -48,16 +60,23 @@ export const getPeriodMode = (record, key) => {
 // 明细项是否参与列表汇总（历史数据无该字段时默认参与）；详情与编辑始终展示全部明细
 export const isItemVisible = (item) => item?.visible !== false
 
-// 新方案默认结构：默认费用明细，押金与统一价待填，并预置一条"基础租金"明细行
-export const createPeriod = (key) => ({
+const buildPeriod = (key, extra) => ({
   mode: 'detail',
   deposit: null,
   ...(key === 'week' ? { days: 7 } : key === 'month' ? { days: 30 } : {}),
   price: null,
   items: [{ id: createItemId(), name: '基础租金', amount: null, visible: true }],
-  progressEnabled: false,
-  totalPeriods: null,
+  ...extra,
 })
+
+// 租赁方案默认结构（不需要配置期数）
+export const createPeriod = (key) => buildPeriod(key, {})
+
+// 以租代购方案默认结构（需配置期数 N）
+export const createRtoPeriod = (key) => buildPeriod(key, { totalPeriods: null })
+
+// 以租代购配置容器默认结构（开放方案即默认支持，无需额外开关）
+export const createRtoConfig = () => ({ periods: {} })
 
 // 补齐开放方案缺失的明细结构（编辑回显/数据迁移兜底）
 export const normalizePricing = (record) => {
@@ -68,15 +87,27 @@ export const normalizePricing = (record) => {
       pricing[key] = createPeriod(key)
     } else {
       if (!pricing[key].mode) pricing[key].mode = fallbackMode
-      // 租期进度默认关闭，总期数允许为空
-      if (pricing[key].progressEnabled === undefined) pricing[key].progressEnabled = false
-      if (pricing[key].totalPeriods === undefined) pricing[key].totalPeriods = null
       // 列表汇总默认开启
       for (const item of pricing[key].items || []) {
         if (item.visible === undefined) item.visible = true
       }
     }
   }
+  // 以租代购：补齐容器与各开放方案结构（开放方案即默认支持）
+  const rto = pricing[RTO_KEY] || createRtoConfig()
+  rto.periods = rto.periods || {}
+  for (const key of record?.rentalPeriod || []) {
+    if (!rto.periods[key]) {
+      rto.periods[key] = createRtoPeriod(key)
+    } else {
+      if (!rto.periods[key].mode) rto.periods[key].mode = fallbackMode
+      if (rto.periods[key].totalPeriods === undefined) rto.periods[key].totalPeriods = null
+      for (const item of rto.periods[key].items || []) {
+        if (item.visible === undefined) item.visible = true
+      }
+    }
+  }
+  pricing[RTO_KEY] = rto
   return pricing
 }
 
@@ -86,6 +117,17 @@ export const getPeriodRent = (record, key) => {
   const period = record?.pricing?.[key]
   if (!period) return null
   if (getPeriodMode(record, key) === 'unified') return period.price ?? null
+  const items = (period.items || []).filter(isItemVisible)
+  if (!items.length) return null
+  return items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+}
+
+// 以租代购方案租金（与租赁价格独立）
+export const getRtoPeriodRent = (record, key) => {
+  if (!record?.rentalPeriod?.includes(key)) return null
+  const period = record?.pricing?.[RTO_KEY]?.periods?.[key]
+  if (!period) return null
+  if (period.mode === 'unified') return period.price ?? null
   const items = (period.items || []).filter(isItemVisible)
   if (!items.length) return null
   return items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
@@ -107,6 +149,26 @@ export const formatDeposit = (record) => {
   if (!unique.length || unique[0] == null) return '-'
   if (unique.length > 1) return '多档不同'
   return formatPrice(unique[0])
+}
+
+// 原型 mock：按租赁价格派生以租代购价格（押金上浮 50%，期数默认 12 期）
+export const attachMockRtoPricing = (record, totalPeriods = 12) => {
+  const periods = {}
+  for (const key of record?.rentalPeriod || []) {
+    const source = record?.pricing?.[key]
+    if (!source) continue
+    periods[key] = {
+      mode: source.mode || 'detail',
+      deposit:
+        source.deposit == null ? null : Number((Number(source.deposit) * 1.5).toFixed(2)),
+      ...(source.days != null ? { days: source.days } : {}),
+      price: source.price ?? null,
+      items: (source.items || []).map((item) => ({ ...item, id: `${item.id}-rto` })),
+      totalPeriods,
+    }
+  }
+  record.pricing = { ...(record.pricing || {}), rto: { periods } }
+  return record
 }
 
 // 保存时生成新版本快照（含当时的租赁方案与全部方案数据）
