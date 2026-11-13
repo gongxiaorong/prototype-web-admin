@@ -124,7 +124,10 @@
           </template>
           <template v-else-if="column.key === 'boundUser'">
             <template v-if="record.boundUser && record.boundUser !== '-'">
-              {{ record.boundUser }}<template v-if="record.userContact">（{{ record.userContact }}）</template>
+              <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
+              <a v-if="record.userContact" class="contact-link" @click="goUserDetail(record)">
+                {{ record.userContact }}
+              </a>
             </template>
             <template v-else>-</template>
           </template>
@@ -295,7 +298,7 @@ const queryParams = reactive({
   lastLocationTime: null,
 })
 
-// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断（已售出）
+// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断
 const operationStatusColor = {
   0: 'green',
   1: 'blue',
@@ -322,6 +325,11 @@ const pagination = ref({
 
 const formRef = ref(null)
 const router = useRouter()
+
+// 跳转用户详情
+const goUserDetail = (record) => {
+  router.push({ name: 'car-rental-user-detail', query: { account: record.boundUser } })
+}
 
 const modalVisible = ref(false)
 
@@ -450,7 +458,7 @@ const columns = [
   { title: '车型', dataIndex: 'modelName', key: 'modelName', width: 160 },
   { title: '车架号', dataIndex: 'vin', key: 'vin', width: 200 },
   { title: '中控编号', dataIndex: 'controllerNo', key: 'controllerNo', width: 140 },
-  { title: '绑定用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
+  { title: '关联用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
   { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'operationStatusText', key: 'operationStatus', width: 100 },
   { title: '电机状态', dataIndex: 'motorStatusText', key: 'motorStatus', width: 100 },
@@ -606,3 +614,11 @@ const handleReset = () => {
 
 fetchData()
 </script>
+
+<style scoped>
+.contact-link {
+  display: block;
+  font-size: 12px;
+  line-height: 20px;
+}
+</style>

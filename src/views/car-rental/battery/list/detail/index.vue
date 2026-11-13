@@ -14,15 +14,25 @@
             detailData?.statusText || '-'
           }}</a-tag>
         </a-descriptions-item>
-        <a-descriptions-item label="绑定用户">
+        <a-descriptions-item label="关联用户">
           <template v-if="detailData?.boundUser && detailData?.boundUser !== '-'">
-            {{ detailData?.boundUser
-            }}<template v-if="detailData?.userContact">（{{ detailData?.userContact }}）</template>
+            <a @click="goUserDetail"
+              >{{ detailData?.boundUser
+              }}<template v-if="detailData?.userContact"
+                >（{{ detailData?.userContact }}）</template
+              ></a
+            >
             <a class="ml-1" @click="handleUnbind">解绑</a>
           </template>
           <template v-else>
             <a @click="handleBind">绑定</a>
           </template>
+        </a-descriptions-item>
+        <a-descriptions-item
+          v-if="detailData?.status === 2 && detailData?.orderNo"
+          label="关联订单"
+        >
+          <a @click="goOrderDetail">{{ detailData?.orderNo }}</a>
         </a-descriptions-item>
       </a-descriptions>
     </a-card>
@@ -139,12 +149,28 @@
 
 <script setup>
 import { computed, reactive, ref } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
 import { Modal, message } from 'ant-design-vue'
 import { CalendarOutlined, CaretRightOutlined, EnvironmentOutlined } from '@ant-design/icons-vue'
 
 const route = useRoute()
+const router = useRouter()
+
+// 跳转用户详情：绑定用户为可点击的蓝色链接
+const goUserDetail = () => {
+  if (!detailData.value?.boundUser) return
+  router.push({ name: 'car-rental-user-detail', query: { account: detailData.value.boundUser } })
+}
+
+// 跳转关联订单详情
+const goOrderDetail = () => {
+  if (!detailData.value?.orderNo) return
+  router.push({
+    name: 'car-rental-order-battery-detail',
+    query: { orderNo: detailData.value.orderNo },
+  })
+}
 
 const mockData = reactive({
   id: 1,
@@ -153,6 +179,7 @@ const mockData = reactive({
   shopName: '雅迪中心店',
   boundUser: 'user001',
   userContact: '+86 13571893628',
+  orderNo: 'BAT202608130003',
   onlineStatus: 1,
   status: 2,
   statusText: '租用中',
@@ -171,7 +198,7 @@ const mockData = reactive({
   lastLocationTime: '2026-08-04 09:15:30',
 })
 
-// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断（已售出）
+// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断
 const statusColor = {
   0: 'green',
   1: 'blue',

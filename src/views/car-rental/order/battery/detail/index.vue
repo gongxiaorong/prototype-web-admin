@@ -11,6 +11,7 @@
       <template #extra>
         <order-top-actions
           :order-status="orderDetail.orderStatus"
+          :business-mode="orderDetail.businessMode"
           @cancel="handleOpenCancelModal"
           @end="handleOpenEndModal"
         />
@@ -21,8 +22,8 @@
         }}</a-descriptions-item>
         <a-descriptions-item label="订单编号">{{ orderDetail.orderNo || '-' }}</a-descriptions-item>
         <a-descriptions-item label="业务类型">
-          <a-tag :color="isRentToOwn ? 'gold' : 'green'">
-            {{ isRentToOwn ? '以租代购' : '租赁' }}
+          <a-tag :color="businessModeColorMap[orderDetail.businessMode]">
+            {{ businessModeTextMap[orderDetail.businessMode] }}
           </a-tag>
         </a-descriptions-item>
         <a-descriptions-item label="租期">{{ leaseTimeRange }}</a-descriptions-item>
@@ -38,12 +39,14 @@
         <a-descriptions-item v-if="orderDetail.orderStatus === 'CANCELLED'" label="取消时间">{{
           orderDetail.cancelTime || '-'
         }}</a-descriptions-item>
-        <a-descriptions-item v-if="orderDetail.orderStatus === 'COMPLETED'" label="完成时间">{{
-          orderDetail.completeTime || '-'
-        }}</a-descriptions-item>
+        <a-descriptions-item
+          v-if="['COMPLETED', 'BUYOUT'].includes(orderDetail.orderStatus)"
+          :label="isRentToOwn ? '买断时间' : '完成时间'"
+          >{{ orderDetail.completeTime || '-' }}</a-descriptions-item
+        >
       </a-descriptions>
 
-      <a-descriptions title="用户账号" :column="4">
+      <a-descriptions title="用户信息" :column="4">
         <a-descriptions-item label="账号"
           ><a>{{ orderDetail.account || '-' }}</a></a-descriptions-item
         >
@@ -129,6 +132,12 @@ import CancelOrderModal from '../../cancel-order/modal.vue'
 import OrderTopActions from '../../order-top-actions/index.vue'
 import AssignBatteryModal from '../../assign-battery/modal.vue'
 import {
+  businessModeTextMap,
+  businessModeColorMap,
+  carOrderStatusTextMap as orderStatusMap,
+  carOrderStatusColorMap as orderStatusColorMap,
+} from '@/utils/utils'
+import {
   attachMockInstallmentBills,
   getLeaseRange,
   isRentToOwnOrder,
@@ -140,28 +149,6 @@ const route = useRoute()
 const autoRenewOn = ref(false)
 const autoRenewEnabled = ref(true)
 // 退款记录弹窗已抽为公共组件（order/refund-record/modal.vue），列表 / 合计在组件内完成
-const orderStatusMap = {
-  CREATED: '已创建',
-  READY: '待绑定',
-  IN_USE: '租赁中',
-  TO_RETURN: '即将到期',
-  OVERDUE: '已到期',
-  BREACH: '违约锁单',
-  COMPLETED: '已完成',
-  BUYOUT: '已买断',
-  CANCELLED: '已取消',
-}
-const orderStatusColorMap = {
-  CREATED: 'default',
-  READY: 'blue',
-  IN_USE: 'cyan',
-  TO_RETURN: 'purple',
-  OVERDUE: 'red',
-  BREACH: 'volcano',
-  COMPLETED: 'green',
-  BUYOUT: 'gold',
-  CANCELLED: 'default',
-}
 const getOrderStatusText = (s) => orderStatusMap[s] || s
 const getOrderStatusColor = (s) => orderStatusColorMap[s] || 'default'
 

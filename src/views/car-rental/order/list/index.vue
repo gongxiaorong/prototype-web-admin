@@ -156,8 +156,8 @@
             <div class="amount-text amount-sub-text">{{ totalLines(record).due }}</div>
           </template>
           <template v-else-if="column.key === 'businessMode'">
-            <a-tag :color="record.businessMode === 'rentToOwn' ? 'gold' : 'green'">
-              {{ record.businessMode === 'rentToOwn' ? '以租代购' : '租赁' }}
+            <a-tag :color="businessModeColorMap[record.businessMode || 'lease']">
+              {{ businessModeTextMap[record.businessMode || 'lease'] }}
             </a-tag>
           </template>
           <template v-else-if="column.key === 'rentType'">
@@ -192,7 +192,14 @@
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import dayjs from '@/utils/dayjs'
-import { formatAmount } from '@/utils/utils'
+import {
+  businessModeColorMap,
+  businessModeTextMap,
+  carOrderStatusColorMap as orderStatusColorMap,
+  carOrderStatusOrder as orderStatusOrder,
+  carOrderStatusTextMap as orderStatusMap,
+  formatAmount,
+} from '@/utils/utils'
 import {
   attachMockInstallmentBills,
   getLeasePeriod,
@@ -206,41 +213,6 @@ import {
 } from '../../utils/orderLifecycle.js'
 
 const router = useRouter()
-
-const orderStatusMap = {
-  CREATED: '已创建',
-  READY: '待绑定',
-  IN_USE: '租赁中',
-  TO_RETURN: '即将到期',
-  OVERDUE: '已到期',
-  BREACH: '违约锁单',
-  COMPLETED: '已完成',
-  BUYOUT: '已买断',
-  CANCELLED: '已取消',
-}
-const orderStatusOrder = {
-  CREATED: 1,
-  READY: 2,
-  IN_USE: 3,
-  TO_RETURN: 4,
-  OVERDUE: 5,
-  BREACH: 6,
-  COMPLETED: 7,
-  BUYOUT: 8,
-  CANCELLED: 9,
-}
-
-const orderStatusColorMap = {
-  CREATED: 'default',
-  READY: 'blue',
-  IN_USE: 'cyan',
-  TO_RETURN: 'purple',
-  OVERDUE: 'red',
-  BREACH: 'volcano',
-  COMPLETED: 'green',
-  BUYOUT: 'gold',
-  CANCELLED: 'default',
-}
 
 const getOrderStatusText = (status) => orderStatusMap[status] || status
 const getOrderStatusColor = (status) => orderStatusColorMap[status] || 'default'
@@ -285,7 +257,7 @@ const vehicleModelMap = {
 const columns = [
   { title: '所属门店', dataIndex: 'storeName', key: 'storeName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo' },
-  { title: '用户账号', key: 'accountInfo' },
+  { title: '用户信息', key: 'accountInfo' },
   { title: '车型', dataIndex: 'vehicleModel', key: 'vehicleModel' },
   { title: '车架号', dataIndex: 'vin', key: 'vin' },
   { title: '业务类型', key: 'businessMode', width: 110 },

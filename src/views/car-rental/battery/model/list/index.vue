@@ -83,26 +83,6 @@
               />
             </a-form-item>
           </a-col>
-          <!-- 以租代购、缴费次数暂不开放，先隐藏
-          <a-col :span="12">
-            <a-form-item label="以租代购" name="rentToOwn">
-              <a-switch v-model:checked="formData.rentToOwn" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="缴费次数" name="rentToOwnTimes">
-              <a-input-number
-                v-model:value="formData.rentToOwnTimes"
-                style="width: 100%"
-                :min="1"
-                :max="999"
-                :precision="0"
-                :disabled="!formData.rentToOwn"
-                placeholder="请输入缴费次数"
-              />
-            </a-form-item>
-          </a-col>
-          -->
         </a-row>
       </a-form>
     </a-modal>
@@ -189,31 +169,10 @@ const formData = reactive({
   rentalPeriod: ['hour', 'day', 'week', 'month'],
   pricing: {},
   versions: [],
-  rentToOwn: false,
-  rentToOwnTimes: null,
 })
 
 const rules = {
   sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
-  // 缴费次数暂不开放，先隐藏校验
-  // rentToOwnTimes: [
-  //   {
-  //     validator: (_rule, value, callback) => {
-  //       if (formData.rentToOwn) {
-  //         if (value == null || value === '') {
-  //           callback(new Error('请输入缴费次数'))
-  //         } else if (value < 1) {
-  //           callback(new Error('缴费次数不能小于 1'))
-  //         } else {
-  //           callback()
-  //         }
-  //       } else {
-  //         callback()
-  //       }
-  //     },
-  //     trigger: 'blur',
-  //   },
-  // ],
 }
 
 const fetchData = async () => {
@@ -253,7 +212,7 @@ const handleReset = () => {
 const pricingRef = ref()
 
 const handleEdit = (record) => {
-  Object.assign(formData, { rentToOwn: false, rentToOwnTimes: null, ...record })
+  Object.assign(formData, { ...record })
   modalVisible.value = true
 }
 
@@ -263,7 +222,6 @@ const doSave = () => {
     dataList.value[index] = {
       ...dataList.value[index],
       ...formData,
-      rentToOwnTimes: formData.rentToOwn ? formData.rentToOwnTimes : null,
     }
   }
   message.success('编辑成功')

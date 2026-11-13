@@ -36,8 +36,11 @@
           <span v-else>-</span>
         </template>
         <template v-else-if="column.key === 'overdueStatus'">
-          <a-tag v-if="record.overdueStatus === '逾期'" color="red">逾期</a-tag>
-          <a-tag v-else-if="record.overdueStatus === '正常'" color="green">正常</a-tag>
+          <a-tag
+            v-if="performanceStatusColorMap[record.overdueStatus]"
+            :color="performanceStatusColorMap[record.overdueStatus]"
+            >{{ record.overdueStatus }}</a-tag
+          >
           <span v-else>-</span>
         </template>
         <template v-else-if="column.key === 'action'">
@@ -90,7 +93,7 @@
 <script setup>
 import { computed, h, ref } from 'vue'
 import { message, Modal } from 'ant-design-vue'
-import { formatAmount, getCurrencySymbol } from '@/utils/utils'
+import { formatAmount, getCurrencySymbol, performanceStatusColorMap } from '@/utils/utils'
 import PriceChangeModal from '../price-change/modal.vue'
 import OperationRecordsModal from '../operation-records/modal.vue'
 import RefundChannelModal from '../refund-channel/modal.vue'
@@ -313,7 +316,7 @@ const orderList = computed(() => {
     orderKindText: isRentToOwn.value ? '首期' : '主订单',
     periodNo: 1,
     periodCount: d.totalPeriods,
-    // 首期即第 1 期，已支付时履约状态为正常
+    // 首期即第 1 期：用户须先支付首期后才能绑定车辆/电池，故履约状态恒为正常
     overdueStatus: isRentToOwn.value ? '正常' : '',
     overdueDays: 0,
     orderStatus: d.orderStatus,
@@ -700,10 +703,12 @@ const handleOpenRefund = (row) => {
     mode: 'refund',
   })
 }
-// 结束订单入口（父页面顶部按钮经 ref 调用）：仅退押金
+// 结束订单入口（父页面顶部按钮经 ref 调用）：仅退押金；以租代购同一弹窗标题为「终止分期」
 const openEndModal = () => {
-  refundTargetRef.value = props.orderDetail
-  refundChannelRef.value?.open(props.orderDetail, { title: '结束订单', mode: 'end' })
+  const detail = props.orderDetail
+  refundTargetRef.value = detail
+  const title = detail?.businessMode === 'rentToOwn' ? '终止分期' : '结束订单'
+  refundChannelRef.value?.open(detail, { title, mode: 'end' })
 }
 
 // 设置目标行（主订单/续租单）支付状态：主订单用枚举，续租单用中文文案

@@ -240,26 +240,6 @@
               />
             </a-form-item>
           </a-col>
-          <!-- 以租代购、缴费次数暂不开放，先隐藏
-          <a-col :span="12">
-            <a-form-item label="以租代购" name="rentToOwn">
-              <a-switch v-model:checked="formData.rentToOwn" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="缴费次数" name="rentToOwnTimes">
-              <a-input-number
-                v-model:value="formData.rentToOwnTimes"
-                style="width: 100%"
-                :min="1"
-                :max="999"
-                :precision="0"
-                :disabled="!formData.rentToOwn"
-                placeholder="请输入缴费次数"
-              />
-            </a-form-item>
-          </a-col>
-          -->
         </a-row>
       </a-form>
     </a-modal>
@@ -443,8 +423,6 @@ const formData = reactive({
   rentalPeriod: ['hour', 'day', 'week', 'month'],
   pricing: {},
   versions: [],
-  rentToOwn: false,
-  rentToOwnTimes: null,
   remark: '',
 })
 
@@ -464,25 +442,6 @@ const rules = {
   ],
   sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
-  // 缴费次数暂不开放，先隐藏校验
-  // rentToOwnTimes: [
-  //   {
-  //     validator: (_rule, value, callback) => {
-  //       if (formData.rentToOwn) {
-  //         if (value == null || value === '') {
-  //           callback(new Error('请输入缴费次数'))
-  //         } else if (value < 1) {
-  //           callback(new Error('缴费次数不能小于 1'))
-  //         } else {
-  //           callback()
-  //         }
-  //       } else {
-  //         callback()
-  //       }
-  //     },
-  //     trigger: 'blur',
-  //   },
-  // ],
   mainImage: [
     {
       required: true,
@@ -544,8 +503,6 @@ const handleAdd = () => {
     rentalPeriod: ['hour', 'day', 'week', 'month'],
     pricing: {},
     versions: [],
-    rentToOwn: false,
-    rentToOwnTimes: null,
     remark: '',
   })
   modalVisible.value = true
@@ -554,8 +511,6 @@ const handleAdd = () => {
 const handleEdit = (record) => {
   isEdit.value = true
   Object.assign(formData, {
-    rentToOwn: false,
-    rentToOwnTimes: null,
     ...record,
     // 车型/电池兼容旧单值数据，统一转为数组（多选）
     vehicleId: Array.isArray(record.vehicleId)
@@ -619,14 +574,11 @@ const handleToggleStatus = (record) => {
 
 // 实际保存：仅提交基础信息，定价由「定价」弹窗单独维护
 const doSave = () => {
-  // 关闭以租代购时清空缴费次数，避免残留
-  const rentToOwnTimes = formData.rentToOwn ? formData.rentToOwnTimes : null
   if (isEdit.value) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
     if (index !== -1) {
       dataList.value[index] = {
         ...formData,
-        rentToOwnTimes,
         updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       }
     }
@@ -636,7 +588,6 @@ const doSave = () => {
     const newId = (ids.length ? Math.max(...ids) : 0) + 1
     dataList.value.push({
       ...formData,
-      rentToOwnTimes,
       id: newId,
       createTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),

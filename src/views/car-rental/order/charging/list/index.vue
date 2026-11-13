@@ -217,7 +217,7 @@ const getPayStatusColor = (status) => payStatusColorMap[status] || 'default'
 const columns = [
   { title: '所属门店', dataIndex: 'storeName', key: 'storeName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 180 },
-  { title: '用户账号', key: 'accountInfo', width: 220 },
+  { title: '用户信息', key: 'accountInfo', width: 220 },
   { title: '设备编号', dataIndex: 'deviceNo', key: 'deviceNo', width: 160 },
   { title: '单价（IDR）', dataIndex: 'unitPrice', key: 'unitPrice', width: 140 },
   { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus', width: 100 },

@@ -39,12 +39,6 @@
         <a-col :span="8">适用车型：{{ getVehicleName(detailData?.vehicleId) }}</a-col>
         <a-col :span="8">适用电池：{{ getBatteryName(detailData?.batteryId) }}</a-col>
 
-        <!-- 以租代购、缴费次数暂不开放，先隐藏
-        <a-col :span="8">以租代购：{{ detailData?.rentToOwn ? '是' : '否' }}</a-col>
-        <a-col :span="8">
-          缴费次数：{{ detailData?.rentToOwn ? (detailData?.rentToOwnTimes ?? '-') : '-' }}
-        </a-col>
-        -->
         <a-col :span="8">排序：{{ detailData?.sort ?? '-' }}</a-col>
         <a-col :span="8">创建时间：{{ detailData?.createTime || '-' }}</a-col>
         <a-col :span="8">更新时间：{{ detailData?.updateTime || '-' }}</a-col>

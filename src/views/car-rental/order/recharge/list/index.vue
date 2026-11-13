@@ -182,7 +182,7 @@ const payStatusOrder = {
 const columns = [
   { title: '所属门店', dataIndex: 'storeName', key: 'storeName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 160 },
-  { title: '用户账号', key: 'accountInfo', width: 220 },
+  { title: '用户信息', key: 'accountInfo', width: 220 },
   { title: '充值金额（IDR）', dataIndex: 'amount', key: 'amount', width: 140 },
   { title: '赠送金额（IDR）', dataIndex: 'giftAmount', key: 'giftAmount', width: 140 },
   { title: '支付渠道', dataIndex: 'payChannel', key: 'payChannel', width: 120 },

@@ -11,7 +11,7 @@
       v-if="endable"
       danger
       @click="emit('end')"
-      >结束订单</a-button
+      >{{ endText }}</a-button
     >
   </a-space>
 </template>
@@ -23,8 +23,12 @@ import { computed } from 'vue'
 // 买断仅由 C 端用户自助发起，后台不提供买断入口
 const props = defineProps({
   orderStatus: { type: String, required: true },
+  businessMode: { type: String, default: 'lease' },
 })
 const emit = defineEmits(['cancel', 'end'])
+
+// 租赁订单为「结束订单」；以租代购无结束语义，同一动作命名为「终止分期」，复用结束弹窗
+const endText = computed(() => (props.businessMode === 'rentToOwn' ? '终止分期' : '结束订单'))
 
 const cancelable = computed(
   () => props.orderStatus === 'CREATED' || props.orderStatus === 'READY',

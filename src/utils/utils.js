@@ -133,6 +133,63 @@ export const reconStatusColorMap = {
   FAIL: 'red',
 }
 
+// 业务模式文本映射：租赁 / 以租代购
+export const businessModeTextMap = {
+  lease: '租赁',
+  rentToOwn: '以租代购',
+}
+
+// 业务模式颜色映射
+export const businessModeColorMap = {
+  lease: 'green',
+  rentToOwn: 'gold',
+}
+
+// 租车订单状态文本映射（含以租代购「已买断」终态）
+export const carOrderStatusTextMap = {
+  CREATED: '已创建',
+  READY: '待绑定',
+  IN_USE: '租赁中',
+  TO_RETURN: '即将到期',
+  OVERDUE: '已到期',
+  BREACH: '违约锁单',
+  COMPLETED: '已完成',
+  BUYOUT: '已买断',
+  CANCELLED: '已取消',
+}
+
+// 租车订单状态颜色映射（含以租代购「已买断」终态）
+export const carOrderStatusColorMap = {
+  CREATED: 'default',
+  READY: 'blue',
+  IN_USE: 'cyan',
+  TO_RETURN: 'purple',
+  OVERDUE: 'red',
+  BREACH: 'volcano',
+  COMPLETED: 'green',
+  BUYOUT: 'gold',
+  CANCELLED: 'default',
+}
+
+// 租车订单状态排序权重（用于筛选下拉/列表排序）
+export const carOrderStatusOrder = {
+  CREATED: 1,
+  READY: 2,
+  IN_USE: 3,
+  TO_RETURN: 4,
+  OVERDUE: 5,
+  BREACH: 6,
+  COMPLETED: 7,
+  BUYOUT: 8,
+  CANCELLED: 9,
+}
+
+// 账期履约状态颜色映射（正常 / 逾期）
+export const performanceStatusColorMap = {
+  正常: 'green',
+  逾期: 'red',
+}
+
 // 对账差异类型映射
 export const diffTypeMap = {
   PLATFORM_HAS_CHANNEL_NO: '平台有单渠道无',

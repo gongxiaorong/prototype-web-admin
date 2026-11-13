@@ -281,7 +281,7 @@ const queryParams = reactive({
 const columns = [
   { title: '所属品牌', key: 'brand', width: 100 },
   { title: '反馈类型', key: 'type', width: 100 },
-  { title: '用户账号', key: 'userInfo', width: 165 },
+  { title: '用户信息', key: 'userInfo', width: 165 },
   { title: '问题描述', dataIndex: 'content', key: 'content', width: 150, ellipsis: true },
   { title: '问题截图', key: 'images', width: 135 },
   { title: '处理状态', key: 'handleStatus', width: 85 },

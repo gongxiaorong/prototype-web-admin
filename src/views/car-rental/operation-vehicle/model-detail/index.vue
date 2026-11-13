@@ -19,12 +19,6 @@
           <a class="view-link" @click="handlePreview(detailData?.thumbnailImage, '缩略图')">查看</a>
         </a-col>
         <a-col :span="8">数量：{{ detailData?.vehicleCount ?? '-' }}辆</a-col>
-        <!-- 以租代购、缴费次数暂不开放，先隐藏
-        <a-col :span="8">以租代购：{{ detailData?.rentToOwn ? '是' : '否' }}</a-col>
-        <a-col :span="8">
-          缴费次数：{{ detailData?.rentToOwn ? (detailData?.rentToOwnTimes ?? '-') : '-' }}
-        </a-col>
-        -->
         <a-col :span="8">排序：{{ detailData?.sort ?? '-' }}</a-col>
         <a-col :span="8">更新时间：{{ detailData?.updateTime || '-' }}</a-col>
       </a-row>

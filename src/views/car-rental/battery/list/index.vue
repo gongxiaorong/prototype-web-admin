@@ -125,7 +125,10 @@
           </template>
           <template v-else-if="column.key === 'boundUser'">
             <template v-if="record.boundUser && record.boundUser !== '-'">
-              {{ record.boundUser }}<template v-if="record.userContact">（{{ record.userContact }}）</template>
+              <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
+              <a v-if="record.userContact" class="contact-link" @click="goUserDetail(record)">
+                {{ record.userContact }}
+              </a>
             </template>
             <template v-else>-</template>
           </template>
@@ -221,7 +224,7 @@ import { message } from 'ant-design-vue'
 const columns = [
   { title: '电池型号', dataIndex: 'modelName', key: 'modelName', width: 160 },
   { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo', width: 180 },
-  { title: '绑定用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
+  { title: '关联用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
   { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'statusText', key: 'status', width: 100 },
   { title: '放电状态', dataIndex: 'dischargeStatus', key: 'dischargeStatus', width: 100 },
@@ -230,7 +233,7 @@ const columns = [
   { title: '操作', key: 'action', width: 180, fixed: 'right' },
 ]
 
-// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断（已售出）（与车辆一致）
+// 运营状态：0-空闲 1-占用中 2-租用中 3-已买断（与车辆一致）
 const statusColor = {
   0: 'green',
   1: 'blue',
@@ -348,6 +351,11 @@ const pagination = ref({
 })
 
 const router = useRouter()
+
+// 跳转用户详情
+const goUserDetail = (record) => {
+  router.push({ name: 'car-rental-user-detail', query: { account: record.boundUser } })
+}
 
 const modalVisible = ref(false)
 const formRef = ref()
@@ -520,4 +528,9 @@ const handleShopModalCancel = () => {
 </script>
 
 <style scoped>
+.contact-link {
+  display: block;
+  font-size: 12px;
+  line-height: 20px;
+}
 </style>

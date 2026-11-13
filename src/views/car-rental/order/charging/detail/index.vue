@@ -49,7 +49,7 @@
         }}</a-descriptions-item>
       </a-descriptions>
 
-      <a-descriptions title="用户账号" :column="4">
+      <a-descriptions title="用户信息" :column="4">
         <a-descriptions-item label="账号"
           ><a>{{ order.account || '-' }}</a></a-descriptions-item
         >
