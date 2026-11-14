@@ -134,8 +134,11 @@
             <a class="contact-link" @click="goUserDetail(record)">{{ record.phone }}</a>
             <a class="contact-link" @click="goUserDetail(record)">{{ record.email }}</a>
           </template>
-          <template v-else-if="column.key === 'vin'">
-            <a v-if="record.vin" @click="goVehicleDetail(record)">{{ record.vin }}</a>
+          <template v-else-if="column.key === 'vehicleModel'">
+            <div>{{ record.vehicleModel || '-' }}</div>
+            <a v-if="record.vin" class="contact-link" @click="goVehicleDetail(record)">
+              {{ record.vin }}
+            </a>
             <span v-else>-</span>
           </template>
           <template v-else-if="column.key === 'orderStatus'">
@@ -258,8 +261,7 @@ const columns = [
   { title: '所属门店', dataIndex: 'storeName', key: 'storeName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo' },
   { title: '用户信息', key: 'accountInfo' },
-  { title: '车型', dataIndex: 'vehicleModel', key: 'vehicleModel' },
-  { title: '车架号', dataIndex: 'vin', key: 'vin' },
+  { title: '车型 / 车架号', dataIndex: 'vehicleModel', key: 'vehicleModel' },
   { title: '业务类型', key: 'businessMode', width: 110 },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
   { title: '租期', dataIndex: 'rentStart', key: 'rentStart' },

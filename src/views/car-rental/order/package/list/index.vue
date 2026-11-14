@@ -56,6 +56,30 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="车型">
+              <a-select
+                v-model:value="queryParams.carModel"
+                placeholder="请选择"
+                allow-clear
+                style="width: 100%"
+                :options="carModelOptions"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="电池型号">
+              <a-select
+                v-model:value="queryParams.batteryModel"
+                placeholder="请选择"
+                allow-clear
+                style="width: 100%"
+                :options="batteryModelOptions"
+              />
+            </a-form-item>
+          </a-col>
+        </a-row>
+        <a-row :gutter="16">
+          <a-col :span="6">
             <a-form-item label="车架号">
               <a-input :maxlength="32" placeholder="请输入" />
             </a-form-item>
@@ -152,12 +176,18 @@
             <a class="contact-link" @click="goUserDetail(record)">{{ record.phone }}</a>
             <a class="contact-link" @click="goUserDetail(record)">{{ record.email }}</a>
           </template>
-          <template v-else-if="column.key === 'vin'">
-            <a v-if="record.vin" @click="goVehicleDetail(record)">{{ record.vin }}</a>
+          <template v-else-if="column.key === 'carModel'">
+            <div>{{ record.carModel || '-' }}</div>
+            <a v-if="record.vin" class="contact-link" @click="goVehicleDetail(record)">
+              {{ record.vin }}
+            </a>
             <span v-else>-</span>
           </template>
-          <template v-else-if="column.key === 'batteryNo'">
-            <a v-if="record.batteryNo" @click="goBatteryDetail(record)">{{ record.batteryNo }}</a>
+          <template v-else-if="column.key === 'batteryModel'">
+            <div>{{ record.batteryModel || '-' }}</div>
+            <a v-if="record.batteryNo" class="contact-link" @click="goBatteryDetail(record)">
+              {{ record.batteryNo }}
+            </a>
             <span v-else>-</span>
           </template>
           <template v-else-if="column.key === 'orderStatus'">
@@ -277,9 +307,22 @@ const shopNameMap = {
   3: '雅迪门店B',
 }
 
+// 搜索：车型 / 电池型号选项
+const carModelOptions = [
+  { label: 'YD-E-Bike Lite', value: 'YD-E-Bike Lite' },
+  { label: 'YD-E-Bike Pro', value: 'YD-E-Bike Pro' },
+]
+const batteryModelOptions = [
+  { label: 'YD-BAT-001', value: 'YD-BAT-001' },
+  { label: 'YD-BAT-002', value: 'YD-BAT-002' },
+  { label: 'YD-BAT-003', value: 'YD-BAT-003' },
+]
+
 // 搜索条件
 const queryParams = reactive({
   shopId: undefined,
+  carModel: undefined, // 车型
+  batteryModel: undefined, // 电池型号
   packageNames: [], // 套餐名称（多选）
   businessModes: [], // 业务类型（多选：租赁 / 以租代购）
   rentTypes: [], // 租赁方案（多选）
@@ -324,8 +367,8 @@ const columns = [
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo' },
   { title: '用户信息', key: 'accountInfo' },
   { title: '套餐名称', dataIndex: 'packageName', key: 'packageName' },
-  { title: '车架号', dataIndex: 'vin', key: 'vin' },
-  { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo' },
+  { title: '车型 / 车架号', dataIndex: 'carModel', key: 'carModel' },
+  { title: '电池型号 / 电池编号', dataIndex: 'batteryModel', key: 'batteryModel' },
   { title: '业务类型', key: 'businessMode', width: 110 },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
   { title: '租期', dataIndex: 'rentStart', key: 'rentStart' },
@@ -765,6 +808,16 @@ const fetchData = async () => {
     if (queryParams.shopId) {
       dataList.value = dataList.value.filter((item) => item.shopId === queryParams.shopId)
     }
+    // 按车型筛选
+    if (queryParams.carModel) {
+      dataList.value = dataList.value.filter((item) => item.carModel === queryParams.carModel)
+    }
+    // 按电池型号筛选
+    if (queryParams.batteryModel) {
+      dataList.value = dataList.value.filter(
+        (item) => item.batteryModel === queryParams.batteryModel,
+      )
+    }
     // 套餐名称筛选（多选）
     if (queryParams.packageNames.length) {
       dataList.value = dataList.value.filter((item) =>
@@ -821,6 +874,8 @@ const handleSearch = () => {
 
 const handleReset = () => {
   queryParams.shopId = undefined
+  queryParams.carModel = undefined
+  queryParams.batteryModel = undefined
   queryParams.packageNames = []
   queryParams.businessModes = []
   queryParams.rentTypes = []

@@ -135,8 +135,11 @@
             <a class="contact-link" @click="goUserDetail(record)">{{ record.phone }}</a>
             <a class="contact-link" @click="goUserDetail(record)">{{ record.email }}</a>
           </template>
-          <template v-else-if="column.key === 'batteryNo'">
-            <a v-if="record.batteryNo" @click="goBatteryDetail(record)">{{ record.batteryNo }}</a>
+          <template v-else-if="column.key === 'batteryModel'">
+            <div>{{ record.batteryModel || '-' }}</div>
+            <a v-if="record.batteryNo" class="contact-link" @click="goBatteryDetail(record)">
+              {{ record.batteryNo }}
+            </a>
             <span v-else>-</span>
           </template>
           <template v-else-if="column.key === 'orderStatus'">
@@ -257,8 +260,7 @@ const columns = [
   { title: '所属门店', dataIndex: 'storeName', key: 'storeName', width: 120 },
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo' },
   { title: '用户信息', key: 'accountInfo' },
-  { title: '电池型号', dataIndex: 'batteryModel', key: 'batteryModel' },
-  { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo' },
+  { title: '电池型号 / 电池编号', dataIndex: 'batteryModel', key: 'batteryModel' },
   { title: '业务类型', key: 'businessMode', width: 110 },
   { title: '租赁方案', dataIndex: 'rentType', key: 'rentType' },
   { title: '租期', dataIndex: 'rentStart', key: 'rentStart' },
