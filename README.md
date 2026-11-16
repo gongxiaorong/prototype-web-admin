@@ -2,6 +2,12 @@
 
 This template should help get you started developing with Vue 3 in Vite.
 
+## 文档
+
+- [文档索引](docs/README.md) — 全部文档的分类、状态与阅读顺序
+- [CONTEXT.md](CONTEXT.md) — 租车业务术语与资金口径（单一事实来源）
+- [AGENTS.md](AGENTS.md) — 前端编码与页面规范
+
 ## Recommended IDE Setup
 
 [VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).

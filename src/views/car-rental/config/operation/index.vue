@@ -51,7 +51,7 @@
                   :max="1440"
                   style="width: 100px"
                 />
-                <span>分钟，自动变更为「违约锁单」状态</span>
+                <span>分钟，自动变更为「超期锁单」状态</span>
                 <a-checkbox
                   v-model:checked="statusFlowConfig.hourly.autoLockVehicle"
                   style="margin-left: 12px"
@@ -85,7 +85,7 @@
                   :max="365"
                   style="width: 100px"
                 />
-                <span>天，自动变更为「违约锁单」状态</span>
+                <span>天，自动变更为「超期锁单」状态</span>
                 <a-checkbox
                   v-model:checked="statusFlowConfig.other.autoLockVehicle"
                   style="margin-left: 12px"
@@ -215,37 +215,20 @@
         </div>
       </a-space>
 
-      <!-- 三、以租代购：订单状态流转 + 自动扣款 + 买断配置 -->
+      <!-- 三、以租代购：订单状态流转 + 账期扣款配置 + 买断配置 -->
       <a-space v-else direction="vertical" size="middle" style="width: 100%">
         <div>
           <div class="section-title">订单状态流转</div>
           <div class="section-body">
-            <div class="rule-item rule-scope">时租方案</div>
-            <div class="rule-sub">
-              <div class="rule-item">
-                <span>到期前</span>
-                <a-input-number
-                  v-model:value="statusFlowConfig.rentToOwn.hourly.preEndMinutes"
-                  :min="1"
-                  :max="1440"
-                  style="width: 100px"
-                />
-                <span>分钟，自动变更为「即将到期」状态</span>
-              </div>
-            </div>
-
-            <div class="rule-item rule-scope">其它方案</div>
-            <div class="rule-sub">
-              <div class="rule-item">
-                <span>到期前</span>
-                <a-input-number
-                  v-model:value="statusFlowConfig.rentToOwn.other.preEndDays"
-                  :min="1"
-                  :max="365"
-                  style="width: 100px"
-                />
-                <span>天，自动变更为「即将到期」状态</span>
-              </div>
+            <div class="rule-item">
+              <span>付款日后</span>
+              <a-input-number
+                v-model:value="statusFlowConfig.rentToOwn.overdue.afterDueHours"
+                :min="0"
+                :max="720"
+                style="width: 100px"
+              />
+              <span>小时未支付，自动变更为「已逾期」状态</span>
             </div>
 
             <div class="rule-item">
@@ -256,7 +239,7 @@
                 :max="999"
                 style="width: 100px"
               />
-              <span>期后，自动变更为「违约锁单」状态</span>
+              <span>期后，自动变更为「逾期锁单」状态</span>
               <a-checkbox
                 v-model:checked="statusFlowConfig.rentToOwn.breach.autoLockVehicle"
                 style="margin-left: 12px"
@@ -276,36 +259,8 @@
         <div>
           <div class="section-title">账期扣款配置</div>
           <div class="section-body">
-            <div class="rule-item rule-scope">时租方案</div>
-            <div class="rule-sub">
-              <div class="rule-item">
-                <span>到期前</span>
-                <a-input-number
-                  v-model:value="statusFlowConfig.rentToOwn.deduct.hourlyMinutes"
-                  :min="0"
-                  :max="60"
-                  style="width: 100px"
-                />
-                <span>分钟自动扣款</span>
-              </div>
-            </div>
-
-            <div class="rule-item rule-scope">其它方案</div>
-            <div class="rule-sub">
-              <div class="rule-item">
-                <span>到期前</span>
-                <a-input-number
-                  v-model:value="statusFlowConfig.rentToOwn.deduct.otherDays"
-                  :min="0"
-                  :max="30"
-                  style="width: 100px"
-                />
-                <span>天自动扣款</span>
-              </div>
-            </div>
-
             <div class="rule-item">
-              <span>账期连续扣款失败</span>
+              <span>连续扣款失败</span>
               <a-input-number
                 v-model:value="statusFlowConfig.rentToOwn.deduct.failThreshold"
                 :min="1"
@@ -371,7 +326,7 @@ const storeOptions = [{ id: 1, storeName: '默认门店' }]
 // 当前选中的门店，切换门店时加载对应配置
 const selectedStoreId = ref(1)
 
-// 业务模式 tab：租赁（状态流转 / 续租）与以租代购（分期配置）
+// 业务模式 tab：租赁（状态流转 / 续租）与以租代购（状态流转 / 账期扣款 / 买断）
 const activeKey = ref('lease')
 const tabList = [
   { key: 'lease', tab: '租赁' },
@@ -385,7 +340,7 @@ const renewableStatusOptions = [
   { value: 'IN_USE', label: '租赁中' },
   { value: 'TO_RETURN', label: '即将到期' },
   { value: 'OVERDUE', label: '已到期' },
-  { value: 'BREACH', label: '违约锁单' },
+  { value: 'BREACH', label: '超期锁单' },
 ]
 
 // 续租适用的订单类型选项（手动 + 自动续租共用，大类维度）

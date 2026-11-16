@@ -804,15 +804,13 @@ const router = createRouter({
                   path: '/battery-swap-old/franchise/list',
                   name: 'battery-swap-old-franchise-list',
                   meta: { title: '加盟商列表' },
-                  component: () =>
-                    import('@/views/battery-swap-old/franchise/list/index.vue'),
+                  component: () => import('@/views/battery-swap-old/franchise/list/index.vue'),
                 },
                 {
                   path: '/battery-swap-old/franchise/detail',
                   name: 'battery-swap-old-franchise-detail',
                   meta: { title: '加盟商详情', hideInMenu: true },
-                  component: () =>
-                    import('@/views/battery-swap-old/franchise/detail/index.vue'),
+                  component: () => import('@/views/battery-swap-old/franchise/detail/index.vue'),
                 },
               ],
             },
@@ -827,15 +825,13 @@ const router = createRouter({
                   path: '/battery-swap-old/system/role',
                   name: 'battery-swap-old-system-role',
                   meta: { title: '角色管理' },
-                  component: () =>
-                    import('@/views/battery-swap-old/system/role/list/index.vue'),
+                  component: () => import('@/views/battery-swap-old/system/role/list/index.vue'),
                 },
                 {
                   path: '/battery-swap-old/system/account',
                   name: 'battery-swap-old-system-account',
                   meta: { title: '账号管理' },
-                  component: () =>
-                    import('@/views/battery-swap-old/system/account/list/index.vue'),
+                  component: () => import('@/views/battery-swap-old/system/account/list/index.vue'),
                 },
               ],
             },
@@ -938,13 +934,19 @@ const router = createRouter({
               name: 'car-rental-order',
               meta: { title: '订单管理', icon: 'icon-xiaoxi', flat: true },
               component: BlankLayout,
-              redirect: () => ({ name: 'car-rental-order-list' }),
+              redirect: () => ({ name: 'car-rental-order-lease-list' }),
               children: [
                 {
-                  path: '/car-rental/order/list',
-                  name: 'car-rental-order-list',
-                  meta: { title: '车辆租赁' },
-                  component: () => import('@/views/car-rental/order/list/index.vue'),
+                  path: '/car-rental/order/lease/list',
+                  name: 'car-rental-order-lease-list',
+                  meta: { title: '租赁订单' },
+                  component: () => import('@/views/car-rental/order/lease/list/index.vue'),
+                },
+                {
+                  path: '/car-rental/order/rto/list',
+                  name: 'car-rental-order-rto-list',
+                  meta: { title: '以租代购' },
+                  component: () => import('@/views/car-rental/order/rto/list/index.vue'),
                 },
                 {
                   path: '/car-rental/order/detail',
@@ -953,22 +955,10 @@ const router = createRouter({
                   component: () => import('@/views/car-rental/order/detail/index.vue'),
                 },
                 {
-                  path: '/car-rental/order/battery/list',
-                  name: 'car-rental-order-battery-list',
-                  meta: { title: '电池租赁' },
-                  component: () => import('@/views/car-rental/order/battery/list/index.vue'),
-                },
-                {
                   path: '/car-rental/order/battery/detail',
                   name: 'car-rental-order-battery-detail',
                   meta: { title: '电池租赁详情', hideInMenu: true },
                   component: () => import('@/views/car-rental/order/battery/detail/index.vue'),
-                },
-                {
-                  path: '/car-rental/order/package/list',
-                  name: 'car-rental-order-package-list',
-                  meta: { title: '车电套餐' },
-                  component: () => import('@/views/car-rental/order/package/list/index.vue'),
                 },
                 {
                   path: '/car-rental/order/package/detail',
@@ -1012,7 +1002,7 @@ const router = createRouter({
                 {
                   path: '/car-rental/product/vehicle-model',
                   name: 'car-rental-product-vehicle-model-list',
-                  meta: { title: '车型列表' },
+                  meta: { title: '车型管理' },
                   component: () =>
                     import('@/views/car-rental/operation-vehicle/model-list/index.vue'),
                 },
@@ -1026,7 +1016,7 @@ const router = createRouter({
                 {
                   path: '/car-rental/product/battery-model',
                   name: 'car-rental-product-battery-model-list',
-                  meta: { title: '电池型号' },
+                  meta: { title: '电池型号管理' },
                   component: () => import('@/views/car-rental/battery/model/list/index.vue'),
                 },
                 {
@@ -1038,7 +1028,7 @@ const router = createRouter({
                 {
                   path: '/car-rental/product/package',
                   name: 'car-rental-product-package-list',
-                  meta: { title: '套餐列表' },
+                  meta: { title: '套餐管理' },
                   component: () => import('@/views/car-rental/package/list/index.vue'),
                 },
                 {

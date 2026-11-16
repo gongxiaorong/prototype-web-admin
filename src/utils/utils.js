@@ -145,21 +145,52 @@ export const businessModeColorMap = {
   rentToOwn: 'gold',
 }
 
-// 租车订单状态文本映射（含以租代购「已买断」终态）
-export const carOrderStatusTextMap = {
+// 商品类型文本映射：车辆 / 电池 / 套餐（业务模式之外的维度）
+export const productTypeTextMap = {
+  vehicle: '车辆',
+  battery: '电池',
+  package: '套餐',
+}
+
+// 商品类型颜色映射
+export const productTypeColorMap = {
+  vehicle: 'blue',
+  battery: 'green',
+  package: 'purple',
+}
+
+// ============ 订单状态（租赁 / 以租代购两套状态机） ============
+// 两套状态机共用枚举值，文案与可选范围按业务模式区分：
+// - 租赁：已创建 → 待绑定 → 租赁中 → 即将到期 → 已到期 → 超期锁单 → 已完成 / 已取消
+// - 以租代购：已创建 → 待绑定 → 租赁中 → 已逾期 → 逾期锁单 → 已买断 / 已终止 / 已取消
+// 「即将到期」仅保留在租赁侧（以租代购无归还语义，历史 TO_RETURN 归入 IN_USE）。
+
+// 租赁订单状态文本映射
+export const leaseOrderStatusTextMap = {
   CREATED: '已创建',
   READY: '待绑定',
   IN_USE: '租赁中',
   TO_RETURN: '即将到期',
   OVERDUE: '已到期',
-  BREACH: '违约锁单',
+  BREACH: '超期锁单',
   COMPLETED: '已完成',
-  BUYOUT: '已买断',
   CANCELLED: '已取消',
 }
 
-// 租车订单状态颜色映射（含以租代购「已买断」终态）
-export const carOrderStatusColorMap = {
+// 以租代购订单状态文本映射
+export const rtoOrderStatusTextMap = {
+  CREATED: '已创建',
+  READY: '待绑定',
+  IN_USE: '租赁中',
+  OVERDUE: '已逾期',
+  BREACH: '逾期锁单',
+  BUYOUT: '已买断',
+  COMPLETED: '已终止',
+  CANCELLED: '已取消',
+}
+
+// 租赁订单状态颜色映射
+export const leaseOrderStatusColorMap = {
   CREATED: 'default',
   READY: 'blue',
   IN_USE: 'cyan',
@@ -167,12 +198,23 @@ export const carOrderStatusColorMap = {
   OVERDUE: 'red',
   BREACH: 'volcano',
   COMPLETED: 'green',
-  BUYOUT: 'gold',
   CANCELLED: 'default',
 }
 
-// 租车订单状态排序权重（用于筛选下拉/列表排序）
-export const carOrderStatusOrder = {
+// 以租代购订单状态颜色映射
+export const rtoOrderStatusColorMap = {
+  CREATED: 'default',
+  READY: 'blue',
+  IN_USE: 'cyan',
+  OVERDUE: 'red',
+  BREACH: 'volcano',
+  BUYOUT: 'gold',
+  COMPLETED: 'default',
+  CANCELLED: 'default',
+}
+
+// 租赁订单状态排序权重（用于筛选下拉 / 列表排序）
+export const leaseOrderStatusOrder = {
   CREATED: 1,
   READY: 2,
   IN_USE: 3,
@@ -180,9 +222,41 @@ export const carOrderStatusOrder = {
   OVERDUE: 5,
   BREACH: 6,
   COMPLETED: 7,
-  BUYOUT: 8,
-  CANCELLED: 9,
+  CANCELLED: 8,
 }
+
+// 以租代购订单状态排序权重
+export const rtoOrderStatusOrder = {
+  CREATED: 1,
+  READY: 2,
+  IN_USE: 3,
+  OVERDUE: 4,
+  BREACH: 5,
+  BUYOUT: 6,
+  COMPLETED: 7,
+  CANCELLED: 8,
+}
+
+// 按业务模式取状态文本 / 颜色 / 排序权重
+export const getOrderStatusTextMap = (businessMode) =>
+  businessMode === 'rentToOwn' ? rtoOrderStatusTextMap : leaseOrderStatusTextMap
+
+export const getOrderStatusColorMap = (businessMode) =>
+  businessMode === 'rentToOwn' ? rtoOrderStatusColorMap : leaseOrderStatusColorMap
+
+export const getOrderStatusOrderMap = (businessMode) =>
+  businessMode === 'rentToOwn' ? rtoOrderStatusOrder : leaseOrderStatusOrder
+
+// 以租代购无「即将到期」，历史 TO_RETURN 归入 IN_USE
+const normalizeOrderStatus = (status, businessMode) =>
+  status === 'TO_RETURN' && businessMode === 'rentToOwn' ? 'IN_USE' : status
+
+export const getOrderStatusText = (status, businessMode) =>
+  getOrderStatusTextMap(businessMode)[normalizeOrderStatus(status, businessMode)] || status
+
+export const getOrderStatusColor = (status, businessMode) =>
+  getOrderStatusColorMap(businessMode)[normalizeOrderStatus(status, businessMode)] || 'default'
+
 
 // 账期履约状态颜色映射（正常 / 逾期）
 export const performanceStatusColorMap = {

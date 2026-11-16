@@ -65,7 +65,7 @@
             </template>
           </a-dropdown>
         </template>
-        <a-tab-pane v-for="key in PERIOD_KEYS" :key="key" force-render>
+        <a-tab-pane v-for="key in RTO_PERIOD_KEYS" :key="key" force-render>
           <template #tab>
             <period-tab-title
               :checked="isEnabled(key)"
@@ -102,6 +102,7 @@ import { ref, computed, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import {
   PERIOD_KEYS,
+  RTO_PERIOD_KEYS,
   PERIOD_LABELS,
   BUSINESS_MODES,
   BUSINESS_MODE_LABELS,
@@ -127,7 +128,7 @@ const businessModeOptions = BUSINESS_MODES.map((mode) => ({
 }))
 const businessMode = ref('lease')
 const leaseKey = ref('hour')
-const rtoKey = ref('hour')
+const rtoKey = ref('day')
 
 const isEnabled = (key) => rentalPeriod.value.includes(key)
 
@@ -135,7 +136,7 @@ const copyTargets = computed(() =>
   rentalPeriod.value.filter((key) => key !== leaseKey.value),
 )
 const rtoCopyTargets = computed(() =>
-  rentalPeriod.value.filter((key) => key !== rtoKey.value),
+  RTO_PERIOD_KEYS.filter((key) => key !== rtoKey.value && isEnabled(key)),
 )
 
 // 为开放方案补齐默认结构；取消开放仅隐藏，数据保留
@@ -144,7 +145,10 @@ const ensurePeriods = (next) => {
   if (!pricing.value.rto.periods) pricing.value.rto.periods = {}
   for (const key of next) {
     if (!pricing.value[key]) pricing.value[key] = createPeriod(key)
-    if (!pricing.value.rto.periods[key]) pricing.value.rto.periods[key] = createRtoPeriod(key)
+    // 以租代购不支持时租，不为 hour 生成期次配置
+    if (RTO_PERIOD_KEYS.includes(key) && !pricing.value.rto.periods[key]) {
+      pricing.value.rto.periods[key] = createRtoPeriod(key)
+    }
   }
 }
 
@@ -176,7 +180,7 @@ watch(
         leaseKey.value = next[0]
       }
       if (next?.length && !next.includes(rtoKey.value)) {
-        rtoKey.value = next[0]
+        rtoKey.value = next.find((key) => RTO_PERIOD_KEYS.includes(key)) || RTO_PERIOD_KEYS[0]
       }
     }
   },
@@ -204,7 +208,7 @@ const formRef = ref()
 
 const validate = async () => {
   if (!rentalPeriod.value.length) {
-    message.warning('请至少开放一个租赁方案')
+    message.warning('请至少开放一个租赁周期')
     return false
   }
   try {

@@ -1,7 +1,7 @@
 <template>
   <div v-if="period" class="pane-body">
     <a-row :gutter="16">
-      <a-col :span="showTotalPeriods ? 12 : 24">
+      <a-col :span="showTotalPeriods ? 8 : 24">
         <a-form-item label="计费方式">
           <a-radio-group
             :value="period.mode"
@@ -14,7 +14,7 @@
           </a-radio-group>
         </a-form-item>
       </a-col>
-      <a-col v-if="showTotalPeriods" :span="12">
+      <a-col v-if="showTotalPeriods" :span="8">
         <a-form-item
           label="总期数"
           :name="[...namePrefix, 'totalPeriods']"
@@ -26,6 +26,19 @@
             :min="1"
             :precision="0"
             placeholder="请输入总期数"
+          />
+        </a-form-item>
+      </a-col>
+      <a-col v-if="showTotalPeriods" :span="8">
+        <a-form-item label="尾款" extra="填 0 表示不生成尾款应收项">
+          <a-input-number
+            v-model:value="period.finalPayment"
+            style="width: 100%"
+            :min="0"
+            :precision="2"
+            :addon-before="getCurrencySymbol()"
+            :controls="false"
+            placeholder="请输入"
           />
         </a-form-item>
       </a-col>
@@ -160,11 +173,31 @@
         </template>
       </template>
     </a-table>
+
+    <a-form-item v-if="showTotalPeriods" label="付款日" required class="payday-form-item">
+      <div class="payday-block">
+        <div class="payday-head">
+          <span>期初当天</span>
+          <span>第 {{ maxPayOffset }} 天</span>
+        </div>
+        <a-slider
+          v-model:value="period.payDayOffset"
+          class="payday-slider"
+          :min="0"
+          :max="maxPayOffset"
+          :marks="payDayMarks"
+          :tip-formatter="payDayTooltip"
+        />
+        <div class="payday-note">
+          提示：如若希望消费者“先付款再使用”，请滑动至“期初”，若您希望“先使用、后付款”，请滑动选择付款的时刻。
+        </div>
+      </div>
+    </a-form-item>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { DeleteOutlined, HolderOutlined, PlusOutlined } from '@ant-design/icons-vue'
 import { getCurrencySymbol } from '@/utils/utils'
@@ -175,7 +208,7 @@ import {
   isItemVisible,
 } from '../utils/pricing'
 
-// 单个租赁方案的定价表单（租赁 / 以租代购复用）
+// 单个租赁周期的定价表单（租赁 / 以租代购复用）
 const props = defineProps({
   // 当前业务模式下的方案配置：pricing 或 pricing.rto.periods
   pricingMap: { type: Object, required: true },
@@ -195,6 +228,38 @@ const fieldSpan = computed(() => (hasDays.value ? 8 : 12))
 const rentOf = computed(() =>
   (period.value?.items || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0),
 )
+
+// 付款日：相对期初的天数，0 = 期初当天（先付后用）；滑块范围为 0 ~ 下一期期末
+const DEFAULT_PERIOD_DAYS = { day: 1, week: 7, month: 30 }
+const periodDays = computed(
+  () => Number(period.value?.days) || DEFAULT_PERIOD_DAYS[props.periodKey] || 1,
+)
+const maxPayOffset = computed(() => periodDays.value * 2)
+const payDayMarks = computed(() => {
+  const days = periodDays.value
+  const marks = { 0: '期初', [days]: '期末', [maxPayOffset.value]: '下一期期末' }
+  // 期较长时补中间的数值刻度（半期 / 1.5 期），周期过短则跳过避免重叠
+  if (days >= 4) {
+    marks[Math.round(days / 2)] = `${Math.round(days / 2)}`
+    marks[Math.round(days * 1.5)] = `${Math.round(days * 1.5)}`
+  }
+  return marks
+})
+// 付款气泡以期末为基准：到期前 / 到期当天 / 到期后
+const payDayTooltip = (value) => {
+  const offset = Number(value)
+  if (offset === 0) return '期初当天'
+  if (offset === periodDays.value) return '到期当天'
+  if (offset < periodDays.value) return `到期前${periodDays.value - offset}天`
+  return `到期后${offset - periodDays.value}天`
+}
+
+// 基准天数变化时，付款日不能超出下一期期末
+watch(maxPayOffset, (max) => {
+  if (period.value && Number(period.value.payDayOffset) > max) {
+    period.value.payDayOffset = max
+  }
+})
 
 const MAX_ITEMS = 20
 
@@ -249,7 +314,7 @@ const itemColumns = [
   { key: 'index', title: '序号', width: 60, align: 'center' },
   { key: 'name', title: '明细名称', width: 300 },
   { key: 'amount', title: '金额（IDR）', width: 320 },
-  { key: 'show', title: '列表汇总', width: 90, align: 'center' },
+  { key: 'show', title: '列表展示', width: 90, align: 'center' },
   { key: 'action', title: '', width: 56, align: 'center' },
 ]
 
@@ -301,6 +366,73 @@ const totalPeriodsRules = [
 }
 .pane-body {
   padding: 4px 0 8px;
+}
+
+.payday-form-item {
+  margin-top: 24px;
+}
+
+/* 付款日滑块：浅底面板 + 左浅蓝 / 右深蓝轨道 + 上下说明文案 */
+.payday-block {
+  padding: 12px 32px 6px;
+  background: #f7f8fa;
+  border-radius: 6px;
+}
+
+.payday-head {
+  position: relative;
+  height: 20px;
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+/* 两端文案以滑轨端点为锚点居中，与下方刻度对齐 */
+.payday-head span:first-child {
+  position: absolute;
+  left: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.payday-head span:last-child {
+  position: absolute;
+  right: 0;
+  transform: translateX(50%);
+  white-space: nowrap;
+}
+
+.payday-slider {
+  margin: 18px 0 26px;
+}
+
+.payday-slider :deep(.ant-slider-rail) {
+  background-color: #3b6fe0;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.payday-slider :deep(.ant-slider-track) {
+  background-color: #bfd3fe;
+  height: 6px;
+  border-radius: 3px;
+}
+
+.payday-slider :deep(.ant-slider-handle::after) {
+  box-shadow: 0 0 0 2px #3b6fe0;
+}
+
+.payday-slider :deep(.ant-slider-mark-text) {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.payday-note {
+  padding: 8px 0 4px;
+  color: rgba(0, 0, 0, 0.65);
+  font-size: 12px;
+  line-height: 20px;
 }
 .list-add {
   color: #1677ff;

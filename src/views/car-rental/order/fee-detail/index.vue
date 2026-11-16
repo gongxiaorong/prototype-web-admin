@@ -14,8 +14,41 @@
       </a-table>
     </div>
 
-    <!-- 资金明细：租赁为主订单+续租单；以租代购为逐期列表 -->
-    <div class="fee-section">
+    <!-- 以租代购：账期进度（进度指标 + 账期明细），取代租赁的「资金明细」 -->
+    <div v-if="isRentToOwn" class="fee-section">
+      <div class="fee-section__title">账期进度</div>
+      <a-descriptions :column="4">
+        <a-descriptions-item label="进度">
+          {{ rtoProgress.paid }} / {{ rtoProgress.total }} 期
+        </a-descriptions-item>
+        <a-descriptions-item label="应收总额">
+          {{ formatAmount(rtoSummary.total) }}
+        </a-descriptions-item>
+        <a-descriptions-item label="已收">{{ formatAmount(rtoSummary.paid) }}</a-descriptions-item>
+        <a-descriptions-item label="待收">{{ formatAmount(rtoSummary.due) }}</a-descriptions-item>
+        <a-descriptions-item label="尾款">
+          {{ formatAmount(Number(orderDetail.finalPayment) || 0) }}
+        </a-descriptions-item>
+        <a-descriptions-item label="付款日">
+          <span>{{ payDayText }}</span>
+          <a v-if="payDayEditable" class="ml-2" @click="payDayRef?.open()">修改</a>
+        </a-descriptions-item>
+        <a-descriptions-item label="逾期未收">
+          {{ formatAmount(rtoSummary.overdue) }}
+        </a-descriptions-item>
+        <a-descriptions-item label="逾期账期">
+          <template v-if="overdueInfo">
+            <a-tag color="red">{{ overdueInfo.count }} 期 / 最长 {{ overdueInfo.maxDays }} 天</a-tag>
+          </template>
+          <span v-else>-</span>
+        </a-descriptions-item>
+      </a-descriptions>
+      <installment-table :order-detail="orderDetail" style="margin-top: 16px" />
+      <payday-modal ref="payDayRef" :order-detail="orderDetail" />
+    </div>
+
+    <!-- 资金明细：租赁为主订单+续租单 -->
+    <div v-else class="fee-section">
       <div class="fee-section__title">资金明细</div>
       <a-table
         :columns="orderListColumns"
@@ -26,7 +59,8 @@
           showTotal: (total) => `共 ${total} 条`,
         }"
         :row-key="(r) => r.rowKey"
-        :scroll="{ x: isRentToOwn ? 1480 : 2140 }"
+        :scroll="{ x: 2140 }"
+        @change="handleTableChange"
       >
       <template #bodyCell="{ column, record }">
         <template v-if="column.key === 'payStatus'">
@@ -45,36 +79,37 @@
         </template>
         <template v-else-if="column.key === 'action'">
           <a-space v-if="!record.cancelled">
+            <!-- 确认支付：钱包 / 线下支付的单子支持人工确认收款 -->
             <a
               v-if="
                 record.canOperate &&
-                (record.isBill || record.payChannel === 'OFFLINE') &&
+                (record.isBill || ['OFFLINE', 'WALLET'].includes(record.payChannel)) &&
                 !record.paymentSplit
               "
               @click="handleConfirmPay(record)"
               >确认支付</a
             >
-            <a
-              v-if="record.orderKindText === '续租单' && record.canOperate"
-              style="color: #ff4d4f"
-              @click="handleCancelRenew(record)"
-              >取消续租</a
-            >
             <!-- 改价：主订单、续租单与账期均支持 -->
             <a v-if="record.canOperate" @click="handleRowPaySplit(record)">改价</a>
-            <template v-if="!record.isBill">
-              <a @click="openFundDetail(record)">改价记录</a>
-            </template>
             <!-- 退款：已支付的单行（含账期）均支持 -->
             <a
               v-if="['已支付', '部分退款'].includes(record.payStatusText)"
               @click="handleOpenRefund(record)"
               >退款</a
             >
+            <template v-if="!record.isBill">
+              <a @click="openFundDetail(record)">改价记录</a>
+            </template>
             <a
               v-if="['部分退款', '退款中', '全部退款'].includes(record.payStatusText)"
               @click="handleRefundRecord(record)"
               >退款记录</a
+            >
+            <a
+              v-if="record.orderKindText === '续租单' && record.canOperate"
+              style="color: #ff4d4f"
+              @click="handleCancelRenew(record)"
+              >取消续租</a
             >
           </a-space>
         </template>
@@ -98,6 +133,15 @@ import PriceChangeModal from '../price-change/modal.vue'
 import OperationRecordsModal from '../operation-records/modal.vue'
 import RefundChannelModal from '../refund-channel/modal.vue'
 import RefundRecordModal from '../refund-record/modal.vue'
+import InstallmentTable from '../installment-table/index.vue'
+import PaydayModal from '../payday/modal.vue'
+import {
+  getFinalPaymentOverdueDays,
+  getRtoOverdueInfo,
+  getRtoPayDayText,
+  getRtoProgress,
+  hasRtoFinalPayment,
+} from '../../utils/orderLifecycle.js'
 
 const props = defineProps({
   orderDetail: { type: Object, required: true },
@@ -108,6 +152,56 @@ const emit = defineEmits(['paySplitSaved'])
 
 // 业务模式：以租代购不参与主订单/续租体系，统一按期次表达
 const isRentToOwn = computed(() => props.orderDetail?.businessMode === 'rentToOwn')
+
+// ===== 以租代购：账期进度（期数 / 逾期 / 付款日）=====
+const rtoProgress = computed(() => {
+  const { paid, total } = getRtoProgress(props.orderDetail)
+  return { paid, total, due: total ? total - paid : 0 }
+})
+const overdueInfo = computed(() => getRtoOverdueInfo(props.orderDetail))
+const payDayRef = ref()
+const payDayText = computed(() => getRtoPayDayText(props.orderDetail))
+const payDayEditable = computed(
+  () => !['CANCELLED', 'COMPLETED', 'BUYOUT'].includes(props.orderDetail?.orderStatus),
+)
+// 收款汇总：应收 = 首期 + 有效账期租金 + 押金 + 尾款（尾款不并入任何一期应缴）；已收按首期/账期支付状态累计
+const rtoSummary = computed(() => {
+  const d = props.orderDetail
+  if (!d) return { total: 0, paid: 0, due: 0, overdue: 0 }
+  const bills = (d.installmentBills || []).filter((b) => !b.cancelled)
+  const rentFee =
+    (Number(d.rentFee) || 0) + bills.reduce((s, b) => s + (Number(b.rentAmount) || 0), 0)
+  const finalPayment = Number(d.finalPayment) || 0
+  // 尾款仅在定价方案配置 > 0 时生成，且绑定后才出账；终止分期后未支付尾款作废，不再计入应收
+  const finalActive =
+    hasRtoFinalPayment(d) && bills.length > 0 && d.finalPaymentStatus !== '已作废'
+      ? finalPayment
+      : 0
+  const total = rentFee + (Number(d.deposit) || 0) + finalActive
+  const mainPaid = !!d.payTime && d.payTime !== '-'
+  // 已付口径：支付过（含后续退款）均计入，退款金额单独在「资金汇总 · 退款」体现
+  const paidStatuses = ['已支付', '部分退款', '退款中', '全部退款']
+  const finalPaid =
+    finalActive > 0 && paidStatuses.includes(d.finalPaymentStatus) ? finalPayment : 0
+  const paid =
+    (mainPaid ? (Number(d.rentFee) || 0) + (Number(d.deposit) || 0) : 0) +
+    bills
+      .filter((b) => paidStatuses.includes(b.payStatus))
+      .reduce((s, b) => s + (Number(b.rentAmount) || 0), 0) +
+    finalPaid
+  // 逾期未收 = 逾期账期租金 + 逾期尾款（尾款应缴日 = 最后一期付款日，逾期后同样计入）
+  const overdueBills = bills
+    .filter(
+      (b) =>
+        b.payStatus === '待支付' &&
+        (b.overdueStatus === '逾期' || (Number(b.overdueDays) || 0) > 0),
+    )
+    .reduce((s, b) => s + (Number(b.rentAmount) || 0), 0)
+  const finalOverdue =
+    finalActive > 0 && getFinalPaymentOverdueDays(d) > 0 ? finalPayment : 0
+  const overdue = overdueBills + finalOverdue
+  return { total, paid, due: Math.max(0, total - paid), overdue }
+})
 
 // ===== 支付渠道 / 状态映射（与车辆详情一致）=====
 const payChannelMap = {
@@ -241,41 +335,51 @@ const feeSummary = computed(() => {
   }
   addSplit(d.paymentSplit?.rentSplit, splitMap)
   addSplit(d.paymentSplit?.depositSplit, splitMap)
-  // 续租单：有拆分按拆分计入；否则按其支付渠道整单计入
-  renews.forEach((r) => {
+  // 续租单：仅已支付的计入实际支付渠道（未支付前渠道未知）
+  const paidRenews = renews.filter(
+    (r) => r.paymentSplit || (r.subPayStatus || '') === '已支付',
+  )
+  paidRenews.forEach((r) => {
     if (r.paymentSplit?.rentSplit?.length) {
       addSplit(r.paymentSplit.rentSplit, splitMap)
     } else if (r.payChannel) {
       addSplit([{ method: r.payChannel, amount: r.renewRentFee }], splitMap)
     }
   })
-  // 账期：每期按订单单渠道计入，保证渠道合计与应付租金一致
-  bills.forEach((b) => {
-    if (b.payChannel) {
-      addSplit([{ method: b.payChannel, amount: b.rentAmount }], splitMap)
-    }
-  })
+  // 账期：仅已支付的账期计入实际支付渠道（未支付前渠道未知）
+  const PAID_BILL_STATUSES = ['已支付', '部分退款', '退款中', '全部退款']
+  bills
+    .filter((b) => PAID_BILL_STATUSES.includes(b.payStatus))
+    .forEach((b) => {
+      if (b.payChannel) {
+        addSplit([{ method: b.payChannel, amount: b.rentAmount }], splitMap)
+      }
+    })
   addSplit(d.paymentSplit?.rentSplit, rentSplitMap)
   addSplit(d.paymentSplit?.depositSplit, depositSplitMap)
-  renews.forEach((r) => {
+  paidRenews.forEach((r) => {
     if (r.paymentSplit?.rentSplit?.length) {
       addSplit(r.paymentSplit.rentSplit, rentSplitMap)
     } else if (r.payChannel) {
       addSplit([{ method: r.payChannel, amount: r.renewRentFee }], rentSplitMap)
     }
   })
-  bills.forEach((b) => {
-    if (b.payChannel) {
-      addSplit([{ method: b.payChannel, amount: b.rentAmount }], rentSplitMap)
-    }
-  })
-  if (!splitMap.size && d.payChannel && rentFee + deposit > 0) {
+  bills
+    .filter((b) => PAID_BILL_STATUSES.includes(b.payStatus))
+    .forEach((b) => {
+      if (b.payChannel) {
+        addSplit([{ method: b.payChannel, amount: b.rentAmount }], rentSplitMap)
+      }
+    })
+  // 历史订单兜底：已支付但无拆分记录时，按订单渠道整单计入
+  const historicalPaid = d.payStatus === 'PAID'
+  if (!splitMap.size && historicalPaid && d.payChannel && rentFee + deposit > 0) {
     splitMap.set(d.payChannel, { method: d.payChannel, amount: +(rentFee + deposit).toFixed(2) })
   }
-  if (!rentSplitMap.size && d.payChannel && rentFee > 0) {
+  if (!rentSplitMap.size && historicalPaid && d.payChannel && rentFee > 0) {
     rentSplitMap.set(d.payChannel, { method: d.payChannel, amount: rentFee })
   }
-  if (!depositSplitMap.size && d.payChannel && deposit > 0) {
+  if (!depositSplitMap.size && historicalPaid && d.payChannel && deposit > 0) {
     depositSplitMap.set(d.payChannel, { method: d.payChannel, amount: deposit })
   }
   const rentItems = Array.from(rentSplitMap.values()).sort(
@@ -305,19 +409,15 @@ const feeSummary = computed(() => {
   }
 })
 
-// 统一订单列表：主订单一行 + 每个续租单一行（平级）
+// 统一订单列表：主订单一行 + 每个续租单一行（平级）；以租代购的账期明细由「账期进度」区块承载
 const orderList = computed(() => {
   const d = props.orderDetail
-  if (!d) return []
+  if (!d || isRentToOwn.value) return []
   const main = {
     rowKey: d.orderNo,
     isMain: true,
-    // 以租代购下第 1 期即首期，不再使用「主订单」称谓
-    orderKindText: isRentToOwn.value ? '首期' : '主订单',
-    periodNo: 1,
-    periodCount: d.totalPeriods,
-    // 首期即第 1 期：用户须先支付首期后才能绑定车辆/电池，故履约状态恒为正常
-    overdueStatus: isRentToOwn.value ? '正常' : '',
+    orderKindText: '主订单',
+    overdueStatus: '',
     overdueDays: 0,
     orderStatus: d.orderStatus,
     renewMode: '',
@@ -341,8 +441,7 @@ const orderList = computed(() => {
     priceChanges: d.priceChanges || [],
     paySplitAudits: d.paySplitAudits || [],
   }
-  // 以租代购不存在续租单
-  const renews = (isRentToOwn.value ? [] : d.renewSubOrders || []).map((r) => {
+  const renews = (d.renewSubOrders || []).map((r) => {
     const cancelled = !!r.cancelRenew
     return {
       rowKey: r.subOrderNo,
@@ -374,64 +473,35 @@ const orderList = computed(() => {
       paySplitAudits: r.paySplitAudits || [],
     }
   })
-  // 账期：主订单为第 1 期，第 2..N 期为独立账期行（买断后剩余账期作废）
-  const bills = (d.installmentBills || []).map((b) => ({
-    rowKey: b.billNo,
-    orderKindText: '账期',
-    isBill: true,
-    periodNo: b.periodNo,
-    periodCount: b.periodCount,
-    orderNo: b.billNo,
-    rentFee: b.cancelled ? 0 : b.rentAmount,
-    deposit: 0,
-    // 账期沿用订单定价快照：每期租金下方同样展示定价构成（买断作废的账期不展示）
-    pricingSnapshot: b.cancelled ? null : d.pricingSnapshot,
-    rentType: d.rentType,
-    rentCount: d.rentCount,
-    rentStart: b.startTime,
-    rentEnd: b.endTime,
-    dueDate: b.dueDate,
-    overdueStatus: b.cancelled ? '' : b.overdueStatus,
-    overdueDays: b.overdueDays || 0,
-    payChannel: b.payChannel,
-    payChannelText: getPayChannelText(b.payChannel),
-    payStatusText: b.cancelled ? '已作废' : b.payStatus,
-    payStatusColor: b.cancelled
-      ? 'default'
-      : b.payStatus === '已支付'
-        ? 'green'
-        : b.payStatus === '部分退款'
-          ? 'gold'
-          : b.payStatus === '全部退款'
-            ? 'red'
-            : 'orange',
-    payTime: b.payTime || '-',
-    createTime: d.createTime || '-',
-    canOperate: !b.cancelled && b.payStatus === '待支付',
-    cancelled: b.cancelled,
-    paymentSplit: null,
-    refundRecords: b.refundRecords || (b.refundRecords = []),
-    priceChanges: [],
-    paySplitAudits: [],
-  }))
-  // 以租代购按第 1..N 期正序；纯租赁最新单在前（倒序）
-  if (isRentToOwn.value) return [main, ...bills]
+  // 纯租赁最新单在前（倒序）
   return [main, ...renews].reverse()
 })
 
-// 资金明细列：纯租赁为主订单+续租单；以租代购为逐期列表（无订单类型/租赁方案/逾期以外差异）
-const payChannelCol = {
-  title: '支付渠道',
-  key: 'payChannel',
-  width: 120,
-  customRender: ({ record }) => record.payChannelText || '-',
+// ===== 表头筛选（枚举）+ 租期排序 =====
+const orderTypeText = (record) =>
+  record.isMain ? '主订单' : renewModeMap[record.renewMode] || record.orderKindText || '-'
+
+// 支付状态完整枚举（与后端字典一致）
+const PAY_STATUS_OPTIONS = ['待支付', '支付中', '已支付', '退款中', '部分退款', '全部退款', '已取消']
+// 支付渠道完整枚举（与订单支付渠道字典一致）
+const PAY_CHANNEL_OPTIONS = ['2C2P', '线下支付', '钱包']
+const enumFilters = (list) => list.map((text) => ({ text, value: text }))
+const filterPool = (list) => Array.from(new Set(list.filter((t) => t && t !== '-')))
+
+// 排序状态：租期按开始时间排序（受控 sortOrder）
+const sortState = ref({ columnKey: '', order: null })
+const handleTableChange = (_pagination, _filters, sorter) => {
+  sortState.value = { columnKey: sorter.columnKey || '', order: sorter.order || null }
 }
+
 const payTimeCol = { title: '支付时间', dataIndex: 'payTime', key: 'payTime', width: 170 }
 const rentPeriodCol = {
   title: '租期',
   key: 'rentPeriod',
   width: 240,
   customRender: ({ record }) => `${record.rentStart || '-'} ~ ${record.rentEnd || '-'}`,
+  // 按租期开始时间排序
+  sorter: (a, b) => String(a.rentStart || '').localeCompare(String(b.rentStart || '')),
 }
 const depositCol = {
   title: '押金 (IDR)',
@@ -441,54 +511,69 @@ const depositCol = {
 }
 const totalCol = { title: '合计 (IDR)', key: 'total', width: 140, customRender: renderTotalCell }
 
-const leaseColumns = [
-  {
-    title: '订单类型',
-    key: 'orderType',
-    width: 140,
-    customRender: ({ record }) =>
-      record.isMain ? '主订单' : renewModeMap[record.renewMode] || record.orderKindText || '-',
-  },
-  {
-    title: '租赁方案',
-    key: 'rentPlan',
-    width: 150,
-    customRender: ({ record }) => getRentTypeText(record.rentType, record.rentCount) || '-',
-  },
-  rentPeriodCol,
-  { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
-  { title: '租金 (IDR)', key: 'rentFee', width: 180, customRender: renderRentCell },
-  depositCol,
-  totalCol,
-  payChannelCol,
-  { title: '支付状态', key: 'payStatus', width: 110 },
-  payTimeCol,
-  { title: '操作', key: 'action', width: 300, fixed: 'right' },
-]
+// 枚举筛选：选项按当前明细行动态生成
+const leaseColumns = computed(() => {
+  const rows = orderList.value
+  return [
+    {
+      title: '订单类型',
+      key: 'orderType',
+      width: 140,
+      customRender: ({ record }) => orderTypeText(record),
+      filters: enumFilters(filterPool(rows.map(orderTypeText))),
+      onFilter: (value, record) => orderTypeText(record) === value,
+    },
+    {
+      title: '租赁周期',
+      key: 'rentPlan',
+      width: 150,
+      customRender: ({ record }) => getRentTypeText(record.rentType, record.rentCount) || '-',
+      // 筛选只按租赁周期枚举（时租 / 日租 / 周租 / 月租），忽略 × 数量
+      filters: enumFilters(Object.values(rentTypeMap)),
+      onFilter: (value, record) => rentTypeMap[record.rentType] === value,
+    },
+    {
+      ...rentPeriodCol,
+      sortOrder:
+        sortState.value.columnKey === 'rentPeriod' ? sortState.value.order : null,
+    },
+    { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
+    { title: '租金 (IDR)', key: 'rentFee', width: 180, customRender: renderRentCell },
+    depositCol,
+    totalCol,
+    {
+      title: '支付渠道',
+      key: 'payChannel',
+      width: 120,
+      customRender: ({ record }) => record.payChannelText || '-',
+      filters: enumFilters(PAY_CHANNEL_OPTIONS),
+      onFilter: (value, record) => (record.payChannelText || '-') === value,
+    },
+    {
+      title: '支付状态',
+      key: 'payStatus',
+      width: 110,
+      filters: enumFilters(PAY_STATUS_OPTIONS),
+      onFilter: (value, record) => record.payStatusText === value,
+    },
+    payTimeCol,
+    { title: '操作', key: 'action', width: 300, fixed: 'right' },
+  ]
+})
 
-const rtoColumns = [
-  {
-    title: '期次',
-    key: 'orderType',
-    width: 110,
-    customRender: ({ record }) => `第${record.periodNo}/${record.periodCount}期`,
-  },
-  { ...rentPeriodCol, title: '账期' },
-  { title: '租金 (IDR)', key: 'rentFee', width: 170, customRender: renderRentCell },
-  depositCol,
-  totalCol,
-  payChannelCol,
-  { title: '支付状态', key: 'payStatus', width: 110 },
-  { title: '履约状态', key: 'overdueStatus', width: 130 },
-  payTimeCol,
-  { title: '操作', key: 'action', width: 200, fixed: 'right' },
-]
+const orderListColumns = leaseColumns
 
-const orderListColumns = computed(() => (isRentToOwn.value ? rtoColumns : leaseColumns))
-
-// ===== 累计已退：汇总所有行（主订单 + 续租单）的退款记录 =====
-const allRefundRecords = () =>
-  orderList.value.reduce((acc, r) => acc.concat(r.refundRecords || []), [])
+// ===== 累计已退：租赁汇总主订单 / 续租单；以租代购汇总首期与各账期 =====
+const allRefundRecords = () => {
+  const records = orderList.value.reduce((acc, r) => acc.concat(r.refundRecords || []), [])
+  if (isRentToOwn.value) {
+    const d = props.orderDetail
+    records.push(...(d.refundRecords || []))
+    ;(d.installmentBills || []).forEach((b) => records.push(...(b.refundRecords || [])))
+    records.push(...(d.finalPaymentRefundRecords || []))
+  }
+  return records
+}
 const refundedRent = computed(() => {
   const sum = allRefundRecords().reduce((s, r) => s + (Number(r.rentAmount) || 0), 0)
   return sum || props.orderDetail.rentRefund || 0
@@ -567,11 +652,12 @@ const paySummaryRows = computed(() => {
       const deposit = get(feeSummary.value.depositItems, m)
       return { method: m, rent, deposit, total: round2(rent + deposit) }
     })
+  // 合计行 = 各渠道实际支付之和（未支付不产生支付金额）
   rows.push({
     method: 'total',
-    rent: round2(feeSummary.value.rentFee),
-    deposit: round2(feeSummary.value.deposit),
-    total: round2(feeSummary.value.total),
+    rent: round2(rows.reduce((s, r) => s + r.rent, 0)),
+    deposit: round2(rows.reduce((s, r) => s + r.deposit, 0)),
+    total: round2(rows.reduce((s, r) => s + r.total, 0)),
   })
   return rows
 })
@@ -752,6 +838,13 @@ const handleRefundSubmit = ({ mode, refundNo, rentAmount, depositAmount, items, 
   if (mode === 'end') {
     target.orderStatus = 'COMPLETED'
     target.completeTime = nowStr()
+    // 以租代购终止分期：未支付账期与未支付尾款一并作废
+    if (target.businessMode === 'rentToOwn') {
+      ;(target.installmentBills || []).forEach((b) => {
+        if (b.payStatus === '待支付') b.cancelled = true
+      })
+      if (target.finalPaymentStatus === '待支付') target.finalPaymentStatus = '已作废'
+    }
     message.success(
       `订单已结束${depositAmount > 0 ? `，已退押金 ${getCurrencySymbol()} ${Number(depositAmount).toFixed(2)}` : ''}`,
     )
@@ -852,5 +945,24 @@ defineExpose({ openEndModal })
 }
 :deep(.amount-refund) {
   color: #cf1322;
+}
+.ml-2 {
+  margin-left: 8px;
+}
+/* 带筛选的表头会包一层 flex 容器，统一回归普通表头的字体与对齐 */
+:deep(.ant-table-filter-column) {
+  align-items: center;
+  /* 先让 flex 容器继承 th 的字体，标题再继承容器，避免字重掉回常规 */
+  font: inherit;
+}
+/* 带排序的表头会再包一层 sorters 容器，同样先继承 th 字体 */
+:deep(.ant-table-column-sorters) {
+  align-items: center;
+  font: inherit;
+}
+:deep(.ant-table-column-title) {
+  font: inherit;
+  color: inherit;
+  line-height: inherit;
 }
 </style>

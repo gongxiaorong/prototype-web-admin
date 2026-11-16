@@ -91,6 +91,7 @@ const categories = [
     events: [
       { key: 'orderExpiring', name: '订单即将到期' },
       { key: 'orderOverdue', name: '订单已到期' },
+      { key: 'orderRtoOverdue', name: '订单已逾期' },
       { key: 'orderBreach', name: '车辆/电池已远程锁定' },
     ],
   },
@@ -103,12 +104,12 @@ const categories = [
     ],
   },
   {
-    key: 'billing',
+    key: 'installment',
     name: '订单账期',
     events: [
-      { key: 'billingPaid', name: '账期扣款成功' },
-      { key: 'billingFailed', name: '账期扣款失败' },
-      { key: 'billingOverdue', name: '账期已逾期' },
+      { key: 'installmentPaid', name: '账期扣款成功' },
+      { key: 'installmentFailed', name: '账期扣款失败' },
+      { key: 'installmentOverdue', name: '账期已逾期' },
     ],
   },
   {
@@ -133,7 +134,7 @@ const createDefaultCfg = () => {
   })
   return {
     enabled: true,
-    cats: { orderStatus: true, renew: true, billing: true, feeRefund: true },
+    cats: { orderStatus: true, renew: true, installment: true, feeRefund: true },
     events,
     channel,
   }
@@ -175,7 +176,7 @@ const loadMsgCfg = (storeId) => {
 }
 
 // 分组级推送渠道（显示值，作用于该分组下全部事件）
-const msgChannel = reactive({ orderStatus: [], renew: [], billing: [], feeRefund: [] })
+const msgChannel = reactive({ orderStatus: [], renew: [], installment: [], feeRefund: [] })
 
 // 从当前配置重算分组级渠道（取组内第一个事件的渠道）
 function syncGroupChannel() {
@@ -264,3 +265,4 @@ const handleSave = () => {
   min-width: 160px;
 }
 </style>
+

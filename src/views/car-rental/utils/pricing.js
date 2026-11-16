@@ -12,6 +12,9 @@ import dayjs from '@/utils/dayjs'
 
 export const PERIOD_KEYS = ['hour', 'day', 'week', 'month']
 
+// 以租代购不支持时租（按期扣款，最小单位日租）
+export const RTO_PERIOD_KEYS = PERIOD_KEYS.filter((key) => key !== 'hour')
+
 export const PERIOD_LABELS = {
   hour: '时租',
   day: '日租',
@@ -57,7 +60,7 @@ export const getPeriodMode = (record, key) => {
   return record?.pricingMode === 'unified' ? 'unified' : 'detail'
 }
 
-// 明细项是否参与列表汇总（历史数据无该字段时默认参与）；详情与编辑始终展示全部明细
+// 明细项是否参与列表展示（历史数据无该字段时默认参与）；详情与编辑始终展示全部明细
 export const isItemVisible = (item) => item?.visible !== false
 
 const buildPeriod = (key, extra) => ({
@@ -69,11 +72,13 @@ const buildPeriod = (key, extra) => ({
   ...extra,
 })
 
-// 租赁方案默认结构（不需要配置期数）
+// 租赁周期默认结构（不需要配置期数）
 export const createPeriod = (key) => buildPeriod(key, {})
 
-// 以租代购方案默认结构（需配置期数 N）
-export const createRtoPeriod = (key) => buildPeriod(key, { totalPeriods: null })
+// 以租代购方案默认结构（需配置期数 N、尾款、付款日）
+// payDayOffset：付款日相对期初的天数，0 = 期初当天（先付后用）
+export const createRtoPeriod = (key) =>
+  buildPeriod(key, { totalPeriods: null, finalPayment: null, payDayOffset: 0 })
 
 // 以租代购配置容器默认结构（开放方案即默认支持，无需额外开关）
 export const createRtoConfig = () => ({ periods: {} })
@@ -87,7 +92,7 @@ export const normalizePricing = (record) => {
       pricing[key] = createPeriod(key)
     } else {
       if (!pricing[key].mode) pricing[key].mode = fallbackMode
-      // 列表汇总默认开启
+      // 列表展示默认开启
       for (const item of pricing[key].items || []) {
         if (item.visible === undefined) item.visible = true
       }
@@ -97,11 +102,14 @@ export const normalizePricing = (record) => {
   const rto = pricing[RTO_KEY] || createRtoConfig()
   rto.periods = rto.periods || {}
   for (const key of record?.rentalPeriod || []) {
+    if (!RTO_PERIOD_KEYS.includes(key)) continue
     if (!rto.periods[key]) {
       rto.periods[key] = createRtoPeriod(key)
     } else {
       if (!rto.periods[key].mode) rto.periods[key].mode = fallbackMode
       if (rto.periods[key].totalPeriods === undefined) rto.periods[key].totalPeriods = null
+      if (rto.periods[key].finalPayment === undefined) rto.periods[key].finalPayment = null
+      if (rto.periods[key].payDayOffset === undefined) rto.periods[key].payDayOffset = 0
       for (const item of rto.periods[key].items || []) {
         if (item.visible === undefined) item.visible = true
       }
@@ -124,7 +132,7 @@ export const getPeriodRent = (record, key) => {
 
 // 以租代购方案租金（与租赁价格独立）
 export const getRtoPeriodRent = (record, key) => {
-  if (!record?.rentalPeriod?.includes(key)) return null
+  if (!record?.rentalPeriod?.includes(key) || !RTO_PERIOD_KEYS.includes(key)) return null
   const period = record?.pricing?.[RTO_KEY]?.periods?.[key]
   if (!period) return null
   if (period.mode === 'unified') return period.price ?? null
@@ -155,6 +163,7 @@ export const formatDeposit = (record) => {
 export const attachMockRtoPricing = (record, totalPeriods = 12) => {
   const periods = {}
   for (const key of record?.rentalPeriod || []) {
+    if (!RTO_PERIOD_KEYS.includes(key)) continue
     const source = record?.pricing?.[key]
     if (!source) continue
     periods[key] = {
@@ -165,13 +174,15 @@ export const attachMockRtoPricing = (record, totalPeriods = 12) => {
       price: source.price ?? null,
       items: (source.items || []).map((item) => ({ ...item, id: `${item.id}-rto` })),
       totalPeriods,
+      finalPayment: null,
+      payDayOffset: 0,
     }
   }
   record.pricing = { ...(record.pricing || {}), rto: { periods } }
   return record
 }
 
-// 保存时生成新版本快照（含当时的租赁方案与全部方案数据）
+// 保存时生成新版本快照（含当时的租赁周期与全部方案数据）
 export const appendVersion = (versions, record) => {
   const next = Array.isArray(versions) ? versions : []
   return [

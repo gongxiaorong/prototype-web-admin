@@ -39,10 +39,11 @@
     <template v-else>
         <a-table
           :columns="rtoColumns"
-          :data-source="rows"
+          :data-source="rtoRows"
           :pagination="false"
           size="small"
           row-key="key"
+          :scroll="{ x: 1280 }"
         >
           <template #bodyCell="{ column, record }">
             <template v-if="column.key === 'enabled'">
@@ -74,6 +75,12 @@
             <template v-else-if="column.key === 'rtoPeriods'">
               {{ record.rtoPeriods ?? '-' }}
             </template>
+            <template v-else-if="column.key === 'rtoPayDay'">
+              {{ record.rtoPayDay || '-' }}
+            </template>
+            <template v-else-if="column.key === 'rtoFinalPayment'">
+              {{ formatPrice(record.rtoFinalPayment ?? 0) }}
+            </template>
           </template>
         </a-table>
     </template>
@@ -84,6 +91,7 @@
 import { computed } from 'vue'
 import {
   PERIOD_KEYS,
+  RTO_PERIOD_KEYS,
   PERIOD_LABELS,
   PRICING_MODE_LABELS,
   formatPrice,
@@ -99,22 +107,24 @@ const props = defineProps({
 })
 
 const leaseColumns = [
-  { title: '租赁方案', dataIndex: 'label', key: 'label', width: 120 },
+  { title: '租赁周期', dataIndex: 'label', key: 'label', width: 120 },
   { title: '启用状态', key: 'enabled', width: 100 },
   { title: '计费方式', key: 'mode', width: 120 },
   { title: '租金（IDR）', key: 'rent', width: 260 },
   { title: '押金（IDR）', key: 'deposit', width: 180 },
-  { title: '天数', key: 'days', width: 100 },
+  { title: '基准天数', key: 'days', width: 110 },
 ]
 
 const rtoColumns = [
-  { title: '租赁方案', dataIndex: 'label', key: 'label', width: 120 },
+  { title: '租赁周期', dataIndex: 'label', key: 'label', width: 120 },
   { title: '启用状态', key: 'enabled', width: 100 },
   { title: '计费方式', key: 'mode', width: 120 },
   { title: '租金（IDR）', key: 'rtoRent', width: 260 },
   { title: '押金（IDR）', key: 'rtoDeposit', width: 180 },
-  { title: '天数', key: 'rtoDays', width: 100 },
+  { title: '尾款（IDR）', key: 'rtoFinalPayment', width: 160 },
+  { title: '基准天数', key: 'rtoDays', width: 110 },
   { title: '期数', key: 'rtoPeriods', width: 100 },
+  { title: '付款日', key: 'rtoPayDay', width: 120 },
 ]
 
 const rows = computed(() =>
@@ -136,6 +146,8 @@ const rows = computed(() =>
         rtoDeposit: null,
         rtoDays: null,
         rtoPeriods: null,
+        rtoPayDay: '',
+        rtoFinalPayment: null,
         rtoItems: [],
       }
     }
@@ -171,10 +183,31 @@ const rows = computed(() =>
       rtoDeposit: rtoPeriod?.deposit ?? null,
       rtoDays: key === 'week' || key === 'month' ? (rtoPeriod?.days ?? null) : null,
       rtoPeriods: rtoPeriod?.totalPeriods ?? null,
+      rtoPayDay: rtoPeriod ? rtoPayDayText(rtoPeriod, key) : '',
+      // 尾款未填写按 0 展示
+      rtoFinalPayment: rtoPeriod ? (rtoPeriod.finalPayment ?? 0) : null,
       rtoItems: rtoMode === 'unified' ? [] : rtoVisibleItems,
     }
   }),
 )
+
+// 付款日文案：与定价表单 / 订单详情同口径（相对期初的天数）
+const rtoPayDayText = (rtoPeriod, key) => {
+  const days =
+    key === 'week'
+      ? Number(rtoPeriod.days) || 7
+      : key === 'month'
+        ? Number(rtoPeriod.days) || 30
+        : 1
+  const offset = Number(rtoPeriod.payDayOffset) || 0
+  if (offset === 0) return '期初当天'
+  if (offset === days) return '到期当天'
+  if (offset < days) return `到期前${days - offset}天`
+  return `到期后${offset - days}天`
+}
+
+// 以租代购不展示时租方案
+const rtoRows = computed(() => rows.value.filter((row) => RTO_PERIOD_KEYS.includes(row.key)))
 </script>
 
 <style scoped>

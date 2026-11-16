@@ -17,24 +17,20 @@ export const defaultStoreConfig = {
       autoLockVehicle: true,
       autoLockBattery: true,
     },
-    // 以租代购：状态流转（到期前提醒 → 逾期累计次数转违约锁单）+ 账期自动扣款
+    // 以租代购：状态流转（付款日后未支付转已逾期 → 累计逾期转逾期锁单）+ 账期扣款（扣款时点由定价方案的「付款日」决定）
     rentToOwn: {
-      hourly: {
-        preEndMinutes: 10, // 到期前 N 分钟，自动变更为「即将到期」
+      // 已逾期：扣款失败重试结束且超过宽限期仍未支付时触发
+      overdue: {
+        afterDueHours: 0, // 宽限期 N 小时（从付款日时刻起算），期满仍未支付转「已逾期」
       },
-      other: {
-        preEndDays: 1, // 到期前 N 天，自动变更为「即将到期」
-      },
-      // 违约锁单：由逾期次数触发（而非已到期）
+      // 逾期锁单：由逾期次数触发（而非到期）
       breach: {
-        overdueTimes: 1, // 逾期 N 次后转「违约锁单」
+        overdueTimes: 1, // 逾期 N 期后转「逾期锁单」
         autoLockVehicle: true,
         autoLockBattery: true,
       },
-      // 账期自动扣款
+      // 账期自动扣款（扣款时点由定价方案的「付款日」决定）
       deduct: {
-        hourlyMinutes: 10, // 时租：到期前 N 分钟自动扣款
-        otherDays: 0, // 其它方案：到期前 N 天自动扣款
         failThreshold: 10, // 连续扣款失败 N 次后转「逾期」
       },
     },
@@ -51,7 +47,7 @@ export const defaultStoreConfig = {
     autoRenewOrderTypes: ['VEHICLE', 'BATTERY', 'PACKAGE'], // 自动续租适用订单类型
     failThreshold: 10, // 连续扣款失败次数上限
   },
-  // 分期配置（以租代购）：期数 N 由方案级「总期数」负责；账期流转见 statusFlow.rentToOwn
+  // 买断配置（以租代购）：期数 N 由方案级「总期数」负责；状态流转与扣款见 statusFlow.rentToOwn
   installment: {
     allowSelfBuyout: true, // 是否允许用户自助买断
   },
@@ -76,8 +72,10 @@ export const loadStoreConfig = (storeId) => {
     hourly: { ...c.statusFlow.hourly },
     other: { ...c.statusFlow.other },
     rentToOwn: {
-      hourly: { ...defaultStoreConfig.statusFlow.rentToOwn.hourly, ...(c.statusFlow.rentToOwn?.hourly || {}) },
-      other: { ...defaultStoreConfig.statusFlow.rentToOwn.other, ...(c.statusFlow.rentToOwn?.other || {}) },
+      overdue: {
+        ...defaultStoreConfig.statusFlow.rentToOwn.overdue,
+        ...(c.statusFlow.rentToOwn?.overdue || {}),
+      },
       breach: {
         ...defaultStoreConfig.statusFlow.rentToOwn.breach,
         ...(c.statusFlow.rentToOwn?.breach || {}),
@@ -113,8 +111,7 @@ export const saveStoreConfig = (storeId) => {
       hourly: { ...statusFlowConfig.hourly },
       other: { ...statusFlowConfig.other },
       rentToOwn: {
-        hourly: { ...statusFlowConfig.rentToOwn.hourly },
-        other: { ...statusFlowConfig.rentToOwn.other },
+        overdue: { ...statusFlowConfig.rentToOwn.overdue },
         breach: { ...statusFlowConfig.rentToOwn.breach },
         deduct: { ...statusFlowConfig.rentToOwn.deduct },
       },

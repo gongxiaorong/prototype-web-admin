@@ -45,6 +45,7 @@
 import { ref, computed } from 'vue'
 import {
   PERIOD_KEYS,
+  RTO_PERIOD_KEYS,
   PERIOD_LABELS,
   PRICING_MODE_LABELS,
   formatPrice,
@@ -56,7 +57,7 @@ const props = defineProps({
 })
 
 const columns = [
-  { title: '租赁方案', dataIndex: 'label', key: 'label', width: 120 },
+  { title: '租赁周期', dataIndex: 'label', key: 'label', width: 120 },
   { title: '变更前', key: 'before' },
   { title: '变更后', key: 'after' },
 ]
@@ -90,7 +91,7 @@ const buildCell = (snapshot, key, isRto) => {
 }
 
 const buildRows = (isRto) =>
-  PERIOD_KEYS.map((key) => ({
+  (isRto ? RTO_PERIOD_KEYS : PERIOD_KEYS).map((key) => ({
     key,
     label: PERIOD_LABELS[key],
     before: buildCell(props.before, key, isRto),
