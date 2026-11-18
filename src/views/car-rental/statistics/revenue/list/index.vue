@@ -50,7 +50,6 @@
                   allow-clear
                   placeholder="全部"
                   :options="storeOptions"
-                  :max-tag-count="1"
                 />
               </a-form-item>
             </a-col>
@@ -73,6 +72,20 @@
                   allow-clear
                   placeholder="全部"
                   :options="BUSINESS_TYPE_OPTIONS"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :xs="24" :sm="12" :lg="6">
+              <a-form-item
+                label="资金口径"
+                tooltip="平台收款 = 2C2P + 钱包充值；赠送 = 钱包赠送余额"
+              >
+                <a-select
+                  v-model:value="queryParams.fundSources"
+                  mode="multiple"
+                  allow-clear
+                  placeholder="全部"
+                  :options="FUND_SOURCE_OPTIONS"
                 />
               </a-form-item>
             </a-col>
@@ -194,6 +207,12 @@
                   <span class="num">{{ formatAmount(stats.summary.rentNet) }}</span>
                 </a-table-summary-cell>
                 <a-table-summary-cell align="right">
+                  <span class="num">{{ stats.summary.paymentCount.toLocaleString() }}</span>
+                  <span v-if="orderSubText(stats.summary)" class="order-renewal">
+                    {{ orderSubText(stats.summary) }}
+                  </span>
+                </a-table-summary-cell>
+                <a-table-summary-cell align="right">
                   <span class="num">{{ formatAmount(stats.summary.depositReceived) }}</span>
                 </a-table-summary-cell>
                 <a-table-summary-cell align="right">
@@ -201,12 +220,6 @@
                 </a-table-summary-cell>
                 <a-table-summary-cell align="right">
                   <span class="num">{{ formatAmount(stats.summary.depositNet) }}</span>
-                </a-table-summary-cell>
-                <a-table-summary-cell align="right">
-                  <span class="num">{{ stats.summary.paymentCount.toLocaleString() }}</span>
-                  <span v-if="orderSubText(stats.summary)" class="order-renewal">
-                    {{ orderSubText(stats.summary) }}
-                  </span>
                 </a-table-summary-cell>
               </a-table-summary-row>
             </template>
@@ -224,6 +237,7 @@ import ChartBox from '../components/chart-box.vue'
 import {
   BUSINESS_TYPE_OPTIONS,
   DIMENSION_OPTIONS,
+  FUND_SOURCE_OPTIONS,
   PRODUCT_TYPE_OPTIONS,
   STORE_OPTIONS,
 } from '../constants'
@@ -304,20 +318,6 @@ const metricGroups = computed(() => {
           compare: calcCompare(current.rentNet, previous.rentNet),
         },
         {
-          title: '赠送抵扣',
-          value: current.giftDeduct,
-          money: true,
-          tip: '以赠送余额支付的租金',
-          compare: calcCompare(current.giftDeduct, previous.giftDeduct),
-        },
-        {
-          title: '实际收款',
-          value: current.rentReal,
-          money: true,
-          tip: '实际收款 = 净营收 − 赠送抵扣',
-          compare: calcCompare(current.rentReal, previous.rentReal),
-        },
-        {
           title: '支付单数',
           value: current.paymentCount,
           money: false,
@@ -348,20 +348,6 @@ const metricGroups = computed(() => {
           tip: '押金净额 = 实收押金 − 押金退款',
           compare: calcCompare(current.depositNet, previous.depositNet),
         },
-        {
-          title: '押金赠送抵扣',
-          value: current.depositGiftDeduct,
-          money: true,
-          tip: '以赠送余额支付的押金',
-          compare: calcCompare(current.depositGiftDeduct, previous.depositGiftDeduct),
-        },
-        {
-          title: '押金实际收款',
-          value: current.depositReal,
-          money: true,
-          tip: '押金实际收款 = 押金净额 − 押金赠送抵扣',
-          compare: calcCompare(current.depositReal, previous.depositReal),
-        },
       ],
     },
   ]
@@ -380,6 +366,13 @@ const tableColumns = computed(() => [
   { title: '实收租金', dataIndex: 'rentReceived', key: 'rentReceived', align: 'right', width: 150 },
   { title: '租金退款', dataIndex: 'rentRefund', key: 'rentRefund', align: 'right', width: 150 },
   { title: '净营收', dataIndex: 'rentNet', key: 'rentNet', align: 'right', width: 150 },
+  {
+    title: '支付单数',
+    dataIndex: 'paymentCount',
+    key: 'paymentCount',
+    align: 'right',
+    width: 140,
+  },
   {
     title: '实收押金',
     dataIndex: 'depositReceived',
@@ -400,13 +393,6 @@ const tableColumns = computed(() => [
     key: 'depositNet',
     align: 'right',
     width: 150,
-  },
-  {
-    title: '支付单数',
-    dataIndex: 'paymentCount',
-    key: 'paymentCount',
-    align: 'right',
-    width: 140,
   },
 ])
 

@@ -16,6 +16,13 @@ export const BUSINESS_TYPE_OPTIONS = [
   { label: '以租代购', value: 'rentToOwn' },
 ]
 
+// 资金口径：平台收款 = 2C2P + 钱包充值；赠送 = 钱包赠送余额
+export const FUND_SOURCE_OPTIONS = [
+  { label: '平台收款', value: 'platform' },
+  { label: '线下', value: 'offline' },
+  { label: '赠送', value: 'gift' },
+]
+
 export const DIMENSION_OPTIONS = [
   { label: '门店', value: 'store' },
   { label: '产品类型', value: 'product' },

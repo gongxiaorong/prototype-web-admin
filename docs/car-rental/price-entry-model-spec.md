@@ -4,7 +4,7 @@
 > 决策依据：[ADR 0009](adr/0009-price-entry-model.md)、[CONTEXT.md](../../CONTEXT.md)（术语与资金口径冲突时以 CONTEXT 为准）
 > 端覆盖：Web 已实施；商户 App（B 端）见 [b-app-pricing-spec.md](b-app-pricing-spec.md)
 >
-> 实施落点（Web）：`utils/pricing.js`（条目模型与迁移）、`PriceSchemeEditor.vue`（卡片列表 + 定价详情 + 表单抽屉）、`PriceEntryForm.vue`（条目表单）；`PriceSchemeDisplay.vue` / `PriceComparison.vue` 已不再被详情页引用。
+> 实施落点（Web）：`utils/pricing.js`（条目模型与迁移）、`PriceSchemeEditor.vue`（卡片列表 + 定价详情 + 表单抽屉）、`PriceEntryForm.vue`（条目表单）；详情页不再展示定价方案，旧组件 `PriceSchemeDisplay.vue` / `PriceComparison.vue` 已删除。
 
 ---
 

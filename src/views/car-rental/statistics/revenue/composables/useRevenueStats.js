@@ -70,13 +70,9 @@ const emptySummary = () => ({
   rentReceived: 0,
   rentRefund: 0,
   rentNet: 0,
-  giftDeduct: 0,
-  rentReal: 0,
   depositReceived: 0,
   depositRefund: 0,
   depositNet: 0,
-  depositGiftDeduct: 0,
-  depositReal: 0,
   paymentCount: 0,
   renewalCount: 0,
   installmentCount: 0,
@@ -96,6 +92,8 @@ export const useRevenueStats = () => {
     stores: [],
     productTypes: [],
     businessTypes: [],
+    // 资金口径：platform 平台收款 / offline 线下 / gift 赠送（空数组 = 全部）
+    fundSources: [],
     granularity: 'day',
   })
 
@@ -126,6 +124,7 @@ export const useRevenueStats = () => {
         stores: queryParams.stores,
         productTypes: queryParams.productTypes,
         businessTypes: queryParams.businessTypes,
+        fundSources: queryParams.fundSources,
         granularity: queryParams.granularity,
       })
     } finally {
@@ -152,6 +151,7 @@ export const useRevenueStats = () => {
     queryParams.stores = []
     queryParams.productTypes = []
     queryParams.businessTypes = []
+    queryParams.fundSources = []
     queryParams.granularity = 'day'
     dimension.value = 'store'
     shareDimension.value = 'store'

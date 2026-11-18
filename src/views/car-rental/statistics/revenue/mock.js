@@ -123,16 +123,25 @@ const buildEvents = () => {
       if (hasDeposit)
         pushEvent(order, payTime, 'PAY', 'DEPOSIT', depositAmount, 'MAIN', 0, walletPool)
 
-      // 租金退款：约 6% 的订单发生部分或全部退款
+      // 租金退款：约 6% 的订单发生部分或全部退款，原路退回（与支付同一池）
       if (random() < 0.06) {
         const refundTime = payTime.add(1 + Math.floor(random() * 20), 'day')
-        pushEvent(order, refundTime, 'REFUND', 'RENT', roundTo(rentAmount * (0.3 + random() * 0.7)))
+        pushEvent(
+          order,
+          refundTime,
+          'REFUND',
+          'RENT',
+          roundTo(rentAmount * (0.3 + random() * 0.7)),
+          'MAIN',
+          0,
+          walletPool,
+        )
       }
 
       // 押金退还：约 65% 的已收押金订单在 7~45 天后原路退回
       if (hasDeposit && random() < 0.65) {
         const refundTime = payTime.add(7 + Math.floor(random() * 39), 'day')
-        pushEvent(order, refundTime, 'REFUND', 'DEPOSIT', depositAmount)
+        pushEvent(order, refundTime, 'REFUND', 'DEPOSIT', depositAmount, 'MAIN', 0, walletPool)
       }
 
       // 续租单：仅租赁业务，约 18% 的主订单在 15~60 天后发生 1~2 次续租支付
@@ -179,13 +188,9 @@ const emptySummary = () => ({
   rentReceived: 0,
   rentRefund: 0,
   rentNet: 0,
-  giftDeduct: 0,
-  rentReal: 0,
   depositReceived: 0,
   depositRefund: 0,
   depositNet: 0,
-  depositGiftDeduct: 0,
-  depositReal: 0,
   paymentCount: 0,
   renewalCount: 0,
   installmentCount: 0,
@@ -212,16 +217,9 @@ const summarize = (list) => {
     } else {
       summary.depositRefund += event.amount
     }
-    // 钱包赠送池：以赠送余额支付的租金 / 押金分别计入对应赠送抵扣（口径 C10）
-    if (event.direction === 'PAY' && event.pool === 'GIFT') {
-      if (event.amountType === 'RENT') summary.giftDeduct += event.amount
-      else summary.depositGiftDeduct += event.amount
-    }
   })
   summary.rentNet = summary.rentReceived - summary.rentRefund
-  summary.rentReal = summary.rentNet - summary.giftDeduct
   summary.depositNet = summary.depositReceived - summary.depositRefund
-  summary.depositReal = summary.depositNet - summary.depositGiftDeduct
   summary.paymentCount = payments.size
   summary.renewalCount = renewals.size
   summary.installmentCount = installments.size
@@ -237,13 +235,8 @@ const groupBy = (list, keyOf, labelOf = (key) => key) => {
         name: labelOf(key),
         rentReceived: 0,
         rentRefund: 0,
-        rentNet: 0,
-        giftDeduct: 0,
         depositReceived: 0,
         depositRefund: 0,
-        depositNet: 0,
-        depositGiftDeduct: 0,
-        depositReal: 0,
         paymentCount: 0,
         renewalCount: 0,
         installmentCount: 0,
@@ -265,11 +258,6 @@ const groupBy = (list, keyOf, labelOf = (key) => key) => {
     } else {
       row.depositRefund += event.amount
     }
-    // 钱包赠送池：以赠送余额支付的租金 / 押金分别计入对应赠送抵扣（口径 C10）
-    if (event.direction === 'PAY' && event.pool === 'GIFT') {
-      if (event.amountType === 'RENT') row.giftDeduct += event.amount
-      else row.depositGiftDeduct += event.amount
-    }
   })
 
   return [...map.values()]
@@ -279,9 +267,7 @@ const groupBy = (list, keyOf, labelOf = (key) => key) => {
       renewalCount: renewals.size,
       installmentCount: installments.size,
       rentNet: row.rentReceived - row.rentRefund,
-      rentReal: row.rentNet - row.giftDeduct,
       depositNet: row.depositReceived - row.depositRefund,
-      depositReal: row.depositNet - row.depositGiftDeduct,
     }))
     .sort((a, b) => b.rentReceived - a.rentReceived)
 }
@@ -316,6 +302,7 @@ const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
  * @param {Array} params.stores 门店（空数组 = 全部）
  * @param {Array} params.productTypes 产品类型（空数组 = 全部）
  * @param {Array} params.businessTypes 业务类型（空数组 = 全部）
+ * @param {Array} params.fundSources 资金口径：platform 平台收款（2C2P + 钱包充值）/ offline 线下 / gift 赠送（空数组 = 全部）
  * @param {'day'|'month'|'year'} params.granularity 统计周期
  */
 export async function queryRevenueStats({
@@ -323,6 +310,7 @@ export async function queryRevenueStats({
   stores = [],
   productTypes = [],
   businessTypes = [],
+  fundSources = [],
   granularity = 'day',
 } = {}) {
   await delay(180)
@@ -334,10 +322,18 @@ export async function queryRevenueStats({
   const endMs = end.valueOf()
   const span = endMs - startMs
 
+  // 资金口径归类：2C2P 与钱包充值属于平台收款，线下支付单独一类，钱包赠送余额计入赠送
+  const fundSourceOf = (event) => {
+    if (event.channel === 'OFFLINE') return 'offline'
+    if (event.channel === 'WALLET') return event.pool === 'GIFT' ? 'gift' : 'platform'
+    return 'platform'
+  }
+
   const matchFilters = (event) =>
     (!stores.length || stores.includes(event.storeName)) &&
     (!productTypes.length || productTypes.includes(event.productType)) &&
-    (!businessTypes.length || businessTypes.includes(event.businessType))
+    (!businessTypes.length || businessTypes.includes(event.businessType)) &&
+    (!fundSources.length || fundSources.includes(fundSourceOf(event)))
 
   const events = getEvents()
 
