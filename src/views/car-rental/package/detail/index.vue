@@ -45,20 +45,6 @@
       </a-row>
     </a-card>
 
-    <a-card
-      title="定价方案"
-      style="margin-top: 16px"
-      :tab-list="pricingTabList"
-      :active-tab-key="pricingTab"
-      @tab-change="(key) => (pricingTab = key)"
-    >
-      <PriceSchemeDisplay
-        :mode="pricingTab"
-        :rental-period="detailData?.rentalPeriod"
-        :pricing="detailData?.pricing"
-      />
-    </a-card>
-
     <a-card title="操作记录" style="margin-top: 16px">
       <a-table
         :columns="operationColumns"
@@ -96,19 +82,11 @@
       :footer="null"
       @cancel="contentVisible = false"
     >
-      <template v-if="contentRecord?.type === '定价方案'">
-        <PriceComparison
-          :before="contentRecord?.beforePricing"
-          :after="contentRecord?.afterPricing"
-        />
-      </template>
-      <template v-else>
-        <BasicChangeComparison
-          :fields="packageFields"
-          :before="contentRecord?.before"
-          :after="contentRecord?.after"
-        />
-      </template>
+      <BasicChangeComparison
+        :fields="packageFields"
+        :before="contentRecord?.before"
+        :after="contentRecord?.after"
+      />
     </a-modal>
 
     <a-modal
@@ -231,10 +209,10 @@
     <a-modal
       v-model:open="pricingVisible"
       title="定价"
-      width="900px"
+      width="1200px"
       destroy-on-close
-      @ok="handlePricingOk"
-      @cancel="pricingVisible = false"
+      :mask-closable="false"
+      @cancel="handlePricingClose"
     >
       <PriceSchemeEditor
         ref="pricingRef"
@@ -243,6 +221,9 @@
         v-model:sync-orders="syncOrders"
         :sync-order-count="syncOrderCount"
       />
+      <template #footer>
+        <a-button type="primary" @click="pricingRef.openCreate()">新增定价</a-button>
+      </template>
     </a-modal>
   </div>
 </template>
@@ -255,9 +236,7 @@ import { message, Modal } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import { getPackageStatusText, getPackageStatusColor } from '@/utils/utils'
 import { mockData } from '@/views/car-rental/package/list/mock'
-import PriceSchemeDisplay from '@/views/car-rental/components/PriceSchemeDisplay.vue'
 import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
-import PriceComparison from '@/views/car-rental/components/PriceComparison.vue'
 import BasicChangeComparison from '@/views/car-rental/components/BasicChangeComparison.vue'
 import {
   appendVersion,
@@ -266,13 +245,6 @@ import {
 } from '@/views/car-rental/utils/pricing'
 
 const route = useRoute()
-
-// 定价方案按业务模式分页签展示
-const pricingTab = ref('lease')
-const pricingTabList = [
-  { key: 'lease', tab: '租赁' },
-  { key: 'rentToOwn', tab: '以租代购' },
-]
 
 // 车型/电池选项（实际应从接口获取）
 const vehicleOptions = [
@@ -329,6 +301,7 @@ const operationColumns = [
   { title: '操作时间', dataIndex: 'time', key: 'time', width: 180 },
   { title: '操作', dataIndex: 'changeContent', key: 'changeContent', width: 120 },
 ]
+// 操作记录仅保留基础信息类变更，不展示定价相关记录
 const operationList = ref([
   {
     operator: 'admin',
@@ -393,100 +366,6 @@ const operationList = ref([
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-002',
       备注: '暂停售卖',
-    },
-  },
-  {
-    operator: 'zhang.san',
-    operatorPhone: '13800000002',
-    time: '2024-03-15 10:20:30',
-    type: '定价方案',
-    before: {},
-    after: {},
-    beforePricing: {
-      rentalPeriod: ['day', 'week'],
-      pricing: {
-        day: {
-          mode: 'detail',
-          deposit: 800,
-          items: [{ id: 'pb-d-1', name: '基础租金', amount: 75 }],
-        },
-        week: {
-          mode: 'detail',
-          deposit: 800,
-          days: 7,
-          items: [{ id: 'pb-w-1', name: '基础租金', amount: 440 }],
-        },
-        rto: {
-          periods: {
-            day: {
-              mode: 'detail',
-              deposit: 1200,
-              items: [{ id: 'pb-d-1-rto', name: '基础租金', amount: 75 }],
-              totalPeriods: 12,
-            },
-            week: {
-              mode: 'detail',
-              deposit: 1200,
-              days: 7,
-              items: [{ id: 'pb-w-1-rto', name: '基础租金', amount: 440 }],
-              totalPeriods: 12,
-            },
-          },
-        },
-      },
-    },
-    afterPricing: {
-      rentalPeriod: ['day', 'week', 'month'],
-      pricing: {
-        day: {
-          mode: 'unified',
-          deposit: 800,
-          price: 80,
-          items: [{ id: 'pa-d-1', name: '基础租金', amount: 75 }],
-        },
-        week: {
-          mode: 'unified',
-          deposit: 800,
-          days: 7,
-          price: 460,
-          items: [{ id: 'pa-w-1', name: '基础租金', amount: 440 }],
-        },
-        month: {
-          mode: 'detail',
-          deposit: 800,
-          days: 30,
-          items: [
-            { id: 'pa-m-1', name: '基础租金', amount: 1450 },
-            { id: 'pa-m-2', name: '服务费', amount: 50 },
-          ],
-        },
-        rto: {
-          periods: {
-            day: {
-              mode: 'unified',
-              deposit: 1200,
-              price: 96,
-              items: [{ id: 'pa-d-1-rto', name: '基础租金', amount: 75 }],
-              totalPeriods: 24,
-            },
-            week: {
-              mode: 'unified',
-              deposit: 1200,
-              days: 7,
-              price: 552,
-              items: [{ id: 'pa-w-1-rto', name: '基础租金', amount: 440 }],
-              totalPeriods: 24,
-            },
-            month: {
-              mode: 'detail',
-              deposit: 1200,
-              days: 30,
-              items: [{ id: 'pa-m-1-rto', name: '基础租金', amount: 1450 }],
-              totalPeriods: 12,
-            },
-          },
-        },
-      },
     },
   },
 ])
@@ -646,30 +525,12 @@ const syncOrderCount = computed(() => getSyncOrderCount(detailData.value?.id))
 
 const doSavePricing = () => {
   const record = detailData.value
-  const beforePricing = {
-    rentalPeriod: [...(record.rentalPeriod || [])],
-    pricing: JSON.parse(JSON.stringify(record.pricing || {})),
-  }
   const versions = appendVersion(pricingData.versions, pricingData)
   Object.assign(record, {
     rentalPeriod: [...pricingData.rentalPeriod],
     pricing: JSON.parse(JSON.stringify(pricingData.pricing)),
     versions,
     updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-  })
-  // 追加一条定价变更记录，便于在操作记录中做前后快照对比
-  operationList.value.unshift({
-    type: '定价方案',
-    operator: '当前登录用户',
-    operatorPhone: '-',
-    time: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-    before: {},
-    after: {},
-    beforePricing,
-    afterPricing: {
-      rentalPeriod: [...record.rentalPeriod],
-      pricing: JSON.parse(JSON.stringify(record.pricing)),
-    },
   })
   message.success(
     syncOrders.value
@@ -690,6 +551,15 @@ const handlePricingOk = async () => {
     return
   }
   doSavePricing()
+}
+
+// 弹窗底部仅有「新增定价」，关闭即保存（无改动则直接关闭）
+const handlePricingClose = () => {
+  if (pricingRef.value?.isDirty?.()) {
+    handlePricingOk()
+    return
+  }
+  pricingVisible.value = false
 }
 
 const handlePreview = (img, title) => {

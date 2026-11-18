@@ -350,8 +350,8 @@ const columns = computed(() => {
   ]
   if (!isLease.value) {
     baseColumns.push(
-      { title: '账期进度', key: 'rtoProgress', width: 110 },
-      { title: '逾期账期', key: 'rtoOverdue', width: 130 },
+      { title: '进度', key: 'rtoProgress', width: 110 },
+      { title: '逾期', key: 'rtoOverdue', width: 130 },
     )
   }
   baseColumns.push(

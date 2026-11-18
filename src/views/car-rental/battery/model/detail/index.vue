@@ -31,20 +31,6 @@
       </a-row>
     </a-card>
 
-    <a-card
-      title="定价方案"
-      style="margin-top: 16px"
-      :tab-list="pricingTabList"
-      :active-tab-key="pricingTab"
-      @tab-change="(key) => (pricingTab = key)"
-    >
-      <PriceSchemeDisplay
-        :mode="pricingTab"
-        :rental-period="detailData?.rentalPeriod"
-        :pricing="detailData?.pricing"
-      />
-    </a-card>
-
     <a-card title="操作记录" style="margin-top: 16px">
       <a-table
         :columns="operationColumns"
@@ -79,19 +65,11 @@
       :footer="null"
       @cancel="contentVisible = false"
     >
-      <template v-if="contentRecord?.type === '定价方案'">
-        <PriceComparison
-          :before="contentRecord?.beforePricing"
-          :after="contentRecord?.afterPricing"
-        />
-      </template>
-      <template v-else>
-        <BasicChangeComparison
-          :fields="batteryFields"
-          :before="contentRecord?.before"
-          :after="contentRecord?.after"
-        />
-      </template>
+      <BasicChangeComparison
+        :fields="batteryFields"
+        :before="contentRecord?.before"
+        :after="contentRecord?.after"
+      />
     </a-modal>
     <a-modal
       v-model:open="editVisible"
@@ -121,10 +99,10 @@
     <a-modal
       v-model:open="pricingVisible"
       title="定价"
-      width="900px"
+      width="1200px"
       destroy-on-close
-      @ok="handlePricingOk"
-      @cancel="pricingVisible = false"
+      :mask-closable="false"
+      @cancel="handlePricingClose"
     >
       <PriceSchemeEditor
         ref="pricingRef"
@@ -133,6 +111,9 @@
         v-model:sync-orders="syncOrders"
         :sync-order-count="syncOrderCount"
       />
+      <template #footer>
+        <a-button type="primary" @click="pricingRef.openCreate()">新增定价</a-button>
+      </template>
     </a-modal>
   </div>
 </template>
@@ -143,9 +124,7 @@ import dayjs from '@/utils/dayjs'
 import { useRoute } from 'vue-router'
 import { message, Modal } from 'ant-design-vue'
 import { batteryModelList, operationList, batteryFields } from '../mock.js'
-import PriceSchemeDisplay from '@/views/car-rental/components/PriceSchemeDisplay.vue'
 import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
-import PriceComparison from '@/views/car-rental/components/PriceComparison.vue'
 import BasicChangeComparison from '@/views/car-rental/components/BasicChangeComparison.vue'
 import {
   appendVersion,
@@ -155,12 +134,8 @@ import {
 
 const route = useRoute()
 
-// 定价方案按业务模式分页签展示
-const pricingTab = ref('lease')
-const pricingTabList = [
-  { key: 'lease', tab: '租赁' },
-  { key: 'rentToOwn', tab: '以租代购' },
-]
+// 操作记录不展示定价相关记录
+const pricingFilteredOperations = operationList.filter((item) => item.type !== '定价方案')
 
 const detailData = ref({})
 const loadDetail = () => {
@@ -214,7 +189,7 @@ const handleEditOk = async () => {
 }
 
 // 定价弹窗：仅维护租赁周期与计价方式
-const operationRecords = ref([...operationList])
+const operationRecords = ref([...pricingFilteredOperations])
 
 // 操作记录按操作时间倒序展示
 const sortedOperations = computed(() =>
@@ -239,30 +214,12 @@ const syncOrderCount = computed(() => getSyncOrderCount(detailData.value?.id))
 
 const doSavePricing = () => {
   const record = detailData.value
-  const beforePricing = {
-    rentalPeriod: [...(record.rentalPeriod || [])],
-    pricing: JSON.parse(JSON.stringify(record.pricing || {})),
-  }
   const versions = appendVersion(pricingData.versions, pricingData)
   Object.assign(record, {
     rentalPeriod: [...pricingData.rentalPeriod],
     pricing: JSON.parse(JSON.stringify(pricingData.pricing)),
     versions,
     updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-  })
-  operationRecords.value.unshift({
-    index: operationRecords.value.length + 1,
-    type: '定价方案',
-    operator: '当前登录用户',
-    operatorPhone: '-',
-    time: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-    before: {},
-    after: {},
-    beforePricing,
-    afterPricing: {
-      rentalPeriod: [...record.rentalPeriod],
-      pricing: JSON.parse(JSON.stringify(record.pricing)),
-    },
   })
   message.success(
     syncOrders.value
@@ -285,6 +242,15 @@ const handlePricingOk = async () => {
   doSavePricing()
 }
 
+// 弹窗底部仅有「新增定价」，关闭即保存（无改动则直接关闭）
+const handlePricingClose = () => {
+  if (pricingRef.value?.isDirty?.()) {
+    handlePricingOk()
+    return
+  }
+  pricingVisible.value = false
+}
+
 // 操作记录统一展示当前登录用户（原型阶段与右上角账号一致）
 const CURRENT_OPERATOR = 'Admin'
 
@@ -300,7 +266,7 @@ const operationColumns = [
 const pagination = ref({
   current: 1,
   pageSize: 10,
-  total: operationList.length,
+  total: pricingFilteredOperations.length,
   position: ['bottomCenter'],
 })
 </script>

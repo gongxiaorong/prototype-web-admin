@@ -248,10 +248,10 @@
     <a-modal
       v-model:open="pricingModalVisible"
       title="定价"
-      width="900px"
+      width="1200px"
       destroy-on-close
-      @ok="handlePricingOk"
-      @cancel="pricingModalVisible = false"
+      :mask-closable="false"
+      @cancel="handlePricingClose"
     >
       <PriceSchemeEditor
         ref="pricingRef"
@@ -260,6 +260,9 @@
         v-model:sync-orders="syncOrders"
         :sync-order-count="syncOrderCount"
       />
+      <template #footer>
+        <a-button type="primary" @click="pricingRef.openCreate()">新增定价</a-button>
+      </template>
     </a-modal>
   </div>
 </template>
@@ -662,6 +665,15 @@ const handlePricingOk = async () => {
     return
   }
   doSavePricing()
+}
+
+// 弹窗底部仅有「新增定价」，关闭即保存（无改动则直接关闭）
+const handlePricingClose = () => {
+  if (pricingRef.value?.isDirty?.()) {
+    handlePricingOk()
+    return
+  }
+  pricingModalVisible.value = false
 }
 </script>
 

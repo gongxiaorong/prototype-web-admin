@@ -639,3 +639,33 @@ export const formatDate = (dateStr) => {
     return dateStr
   }
 }
+
+// ============ 营销活动（运营平台） ============
+
+// 活动状态映射
+export const campaignStatusMap = {
+  DRAFT: '草稿',
+  ACTIVE: '进行中',
+  PAUSED: '已暂停',
+  ENDED: '已结束',
+}
+
+// 活动状态颜色映射
+export const campaignStatusColorMap = {
+  DRAFT: 'default',
+  ACTIVE: 'green',
+  PAUSED: 'orange',
+  ENDED: 'default',
+}
+
+// 活动玩法映射
+export const campaignTypeMap = {
+  FIRST_ORDER: '新客首单优惠',
+  INVITE: '邀请有礼',
+  COUPON: '优惠券',
+  FLASH: '限时折扣',
+}
+
+export const getCampaignStatusText = (status) => campaignStatusMap[status] || status
+export const getCampaignStatusColor = (status) => campaignStatusColorMap[status] || 'default'
+export const getCampaignTypeText = (type) => campaignTypeMap[type] || type

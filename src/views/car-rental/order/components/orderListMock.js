@@ -326,6 +326,20 @@ const buildRecord = ({ mode, status, productType, seq, payChannel }) => {
             payTime: rentStart.format(fmt),
             operator: payChannel === 'OFFLINE' ? 'op_admin' : '-',
           },
+          // 静态呼应：命中的营销活动以「优惠抵扣」明细行呈现，remark 写活动名（不做动态写入/金额叠加，见 ADR 0009）
+          ...(seq % 3 === 0
+            ? [
+                {
+                  payItemNo: `DISC${orderNo}`,
+                  paySource: 'PROMOTION',
+                  amount: -20,
+                  channelTradeNo: '-',
+                  payTime: rentStart.format(fmt),
+                  operator: 'system',
+                  remark: '满100减20通用券',
+                },
+              ]
+            : []),
         ]
       : [],
     realNameInfo: {

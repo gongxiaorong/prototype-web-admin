@@ -1,6 +1,6 @@
 # 文档索引
 
-> 最后整理：2026-11-16
+> 最后整理：2026-11-18
 
 ## 阅读顺序
 
@@ -24,7 +24,9 @@
 | 文档 | 内容 | 状态 |
 |------|------|------|
 | [rto-mobile-handoff.md](car-rental/rto-mobile-handoff.md) | 移动端跨端对齐：业务模型、术语、资金口径、平台端改动、订单卡片规范与验收清单（合并原 mobile-order-card-spec） | 生效 |
-| [rental-order-refund-record-mobile.md](car-rental/rental-order-refund-record-mobile.md) | 租车订单退款记录：移动端数据契约与交互 | 生效 |
+| [price-entry-model-spec.md](car-rental/price-entry-model-spec.md) | **现行定价模型（定版 v1.0）**：价格条目（定价卡片）列表、唯一性、选卡计价、续租回落、软删、迁移、Web 页面规格 | 已定版，Web 已实施 |
+| [b-app-pricing-spec.md](car-rental/b-app-pricing-spec.md) | **商户 App 定价规范（定版 v1.0）**：页面结构、卡片与详情、新增/编辑、付款日、字段校验契约、接口契约、验收清单 | 已定版，待实施 |
+| [rto-full-flow-review.md](car-rental/rto-full-flow-review.md) | 以租代购全流程只读复查清单（定价 → 订单 → 配置 → 下单） | 待执行 |
 | [recharge-order-merchant-mobile.md](car-rental/recharge-order-merchant-mobile.md) | 充值订单详情：商户端移动端对接 | 生效 |
 | [rental-extensions-adr.md](car-rental/rental-extensions-adr.md) | 续租 / 改价组合支付 / 钱包分期的历史 ADR 合集 | 部分废弃（「分期」已废弃，改为自动续租） |
 | [migration/rto-legacy-pricing-migration.md](car-rental/migration/rto-legacy-pricing-migration.md) | 旧版定价迁移为以租代购（920 期）方案 | 迁移参考 |
@@ -42,6 +44,7 @@
 | [0006](car-rental/adr/0006-order-list-lifecycle-metrics.md) | 订单列表金额与租期采用生命周期口径 | 已落地 |
 | [0007](car-rental/adr/0007-rent-to-own-business-mode.md) | 以租代购作为方案级业务模式 | 已落地（部分决策见文末修订记录） |
 | [0008](car-rental/adr/0008-lease-and-rto-structures-separated.md) | 纯租赁与以租代购的资金结构分离 | 已落地 |
+| [0009](car-rental/adr/0009-price-entry-model.md) | 定价改为价格条目（卡片）模型：唯一性、固定租期选卡、续租取价、软删、迁移 | 已定案（已落地） |
 
 ## 维护约定
 

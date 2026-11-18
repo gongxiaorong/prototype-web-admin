@@ -6,7 +6,9 @@
     :bordered="false"
     @tab-change="(key) => (tab = key)"
   >
+    <a-empty v-if="!rows.length" description="无变更内容（仅启用状态或排序变化）" />
     <a-table
+      v-else
       :columns="columns"
       :data-source="rows"
       :pagination="false"
@@ -14,25 +16,22 @@
       row-key="key"
     >
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'label'">
-          {{ record.label }}
-        </template>
+        <template v-if="column.key === 'label'">{{ record.label }}</template>
         <template v-else-if="column.key === 'before' || column.key === 'after'">
           <div v-if="record[column.key]" class="compare-cell">
-            <div>启用状态：{{ record[column.key].enabled ? '开启' : '关闭' }}</div>
-            <div v-if="record[column.key].mode">
-              计费方式：{{ PRICING_MODE_LABELS[record[column.key].mode] }}
-            </div>
+            <div>状态：{{ record[column.key].statusText }}</div>
+            <div>定价方式：{{ record[column.key].compositionLabel }}</div>
             <div v-if="record[column.key].totalPeriods != null">
               总期数：{{ record[column.key].totalPeriods }} 期
             </div>
-            <div>租金：{{ formatPrice(record[column.key].rent ?? 0) }}</div>
+            <div>租金：{{ record[column.key].rentText }}</div>
             <div v-if="record[column.key].items.length" class="compare-items">
               <div v-for="item in record[column.key].items" :key="item.id" class="compare-item">
                 {{ item.name }}：{{ formatPrice(item.amount) }}
               </div>
             </div>
-            <div>押金：{{ formatPrice(record[column.key].deposit ?? 0) }}</div>
+            <div>押金：{{ record[column.key].depositText }}</div>
+            <div v-if="record[column.key].payDay">付款日：{{ record[column.key].payDay }}</div>
           </div>
           <span v-else>-</span>
         </template>
@@ -42,13 +41,17 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
-  PERIOD_KEYS,
-  RTO_PERIOD_KEYS,
+  ENTRY_COMPOSITION_LABELS,
   PERIOD_LABELS,
-  PRICING_MODE_LABELS,
+  entryDurationText,
+  entryUniqueKey,
   formatPrice,
+  getEntryRent,
+  isItemVisible,
+  normalizeEntryGroups,
+  payDayText,
 } from '../utils/pricing'
 
 const props = defineProps({
@@ -57,7 +60,7 @@ const props = defineProps({
 })
 
 const columns = [
-  { title: '租赁周期', dataIndex: 'label', key: 'label', width: 120 },
+  { title: '价格', dataIndex: 'label', key: 'label', width: 260 },
   { title: '变更前', key: 'before' },
   { title: '变更后', key: 'after' },
 ]
@@ -67,41 +70,58 @@ const tabList = [
   { key: 'rentToOwn', tab: '以租代购' },
 ]
 
-// 单个方案快照：整体快照缺失返回 null；关闭的方案同样展示启用状态与残留数据
-// 租赁取 pricing[key]，以租代购取 pricing.rto.periods[key]（含总期数）
-const buildCell = (snapshot, key, isRto) => {
-  if (!snapshot) return null
-  const enabled = !!snapshot.rentalPeriod?.includes(key)
-  const period = isRto ? snapshot.pricing?.rto?.periods?.[key] : snapshot.pricing?.[key]
-  const mode = period?.mode === 'unified' ? 'unified' : period ? 'detail' : null
-  const items = mode === 'detail' ? period?.items || [] : []
+// 快照 → 条目（同时兼容旧结构与新结构快照）
+const entriesOfSnapshot = (snapshot, mode) => {
+  if (!snapshot) return []
+  const groups = normalizeEntryGroups(snapshot.pricing, snapshot.rentalPeriod)
+  return groups[mode]?.entries || []
+}
+
+const buildCell = (entry) => {
+  if (!entry) return null
+  const rent = getEntryRent(entry)
   return {
-    enabled,
-    mode,
-    totalPeriods: isRto ? (period?.totalPeriods ?? null) : null,
-    rent:
-      mode === 'unified'
-        ? (period?.price ?? null)
-        : items.length
-          ? items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
-          : null,
-    deposit: period?.deposit ?? null,
-    items,
+    statusText: entry.enabled ? '启用' : '停用',
+    compositionLabel: ENTRY_COMPOSITION_LABELS[entry.composition] || '-',
+    totalPeriods: entry.totalPeriods ?? null,
+    rentText: rent == null ? '-' : formatPrice(rent),
+    items: entry.composition === 'itemized' ? (entry.items || []).filter(isItemVisible) : [],
+    depositText: entry.deposit == null ? '-' : formatPrice(entry.deposit),
+    payDay: entry.totalPeriods ? payDayText(entry.payDayOffset, entry.duration) : '',
   }
 }
 
-const buildRows = (isRto) =>
-  (isRto ? RTO_PERIOD_KEYS : PERIOD_KEYS).map((key) => ({
-    key,
-    label: PERIOD_LABELS[key],
-    before: buildCell(props.before, key, isRto),
-    after: buildCell(props.after, key, isRto),
-  })).filter((row) => row.before || row.after)
+const buildRows = (mode) => {
+  const before = entriesOfSnapshot(props.before, mode)
+  const after = entriesOfSnapshot(props.after, mode)
+  const keys = []
+  const pick = (list) =>
+    list.reduce((map, entry) => {
+      const key = entryUniqueKey(entry)
+      if (!keys.includes(key)) keys.push(key)
+      map[key] = entry
+      return map
+    }, {})
+  const beforeMap = pick(before)
+  const afterMap = pick(after)
+  return keys
+    .map((key) => {
+      const source = afterMap[key] || beforeMap[key]
+      return {
+        key,
+        label: `${PERIOD_LABELS[source.basePeriod] || '-'} · ${entryDurationText(source)}${
+          Number(source.totalPeriods) > 0 ? ` · ${source.totalPeriods} 期` : ''
+        }`,
+        before: buildCell(beforeMap[key]),
+        after: buildCell(afterMap[key]),
+      }
+    })
+    .filter((row) => row.before || row.after)
+}
 
-const leaseRows = computed(() => buildRows(false))
-const rtoRows = computed(() => buildRows(true))
+const leaseRows = computed(() => buildRows('lease'))
+const rtoRows = computed(() => buildRows('rentToOwn'))
 
-// 默认展示有变更内容的业务模式
 const tab = ref(leaseRows.value.length ? 'lease' : 'rentToOwn')
 const rows = computed(() => (tab.value === 'lease' ? leaseRows.value : rtoRows.value))
 </script>

@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>营收统计 · 车辆租赁运营平台</title>
+  <!-- Ant Design Vue 4.2.3 样式（锁定版本） -->
+  <link rel="stylesheet" href="https://unpkg.com/ant-design-vue@4.2.3/dist/reset.css">
+  <link rel="stylesheet" href="./styles.css">
+  <!-- Vue 3.5.13 全局构建（锁定版本） -->
+  <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+  <!-- dayjs 1.11.21 与 antd 所需插件（锁定版本，按官方 UMD 依赖清单加载） -->
+  <script src="https://unpkg.com/dayjs@1.11.21/dayjs.min.js"></script>
+  <script src="https://unpkg.com/dayjs@1.11.21/plugin/customParseFormat.js"></script>
+  <script src="https://unpkg.com/dayjs@1.11.21/plugin/advancedFormat.js"></script>
+  <script src="https://unpkg.com/dayjs@1.11.21/plugin/weekday.js"></script>
+  <script src="https://unpkg.com/dayjs@1.11.21/plugin/localeData.js"></script>
+  <script src="https://unpkg.com/dayjs@1.11.21/plugin/weekOfYear.js"></script>
+  <script src="https://unpkg.com/dayjs@1.11.21/plugin/weekYear.js"></script>
+  <script src="https://unpkg.com/dayjs@1.11.21/plugin/quarterOfYear.js"></script>
+  <script src="https://unpkg.com/dayjs@1.11.21/locale/zh-cn.js"></script>
+  <script>
+    dayjs.extend(window.dayjs_plugin_customParseFormat)
+    dayjs.extend(window.dayjs_plugin_advancedFormat)
+    dayjs.extend(window.dayjs_plugin_weekday)
+    dayjs.extend(window.dayjs_plugin_localeData)
+    dayjs.extend(window.dayjs_plugin_weekOfYear)
+    dayjs.extend(window.dayjs_plugin_weekYear)
+    dayjs.extend(window.dayjs_plugin_quarterOfYear)
+    dayjs.locale('zh-cn')
+  </script>
+  <!-- Ant Design Vue 4.2.3 UMD（含全量 locales：antd.locales.zh_CN） -->
+  <script src="https://unpkg.com/ant-design-vue@4.2.3/dist/antd-with-locales.min.js"></script>
+  <!-- ECharts 5.6.0 -->
+  <script src="https://unpkg.com/echarts@5.6.0/dist/echarts.min.js"></script>
+  <!-- 原型本地脚本：mock 数据 + 接口服务层 -->
+  <script src="./mock.js"></script>
+  <script src="./api.js"></script>
+</head>
+
+<body>
+  <div id="app" v-cloak>
+    <a-config-provider :locale="zhCN">
+      <a-spin :spinning="loading" tip="加载中">
+        <div class="page-container revenue-statistics proto-layout">
+          <main class="proto-main">
+            <!-- 筛选卡：卡头时间快捷 + 区间选择（变化即查询） -->
+            <a-card title="营收统计" class="mb-16">
+              <template #extra>
+                <div class="range-row">
+                  <a-radio-group v-model:value="queryParams.quick" button-style="solid" @change="handleQuickChange">
+                    <a-radio-button v-for="item in QUICK_OPTIONS" :key="item.value" :value="item.value">
+                      {{ item.label }}
+                    </a-radio-button>
+                  </a-radio-group>
+                  <a-range-picker v-model:value="queryParams.range" class="range-picker" :allow-clear="false"
+                    @change="handleRangeChange"></a-range-picker>
+                </div>
+              </template>
+
+              <a-form layout="vertical">
+                <a-row :gutter="16">
+                  <a-col :xs="24" :sm="12" :lg="6">
+                    <a-form-item label="统计周期">
+                      <a-radio-group v-model:value="queryParams.granularity">
+                        <template v-for="item in GRANULARITY_OPTIONS" :key="item.value">
+                          <a-tooltip :title="availableGranularities.includes(item.value) ? '' : item.disabledTip">
+                            <a-radio-button :value="item.value"
+                              :disabled="!availableGranularities.includes(item.value)">
+                              {{ item.label }}
+                            </a-radio-button>
+                          </a-tooltip>
+                        </template>
+                      </a-radio-group>
+                    </a-form-item>
+                  </a-col>
+                  <a-col :xs="24" :sm="12" :lg="6">
+                    <a-form-item label="门店">
+                      <a-select v-model:value="queryParams.stores" mode="multiple" allow-clear placeholder="全部"
+                        :options="storeOptions" :max-tag-count="1"></a-select>
+                    </a-form-item>
+                  </a-col>
+                  <a-col :xs="24" :sm="12" :lg="6">
+                    <a-form-item label="产品类型">
+                      <a-select v-model:value="queryParams.productTypes" mode="multiple" allow-clear placeholder="全部"
+                        :options="productOptions" :max-tag-count="1"></a-select>
+                    </a-form-item>
+                  </a-col>
+                  <a-col :xs="24" :sm="12" :lg="6">
+                    <a-form-item label="业务类型">
+                      <a-select v-model:value="queryParams.businessTypes" mode="multiple" allow-clear placeholder="全部"
+                        :options="businessOptions" :max-tag-count="1"></a-select>
+                    </a-form-item>
+                  </a-col>
+                </a-row>
+                <a-row justify="end" class="query-row">
+                  <a-col>
+                    <a-space>
+                      <a-button type="primary" @click="fetchData">
+                        <svg class="icon-inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="11" cy="11" r="8"></circle>
+                          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        查询
+                      </a-button>
+                      <a-button @click="handleReset">
+                        <svg class="icon-inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                          <path d="M3 3v5h5"></path>
+                        </svg>
+                        重置
+                      </a-button>
+                    </a-space>
+                  </a-col>
+                </a-row>
+              </a-form>
+            </a-card>
+
+            <!-- 指标卡两组：租金营收 + 押金 -->
+            <a-card v-for="group in metricGroups" :key="group.title" :title="group.title" class="mb-16">
+              <template v-if="group.desc" #extra>
+                <span class="chart-extra group-note">{{ group.desc }}</span>
+              </template>
+              <a-row :gutter="16" class="metric-row">
+                <a-col v-for="item in group.items" :key="item.title" :xs="24" :sm="12">
+                  <a-card size="small" :bordered="false" class="metric-card">
+                    <div class="metric-title">{{ item.title }}</div>
+                    <div class="metric-tip">{{ item.tip || '' }}</div>
+                    <div class="metric-value">
+                      <template v-if="item.money">{{ formatAmount(item.value) }}</template>
+                      <template v-else>{{ item.value.toLocaleString() }} 单</template>
+                    </div>
+                    <div class="metric-compare">
+                      <a-tooltip title="对比上一等长周期">
+                        <span class="compare-label">环比</span>
+                      </a-tooltip>
+                      <span :class="['compare-value', 'compare-' + item.compare.dir]">
+                        <template v-if="item.compare.dir !== 'flat'">
+                          {{ item.compare.dir === 'up' ? '↑' : '↓' }}
+                        </template>
+                        {{ item.compare.text }}
+                      </span>
+                    </div>
+                  </a-card>
+                </a-col>
+              </a-row>
+            </a-card>
+
+            <!-- 图表行：趋势 + 占比 -->
+            <a-row :gutter="16" class="mb-16">
+              <a-col :xs="24" :lg="16">
+                <a-card title="营收趋势" class="chart-card">
+                  <chart-box :option="trendOption" height="320px"></chart-box>
+                </a-card>
+              </a-col>
+              <a-col :xs="24" :lg="8">
+                <a-card title="营收占比" class="chart-card">
+                  <template #extra>
+                    <a-radio-group v-model:value="shareDimension" button-style="solid" class="dim-tabs">
+                      <a-radio-button v-for="item in DIMENSION_OPTIONS" :key="item.value" :value="item.value">
+                        {{ item.label }}
+                      </a-radio-button>
+                    </a-radio-group>
+                  </template>
+                  <chart-box :option="shareOption" height="320px"></chart-box>
+                </a-card>
+              </a-col>
+            </a-row>
+
+            <!-- 分组汇总：独立维度 Tab，不与营收占比联动 -->
+            <a-card title="分组汇总" class="mb-16">
+              <template #extra>
+                <a-radio-group v-model:value="dimension" button-style="solid" class="dim-tabs">
+                  <a-radio-button v-for="item in DIMENSION_OPTIONS" :key="item.value" :value="item.value">
+                    {{ item.label }}
+                  </a-radio-button>
+                </a-radio-group>
+              </template>
+              <a-table :columns="tableColumns" :data-source="tableRows" :pagination="false" :scroll="{ x: 1270 }"
+                :locale="{ emptyText: '当前筛选条件下暂无数据' }" row-key="name" size="middle">
+                <template #bodyCell="{ column, record, index }">
+                  <template v-if="column.key === 'index'">
+                    <span class="num">{{ index + 1 }}</span>
+                  </template>
+                  <template v-else-if="column.key === 'name'">
+                    <a-tooltip :title="record.name">
+                      <span class="name-cell">{{ record.name }}</span>
+                    </a-tooltip>
+                  </template>
+                  <template v-else-if="moneyKeys.includes(column.key)">
+                    <span class="num">{{ formatAmount(record[column.key]) }}</span>
+                  </template>
+                  <template v-else-if="column.key === 'paymentCount'">
+                    <span class="num">{{ record.paymentCount.toLocaleString() }}</span>
+                    <span v-if="orderSubText(record)" class="order-renewal">{{ orderSubText(record) }}</span>
+                  </template>
+                </template>
+                <template #summary>
+                  <a-table-summary-row>
+                    <a-table-summary-cell align="center">-</a-table-summary-cell>
+                    <a-table-summary-cell>合计</a-table-summary-cell>
+                    <a-table-summary-cell align="right">
+                      <span class="num">{{ formatAmount(stats.summary.rentReceived) }}</span>
+                    </a-table-summary-cell>
+                    <a-table-summary-cell align="right">
+                      <span class="num">{{ formatAmount(stats.summary.rentRefund) }}</span>
+                    </a-table-summary-cell>
+                    <a-table-summary-cell align="right">
+                      <span class="num">{{ formatAmount(stats.summary.rentNet) }}</span>
+                    </a-table-summary-cell>
+                    <a-table-summary-cell align="right">
+                      <span class="num">{{ formatAmount(stats.summary.depositReceived) }}</span>
+                    </a-table-summary-cell>
+                    <a-table-summary-cell align="right">
+                      <span class="num">{{ formatAmount(stats.summary.depositRefund) }}</span>
+                    </a-table-summary-cell>
+                    <a-table-summary-cell align="right">
+                      <span class="num">{{ formatAmount(stats.summary.depositNet) }}</span>
+                    </a-table-summary-cell>
+                    <a-table-summary-cell align="right">
+                      <span class="num">{{ stats.summary.paymentCount.toLocaleString() }}</span>
+                      <span v-if="orderSubText(stats.summary)" class="order-renewal">
+                        {{ orderSubText(stats.summary) }}
+                      </span>
+                    </a-table-summary-cell>
+                  </a-table-summary-row>
+                </template>
+              </a-table>
+            </a-card>
+
+          </main>
+
+          <!-- 右侧 20%：需求说明（跟随滚动，仅包含本期要做的内容） -->
+          <aside class="req-sidebar">
+            <a-card title="需求说明" class="req-card">
+              <template #extra>
+                <span class="chart-extra group-note"></span>
+              </template>
+              <a-collapse>
+                <a-collapse-panel key="caliber">
+                  <template #header>
+                    <svg class="icon-inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                    </svg>
+                    统一口径
+                  </template>
+                  <ol class="req-list">
+                    <li><b>营收：</b>只含租金；押金不计入营收，单独一组展示。</li>
+                    <li><b>归集时间：</b>按资金发生时间：支付时间入实收，退款时间入退款；与下单时间、租期无关。</li>
+                    <li><b>净营收：</b>净营收 = 实收租金 − 租金退款。</li>
+                    <li><b>支付单数：</b>区间内支付事件数，<b>非业务订单数</b>。同一订单同一时点的一次扣款（租金 + 押金合并）算 1 单。主单首期、续租单、以租代购第 2..N 期各自独立计单。
+                    </li>
+                    <li><b>支付单数子项：</b>卡片与表格在支付单数下以小字展示子项：「含续租 X 单」（租赁业务续租扣款）、「含期单 Y 单」（以租代购第 2..N
+                      期扣款，<b>不含首期</b>，首期计入主单支付）。</li>
+                    <li><b>押金净额：</b>押金净额 = 实收押金 − 押金退款。</li>
+                    <li><b>续租退款：</b>续租单发生的退款统一计入「租金退款」，不区分主单 / 续租单，不单列。</li>
+                    <li><b>环比：</b>对比等长上一周期（选 7/1–7/31 则对比 6/1–6/30）；涨绿跌红，涨跌幅度保留 1 位小数；变化幅度趋近 0（&lt;
+                      0.05%）时展示「0%」（中性灰，无涨跌箭头）。</li>
+                    <li><b>跨区间退款：</b>退款计入退款发生的当期；对应订单不计入当期支付单数，属正常口径。</li>
+                    <li><b>环比无基期：</b>上一周期数值为 0 时，颜色中性灰 #8c8c8c、不显示涨跌箭头。</li>
+                    <li><b>无数据空态：</b>金额类指标按0.00 占位、支付单数按 0 占位；</li>
+                    <li><b>钱包双池与实际收款：</b>钱包扣款区分充值 / 赠送两池，先扣充值再扣赠送，凡动用赠送即整笔归为赠送池；赠送抵扣仍计入实收与净营收（口径不变）。实际收款 = 净营收 −
+                      赠送抵扣；押金侧同理：押金实际收款 = 押金净额 − 押金赠送抵扣。渠道维持 3 个不拆分。</li>
+                  </ol>
+                </a-collapse-panel>
+                <a-collapse-panel key="features">
+                  <template #header>
+                    <svg class="icon-inline" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                      <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                      <path d="M12 11h4"></path>
+                      <path d="M12 16h4"></path>
+                      <path d="M8 11h.01"></path>
+                      <path d="M8 16h.01"></path>
+                    </svg>
+                    功能点清单
+                  </template>
+                  <ul class="req-list">
+                    <li>时间筛选（今天 / 近7天 / 近30天 / 本月 / 本年 + 自定义区间）<b>变化即查询</b>；统计周期按天 / 按月 / 按年，按跨度限制可用性（按天 1–92 天、按月
+                      15–1100 天、按年 ≥120 天），超限禁用并提示原因，时间变化后自动切换失效周期。</li>
+                    <li>门店 / 产品类型 / 业务类型多选筛选（占位「全部」、清空即全部），点击「查询」生效；「重置」恢复近 30 天 + 按天 + 清空筛选并立即查询。</li>
+                    <li>指标卡两组：租金营收（实收租金 / 租金退款 / 净营收注明公式 / 赠送抵扣 / 实际收款注明公式 / 支付单数注明子项）与押金（实收押金 / 押金退款 / 押金净额注明公式 /
+                      押金赠送抵扣 / 押金实际收款注明公式），桌面端同组一排等宽，均带等长上一周期环比。</li>
+                    <li>营收趋势：实收租金 vs 租金退款双折线，数据点超过 30 个自动启用缩放（滚轮 + 底部滑条）。</li>
+                    <li>营收占比：环形图展示当前分组维度下各分组实收租金占比；卡头自带<b>独立</b>维度 Tab，仅控制本图，默认门店，不与分组汇总联动。</li>
+                    <li>分组汇总表：卡头自带<b>独立</b>维度 Tab，仅控制本表，默认门店，不与营收占比联动；列固定为 序号 / 分组名 / 实收租金 / 租金退款 / 净营收 / 实收押金 / 押金退款 /
+                      押金净额 / 支付单数；按实收租金降序；分组名超长省略悬停全称；底部合计行。</li>
+                    <li>任意查询整页 Spin。</li>
+                  </ul>
+                </a-collapse-panel>
+              </a-collapse>
+            </a-card>
+          </aside>
+        </div>
+      </a-spin>
+    </a-config-provider>
+  </div>
+
+  <script>
+      (function () {
+        'use strict'
+
+        var VueLib = window.Vue
+        var antd = window.antd
+        var dayjs = window.dayjs
+        var queryRevenueStats = window.RevenueAPI.queryRevenueStats
+        var revenueMock = window.RevenueMock
+
+        var createApp = VueLib.createApp
+        var reactive = VueLib.reactive
+        var ref = VueLib.ref
+        var computed = VueLib.computed
+        var onMounted = VueLib.onMounted
+        var onBeforeUnmount = VueLib.onBeforeUnmount
+        var watch = VueLib.watch
+        var h = VueLib.h
+
+        var zhCN = antd.locales.zh_CN
+
+        // ===== 展示选项与文案映射（与 PRD §4 维度一致）=====
+        var QUICK_OPTIONS = [
+          { value: 'today', label: '今天' },
+          { value: 'last7', label: '近7天' },
+          { value: 'last30', label: '近30天' },
+          { value: 'month', label: '本月' },
+          { value: 'year', label: '本年' }
+        ]
+
+        // 统计周期：按时间跨度限制可选范围，避免单点图或点数过多
+        var GRANULARITY_OPTIONS = [
+          {
+            value: 'day',
+            label: '按天',
+            minDays: 1,
+            maxDays: 92,
+            disabledTip: '时间跨度超过 92 天时请使用按月或按年统计'
+          },
+          {
+            value: 'month',
+            label: '按月',
+            minDays: 15,
+            maxDays: 1100,
+            disabledTip: '时间跨度少于 15 天或超过 3 年时不可按月统计'
+          },
+          {
+            value: 'year',
+            label: '按年',
+            minDays: 120,
+            maxDays: Infinity,
+            disabledTip: '时间跨度少于 120 天时无需按年统计'
+          }
+        ]
+
+        var DIMENSION_OPTIONS = revenueMock.DIMENSION_OPTIONS
+        var storeOptions = revenueMock.STORE_OPTIONS.map(function (name) {
+          return { label: name, value: name }
+        })
+        var productOptions = revenueMock.PRODUCT_TYPE_OPTIONS
+        var businessOptions = revenueMock.BUSINESS_TYPE_OPTIONS
+
+        var moneyKeys = [
+          'rentReceived',
+          'rentRefund',
+          'rentNet',
+          'depositReceived',
+          'depositRefund',
+          'depositNet'
+        ]
+
+        // ===== 工具函数 =====
+        var formatAmount = function (value) {
+          var amount = Number(value)
+          if (!isFinite(amount)) return '-'
+          return (
+            'Rp ' +
+            amount.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2
+            })
+          )
+        }
+
+        var compactMoney = function (value) {
+          var amount = Number(value) || 0
+          var abs = Math.abs(amount)
+          if (abs >= 1e9) return 'Rp ' + (amount / 1e9).toFixed(1) + 'B'
+          if (abs >= 1e6) return 'Rp ' + (amount / 1e6).toFixed(1) + 'M'
+          if (abs >= 1e3) return 'Rp ' + Math.round(amount / 1e3) + 'K'
+          return 'Rp ' + amount
+        }
+
+        var resolveQuickRange = function (key) {
+          var now = dayjs()
+          switch (key) {
+            case 'today':
+              return [now.startOf('day'), now.endOf('day')]
+            case 'last7':
+              return [now.subtract(6, 'day').startOf('day'), now.endOf('day')]
+            case 'last30':
+              return [now.subtract(29, 'day').startOf('day'), now.endOf('day')]
+            case 'month':
+              return [now.startOf('month'), now.endOf('day')]
+            case 'year':
+              return [now.startOf('year'), now.endOf('day')]
+            default:
+              return [now.subtract(29, 'day').startOf('day'), now.endOf('day')]
+          }
+        }
+
+        var getSpanDays = function (range) {
+          if (!range || !range[0] || !range[1]) return 30
+          var days = Math.ceil((range[1].valueOf() - range[0].valueOf()) / 86400000)
+          return Math.max(1, days)
+        }
+
+        var pickDefaultGranularity = function (days) {
+          if (days <= 31) return 'day'
+          if (days <= 366) return 'month'
+          return 'year'
+        }
+
+        var emptySummary = function () {
+          return {
+            rentReceived: 0,
+            rentRefund: 0,
+            rentNet: 0,
+            giftDeduct: 0,
+            rentReal: 0,
+            depositReceived: 0,
+            depositRefund: 0,
+            depositNet: 0,
+            depositGiftDeduct: 0,
+            depositReal: 0,
+            paymentCount: 0,
+            renewalCount: 0,
+            installmentCount: 0
+          }
+        }
+
+        var createEmptyStats = function () {
+          return {
+            summary: emptySummary(),
+            previous: emptySummary(),
+            trend: [],
+            groups: { store: [], product: [], channel: [], business: [] }
+          }
+        }
+
+        // 环比（C8）：对比等长上一周期，涨绿跌红，1 位小数
+        var calcCompare = function (current, previous) {
+          if (!previous) return { dir: 'flat', text: '-' }
+          var percent = ((current - previous) / Math.abs(previous)) * 100
+          if (Math.abs(percent) < 0.05) return { dir: 'flat', text: '0%' }
+          return {
+            dir: percent > 0 ? 'up' : 'down',
+            text: Math.abs(percent).toFixed(1) + '%'
+          }
+        }
+
+        // 支付单数子项（C5）：期单不含首期
+        var orderSubText = function (summary) {
+          var parts = []
+          if (summary.renewalCount) parts.push('含续租 ' + summary.renewalCount + ' 单')
+          if (summary.installmentCount) parts.push('含期单 ' + summary.installmentCount + ' 单')
+          return parts.join(' · ')
+        }
+
+        // ===== ECharts 图表配置 =====
+        var axisLabelStyle = { color: '#8c8c8c' }
+
+        var emptyGraphic = function (empty) {
+          return empty
+            ? [
+              {
+                type: 'text',
+                left: 'center',
+                top: 'middle',
+                style: { text: '暂无数据', fill: '#bfbfbf', fontSize: 13 }
+              }
+            ]
+            : []
+        }
+
+        // 营收趋势：实收租金 vs 租金退款，数据点过多时开启缩放
+        var buildTrendOption = function (trend) {
+          trend = trend || []
+          var showSymbol = trend.length <= 40
+          var needZoom = trend.length > 30
+          return {
+            aria: { enabled: true },
+            color: ['#1677ff', '#ff4d4f'],
+            graphic: emptyGraphic(!trend.length),
+            tooltip: {
+              trigger: 'axis',
+              axisPointer: { type: 'line', lineStyle: { color: '#d9d9d9' } },
+              valueFormatter: function (value) {
+                return formatAmount(value)
+              }
+            },
+            legend: {
+              data: ['实收租金', '租金退款'],
+              top: 0,
+              right: 0,
+              itemWidth: 10,
+              itemHeight: 10,
+              textStyle: { color: '#595959' }
+            },
+            grid: { left: 80, right: 24, top: 36, bottom: needZoom ? 58 : 32 },
+            dataZoom: needZoom
+              ? [
+                { type: 'inside', throttle: 60 },
+                { type: 'slider', height: 16, bottom: 6, borderColor: 'transparent' }
+              ]
+              : [],
+            xAxis: {
+              type: 'category',
+              boundaryGap: false,
+              data: trend.map(function (item) { return item.label }),
+              axisLabel: Object.assign({ hideOverlap: true }, axisLabelStyle),
+              axisLine: { lineStyle: { color: '#e8e8e8' } },
+              axisTick: { show: false }
+            },
+            yAxis: {
+              type: 'value',
+              axisLabel: Object.assign({ formatter: compactMoney }, axisLabelStyle),
+              splitLine: { lineStyle: { color: '#f0f0f0', type: 'dashed' } }
+            },
+            series: [
+              {
+                name: '实收租金',
+                type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 5,
+                showSymbol: showSymbol,
+                lineStyle: { width: 2 },
+                areaStyle: { opacity: 0.08 },
+                emphasis: { focus: 'series' },
+                data: trend.map(function (item) { return item.rentReceived })
+              },
+              {
+                name: '租金退款',
+                type: 'line',
+                smooth: true,
+                symbol: 'circle',
+                symbolSize: 5,
+                showSymbol: showSymbol,
+                lineStyle: { width: 2 },
+                emphasis: { focus: 'series' },
+                data: trend.map(function (item) { return item.rentRefund })
+              }
+            ]
+          }
+        }
+
+        // 营收占比：按当前分组维度展示实收租金占比
+        var buildShareOption = function (rows) {
+          rows = rows || []
+          var data = rows.map(function (item) {
+            return { name: item.name, value: item.rentReceived }
+          })
+          return {
+            aria: { enabled: true },
+            graphic: emptyGraphic(!data.length),
+            tooltip: {
+              trigger: 'item',
+              formatter: function (params) {
+                return params.name + '<br/>' + formatAmount(params.value) + '（' + params.percent + '%）'
+              }
+            },
+            legend: {
+              orient: 'vertical',
+              right: 0,
+              top: 'middle',
+              itemWidth: 8,
+              itemHeight: 8,
+              textStyle: { color: '#595959', fontSize: 12 }
+            },
+            series: [
+              {
+                type: 'pie',
+                radius: ['38%', '58%'],
+                center: ['38%', '52%'],
+                minAngle: 2,
+                itemStyle: { borderColor: '#fff', borderWidth: 2, borderRadius: 4 },
+                label: { show: true, formatter: '{b}\n{d}%', color: '#595959', fontSize: 11 },
+                labelLine: { length: 8, length2: 6 },
+                emphasis: { scale: true, scaleSize: 4 },
+                data: data
+              }
+            ]
+          }
+        }
+
+        // ===== ECharts 容器组件：挂载、随 option 重绘、窗口自适应 =====
+        var ChartBox = {
+          name: 'ChartBox',
+          props: {
+            option: { type: Object, required: true },
+            height: { type: String, default: '320px' }
+          },
+          setup: function (props) {
+            var el = ref(null)
+            var chart = null
+            var observer = null
+
+            var resize = function () {
+              if (chart) chart.resize()
+            }
+
+            var render = function () {
+              if (!el.value) return
+              if (!chart) {
+                chart = window.echarts.init(el.value)
+                window.addEventListener('resize', resize)
+                // 容器尺寸变化（含初始布局未就绪后撑开）时自动重算，与工程 chart-box 行为一致
+                if (typeof ResizeObserver !== 'undefined') {
+                  observer = new ResizeObserver(resize)
+                  observer.observe(el.value)
+                }
+              }
+              chart.setOption(props.option, true)
+            }
+
+            onMounted(render)
+            watch(function () { return props.option }, render)
+            onBeforeUnmount(function () {
+              if (observer) observer.disconnect()
+              window.removeEventListener('resize', resize)
+              if (chart) chart.dispose()
+              chart = null
+            })
+
+            return function () {
+              return h('div', { class: 'chart-canvas', style: { height: props.height }, ref: el })
+            }
+          }
+        }
+
+        var App = {
+          components: {
+            'a-config-provider': antd.ConfigProvider,
+            'a-spin': antd.Spin,
+            'a-card': antd.Card,
+            'a-radio-group': antd.Radio.Group,
+            'a-radio-button': antd.Radio.Button,
+            'a-range-picker': antd.RangePicker,
+            'a-form': antd.Form,
+            'a-form-item': antd.Form.Item,
+            'a-select': antd.Select,
+            'a-button': antd.Button,
+            'a-alert': antd.Alert,
+            'a-row': antd.Row,
+            'a-col': antd.Col,
+            'a-tooltip': antd.Tooltip,
+            'a-space': antd.Space,
+            'a-table': antd.Table,
+            'a-table-summary-row': antd.Table.Summary.Row,
+            'a-table-summary-cell': antd.Table.Summary.Cell,
+            'a-collapse': antd.Collapse,
+            'a-collapse-panel': antd.Collapse.Panel,
+            'chart-box': ChartBox
+          },
+          setup: function () {
+            // ===== 查询状态 =====
+            var queryParams = reactive({
+              quick: 'last30',
+              range: resolveQuickRange('last30'),
+              stores: [],
+              productTypes: [],
+              businessTypes: [],
+              granularity: 'day'
+            })
+
+            var stats = ref(createEmptyStats())
+            var loading = ref(false)
+            // 营收占比与分组汇总各自独立控制，不联动（PRD §4.4/§4.5）
+            var dimension = ref('store')
+            var shareDimension = ref('store')
+
+            var availableGranularities = computed(function () {
+              var days = getSpanDays(queryParams.range)
+              return GRANULARITY_OPTIONS
+                .filter(function (item) {
+                  return days >= item.minDays && days <= item.maxDays
+                })
+                .map(function (item) { return item.value })
+            })
+
+            // 时间范围变化后，若当前周期不再适用则自动切换
+            var syncGranularity = function () {
+              if (availableGranularities.value.indexOf(queryParams.granularity) !== -1) return
+              queryParams.granularity = pickDefaultGranularity(getSpanDays(queryParams.range))
+            }
+
+            var fetchData = function () {
+              loading.value = true
+              queryRevenueStats({
+                range: queryParams.range,
+                stores: queryParams.stores,
+                productTypes: queryParams.productTypes,
+                businessTypes: queryParams.businessTypes,
+                granularity: queryParams.granularity
+              })
+                .then(function (data) {
+                  stats.value = data
+                  loading.value = false
+                })
+                .catch(function (error) {
+                  console.error('营收统计查询失败：', error)
+                  loading.value = false
+                })
+            }
+
+            // 时间快捷项、日期区间变化后立即查询；其余筛选项由「查询」按钮触发
+            var handleQuickChange = function () {
+              queryParams.range = resolveQuickRange(queryParams.quick)
+              syncGranularity()
+              fetchData()
+            }
+
+            var handleRangeChange = function () {
+              queryParams.quick = 'custom'
+              syncGranularity()
+              fetchData()
+            }
+
+            var handleReset = function () {
+              queryParams.quick = 'last30'
+              queryParams.range = resolveQuickRange('last30')
+              queryParams.stores = []
+              queryParams.productTypes = []
+              queryParams.businessTypes = []
+              queryParams.granularity = 'day'
+              dimension.value = 'store'
+              shareDimension.value = 'store'
+              fetchData()
+            }
+
+            // ===== 派生状态 =====
+            var dimensionLabel = computed(function () {
+              var found = null
+              DIMENSION_OPTIONS.forEach(function (item) {
+                if (item.value === dimension.value) found = item
+              })
+              return (found && found.label) || '分组'
+            })
+
+            var metricGroups = computed(function () {
+              var current = stats.value.summary
+              var previous = stats.value.previous
+              return [
+                {
+                  title: '租金营收',
+                  desc: '营收不含押金；按支付 / 退款发生时间统计',
+                  items: [
+                    {
+                      title: '实收租金',
+                      value: current.rentReceived,
+                      money: true,
+                      compare: calcCompare(current.rentReceived, previous.rentReceived)
+                    },
+                    {
+                      title: '租金退款',
+                      value: current.rentRefund,
+                      money: true,
+                      compare: calcCompare(current.rentRefund, previous.rentRefund)
+                    },
+                    {
+                      title: '净营收',
+                      value: current.rentNet,
+                      money: true,
+                      tip: '净营收 = 实收租金 − 租金退款',
+                      compare: calcCompare(current.rentNet, previous.rentNet)
+                    },
+                    {
+                      title: '赠送抵扣',
+                      value: current.giftDeduct,
+                      money: true,
+                      tip: '以赠送余额支付的租金（计入实收租金与净营收）',
+                      compare: calcCompare(current.giftDeduct, previous.giftDeduct)
+                    },
+                    {
+                      title: '实际收款',
+                      value: current.rentReal,
+                      money: true,
+                      tip: '实际收款 = 净营收 − 赠送抵扣',
+                      compare: calcCompare(current.rentReal, previous.rentReal)
+                    },
+                    {
+                      title: '支付单数',
+                      value: current.paymentCount,
+                      money: false,
+                      tip: orderSubText(current),
+                      compare: calcCompare(current.paymentCount, previous.paymentCount)
+                    }
+                  ]
+                },
+                {
+                  title: '押金',
+                  items: [
+                    {
+                      title: '实收押金',
+                      value: current.depositReceived,
+                      money: true,
+                      compare: calcCompare(current.depositReceived, previous.depositReceived)
+                    },
+                    {
+                      title: '押金退款',
+                      value: current.depositRefund,
+                      money: true,
+                      compare: calcCompare(current.depositRefund, previous.depositRefund)
+                    },
+                    {
+                      title: '押金净额',
+                      value: current.depositNet,
+                      money: true,
+                      tip: '押金净额 = 实收押金 − 押金退款',
+                      compare: calcCompare(current.depositNet, previous.depositNet)
+                    },
+                    {
+                      title: '押金赠送抵扣',
+                      value: current.depositGiftDeduct,
+                      money: true,
+                      tip: '以赠送余额支付的押金',
+                      compare: calcCompare(current.depositGiftDeduct, previous.depositGiftDeduct)
+                    },
+                    {
+                      title: '押金实际收款',
+                      value: current.depositReal,
+                      money: true,
+                      tip: '押金实际收款 = 押金净额 − 押金赠送抵扣',
+                      compare: calcCompare(current.depositReal, previous.depositReal)
+                    }
+                  ]
+                }
+              ]
+            })
+
+            var trendOption = computed(function () {
+              return buildTrendOption(stats.value.trend)
+            })
+
+            // 占比图独立维度控制，不与分组汇总联动
+            var shareOption = computed(function () {
+              return buildShareOption(stats.value.groups[shareDimension.value] || [])
+            })
+
+            var tableRows = computed(function () {
+              return stats.value.groups[dimension.value] || []
+            })
+
+            var tableColumns = computed(function () {
+              return [
+                { title: '序号', key: 'index', width: 70, align: 'center' },
+                { title: dimensionLabel.value, dataIndex: 'name', key: 'name', width: 160 },
+                { title: '实收租金', dataIndex: 'rentReceived', key: 'rentReceived', align: 'right', width: 150 },
+                { title: '租金退款', dataIndex: 'rentRefund', key: 'rentRefund', align: 'right', width: 150 },
+                { title: '净营收', dataIndex: 'rentNet', key: 'rentNet', align: 'right', width: 150 },
+                { title: '实收押金', dataIndex: 'depositReceived', key: 'depositReceived', align: 'right', width: 150 },
+                { title: '押金退款', dataIndex: 'depositRefund', key: 'depositRefund', align: 'right', width: 150 },
+                { title: '押金净额', dataIndex: 'depositNet', key: 'depositNet', align: 'right', width: 150 },
+                { title: '支付单数', dataIndex: 'paymentCount', key: 'paymentCount', align: 'right', width: 140 }
+              ]
+            })
+
+            onMounted(fetchData)
+
+            return {
+              zhCN: zhCN,
+              QUICK_OPTIONS: QUICK_OPTIONS,
+              GRANULARITY_OPTIONS: GRANULARITY_OPTIONS,
+              DIMENSION_OPTIONS: DIMENSION_OPTIONS,
+              storeOptions: storeOptions,
+              productOptions: productOptions,
+              businessOptions: businessOptions,
+              moneyKeys: moneyKeys,
+              queryParams: queryParams,
+              stats: stats,
+              loading: loading,
+              dimension: dimension,
+              shareDimension: shareDimension,
+              availableGranularities: availableGranularities,
+              dimensionLabel: dimensionLabel,
+              metricGroups: metricGroups,
+              trendOption: trendOption,
+              shareOption: shareOption,
+              tableRows: tableRows,
+              tableColumns: tableColumns,
+              formatAmount: formatAmount,
+              orderSubText: orderSubText,
+              fetchData: fetchData,
+              handleQuickChange: handleQuickChange,
+              handleRangeChange: handleRangeChange,
+              handleReset: handleReset
+            }
+          }
+        }
+
+        createApp(App).mount('#app')
+      })()
+  </script>
+</body>
+
+</html>

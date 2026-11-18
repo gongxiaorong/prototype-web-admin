@@ -1,0 +1,311 @@
+/**
+ * 营收统计原型自定义样式
+ * 仅布局与 antd 组件未覆盖的少量自定义样式（指标卡、图表容器、需求面板），
+ * 不重写 antd 组件皮肤；间距统一 4px 倍数。
+ */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: #f5f5f5;
+  color: #2c3e50;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
+    Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[v-cloak] {
+  display: none !important;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.page-container {
+  padding: 20px 24px 32px;
+}
+
+/* 左 80% 原型 + 右 20% 需求说明（sticky 跟随滚动） */
+.proto-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.proto-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.req-sidebar {
+  flex: 0 0 20%;
+  min-width: 240px;
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+.req-card .req-list {
+  padding-left: 16px;
+}
+
+.req-card .req-list li {
+  margin: 4px 0;
+  line-height: 20px;
+}
+
+.mb-16 {
+  margin-bottom: 16px;
+}
+
+/* 筛选卡：卡头时间快捷 + 区间选择 */
+.range-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.range-picker {
+  width: 240px;
+}
+
+.query-row {
+  margin-top: 8px;
+}
+
+/* 指标卡：同组等高、各行纵向对齐 */
+.metric-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  row-gap: 16px;
+}
+
+.metric-row > .ant-col {
+  display: flex;
+  min-width: 0;
+}
+
+/* 桌面端同组卡片等宽排一行（张数不固定，用 flex 均分） */
+@media (min-width: 992px) {
+  .metric-row {
+    flex-wrap: nowrap;
+  }
+
+  .metric-row > .ant-col {
+    flex: 1 1 0;
+    max-width: none;
+  }
+}
+
+.metric-card {
+  width: 100%;
+  min-height: 106px;
+  background: #fafafa;
+  border-radius: 8px;
+  transition: box-shadow 0.2s;
+}
+
+.metric-card .ant-card-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.metric-card:hover {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+.metric-title {
+  font-size: 16px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.88);
+}
+
+.metric-tip {
+  min-height: 18px;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 16px;
+  color: #a6a6a6;
+}
+
+.metric-value {
+  margin-top: 4px;
+  font-size: 22px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.88);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.metric-compare {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.compare-label {
+  color: #bfbfbf;
+}
+
+.compare-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-up {
+  color: #52c41a;
+}
+
+.compare-down {
+  color: #cf1322;
+}
+
+.compare-flat {
+  color: #8c8c8c;
+}
+
+/* 图表卡与分组卡 */
+.chart-card {
+  height: 100%;
+}
+
+.chart-canvas {
+  width: 100%;
+  max-width: 100%;
+}
+
+.dim-tabs .ant-radio-button-wrapper {
+  padding-inline: 8px;
+}
+
+.chart-extra {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.group-note {
+  display: inline-block;
+  max-width: 560px;
+  line-height: 20px;
+  text-align: right;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.name-cell {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.order-renewal {
+  display: block;
+  font-size: 11px;
+  line-height: 16px;
+  color: #a6a6a6;
+}
+
+.revenue-statistics .ant-table-summary td {
+  background: #fafafa;
+  font-weight: 600;
+}
+
+/* 需求说明面板 */
+.icon-inline {
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+
+.req-list {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.req-list li {
+  margin: 4px 0;
+  line-height: 22px;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.req-list li b {
+  color: rgba(0, 0, 0, 0.88);
+}
+
+/* 窄屏（<768px）不塌：间距压缩、卡头换行、选择器拉满宽 */
+/* 窄屏（<1024px）上下堆叠：原型在上、需求说明在下（取消 sticky） */
+@media (max-width: 1024px) {
+  .proto-layout {
+    flex-direction: column;
+  }
+
+  .req-sidebar {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-container {
+    padding: 12px 12px 24px;
+  }
+
+  .revenue-statistics .ant-card-head-wrapper {
+    flex-wrap: wrap;
+    padding-bottom: 8px;
+  }
+
+  .revenue-statistics .ant-card-extra {
+    width: 100%;
+    margin-left: 0;
+    padding-top: 8px;
+  }
+
+  .range-row {
+    justify-content: flex-start;
+  }
+
+  .range-picker {
+    width: 100%;
+  }
+
+  .group-note {
+    max-width: 100%;
+    text-align: left;
+  }
+
+  .metric-value {
+    font-size: 18px;
+  }
+}

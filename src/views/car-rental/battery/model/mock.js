@@ -1,6 +1,6 @@
 // 电池型号列表 mock 数据（列表页与详情页共用）
 // 定价结构：rentalPeriod 开放档位 + pricing 档位明细（租金 = Σ明细）+ versions 版本快照
-import { attachMockRtoPricing } from '@/views/car-rental/utils/pricing'
+import { attachMockDualPricing } from '@/views/car-rental/utils/pricing'
 
 export const batteryModelList = [
   {
@@ -155,8 +155,8 @@ export const batteryModelList = [
   },
 ]
 
-// 原型 mock：为每个电池型号补充以租代购价格
-batteryModelList.forEach((item) => attachMockRtoPricing(item))
+// 原型 mock：为每个电池型号补齐「租赁 / 以租代购」两种业务模式，且每个周期都有固定租金与按项累加两种价格
+batteryModelList.forEach((item) => attachMockDualPricing(item))
 
 export const operationList = [
   {

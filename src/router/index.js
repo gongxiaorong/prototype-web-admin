@@ -909,6 +909,21 @@ const router = createRouter({
           redirect: () => ({ name: 'car-rental-product-vehicle-model-list' }),
           children: [
             {
+              path: '/car-rental/statistics',
+              name: 'car-rental-statistics',
+              meta: { title: '数据统计', icon: 'icon-tuijian', flat: true },
+              component: BlankLayout,
+              redirect: () => ({ name: 'car-rental-statistics-revenue' }),
+              children: [
+                {
+                  path: '/car-rental/statistics/revenue',
+                  name: 'car-rental-statistics-revenue',
+                  meta: { title: '营收统计' },
+                  component: () => import('@/views/car-rental/statistics/revenue/list/index.vue'),
+                },
+              ],
+            },
+            {
               path: '/car-rental/user',
               name: 'car-rental-user',
               meta: { title: '用户管理', icon: 'icon-tuijian', flat: true },
@@ -1125,6 +1140,45 @@ const router = createRouter({
                   name: 'car-rental-config-service',
                   meta: { title: '客服配置' },
                   component: () => import('@/views/car-rental/config/service/index.vue'),
+                },
+              ],
+            },
+            {
+              path: '/car-rental/marketing',
+              name: 'car-rental-marketing',
+              meta: { title: '营销活动', icon: 'icon-tuijian', flat: true },
+              component: BlankLayout,
+              redirect: () => ({ name: 'car-rental-marketing-overview' }),
+              children: [
+                {
+                  path: '/car-rental/marketing/overview',
+                  name: 'car-rental-marketing-overview',
+                  meta: { title: '活动总览' },
+                  component: () => import('@/views/car-rental/marketing/overview/index.vue'),
+                },
+                {
+                  path: '/car-rental/marketing/first-order',
+                  name: 'car-rental-marketing-first-order',
+                  meta: { title: '新客首单优惠' },
+                  component: () => import('@/views/car-rental/marketing/first-order/index.vue'),
+                },
+                {
+                  path: '/car-rental/marketing/invite',
+                  name: 'car-rental-marketing-invite',
+                  meta: { title: '邀请有礼' },
+                  component: () => import('@/views/car-rental/marketing/invite/index.vue'),
+                },
+                {
+                  path: '/car-rental/marketing/coupon',
+                  name: 'car-rental-marketing-coupon',
+                  meta: { title: '优惠券' },
+                  component: () => import('@/views/car-rental/marketing/coupon/index.vue'),
+                },
+                {
+                  path: '/car-rental/marketing/flash-sale',
+                  name: 'car-rental-marketing-flash-sale',
+                  meta: { title: '限时折扣' },
+                  component: () => import('@/views/car-rental/marketing/flash-sale/index.vue'),
                 },
               ],
             },

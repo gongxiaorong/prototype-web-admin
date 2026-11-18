@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>定价列表与单周期编辑</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="grid2">
+    <div class="col">
+      <div class="cap">定价 · 周期列表 <span>· 扫视 + 开关</span></div>
+      <div class="phone">
+        <div class="nav"><span class="b">‹</span><span class="t">定价</span><span class="b"></span></div>
+        <div class="body">
+          <div class="seg"><div class="on">租赁</div><div>以租代购</div></div>
+          <div style="font-size:11px;color:var(--muted)">已启用 <b style="color:var(--text-3)">3/4</b> 个周期</div>
+          <div class="pcard">
+            <div class="ptop"><span class="dot"></span><span class="pname">时租</span><span class="tag blue">统一价</span><span class="sw"><i></i></span></div>
+            <div class="price"><b>Rp 82,000</b>/小时 · <span>押金 Rp 500,000</span></div>
+          </div>
+          <div class="pcard">
+            <div class="ptop"><span class="dot"></span><span class="pname">日租</span><span class="tag">费用明细</span><span class="sw"><i></i></span></div>
+            <div class="price"><b>Rp 320,000</b>/日 · <span>押金 Rp 500,000</span></div>
+          </div>
+          <div class="pcard">
+            <div class="ptop"><span class="dot"></span><span class="pname">周租</span><span class="tag">费用明细</span><span class="sw"><i></i></span></div>
+            <div class="price"><b>Rp 1,900,000</b>/周 · <span>押金 Rp 500,000</span></div>
+          </div>
+          <div class="pcard off">
+            <div class="ptop"><span class="dot grey"></span><span class="pname">月租</span><span class="tag grey">未启用</span><span class="sw off"><i></i></span></div>
+          </div>
+        </div>
+        <div class="bottom"><div class="save">保存</div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="cap">单周期编辑 <span>· 三张分组卡</span></div>
+      <div class="phone">
+        <div class="nav"><span class="b">‹</span><span class="t">周租 · 定价</span><span class="sw sm"><i></i></span></div>
+        <div class="body">
+          <div class="card">
+            <div class="card-t">基础价格</div>
+            <div class="seg mb"><div class="on">统一价</div><div>费用明细</div></div>
+            <div class="two">
+              <div class="field"><div class="l">押金</div><div class="i"><span class="rp">Rp</span>500,000</div></div>
+              <div class="field"><div class="l">租金</div><div class="i"><span class="rp">Rp</span>1,900,000</div></div>
+            </div>
+            <div class="two">
+              <div class="field"><div class="l">基准天数</div><div class="i">7</div></div>
+              <div class="field"><div class="l">总期数</div><div class="i">12</div></div>
+            </div>
+            <div class="two">
+              <div class="field"><div class="l">尾款</div><div class="i"><span class="rp">Rp</span>0</div></div>
+              <div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-t">费用明细<span class="act">+ 新增</span></div>
+            <div class="item">
+              <div class="input">基础租金</div>
+              <div class="input money"><span class="rp">Rp</span>200,000</div>
+              <div class="dots">⋮</div>
+            </div>
+            <div class="add">+ 新增明细</div>
+          </div>
+          <div class="card">
+            <div class="payhead"><span class="l">付款日</span><span class="v">到期当天</span></div>
+            <div class="slider">
+              <div class="bubble">到期当天</div>
+              <div class="track"></div>
+              <div class="fill"></div>
+              <div class="tick" style="left:25%"></div>
+              <div class="tick" style="left:50%"></div>
+              <div class="tick" style="left:75%"></div>
+              <div class="pthumb"></div>
+            </div>
+            <div class="marks">
+              <span class="mark first" style="left:0">期初</span>
+              <span class="mark" style="left:25%">4</span>
+              <span class="mark" style="left:50%">期末</span>
+              <span class="mark" style="left:75%">11</span>
+              <span class="mark last" style="left:100%">下一期期末</span>
+            </div>
+            <div class="hint">提示：如若希望消费者“先付款再使用”，请滑动至“期初”，若您希望“先使用、后付款”，请滑动选择付款的时刻。</div>
+          </div>
+        </div>
+        <div class="bottom"><div class="save">保存</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

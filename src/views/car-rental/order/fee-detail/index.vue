@@ -14,9 +14,9 @@
       </a-table>
     </div>
 
-    <!-- 以租代购：账期进度（进度指标 + 账期明细），取代租赁的「资金明细」 -->
+    <!-- 以租代购：进度（进度指标 + 账期明细），取代租赁的「资金明细」 -->
     <div v-if="isRentToOwn" class="fee-section">
-      <div class="fee-section__title">账期进度</div>
+      <div class="fee-section__title">进度</div>
       <a-descriptions :column="4">
         <a-descriptions-item label="进度">
           {{ rtoProgress.paid }} / {{ rtoProgress.total }} 期
@@ -33,14 +33,14 @@
           <span>{{ payDayText }}</span>
           <a v-if="payDayEditable" class="ml-2" @click="payDayRef?.open()">修改</a>
         </a-descriptions-item>
-        <a-descriptions-item label="逾期未收">
-          {{ formatAmount(rtoSummary.overdue) }}
-        </a-descriptions-item>
-        <a-descriptions-item label="逾期账期">
+        <a-descriptions-item label="逾期">
           <template v-if="overdueInfo">
             <a-tag color="red">{{ overdueInfo.count }} 期 / 最长 {{ overdueInfo.maxDays }} 天</a-tag>
           </template>
           <span v-else>-</span>
+        </a-descriptions-item>
+        <a-descriptions-item label="逾期未收">
+          {{ formatAmount(rtoSummary.overdue) }}
         </a-descriptions-item>
       </a-descriptions>
       <installment-table :order-detail="orderDetail" style="margin-top: 16px" />

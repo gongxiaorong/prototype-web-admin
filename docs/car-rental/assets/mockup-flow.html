@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>编辑视图展开机制</title>
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<div class="flow">
+  <div class="flow-head">定价页内部切换，三层导航不变</div>
+  <div class="flow-grid">
+    <div class="step">
+      <div class="n">1 · 列表视图</div>
+      <div class="t">周期列表</div>
+      <div class="d">点击周期卡片空白处（Switch 除外）；标题「定价」，右上无动作</div>
+    </div>
+    <div class="arrow">&#8594;</div>
+    <div class="step focus">
+      <div class="n">2 · 编辑视图</div>
+      <div class="t">单周期编辑</div>
+      <div class="d">同一 page 内 <b>200ms 右滑淡入</b>；标题变「周租 · 定价」，右上出现启用 Switch</div>
+    </div>
+    <div class="arrow">&#8594;</div>
+    <div class="step">
+      <div class="n">3 · 返回</div>
+      <div class="t">回到列表</div>
+      <div class="d">反向 180ms；两视图 <b>v-show 保留 DOM</b>，滚动位置与已填内容不丢</div>
+    </div>
+  </div>
+  <div class="flow-note">
+    <span class="k">何时退出定价页</span>
+    <span class="v">只在「列表视图」按返回才关闭整个定价页；若有未保存修改，弹窗二次确认。编辑视图内禁用 page 滑动关闭。</span>
+  </div>
+</div>
+</body>
+</html>

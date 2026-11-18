@@ -245,7 +245,7 @@ const mockList = [
     balanceAfter: 2700,
     relatedOrderNo: '-',
     operator: 'admin',
-    remark: '充值活动返赠',
+    remark: '邀请有礼活动返赠（邀请好友各得20元）',
     createTime: '2026-08-10 14:00:00',
   },
   {

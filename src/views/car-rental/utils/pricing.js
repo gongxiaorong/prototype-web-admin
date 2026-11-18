@@ -1,14 +1,13 @@
 import dayjs from '@/utils/dayjs'
 
-// 定价方案工具：方案租金汇总、押金展示、明细计数、版本快照等
-// 数据结构：
-// record.rentalPeriod = ['hour', 'day', 'week', 'month']  开放的租期方案
-// record.pricing[key] = { mode, deposit, days?, price, items: [{ id, name, amount }] }
-//   mode = 'unified' | 'detail'  每个租期方案可单独选择计费方式
-//   unified：租金取 price；detail：租金 = Σitems（两种数据都保留，切换不丢数据）
-// record.pricing.rto = { enabled, periods: { [key]: { mode, deposit, days?, price, items, totalPeriods } } }
-//   以租代购独立定价：与租赁价格分开配置；periods 内的方案同理，totalPeriods 为期数 N（必填）
-// record.versions = [{ id, time, rentalPeriod, pricing }]  保存自动生成的版本快照（只读）
+// 定价（价格条目）工具：见 docs/car-rental/price-entry-model-spec.md 与 ADR 0009
+// 新结构：
+//   record.pricing = { lease: { entries: [Entry] }, rentToOwn: { entries: [Entry] } }
+//   Entry = { id, basePeriod, duration, composition, price, items[], deposit, enabled,
+//             sort, totalPeriods?, finalPayment?, payDayOffset?, referenced?, deletedAt? }
+// 旧结构（保留一个版本只读，读取时在内存中迁移）：
+//   record.rentalPeriod = ['hour','day','week','month']
+//   record.pricing[key] = { mode, deposit, days?, price, items[] }；以租代购在 pricing.rto.periods[key]
 
 export const PERIOD_KEYS = ['hour', 'day', 'week', 'month']
 
@@ -22,14 +21,7 @@ export const PERIOD_LABELS = {
   month: '月租',
 }
 
-export const PRICING_MODES = ['unified', 'detail']
-
-export const PRICING_MODE_LABELS = {
-  unified: '统一价',
-  detail: '费用明细',
-}
-
-// 业务模式（顶层 Tab）：租赁 / 以租代购，两者可同时支持且价格独立
+// 业务模式（顶层 Tab）：租赁 / 以租代购，两者价格独立
 export const BUSINESS_MODES = ['lease', 'rentToOwn']
 
 export const BUSINESS_MODE_LABELS = {
@@ -37,11 +29,35 @@ export const BUSINESS_MODE_LABELS = {
   rentToOwn: '以租代购',
 }
 
-export const RTO_KEY = 'rto'
+// 价格构成：固定租金（旧「统一价」）/ 按项累加（旧「费用明细」）
+export const ENTRY_COMPOSITIONS = ['fixed', 'itemized']
 
-let itemSeq = 0
+export const ENTRY_COMPOSITION_LABELS = {
+  fixed: '固定租金',
+  itemized: '按项累加',
+}
 
-export const createItemId = () => `item_${Date.now()}_${++itemSeq}`
+// 各基础周期的每期时长：时租固定 1 小时、日租固定 1 天，周/月可自定义天数
+export const isDurationConfigurable = (basePeriod) => basePeriod === 'week' || basePeriod === 'month'
+
+export const ENTRY_DURATION_UNIT = {
+  hour: '小时',
+  day: '天',
+  week: '天',
+  month: '天',
+}
+
+export const MAX_ENTRIES_PER_MODE = 50
+
+const RTO_KEY = 'rto'
+
+let seq = 0
+
+export const createId = (prefix) => `${prefix}_${Date.now()}_${++seq}`
+
+export const createItemId = () => createId('item')
+
+export const createEntryId = () => createId('entry')
 
 export const formatPrice = (price) => {
   if (price == null || isNaN(price)) return '-'
@@ -53,145 +69,285 @@ export const cloneData = (data) => (data == null ? null : JSON.parse(JSON.string
 // 进行中订单数（原型占位：按记录 id 取固定数，后续接入真实统计）
 export const getSyncOrderCount = (id) => 3 + (((Number(id) || 1) * 7) % 20)
 
-// 方案计费方式兜底：优先取方案自身配置，历史数据回落到记录级 pricingMode
-export const getPeriodMode = (record, key) => {
-  const mode = record?.pricing?.[key]?.mode
-  if (mode === 'unified' || mode === 'detail') return mode
-  return record?.pricingMode === 'unified' ? 'unified' : 'detail'
-}
-
-// 明细项是否参与列表展示（历史数据无该字段时默认参与）；详情与编辑始终展示全部明细
+// 明细项是否参与列表展示（历史数据无该字段时默认参与）；编辑始终展示全部明细
 export const isItemVisible = (item) => item?.visible !== false
 
-const buildPeriod = (key, extra) => ({
-  mode: 'detail',
-  deposit: null,
-  ...(key === 'week' ? { days: 7 } : key === 'month' ? { days: 30 } : {}),
-  price: null,
-  items: [{ id: createItemId(), name: '基础租金', amount: null, visible: true }],
-  ...extra,
+const defaultDuration = (basePeriod) => (basePeriod === 'hour' ? 1 : 1)
+
+// 新建价格条目：周/月默认 7 / 30 天，其余固定 1
+export const createEntry = (basePeriod = 'day', businessMode = 'lease') => {
+  const isRto = businessMode === 'rentToOwn'
+  const days = basePeriod === 'week' ? 7 : basePeriod === 'month' ? 30 : defaultDuration(basePeriod)
+  return {
+    id: createEntryId(),
+    basePeriod,
+    duration: days,
+    composition: 'fixed',
+    price: null,
+    items: [{ id: createItemId(), name: '基础租金', amount: null, visible: true }],
+    deposit: null,
+    enabled: true,
+    sort: 0,
+    ...(isRto ? { totalPeriods: null, finalPayment: 0, payDayOffset: 0 } : {}),
+  }
+}
+
+// 条目租金：固定租金取 price，按项累加取 Σitems（明细全量求和，visible 只影响展示）
+export const getEntryRent = (entry) => {
+  if (!entry) return null
+  if (entry.composition === 'fixed') {
+    return entry.price == null || entry.price === '' ? null : Number(entry.price)
+  }
+  const items = entry.items || []
+  if (!items.length) return null
+  return items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+}
+
+export const entryDurationText = (entry) =>
+  `${Number(entry?.duration) || 0}${ENTRY_DURATION_UNIT[entry?.basePeriod] || '天'}`
+
+// 自动名称：Rp 320000.00/1天；名称不可编辑（期数由卡片/表格的「总期数」单独展示，避免重复）
+export const getEntryName = (entry) => {
+  const rent = getEntryRent(entry)
+  return `${rent == null ? '-' : formatPrice(rent)}/${entryDurationText(entry)}`
+}
+
+// 唯一键：基础周期内 (每期时长, 价格构成)；以租代购另含期数
+export const entryUniqueKey = (entry) =>
+  [
+    entry.basePeriod,
+    Number(entry.duration) || 0,
+    entry.composition,
+    entry.basePeriod && Number(entry.totalPeriods) > 0 ? Number(entry.totalPeriods) : '',
+  ].join('|')
+
+// 付款日文案：期初当天 / 到期前X天 / 到期当天 / 到期后X天
+export const payDayText = (offset, days) => {
+  const n = Number(offset) || 0
+  const d = Math.max(1, Number(days) || 1)
+  if (n === 0) return '期初当天'
+  if (n < d) return `到期前${d - n}天`
+  if (n === d) return '到期当天'
+  return `到期后${n - d}天`
+}
+
+const legacyModeToComposition = (mode) => (mode === 'unified' ? 'fixed' : 'itemized')
+
+const itemsWithVisible = (items) =>
+  (items || []).map((item) => ({ ...item, visible: item.visible !== false }))
+
+// 旧结构 → 条目列表（未开启但存有配置的周期生成停用卡）
+export const entriesFromLegacy = (record) => {
+  const src = record?.pricing || {}
+  const openPeriods = record?.rentalPeriod || []
+  const lease = []
+  const rentToOwn = []
+  PERIOD_KEYS.forEach((key) => {
+    const period = src[key]
+    const enabled = openPeriods.includes(key)
+    if (!period && !enabled) return
+    const conf = period || {}
+    lease.push({
+      id: createEntryId(),
+      basePeriod: key,
+      duration: key === 'hour' || key === 'day' ? 1 : Number(conf.days) || (key === 'week' ? 7 : 30),
+      composition: legacyModeToComposition(conf.mode),
+      price: conf.price ?? null,
+      items: itemsWithVisible(conf.items),
+      deposit: conf.deposit ?? null,
+      enabled,
+      sort: lease.length,
+    })
+  })
+  RTO_PERIOD_KEYS.forEach((key) => {
+    const period = src[RTO_KEY]?.periods?.[key]
+    const enabled = openPeriods.includes(key)
+    if (!period && !enabled) return
+    const conf = period || {}
+    rentToOwn.push({
+      id: createEntryId(),
+      basePeriod: key,
+      duration: key === 'day' ? 1 : Number(conf.days) || (key === 'week' ? 7 : 30),
+      composition: legacyModeToComposition(conf.mode),
+      price: conf.price ?? null,
+      items: itemsWithVisible(conf.items),
+      deposit: conf.deposit ?? null,
+      enabled,
+      sort: rentToOwn.length,
+      totalPeriods: conf.totalPeriods ?? null,
+      finalPayment: conf.finalPayment == null ? 0 : Number(conf.finalPayment),
+      payDayOffset: Number(conf.payDayOffset) || 0,
+    })
+  })
+  return { lease, rentToOwn }
+}
+
+// 归一化：已是条目结构直接补齐字段；旧结构走迁移
+export const normalizeEntry = (entry) => ({
+  ...entry,
+  duration: Number(entry.duration) || defaultDuration(entry.basePeriod),
+  composition: ENTRY_COMPOSITIONS.includes(entry.composition) ? entry.composition : 'itemized',
+  items: itemsWithVisible(entry.items),
+  enabled: entry.enabled !== false,
+  finalPayment: entry.finalPayment == null ? 0 : Number(entry.finalPayment),
+  payDayOffset: Number(entry.payDayOffset) || 0,
 })
 
-// 租赁周期默认结构（不需要配置期数）
-export const createPeriod = (key) => buildPeriod(key, {})
+// 读取任意形态的 pricing，统一得到 { lease: { entries }, rentToOwn: { entries } }
+export const normalizeEntryGroups = (pricing, rentalPeriod) => {
+  const src = pricing || {}
+  if (Array.isArray(src.lease?.entries) || Array.isArray(src.rentToOwn?.entries)) {
+    return {
+      lease: { entries: (src.lease?.entries || []).map(normalizeEntry) },
+      rentToOwn: { entries: (src.rentToOwn?.entries || []).map(normalizeEntry) },
+    }
+  }
+  const migrated = entriesFromLegacy({ pricing: src, rentalPeriod })
+  return { lease: { entries: migrated.lease }, rentToOwn: { entries: migrated.rentToOwn } }
+}
 
-// 以租代购方案默认结构（需配置期数 N、尾款、付款日）
-// payDayOffset：付款日相对期初的天数，0 = 期初当天（先付后用）
-export const createRtoPeriod = (key) =>
-  buildPeriod(key, { totalPeriods: null, finalPayment: null, payDayOffset: 0 })
+// 取某个业务模式的条目列表
+export const entriesOfGroup = (groups, mode) => groups?.[mode]?.entries || []
 
-// 以租代购配置容器默认结构（开放方案即默认支持，无需额外开关）
-export const createRtoConfig = () => ({ periods: {} })
+// 宿主页面入口：把记录中的定价归一化为条目结构
+export const normalizePricing = (record) => normalizeEntryGroups(record?.pricing, record?.rentalPeriod)
 
-// 补齐开放方案缺失的明细结构（编辑回显/数据迁移兜底）
-export const normalizePricing = (record) => {
-  const pricing = cloneData(record?.pricing) || {}
-  const fallbackMode = record?.pricingMode === 'unified' ? 'unified' : 'detail'
-  for (const key of record?.rentalPeriod || []) {
-    if (!pricing[key]) {
-      pricing[key] = createPeriod(key)
-    } else {
-      if (!pricing[key].mode) pricing[key].mode = fallbackMode
-      // 列表展示默认开启
-      for (const item of pricing[key].items || []) {
-        if (item.visible === undefined) item.visible = true
+// 条目校验：返回 [{ entryId, field, message }]
+export const validateEntries = (groups) => {
+  const errors = []
+  BUSINESS_MODES.forEach((mode) => {
+    const entries = entriesOfGroup(groups, mode)
+    if (entries.length > MAX_ENTRIES_PER_MODE) {
+      errors.push({ entryId: null, field: 'limit', message: `每个模式最多 ${MAX_ENTRIES_PER_MODE} 条价格` })
+    }
+    entries.forEach((entry) => {
+      const push = (field, message) => errors.push({ entryId: entry.id, field, message })
+      const label = PERIOD_LABELS[entry.basePeriod] || ''
+      const duration = Number(entry.duration)
+      if (isDurationConfigurable(entry.basePeriod)) {
+        if (!Number.isInteger(duration) || duration < 1 || duration > 365) {
+          push('duration', `${label}每期天数需为 1–365 的整数`)
+        }
       }
-    }
-  }
-  // 以租代购：补齐容器与各开放方案结构（开放方案即默认支持）
-  const rto = pricing[RTO_KEY] || createRtoConfig()
-  rto.periods = rto.periods || {}
-  for (const key of record?.rentalPeriod || []) {
-    if (!RTO_PERIOD_KEYS.includes(key)) continue
-    if (!rto.periods[key]) {
-      rto.periods[key] = createRtoPeriod(key)
-    } else {
-      if (!rto.periods[key].mode) rto.periods[key].mode = fallbackMode
-      if (rto.periods[key].totalPeriods === undefined) rto.periods[key].totalPeriods = null
-      if (rto.periods[key].finalPayment === undefined) rto.periods[key].finalPayment = null
-      if (rto.periods[key].payDayOffset === undefined) rto.periods[key].payDayOffset = 0
-      for (const item of rto.periods[key].items || []) {
-        if (item.visible === undefined) item.visible = true
+      if (entry.deposit == null || entry.deposit === '' || Number(entry.deposit) < 0) {
+        push('deposit', `${label}押金必填且不小于 0`)
       }
-    }
-  }
-  pricing[RTO_KEY] = rto
-  return pricing
+      if (entry.composition === 'fixed') {
+        if (entry.price == null || entry.price === '' || Number(entry.price) < 0) {
+          push('price', `${label}租金必填且不小于 0`)
+        }
+      } else {
+        const items = entry.items || []
+        if (!items.length) push('items', `${label}请至少添加一条租金明细`)
+        items.forEach((item, index) => {
+          if (!String(item.name || '').trim()) push(`item-${index}-name`, '明细名称不能为空')
+          if (item.amount == null || item.amount === '' || Number(item.amount) < 0) {
+            push(`item-${index}-amount`, '明细金额必填且不小于 0')
+          }
+        })
+      }
+      if (mode === 'rentToOwn') {
+        const periods = Number(entry.totalPeriods)
+        if (!Number.isInteger(periods) || periods < 1) push('totalPeriods', `${label}总期数需为不小于 1 的整数`)
+        const days = Number(entry.duration) || 1
+        if (Number(entry.payDayOffset) > days * 2) push('payDayOffset', '付款日不能超出下一期期末')
+      }
+    })
+    // 唯一性：同 (每期时长, 价格构成[+期数]) 不允许重复（停用卡同样占用）
+    const seen = new Map()
+    entries.forEach((entry) => {
+      const key = entryUniqueKey(entry)
+      if (seen.has(key)) {
+        errors.push({
+          entryId: entry.id,
+          field: 'duplicate',
+          message: `已存在「${PERIOD_LABELS[entry.basePeriod]} ${entryDurationText(entry)} · ${ENTRY_COMPOSITION_LABELS[entry.composition]}${Number(entry.totalPeriods) > 0 ? ` · ${entry.totalPeriods} 期` : ''}」，不能重复添加`,
+        })
+      } else {
+        seen.set(key, entry)
+      }
+    })
+  })
+  return errors
 }
 
-// 方案租金：统一价取 price，费用明细取 Σitems；方案未开放返回 null
-export const getPeriodRent = (record, key) => {
-  if (!record?.rentalPeriod?.includes(key)) return null
-  const period = record?.pricing?.[key]
-  if (!period) return null
-  if (getPeriodMode(record, key) === 'unified') return period.price ?? null
-  const items = (period.items || []).filter(isItemVisible)
-  if (!items.length) return null
-  return items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+// 按 enabled 派生出旧字段 rentalPeriod，兼容旧读取方与版本快照
+export const enabledPeriodsOf = (groups) => {
+  const lease = entriesOfGroup(groups, 'lease')
+  return PERIOD_KEYS.filter((key) => lease.some((entry) => entry.basePeriod === key && entry.enabled))
 }
 
-// 以租代购方案租金（与租赁价格独立）
-export const getRtoPeriodRent = (record, key) => {
-  if (!record?.rentalPeriod?.includes(key) || !RTO_PERIOD_KEYS.includes(key)) return null
-  const period = record?.pricing?.[RTO_KEY]?.periods?.[key]
-  if (!period) return null
-  if (period.mode === 'unified') return period.price ?? null
-  const items = (period.items || []).filter(isItemVisible)
-  if (!items.length) return null
-  return items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
-}
-
-// 开放方案中「费用明细」方式的明细总条数（统一价方案不计入）
-export const getItemCount = (record) =>
-  PERIOD_KEYS.filter(
-    (key) =>
-      record?.rentalPeriod?.includes(key) && getPeriodMode(record, key) === 'detail',
-  ).reduce((count, key) => count + (record?.pricing?.[key]?.items?.length || 0), 0)
-
-// 押金展示：各开放方案一致则显示该值，不一致显示"多档不同"
-export const formatDeposit = (record) => {
-  const values = PERIOD_KEYS.filter((key) => record?.rentalPeriod?.includes(key)).map(
-    (key) => record?.pricing?.[key]?.deposit,
-  )
-  const unique = [...new Set(values)]
-  if (!unique.length || unique[0] == null) return '-'
-  if (unique.length > 1) return '多档不同'
-  return formatPrice(unique[0])
-}
-
-// 原型 mock：按租赁价格派生以租代购价格（押金上浮 50%，期数默认 12 期）
-export const attachMockRtoPricing = (record, totalPeriods = 12) => {
-  const periods = {}
-  for (const key of record?.rentalPeriod || []) {
-    if (!RTO_PERIOD_KEYS.includes(key)) continue
-    const source = record?.pricing?.[key]
-    if (!source) continue
-    periods[key] = {
-      mode: source.mode || 'detail',
-      deposit:
-        source.deposit == null ? null : Number((Number(source.deposit) * 1.5).toFixed(2)),
-      ...(source.days != null ? { days: source.days } : {}),
-      price: source.price ?? null,
-      items: (source.items || []).map((item) => ({ ...item, id: `${item.id}-rto` })),
-      totalPeriods,
-      finalPayment: null,
-      payDayOffset: 0,
-    }
-  }
-  record.pricing = { ...(record.pricing || {}), rto: { periods } }
-  return record
-}
-
-// 保存时生成新版本快照（含当时的租赁周期与全部方案数据）
+// 保存时生成版本快照（快照内保存条目结构，同时带派生的 rentalPeriod 供旧代码读取）
 export const appendVersion = (versions, record) => {
   const next = Array.isArray(versions) ? versions : []
+  const groups = normalizeEntryGroups(record?.pricing, record?.rentalPeriod)
   return [
     ...next,
     {
       id: (next.length ? next[next.length - 1].id : 0) + 1,
       time: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      rentalPeriod: [...(record.rentalPeriod || [])],
-      pricing: cloneData(record.pricing) || {},
+      rentalPeriod: enabledPeriodsOf(groups),
+      pricing: cloneData(groups),
     },
   ]
+}
+
+// 原型 mock：把旧结构定价展开为「每个周期都含固定租金 / 按项累加两种价格」的条目结构
+const MOCK_PERIOD_DAYS = { hour: 1, day: 1, week: 7, month: 30 }
+
+export const attachMockDualPricing = (record) => {
+  const openPeriods = record?.rentalPeriod || []
+  const lease = []
+  const rentToOwn = []
+
+  const pushPair = (target, { key, conf, suffix = '', deposit, extra = {} }) => {
+    const items = (conf.items || []).map((item) => ({ ...item, id: `${item.id}${suffix}` }))
+    const itemSum = items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+    const duration = Number(conf.days) || MOCK_PERIOD_DAYS[key] || 1
+    const base = {
+      basePeriod: key,
+      duration,
+      deposit: deposit ?? conf.deposit ?? null,
+      enabled: openPeriods.includes(key),
+      ...extra,
+    }
+    const sort = target.length
+    target.push(
+      {
+        ...base,
+        id: `${record.id}-${key}${suffix}-fixed`,
+        composition: 'fixed',
+        price: conf.price ?? itemSum,
+        items: [],
+        sort,
+      },
+      {
+        ...base,
+        id: `${record.id}-${key}${suffix}-itemized`,
+        composition: 'itemized',
+        price: null,
+        items,
+        sort: sort + 1,
+      },
+    )
+  }
+
+  PERIOD_KEYS.forEach((key) => {
+    const conf = record?.pricing?.[key]
+    if (conf) pushPair(lease, { key, conf })
+  })
+  RTO_PERIOD_KEYS.forEach((key) => {
+    const conf = record?.pricing?.[key]
+    if (!conf) return
+    pushPair(rentToOwn, {
+      key,
+      conf,
+      suffix: '-rto',
+      deposit: conf.deposit == null ? null : Number((Number(conf.deposit) * 1.5).toFixed(2)),
+      extra: { totalPeriods: 12, finalPayment: 0, payDayOffset: 0 },
+    })
+  })
+
+  record.pricing = { lease: { entries: lease }, rentToOwn: { entries: rentToOwn } }
+  return record
 }
