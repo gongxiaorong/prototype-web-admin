@@ -1,4 +1,5 @@
 import { computed, reactive, ref } from 'vue'
+import { message } from 'ant-design-vue'
 import dayjs from '@/utils/dayjs'
 import { queryRevenueStats } from '../mock'
 
@@ -64,6 +65,17 @@ const pickDefaultGranularity = (days) => {
   if (days <= 31) return 'day'
   if (days <= 366) return 'month'
   return 'year'
+}
+
+// 查询跨度上限：与「按月」上限一致（约 3 年），避免长周期全量扫描
+export const MAX_RANGE_DAYS = 1100
+
+// 超出上限时收敛到最近 1100 天，并提示用户
+const clampRange = (range) => {
+  if (getSpanDays(range) <= MAX_RANGE_DAYS) return range
+  const end = range[1]
+  message.warning(`查询跨度最多 ${MAX_RANGE_DAYS} 天（约 3 年），已自动调整为最近 ${MAX_RANGE_DAYS} 天`)
+  return [end.subtract(MAX_RANGE_DAYS - 1, 'day').startOf('day'), end.endOf('day')]
 }
 
 const emptySummary = () => ({
@@ -139,8 +151,9 @@ export const useRevenueStats = () => {
     fetchData()
   }
 
-  const handleRangeChange = () => {
+  const handleRangeChange = (value) => {
     queryParams.quick = 'custom'
+    queryParams.range = clampRange(value)
     syncGranularity()
     fetchData()
   }

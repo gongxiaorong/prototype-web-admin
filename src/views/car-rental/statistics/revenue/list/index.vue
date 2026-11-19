@@ -25,21 +25,17 @@
         <a-form>
           <a-row :gutter="16">
             <a-col :xs="24" :sm="12" :lg="6">
-              <a-form-item label="统计周期">
-                <a-radio-group v-model:value="queryParams.granularity">
-                  <template v-for="item in GRANULARITY_OPTIONS" :key="item.value">
-                    <a-tooltip
-                      :title="availableGranularities.includes(item.value) ? '' : item.disabledTip"
-                    >
-                      <a-radio-button
-                        :value="item.value"
-                        :disabled="!availableGranularities.includes(item.value)"
-                      >
-                        {{ item.label }}
-                      </a-radio-button>
-                    </a-tooltip>
-                  </template>
-                </a-radio-group>
+              <a-form-item
+                label="资金口径"
+                tooltip="平台收款 = 2C2P + 钱包充值；赠送 = 钱包赠送余额"
+              >
+                <a-select
+                  v-model:value="queryParams.fundSources"
+                  mode="multiple"
+                  allow-clear
+                  placeholder="全部"
+                  :options="FUND_SOURCE_OPTIONS"
+                />
               </a-form-item>
             </a-col>
             <a-col :xs="24" :sm="12" :lg="6">
@@ -72,20 +68,6 @@
                   allow-clear
                   placeholder="全部"
                   :options="BUSINESS_TYPE_OPTIONS"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :xs="24" :sm="12" :lg="6">
-              <a-form-item
-                label="资金口径"
-                tooltip="平台收款 = 2C2P + 钱包充值；赠送 = 钱包赠送余额"
-              >
-                <a-select
-                  v-model:value="queryParams.fundSources"
-                  mode="multiple"
-                  allow-clear
-                  placeholder="全部"
-                  :options="FUND_SOURCE_OPTIONS"
                 />
               </a-form-item>
             </a-col>
@@ -133,6 +115,26 @@
         <a-row :gutter="16" class="mb-4">
           <a-col :xs="24" :lg="16">
             <a-card title="营收趋势" class="chart-card">
+              <template #extra>
+                <a-radio-group
+                  v-model:value="queryParams.granularity"
+                  button-style="solid"
+                  class="dim-tabs"
+                >
+                  <template v-for="item in GRANULARITY_OPTIONS" :key="item.value">
+                    <a-tooltip
+                      :title="availableGranularities.includes(item.value) ? '' : item.disabledTip"
+                    >
+                      <a-radio-button
+                        :value="item.value"
+                        :disabled="!availableGranularities.includes(item.value)"
+                      >
+                        {{ item.label }}
+                      </a-radio-button>
+                    </a-tooltip>
+                  </template>
+                </a-radio-group>
+              </template>
               <chart-box :option="trendOption" height="320px" />
             </a-card>
           </a-col>
@@ -295,7 +297,7 @@ const metricGroups = computed(() => {
   const previous = stats.value.previous
   return [
     {
-      title: '租金营收',
+      title: '租金',
       desc: '营收不含押金；按支付 / 退款发生时间统计',
       items: [
         {

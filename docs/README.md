@@ -24,8 +24,9 @@
 | 文档 | 内容 | 状态 |
 |------|------|------|
 | [rto-mobile-handoff.md](car-rental/rto-mobile-handoff.md) | 移动端跨端对齐：业务模型、术语、资金口径、平台端改动、订单卡片规范与验收清单（合并原 mobile-order-card-spec） | 生效 |
-| [price-entry-model-spec.md](car-rental/price-entry-model-spec.md) | **现行定价模型（定版 v1.0）**：价格条目（定价卡片）列表、唯一性、选卡计价、续租回落、软删、迁移、Web 页面规格 | 已定版，Web 已实施 |
-| [b-app-pricing-spec.md](car-rental/b-app-pricing-spec.md) | **商户 App 定价规范（定版 v1.0）**：页面结构、卡片与详情、新增/编辑、付款日、字段校验契约、接口契约、验收清单 | 已定版，待实施 |
+| [price-entry-model-spec.md](car-rental/price-entry-model-spec.md) | **现行定价模型（定版 v1.2）**：价格条目（定价卡片）列表、唯一性、选卡计价、续租回落、软删、迁移、Web 页面规格（每排 4 张，卡片即全部信息，无详情弹窗） | 已定版，Web 已实施 |
+| [b-app-pricing-spec.md](car-rental/b-app-pricing-spec.md) | **商户 App 定价规范（定版 v1.1）**：页面结构、卡片与详情、新增/编辑、付款日、字段校验契约、接口契约、UI/UX 规范、实施提示词 | 已定版，待实施 |
+| [c-app-pricing-spec.md](car-rental/c-app-pricing-spec.md) | **消费者 App 选卡规范（定版 v1.0）**：选卡即选租期、起价展示、明细口径、空态、验收与实施提示词 | 已定版，待实施 |
 | [rto-full-flow-review.md](car-rental/rto-full-flow-review.md) | 以租代购全流程只读复查清单（定价 → 订单 → 配置 → 下单） | 待执行 |
 | [recharge-order-merchant-mobile.md](car-rental/recharge-order-merchant-mobile.md) | 充值订单详情：商户端移动端对接 | 生效 |
 | [rental-extensions-adr.md](car-rental/rental-extensions-adr.md) | 续租 / 改价组合支付 / 钱包分期的历史 ADR 合集 | 部分废弃（「分期」已废弃，改为自动续租） |

@@ -25,7 +25,6 @@
             @dragover.prevent
             @drop="onDrop(mode, index)"
             @dragend="resetDrag"
-            @click="onCardClick($event, mode, entry)"
           >
             <div class="card__head">
               <span class="card__handle" title="按住拖拽排序" @click.stop>⠿</span>
@@ -43,9 +42,17 @@
             </div>
 
             <div class="card__rows">
+              <div class="card__row">
+                <span>租赁周期</span>
+                <span>{{ PERIOD_LABELS[entry.basePeriod] || '-' }}</span>
+              </div>
               <div v-if="mode === 'rentToOwn'" class="card__row">
                 <span>总期数</span>
                 <span>{{ entry.totalPeriods ? `${entry.totalPeriods} 期` : '-' }}</span>
+              </div>
+              <div v-if="mode === 'rentToOwn'" class="card__row">
+                <span>尾款</span>
+                <span>{{ formatPrice(entry.finalPayment ?? 0) }}</span>
               </div>
               <div class="card__row">
                 <span>押金</span>
@@ -58,12 +65,17 @@
             </div>
 
             <div v-if="entry.composition === 'itemized'" class="card__items">
-              <div v-for="item in itemsPreview(entry).list" :key="item.id" class="card__item">
+              <div v-for="item in previewOf(entry).list" :key="item.id" class="card__item">
                 {{ item.name }}：{{ formatPrice(item.amount) }}
               </div>
-              <div v-if="itemsPreview(entry).more" class="card__item">
-                等 {{ itemsPreview(entry).more }} 项…
-              </div>
+              <button
+                v-if="previewOf(entry).more || previewOf(entry).expanded"
+                type="button"
+                class="card__more"
+                @click.stop="toggleExpand(entry)"
+              >
+                {{ previewOf(entry).expanded ? '收起' : `等 ${previewOf(entry).more} 项…` }}
+              </button>
             </div>
 
             <div class="card__foot">
@@ -105,70 +117,6 @@
         </div>
       </template>
     </a-drawer>
-
-    <a-modal
-      v-model:open="detailVisible"
-      title="定价详情"
-      width="720px"
-      :footer="null"
-      @cancel="detailVisible = false"
-    >
-      <a-space v-if="detailEntry" direction="vertical" style="width: 100%">
-        <a-descriptions title="基本信息">
-          <a-descriptions-item label="定价名称">{{ getEntryName(detailEntry) }}</a-descriptions-item>
-          <a-descriptions-item label="租赁周期">
-            {{ PERIOD_LABELS[detailEntry.basePeriod] || '-' }}
-          </a-descriptions-item>
-          <a-descriptions-item
-            v-if="isDurationConfigurable(detailEntry.basePeriod)"
-            label="每期时长"
-          >
-            {{ entryDurationText(detailEntry) }}
-          </a-descriptions-item>
-          <a-descriptions-item label="定价方式">
-            {{ ENTRY_COMPOSITION_LABELS[detailEntry.composition] || '-' }}
-          </a-descriptions-item>
-          <a-descriptions-item label="状态">
-            <a-tag :color="detailEntry.enabled ? 'green' : 'default'">
-              {{ detailEntry.enabled ? '启用' : '停用' }}
-            </a-tag>
-          </a-descriptions-item>
-          <template v-if="detailMode === 'rentToOwn'">
-            <a-descriptions-item label="总期数">
-              {{ detailEntry.totalPeriods ? `${detailEntry.totalPeriods} 期` : '-' }}
-            </a-descriptions-item>
-            <a-descriptions-item label="尾款">
-              {{ formatPrice(detailEntry.finalPayment ?? 0) }}
-            </a-descriptions-item>
-            <a-descriptions-item label="付款日">
-              {{ payDayText(detailEntry.payDayOffset, detailEntry.duration) }}
-            </a-descriptions-item>
-          </template>
-        </a-descriptions>
-
-        <a-descriptions title="价格">
-          <a-descriptions-item label="租金">
-            {{ formatPrice(getEntryRent(detailEntry) ?? 0) }}
-          </a-descriptions-item>
-          <a-descriptions-item label="押金">
-            {{ formatPrice(detailEntry.deposit ?? 0) }}
-          </a-descriptions-item>
-        </a-descriptions>
-
-        <a-descriptions
-          v-if="detailEntry.composition === 'itemized'"
-          title="租金明细"
-        >
-          <a-descriptions-item
-            v-for="item in detailEntry.items || []"
-            :key="item.id"
-            :label="item.name || '-'"
-          >
-            {{ formatPrice(item.amount) }}
-          </a-descriptions-item>
-        </a-descriptions>
-      </a-space>
-    </a-modal>
   </div>
 </template>
 
@@ -182,11 +130,8 @@ import {
   ENTRY_COMPOSITION_LABELS,
   PERIOD_LABELS,
   createEntry,
-  entryDurationText,
   formatPrice,
   getEntryName,
-  getEntryRent,
-  isDurationConfigurable,
   isItemVisible,
   normalizeEntryGroups,
   payDayText,
@@ -235,14 +180,24 @@ const syncOut = () => {
 const entriesOf = (mode) => groups[mode] || []
 const enabledCount = (mode) => entriesOf(mode).filter((entry) => entry.enabled).length
 
-// 卡片明细预览：最多 3 行，超出折叠为「等 N 项」，保证同 Tab 内卡片高度一致
+// 卡片明细：默认最多 3 行，超出折叠为「等 N 项」，可点击就地展开/收起
 const MAX_PREVIEW_ITEMS = 3
-const itemsPreview = (entry) => {
+const expandedEntryIds = ref([])
+
+const previewOf = (entry) => {
   const items = (entry.items || []).filter(isItemVisible)
+  const expanded = expandedEntryIds.value.includes(entry.id)
   return {
-    list: items.slice(0, MAX_PREVIEW_ITEMS),
-    more: Math.max(0, items.length - MAX_PREVIEW_ITEMS),
+    list: expanded ? items : items.slice(0, MAX_PREVIEW_ITEMS),
+    more: expanded ? 0 : Math.max(0, items.length - MAX_PREVIEW_ITEMS),
+    expanded,
   }
+}
+
+const toggleExpand = (entry) => {
+  const index = expandedEntryIds.value.indexOf(entry.id)
+  if (index === -1) expandedEntryIds.value.push(entry.id)
+  else expandedEntryIds.value.splice(index, 1)
 }
 
 /* ── 排序 ── */
@@ -291,23 +246,6 @@ const removeEntry = (mode, entry) => {
       message.success('定价已删除')
     },
   })
-}
-
-/* ── 查看详情 ── */
-const detailVisible = ref(false)
-const detailMode = ref('lease')
-const detailEntry = ref(null)
-
-const openDetail = (mode, entry) => {
-  detailMode.value = mode
-  detailEntry.value = entry
-  detailVisible.value = true
-}
-
-// 点击卡片查看详情；开关、修改/删除按钮与拖拽手柄不触发
-const onCardClick = (event, mode, entry) => {
-  if (event.target.closest('.foot-btn, .ant-switch, .card__handle')) return
-  openDetail(mode, entry)
 }
 
 /* ── 添加 / 修改 ── */
@@ -424,7 +362,7 @@ defineExpose({
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: 12px;
 }
@@ -435,7 +373,6 @@ defineExpose({
   background: #fff;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
   transition: box-shadow 0.15s, border-color 0.15s;
 }
 .card:hover {
@@ -474,7 +411,6 @@ defineExpose({
 }
 .card__rows {
   margin-top: 10px;
-  min-height: 58px;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -494,7 +430,6 @@ defineExpose({
 .card__items {
   margin-top: 8px;
   padding-top: 8px;
-  min-height: 60px;
   border-top: 1px dashed #f0f0f0;
   display: flex;
   flex-direction: column;
@@ -503,6 +438,16 @@ defineExpose({
 .card__item {
   font-size: 13px;
   color: rgba(0, 0, 0, 0.65);
+}
+.card__more {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1677ff;
+  cursor: pointer;
 }
 .card__foot {
   margin-top: auto;

@@ -821,17 +821,9 @@ body {
               <a-form>
                 <a-row :gutter="16">
                   <a-col :xs="24" :sm="12" :lg="6">
-                    <a-form-item label="统计周期">
-                      <a-radio-group v-model:value="queryParams.granularity">
-                        <template v-for="item in GRANULARITY_OPTIONS" :key="item.value">
-                          <a-tooltip :title="availableGranularities.includes(item.value) ? '' : item.disabledTip">
-                            <a-radio-button :value="item.value"
-                              :disabled="!availableGranularities.includes(item.value)">
-                              {{ item.label }}
-                            </a-radio-button>
-                          </a-tooltip>
-                        </template>
-                      </a-radio-group>
+                    <a-form-item label="资金口径" tooltip="平台收款 = 2C2P + 钱包充值；赠送 = 钱包赠送余额">
+                      <a-select v-model:value="queryParams.fundSources" mode="multiple" allow-clear placeholder="全部"
+                        :options="fundSourceOptions"></a-select>
                     </a-form-item>
                   </a-col>
                   <a-col :xs="24" :sm="12" :lg="6">
@@ -850,12 +842,6 @@ body {
                     <a-form-item label="业务类型">
                       <a-select v-model:value="queryParams.businessTypes" mode="multiple" allow-clear placeholder="全部"
                         :options="businessOptions"></a-select>
-                    </a-form-item>
-                  </a-col>
-                  <a-col :xs="24" :sm="12" :lg="6">
-                    <a-form-item label="资金口径" tooltip="平台收款 = 2C2P + 钱包充值；赠送 = 钱包赠送余额">
-                      <a-select v-model:value="queryParams.fundSources" mode="multiple" allow-clear placeholder="全部"
-                        :options="fundSourceOptions"></a-select>
                     </a-form-item>
                   </a-col>
                 </a-row>
@@ -884,7 +870,7 @@ body {
               </a-form>
             </a-card>
 
-            <!-- 指标卡两组：租金营收 + 押金 -->
+            <!-- 指标卡两组：租金 + 押金 -->
             <a-card v-for="group in metricGroups" :key="group.title" :title="group.title" class="mb-16">
               <template v-if="group.desc" #extra>
                 <span class="chart-extra group-note">{{ group.desc }}</span>
@@ -918,6 +904,18 @@ body {
             <a-row :gutter="16" class="mb-16">
               <a-col :xs="24" :lg="16">
                 <a-card title="营收趋势" class="chart-card">
+                  <template #extra>
+                    <a-radio-group v-model:value="queryParams.granularity" button-style="solid" class="dim-tabs">
+                      <template v-for="item in GRANULARITY_OPTIONS" :key="item.value">
+                        <a-tooltip :title="availableGranularities.includes(item.value) ? '' : item.disabledTip">
+                          <a-radio-button :value="item.value"
+                            :disabled="!availableGranularities.includes(item.value)">
+                            {{ item.label }}
+                          </a-radio-button>
+                        </a-tooltip>
+                      </template>
+                    </a-radio-group>
+                  </template>
                   <chart-box :option="trendOption" height="320px"></chart-box>
                 </a-card>
               </a-col>
@@ -1029,11 +1027,13 @@ body {
                     功能点清单
                   </template>
                   <ul class="req-list">
-                    <li>时间筛选（今天 / 近7天 / 近30天 / 本月 / 本年 + 自定义区间）<b>变化即查询</b>；统计周期按天 / 按月 / 按年，按跨度限制可用性（按天 1–92 天、按月
-                      15–1100 天、按年 ≥120 天），超限禁用并提示原因，时间变化后自动切换失效周期。</li>
-                    <li>门店 / 产品类型 / 业务类型多选筛选（占位「全部」、清空即全部）与资金口径多选（平台收款 / 线下 / 赠送，清空即全部），点击「查询」生效；「重置」恢复近 30 天 + 按天 + 清空筛选并立即查询。</li>
-                    <li>指标卡两组：租金营收（实收租金 / 租金退款 / 净营收注明公式 / 支付单数注明子项）与押金（实收押金 / 押金退款 / 押金净额注明公式），桌面端同组一排等宽，均带等长上一周期环比。</li>
-                    <li>营收趋势：实收租金 vs 租金退款双折线，数据点超过 30 个自动启用缩放（滚轮 + 底部滑条）。</li>
+                    <li>时间筛选（今天 / 近7天 / 近30天 / 本月 / 本年 + 自定义区间）<b>变化即查询</b>；自定义区间跨度上限 1100
+                      天（约 3 年），超出时自动收敛到最近 1100 天并提示。</li>
+                    <li>资金口径多选（平台收款 / 线下 / 赠送，清空即全部）与门店 / 产品类型 / 业务类型多选筛选（占位「全部」、清空即全部），点击「查询」生效；「重置」恢复近 30 天 + 按天 + 清空筛选并立即查询。</li>
+                    <li>指标卡两组：租金（实收租金 / 租金退款 / 净营收注明公式 / 支付单数注明子项）与押金（实收押金 / 押金退款 / 押金净额注明公式），桌面端同组一排等宽，均带等长上一周期环比。</li>
+                    <li>营收趋势：实收租金 vs 租金退款双折线，数据点超过 30 个自动启用缩放（滚轮 + 底部滑条）；卡头自带<b>统计周期</b>（按天 / 按月 /
+                      按年），仅控制本图分桶，不影响指标卡、营收占比与分组汇总，按跨度限制可用性（按天 1–92 天、按月 15–1100 天、按年
+                      ≥120 天），超限禁用并提示原因，时间变化后自动切换失效周期。</li>
                     <li>营收占比：环形图展示当前分组维度下各分组实收租金占比；卡头自带<b>独立</b>维度 Tab，仅控制本图，默认门店，不与分组汇总联动。</li>
                     <li>分组汇总表：卡头自带<b>独立</b>维度 Tab，仅控制本表，默认门店，不与营收占比联动；列固定为 序号 / 分组名 / 实收租金 / 租金退款 / 净营收 / 支付单数 / 实收押金 / 押金退款 /
                       押金净额；按实收租金降序；分组名超长省略悬停全称；底部合计行。</li>
@@ -1170,6 +1170,19 @@ body {
           if (days <= 31) return 'day'
           if (days <= 366) return 'month'
           return 'year'
+        }
+
+        // 查询跨度上限：与「按月」上限一致（约 3 年），避免长周期全量扫描
+        var MAX_RANGE_DAYS = 1100
+
+        // 超出上限时收敛到最近 1100 天，并提示用户
+        var clampRange = function (range) {
+          if (getSpanDays(range) <= MAX_RANGE_DAYS) return range
+          var end = range[1]
+          antd.message.warning(
+            '查询跨度最多 ' + MAX_RANGE_DAYS + ' 天（约 3 年），已自动调整为最近 ' + MAX_RANGE_DAYS + ' 天'
+          )
+          return [end.subtract(MAX_RANGE_DAYS - 1, 'day').startOf('day'), end.endOf('day')]
         }
 
         var emptySummary = function () {
@@ -1475,8 +1488,9 @@ body {
               fetchData()
             }
 
-            var handleRangeChange = function () {
+            var handleRangeChange = function (value) {
               queryParams.quick = 'custom'
+              queryParams.range = clampRange(value)
               syncGranularity()
               fetchData()
             }
@@ -1508,7 +1522,7 @@ body {
               var previous = stats.value.previous
               return [
                 {
-                  title: '租金营收',
+                  title: '租金',
                   desc: '营收不含押金；按支付 / 退款发生时间统计',
                   items: [
                     {

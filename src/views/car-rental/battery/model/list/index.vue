@@ -91,7 +91,7 @@
     <a-modal
       v-model:open="pricingModalVisible"
       title="定价"
-      width="1200px"
+      width="1400px"
       destroy-on-close
       :mask-closable="false"
       @cancel="handlePricingClose"

@@ -74,15 +74,15 @@ export const loadStoreConfig = (storeId) => {
     rentToOwn: {
       overdue: {
         ...defaultStoreConfig.statusFlow.rentToOwn.overdue,
-        ...(c.statusFlow.rentToOwn?.overdue || {}),
+        ...c.statusFlow.rentToOwn?.overdue,
       },
       breach: {
         ...defaultStoreConfig.statusFlow.rentToOwn.breach,
-        ...(c.statusFlow.rentToOwn?.breach || {}),
+        ...c.statusFlow.rentToOwn?.breach,
       },
       deduct: {
         ...defaultStoreConfig.statusFlow.rentToOwn.deduct,
-        ...(c.statusFlow.rentToOwn?.deduct || {}),
+        ...c.statusFlow.rentToOwn?.deduct,
       },
     },
   })
@@ -100,7 +100,7 @@ export const loadStoreConfig = (storeId) => {
   })
   Object.assign(installmentConfig, {
     ...defaultStoreConfig.installment,
-    ...(c.installment || {}),
+    ...c.installment,
   })
 }
 
