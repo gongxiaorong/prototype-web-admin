@@ -320,7 +320,6 @@ export async function queryRevenueStats({
   const end = range?.[1] || now.endOf('day')
   const startMs = start.valueOf()
   const endMs = end.valueOf()
-  const span = endMs - startMs
 
   // 资金口径归类：2C2P 与钱包充值属于平台收款，线下支付单独一类，钱包赠送余额计入赠送
   const fundSourceOf = (event) => {
@@ -338,15 +337,12 @@ export async function queryRevenueStats({
   const events = getEvents()
 
   const currentEvents = []
-  const previousEvents = []
   events.forEach((event) => {
     if (!matchFilters(event)) return
     if (event.time >= startMs && event.time <= endMs) currentEvents.push(event)
-    else if (event.time >= startMs - span - 1 && event.time < startMs) previousEvents.push(event)
   })
 
   const summary = summarize(currentEvents)
-  const previous = summarize(previousEvents)
 
   const buckets = buildBuckets(start, end, granularity)
   const bucketMap = new Map(buckets.map((bucket) => [bucket.key, bucket]))
@@ -363,7 +359,6 @@ export async function queryRevenueStats({
 
   return {
     summary,
-    previous,
     trend: buckets,
     groups: {
       store: groupBy(currentEvents, (event) => event.storeName),

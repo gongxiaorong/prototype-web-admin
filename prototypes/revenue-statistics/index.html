@@ -164,37 +164,6 @@ body {
   text-overflow: ellipsis;
 }
 
-.metric-compare {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 12px;
-}
-
-.compare-label {
-  color: #bfbfbf;
-}
-
-.compare-value {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  font-variant-numeric: tabular-nums;
-}
-
-.compare-up {
-  color: #52c41a;
-}
-
-.compare-down {
-  color: #cf1322;
-}
-
-.compare-flat {
-  color: #8c8c8c;
-}
-
 /* 图表卡与分组卡 */
 .chart-card {
   height: 100%;
@@ -688,7 +657,6 @@ body {
       var end = (range && range[1]) || now.endOf('day')
       var startMs = start.valueOf()
       var endMs = end.valueOf()
-      var span = endMs - startMs
 
       // 资金口径归类：2C2P 与钱包充值属于平台收款，线下支付单独一类，钱包赠送余额计入赠送
       var fundSourceOf = function (event) {
@@ -709,15 +677,12 @@ body {
       var events = getEvents()
 
       var currentEvents = []
-      var previousEvents = []
       events.forEach(function (event) {
         if (!matchFilters(event)) return
         if (event.time >= startMs && event.time <= endMs) currentEvents.push(event)
-        else if (event.time >= startMs - span - 1 && event.time < startMs) previousEvents.push(event)
       })
 
       var summary = summarize(currentEvents)
-      var previous = summarize(previousEvents)
 
       var buckets = buildBuckets(start, end, granularity)
       var bucketMap = {}
@@ -735,7 +700,6 @@ body {
 
       return {
         summary: summary,
-        previous: previous,
         trend: buckets,
         groups: {
           store: groupBy(currentEvents, function (event) { return event.storeName }),
@@ -838,12 +802,6 @@ body {
                         :options="productOptions"></a-select>
                     </a-form-item>
                   </a-col>
-                  <a-col :xs="24" :sm="12" :lg="6">
-                    <a-form-item label="业务类型">
-                      <a-select v-model:value="queryParams.businessTypes" mode="multiple" allow-clear placeholder="全部"
-                        :options="businessOptions"></a-select>
-                    </a-form-item>
-                  </a-col>
                 </a-row>
                 <a-row justify="end" class="query-row">
                   <a-col>
@@ -883,17 +841,6 @@ body {
                     <div class="metric-value">
                       <template v-if="item.money">{{ formatAmount(item.value) }}</template>
                       <template v-else>{{ item.value.toLocaleString() }} 单</template>
-                    </div>
-                    <div class="metric-compare">
-                      <a-tooltip title="对比上一等长周期">
-                        <span class="compare-label">环比</span>
-                      </a-tooltip>
-                      <span :class="['compare-value', 'compare-' + item.compare.dir]">
-                        <template v-if="item.compare.dir !== 'flat'">
-                          {{ item.compare.dir === 'up' ? '↑' : '↓' }}
-                        </template>
-                        {{ item.compare.text }}
-                      </span>
                     </div>
                   </a-card>
                 </a-col>
@@ -1005,10 +952,7 @@ body {
                       期扣款，<b>不含首期</b>，首期计入主单支付）。</li>
                     <li><b>押金净额：</b>押金净额 = 实收押金 − 押金退款。</li>
                     <li><b>续租退款：</b>续租单发生的退款统一计入「租金退款」，不区分主单 / 续租单，不单列。</li>
-                    <li><b>环比：</b>对比等长上一周期（选 7/1–7/31 则对比 6/1–6/30）；涨绿跌红，涨跌幅度保留 1 位小数；变化幅度趋近 0（&lt;
-                      0.05%）时展示「0%」（中性灰，无涨跌箭头）。</li>
                     <li><b>跨区间退款：</b>退款计入退款发生的当期；对应订单不计入当期支付单数，属正常口径。</li>
-                    <li><b>环比无基期：</b>上一周期数值为 0 时，颜色中性灰 #8c8c8c、不显示涨跌箭头。</li>
                     <li><b>无数据空态：</b>金额类指标按 Rp 0 占位、支付单数按 0 占位；</li>
                     <li><b>资金口径：</b>钱包扣款区分充值 / 赠送两池，先扣充值再扣赠送，凡动用赠送即整笔归为赠送池。筛选项「资金口径」按资金来源多选：平台收款（2C2P + 钱包充值）、线下、赠送（钱包赠送余额）；默认全选即全部资金，可任意组合。退款按原支付池原路归属，三类口径的实收 / 退款 / 净额分别加总等于「全部」。渠道维持 3 个不拆分。</li>
                   </ol>
@@ -1029,8 +973,8 @@ body {
                   <ul class="req-list">
                     <li>时间筛选（今天 / 近7天 / 近30天 / 本月 / 本年 + 自定义区间）<b>变化即查询</b>；自定义区间跨度上限 1100
                       天（约 3 年），超出时自动收敛到最近 1100 天并提示。</li>
-                    <li>资金口径多选（平台收款 / 线下 / 赠送，清空即全部）与门店 / 产品类型 / 业务类型多选筛选（占位「全部」、清空即全部），点击「查询」生效；「重置」恢复近 30 天 + 按天 + 清空筛选并立即查询。</li>
-                    <li>指标卡两组：租金（实收租金 / 租金退款 / 净营收注明公式 / 支付单数注明子项）与押金（实收押金 / 押金退款 / 押金净额注明公式），桌面端同组一排等宽，均带等长上一周期环比。</li>
+                    <li>资金口径多选（平台收款 / 线下 / 赠送，清空即全部）与门店 / 产品类型多选筛选（占位「全部」、清空即全部），点击「查询」生效；业务类型暂不展示（线上版本仅租赁）；「重置」恢复近 30 天 + 按天 + 清空筛选并立即查询。</li>
+                    <li>指标卡两组：租金（实收租金 / 租金退款 / 净营收注明公式 / 支付单数注明子项）与押金（实收押金 / 押金退款 / 押金净额注明公式），桌面端同组一排等宽。</li>
                     <li>营收趋势：实收租金 vs 租金退款双折线，数据点超过 30 个自动启用缩放（滚轮 + 底部滑条）；卡头自带<b>统计周期</b>（按天 / 按月 /
                       按年），仅控制本图分桶，不影响指标卡、营收占比与分组汇总，按跨度限制可用性（按天 1–92 天、按月 15–1100 天、按年
                       ≥120 天），超限禁用并提示原因，时间变化后自动切换失效周期。</li>
@@ -1108,7 +1052,6 @@ body {
           return { label: name, value: name }
         })
         var productOptions = revenueMock.PRODUCT_TYPE_OPTIONS
-        var businessOptions = revenueMock.BUSINESS_TYPE_OPTIONS
         var fundSourceOptions = revenueMock.FUND_SOURCE_OPTIONS
 
         var moneyKeys = [
@@ -1206,20 +1149,8 @@ body {
         var createEmptyStats = function () {
           return {
             summary: emptySummary(),
-            previous: emptySummary(),
             trend: [],
             groups: { store: [], product: [], channel: [], business: [] }
-          }
-        }
-
-        // 环比（C8）：对比等长上一周期，涨绿跌红，1 位小数
-        var calcCompare = function (current, previous) {
-          if (!previous) return { dir: 'flat', text: '-' }
-          var percent = ((current - previous) / Math.abs(previous)) * 100
-          if (Math.abs(percent) < 0.05) return { dir: 'flat', text: '0%' }
-          return {
-            dir: percent > 0 ? 'up' : 'down',
-            text: Math.abs(percent).toFixed(1) + '%'
           }
         }
 
@@ -1519,7 +1450,6 @@ body {
 
             var metricGroups = computed(function () {
               var current = stats.value.summary
-              var previous = stats.value.previous
               return [
                 {
                   title: '租金',
@@ -1528,28 +1458,24 @@ body {
                     {
                       title: '实收租金',
                       value: current.rentReceived,
-                      money: true,
-                      compare: calcCompare(current.rentReceived, previous.rentReceived)
+                      money: true
                     },
                     {
                       title: '租金退款',
                       value: current.rentRefund,
-                      money: true,
-                      compare: calcCompare(current.rentRefund, previous.rentRefund)
+                      money: true
                     },
                     {
                       title: '净营收',
                       value: current.rentNet,
                       money: true,
-                      tip: '净营收 = 实收租金 − 租金退款',
-                      compare: calcCompare(current.rentNet, previous.rentNet)
+                      tip: '净营收 = 实收租金 − 租金退款'
                     },
                     {
                       title: '支付单数',
                       value: current.paymentCount,
                       money: false,
-                      tip: orderSubText(current),
-                      compare: calcCompare(current.paymentCount, previous.paymentCount)
+                      tip: orderSubText(current)
                     }
                   ]
                 },
@@ -1559,21 +1485,18 @@ body {
                     {
                       title: '实收押金',
                       value: current.depositReceived,
-                      money: true,
-                      compare: calcCompare(current.depositReceived, previous.depositReceived)
+                      money: true
                     },
                     {
                       title: '押金退款',
                       value: current.depositRefund,
-                      money: true,
-                      compare: calcCompare(current.depositRefund, previous.depositRefund)
+                      money: true
                     },
                     {
                       title: '押金净额',
                       value: current.depositNet,
                       money: true,
-                      tip: '押金净额 = 实收押金 − 押金退款',
-                      compare: calcCompare(current.depositNet, previous.depositNet)
+                      tip: '押金净额 = 实收押金 − 押金退款'
                     }
                   ]
                 }
@@ -1657,7 +1580,6 @@ body {
               DIMENSION_OPTIONS: DIMENSION_OPTIONS,
               storeOptions: storeOptions,
               productOptions: productOptions,
-              businessOptions: businessOptions,
               fundSourceOptions: fundSourceOptions,
               moneyKeys: moneyKeys,
               queryParams: queryParams,

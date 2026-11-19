@@ -60,17 +60,6 @@
                 />
               </a-form-item>
             </a-col>
-            <a-col :xs="24" :sm="12" :lg="6">
-              <a-form-item label="业务类型">
-                <a-select
-                  v-model:value="queryParams.businessTypes"
-                  mode="multiple"
-                  allow-clear
-                  placeholder="全部"
-                  :options="BUSINESS_TYPE_OPTIONS"
-                />
-              </a-form-item>
-            </a-col>
           </a-row>
           <a-row justify="end">
             <a-col>
@@ -95,17 +84,6 @@
                 <div class="metric-tip">{{ item.tip }}</div>
                 <div class="metric-value">
                   {{ item.money ? formatAmount(item.value) : `${item.value.toLocaleString()} 单` }}
-                </div>
-                <div class="metric-compare">
-                  <a-tooltip title="对比上一等长周期">
-                    <span class="compare-label">环比</span>
-                  </a-tooltip>
-                  <span :class="['compare-value', `compare-${item.compare.dir}`]">
-                    <template v-if="item.compare.dir !== 'flat'">
-                      {{ item.compare.dir === 'up' ? '↑' : '↓' }}
-                    </template>
-                    {{ item.compare.text }}
-                  </span>
                 </div>
               </a-card>
             </a-col>
@@ -237,7 +215,6 @@ import { computed, onMounted } from 'vue'
 import { formatAmount } from '@/utils/utils'
 import ChartBox from '../components/chart-box.vue'
 import {
-  BUSINESS_TYPE_OPTIONS,
   DIMENSION_OPTIONS,
   FUND_SOURCE_OPTIONS,
   PRODUCT_TYPE_OPTIONS,
@@ -274,16 +251,6 @@ const dimensionLabel = computed(
   () => DIMENSION_OPTIONS.find((item) => item.value === dimension.value)?.label || '分组',
 )
 
-const calcCompare = (current, previous) => {
-  if (!previous) return { dir: 'flat', text: '-' }
-  const percent = ((current - previous) / Math.abs(previous)) * 100
-  if (Math.abs(percent) < 0.05) return { dir: 'flat', text: '0%' }
-  return {
-    dir: percent > 0 ? 'up' : 'down',
-    text: `${Math.abs(percent).toFixed(1)}%`,
-  }
-}
-
 // 支付单数：同一订单同时点的扣款（含租金 + 押金）算 1 单
 const orderSubText = (summary) => {
   const parts = []
@@ -294,7 +261,6 @@ const orderSubText = (summary) => {
 
 const metricGroups = computed(() => {
   const current = stats.value.summary
-  const previous = stats.value.previous
   return [
     {
       title: '租金',
@@ -304,27 +270,23 @@ const metricGroups = computed(() => {
           title: '实收租金',
           value: current.rentReceived,
           money: true,
-          compare: calcCompare(current.rentReceived, previous.rentReceived),
         },
         {
           title: '租金退款',
           value: current.rentRefund,
           money: true,
-          compare: calcCompare(current.rentRefund, previous.rentRefund),
         },
         {
           title: '净营收',
           value: current.rentNet,
           money: true,
           tip: '净营收 = 实收租金 − 租金退款',
-          compare: calcCompare(current.rentNet, previous.rentNet),
         },
         {
           title: '支付单数',
           value: current.paymentCount,
           money: false,
           tip: orderSubText(current),
-          compare: calcCompare(current.paymentCount, previous.paymentCount),
         },
       ],
     },
@@ -335,20 +297,17 @@ const metricGroups = computed(() => {
           title: '实收押金',
           value: current.depositReceived,
           money: true,
-          compare: calcCompare(current.depositReceived, previous.depositReceived),
         },
         {
           title: '押金退款',
           value: current.depositRefund,
           money: true,
-          compare: calcCompare(current.depositRefund, previous.depositRefund),
         },
         {
           title: '押金净额',
           value: current.depositNet,
           money: true,
           tip: '押金净额 = 实收押金 − 押金退款',
-          compare: calcCompare(current.depositNet, previous.depositNet),
         },
       ],
     },
@@ -466,25 +425,6 @@ onMounted(fetchData)
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.metric-compare {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 12px;
-}
-.compare-label {
-  color: #bfbfbf;
-}
-.compare-up {
-  color: #52c41a;
-}
-.compare-down {
-  color: #cf1322;
-}
-.compare-flat {
-  color: #8c8c8c;
 }
 .chart-card {
   height: 100%;

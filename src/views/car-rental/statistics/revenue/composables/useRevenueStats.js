@@ -92,7 +92,6 @@ const emptySummary = () => ({
 
 const createEmptyStats = () => ({
   summary: emptySummary(),
-  previous: emptySummary(),
   trend: [],
   groups: { store: [], product: [], channel: [], business: [] },
 })
