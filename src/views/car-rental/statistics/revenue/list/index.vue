@@ -98,19 +98,15 @@
                   v-model:value="queryParams.granularity"
                   button-style="solid"
                   class="dim-tabs"
+                  @change="fetchData"
                 >
-                  <template v-for="item in GRANULARITY_OPTIONS" :key="item.value">
-                    <a-tooltip
-                      :title="availableGranularities.includes(item.value) ? '' : item.disabledTip"
-                    >
-                      <a-radio-button
-                        :value="item.value"
-                        :disabled="!availableGranularities.includes(item.value)"
-                      >
-                        {{ item.label }}
-                      </a-radio-button>
-                    </a-tooltip>
-                  </template>
+                  <a-radio-button
+                    v-for="item in GRANULARITY_OPTIONS"
+                    :key="item.value"
+                    :value="item.value"
+                  >
+                    {{ item.label }}
+                  </a-radio-button>
                 </a-radio-group>
               </template>
               <chart-box :option="trendOption" height="320px" />
@@ -238,7 +234,6 @@ const {
   loading,
   dimension,
   shareDimension,
-  availableGranularities,
   fetchData,
   handleQuickChange,
   handleRangeChange,

@@ -8,287 +8,286 @@
   <!-- Ant Design Vue 4.2.3 样式（锁定版本） -->
   <link rel="stylesheet" href="https://unpkg.com/ant-design-vue@4.2.3/dist/reset.css">
   <style>
-/**
+    /**
  * 营收统计原型自定义样式
  * 仅布局与 antd 组件未覆盖的少量自定义样式（指标卡、图表容器、需求面板），
  * 不重写 antd 组件皮肤；间距统一 4px 倍数。
  */
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
 
-body {
-  min-height: 100vh;
-  background: #f5f5f5;
-  color: #2c3e50;
-  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
-    Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
-  font-size: 15px;
-  line-height: 1.6;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+    body {
+      min-height: 100vh;
+      background: #f5f5f5;
+      color: #2c3e50;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
+        Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+      font-size: 15px;
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
 
-[v-cloak] {
-  display: none !important;
-}
+    [v-cloak] {
+      display: none !important;
+    }
 
-#app {
-  min-height: 100vh;
-}
+    #app {
+      min-height: 100vh;
+    }
 
-.page-container {
-  padding: 20px 24px 32px;
-}
+    .page-container {
+      padding: 20px 24px 32px;
+    }
 
-/* 左 80% 原型 + 右 20% 需求说明（sticky 跟随滚动） */
-.proto-layout {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
-}
+    /* 左 80% 原型 + 右 20% 需求说明（sticky 跟随滚动） */
+    .proto-layout {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+    }
 
-.proto-main {
-  flex: 1 1 auto;
-  min-width: 0;
-}
+    .proto-main {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
 
-.req-sidebar {
-  flex: 0 0 20%;
-  min-width: 240px;
-  position: sticky;
-  top: 20px;
-  max-height: calc(100vh - 40px);
-  overflow-y: auto;
-}
+    .req-sidebar {
+      flex: 0 0 20%;
+      min-width: 240px;
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+    }
 
-.req-card .req-list {
-  padding-left: 16px;
-}
+    .req-card .req-list {
+      padding-left: 16px;
+    }
 
-.req-card .req-list li {
-  margin: 4px 0;
-  line-height: 20px;
-}
+    .req-card .req-list li {
+      margin: 4px 0;
+      line-height: 20px;
+    }
 
-.mb-16 {
-  margin-bottom: 16px;
-}
+    .mb-16 {
+      margin-bottom: 16px;
+    }
 
-/* 筛选卡：卡头时间快捷 + 区间选择 */
-.range-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
+    /* 筛选卡：卡头时间快捷 + 区间选择 */
+    .range-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
 
-.range-picker {
-  width: 240px;
-}
+    .range-picker {
+      width: 240px;
+    }
 
-.query-row {
-  margin-top: 8px;
-}
+    .query-row {
+      margin-top: 8px;
+    }
 
-/* 指标卡：同组等高、各行纵向对齐 */
-.metric-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  row-gap: 16px;
-}
+    /* 指标卡：同组等高、各行纵向对齐 */
+    .metric-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      row-gap: 16px;
+    }
 
-.metric-row > .ant-col {
-  display: flex;
-  min-width: 0;
-}
+    .metric-row>.ant-col {
+      display: flex;
+      min-width: 0;
+    }
 
-/* 桌面端同组卡片等宽排一行（张数不固定，用 flex 均分） */
-@media (min-width: 992px) {
-  .metric-row {
-    flex-wrap: nowrap;
-  }
+    /* 桌面端同组卡片等宽排一行（张数不固定，用 flex 均分） */
+    @media (min-width: 992px) {
+      .metric-row {
+        flex-wrap: nowrap;
+      }
 
-  .metric-row > .ant-col {
-    flex: 1 1 0;
-    max-width: none;
-  }
-}
+      .metric-row>.ant-col {
+        flex: 1 1 0;
+        max-width: none;
+      }
+    }
 
-.metric-card {
-  width: 100%;
-  min-height: 106px;
-  background: #fafafa;
-  border-radius: 8px;
-  transition: box-shadow 0.2s;
-}
+    .metric-card {
+      width: 100%;
+      min-height: 106px;
+      background: #fafafa;
+      border-radius: 8px;
+      transition: box-shadow 0.2s;
+    }
 
-.metric-card .ant-card-body {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
+    .metric-card .ant-card-body {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
 
-.metric-card:hover {
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-}
+    .metric-card:hover {
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
 
-.metric-title {
-  font-size: 16px;
-  font-weight: 400;
-  color: rgba(0, 0, 0, 0.88);
-}
+    .metric-title {
+      font-size: 16px;
+      font-weight: 400;
+      color: rgba(0, 0, 0, 0.88);
+    }
 
-.metric-tip {
-  min-height: 18px;
-  margin-top: 2px;
-  font-size: 11px;
-  line-height: 16px;
-  color: #a6a6a6;
-}
+    .metric-tip {
+      min-height: 18px;
+      margin-top: 2px;
+      font-size: 11px;
+      line-height: 16px;
+      color: #a6a6a6;
+    }
 
-.metric-value {
-  margin-top: 4px;
-  font-size: 22px;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.88);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+    .metric-value {
+      margin-top: 4px;
+      font-size: 22px;
+      font-weight: 600;
+      color: rgba(0, 0, 0, 0.88);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-/* 图表卡与分组卡 */
-.chart-card {
-  height: 100%;
-}
+    /* 图表卡与分组卡 */
+    .chart-card {
+      height: 100%;
+    }
 
-.chart-canvas {
-  width: 100%;
-  max-width: 100%;
-}
+    .chart-canvas {
+      width: 100%;
+      max-width: 100%;
+    }
 
-.dim-tabs .ant-radio-button-wrapper {
-  padding-inline: 8px;
-}
+    .dim-tabs .ant-radio-button-wrapper {
+      padding-inline: 8px;
+    }
 
-.chart-extra {
-  font-size: 12px;
-  color: #8c8c8c;
-}
+    .chart-extra {
+      font-size: 12px;
+      color: #8c8c8c;
+    }
 
-.group-note {
-  display: inline-block;
-  max-width: 560px;
-  line-height: 20px;
-  text-align: right;
-}
+    .group-note {
+      display: inline-block;
+      max-width: 560px;
+      line-height: 20px;
+      text-align: right;
+    }
 
-.num {
-  font-variant-numeric: tabular-nums;
-}
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
 
-.name-cell {
-  display: inline-block;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  vertical-align: bottom;
-}
+    .name-cell {
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: bottom;
+    }
 
-.order-renewal {
-  display: block;
-  font-size: 11px;
-  line-height: 16px;
-  color: #a6a6a6;
-}
+    .order-renewal {
+      display: block;
+      font-size: 11px;
+      line-height: 16px;
+      color: #a6a6a6;
+    }
 
-.revenue-statistics .ant-table-summary td {
-  background: #fafafa;
-  font-weight: 600;
-}
+    .revenue-statistics .ant-table-summary td {
+      background: #fafafa;
+      font-weight: 600;
+    }
 
-/* 需求说明面板 */
-.icon-inline {
-  width: 14px;
-  height: 14px;
-  margin-right: 6px;
-  vertical-align: -2px;
-}
+    /* 需求说明面板 */
+    .icon-inline {
+      width: 14px;
+      height: 14px;
+      margin-right: 6px;
+      vertical-align: -2px;
+    }
 
-.req-list {
-  margin: 0;
-  padding-left: 20px;
-}
+    .req-list {
+      margin: 0;
+      padding-left: 20px;
+    }
 
-.req-list li {
-  margin: 4px 0;
-  line-height: 22px;
-  color: rgba(0, 0, 0, 0.75);
-}
+    .req-list li {
+      margin: 4px 0;
+      line-height: 22px;
+      color: rgba(0, 0, 0, 0.75);
+    }
 
-.req-list li b {
-  color: rgba(0, 0, 0, 0.88);
-}
+    .req-list li b {
+      color: rgba(0, 0, 0, 0.88);
+    }
 
-/* 窄屏（<768px）不塌：间距压缩、卡头换行、选择器拉满宽 */
-/* 窄屏（<1024px）上下堆叠：原型在上、需求说明在下（取消 sticky） */
-@media (max-width: 1024px) {
-  .proto-layout {
-    flex-direction: column;
-  }
+    /* 窄屏（<768px）不塌：间距压缩、卡头换行、选择器拉满宽 */
+    /* 窄屏（<1024px）上下堆叠：原型在上、需求说明在下（取消 sticky） */
+    @media (max-width: 1024px) {
+      .proto-layout {
+        flex-direction: column;
+      }
 
-  .req-sidebar {
-    flex: 1 1 auto;
-    width: 100%;
-    min-width: 0;
-    position: static;
-    max-height: none;
-    overflow-y: visible;
-  }
-}
+      .req-sidebar {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+      }
+    }
 
-@media (max-width: 768px) {
-  .page-container {
-    padding: 12px 12px 24px;
-  }
+    @media (max-width: 768px) {
+      .page-container {
+        padding: 12px 12px 24px;
+      }
 
-  .revenue-statistics .ant-card-head-wrapper {
-    flex-wrap: wrap;
-    padding-bottom: 8px;
-  }
+      .revenue-statistics .ant-card-head-wrapper {
+        flex-wrap: wrap;
+        padding-bottom: 8px;
+      }
 
-  .revenue-statistics .ant-card-extra {
-    width: 100%;
-    margin-left: 0;
-    padding-top: 8px;
-  }
+      .revenue-statistics .ant-card-extra {
+        width: 100%;
+        margin-left: 0;
+        padding-top: 8px;
+      }
 
-  .range-row {
-    justify-content: flex-start;
-  }
+      .range-row {
+        justify-content: flex-start;
+      }
 
-  .range-picker {
-    width: 100%;
-  }
+      .range-picker {
+        width: 100%;
+      }
 
-  .group-note {
-    max-width: 100%;
-    text-align: left;
-  }
+      .group-note {
+        max-width: 100%;
+        text-align: left;
+      }
 
-  .metric-value {
-    font-size: 18px;
-  }
-}
-
+      .metric-value {
+        font-size: 18px;
+      }
+    }
   </style>
   <!-- Vue 3.5.13 全局构建（锁定版本） -->
   <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
@@ -318,445 +317,445 @@ body {
   <script src="https://unpkg.com/echarts@5.6.0/dist/echarts.min.js"></script>
   <!-- 原型本地脚本：mock 数据 + 接口服务层 -->
   <script>
-/**
- * 营收统计 mock 数据与聚合查询
- *
- * 与 Vue 工程 src/views/car-rental/statistics/revenue/mock.js 逐行对齐：
- * 同一种子、同一生成逻辑、同一聚合口径，保证原型与工程页面数值完全一致。
- * 后端接口实现后，api.js 切换真实接口即可删除本文件。
- *
- * 口径约定（PRD §3）：
- * - 营收只算租金，押金单独统计（押金净额 = 押金实收 - 押金退款）
- * - 按资金发生时间归集：支付计入实收、退款计入退款
- * - 支付单数 = 区间内支付事件数（同一订单同一时点的租金 + 押金合并为 1 单），非业务订单数
- * - 数据覆盖 2024-01-01 至今，使用固定随机种子，保证每次刷新数值一致
- */
-(function (global) {
-  'use strict'
+      /**
+       * 营收统计 mock 数据与聚合查询
+       *
+       * 与 Vue 工程 src/views/car-rental/statistics/revenue/mock.js 逐行对齐：
+       * 同一种子、同一生成逻辑、同一聚合口径，保证原型与工程页面数值完全一致。
+       * 后端接口实现后，api.js 切换真实接口即可删除本文件。
+       *
+       * 口径约定（PRD §3）：
+       * - 营收只算租金，押金单独统计（押金净额 = 押金实收 - 押金退款）
+       * - 按资金发生时间归集：支付计入实收、退款计入退款
+       * - 支付单数 = 区间内支付事件数（同一订单同一时点的租金 + 押金合并为 1 单），非业务订单数
+       * - 数据覆盖 2024-01-01 至今，使用固定随机种子，保证每次刷新数值一致
+       */
+      (function (global) {
+        'use strict'
 
-  // 展示选项与文案映射（接真实接口后需与主数据对齐）
-  var STORE_OPTIONS = ['旗舰店', '体验店', '直营店']
-  var PRODUCT_TYPE_OPTIONS = [
-    { label: '车辆', value: 'vehicle' },
-    { label: '电池', value: 'battery' },
-    { label: '套餐', value: 'package' }
-  ]
-  var BUSINESS_TYPE_OPTIONS = [
-    { label: '租赁', value: 'lease' },
-    { label: '以租代购', value: 'rentToOwn' }
-  ]
-  // 资金口径：平台收款 = 2C2P + 钱包充值；赠送 = 钱包赠送余额
-  var FUND_SOURCE_OPTIONS = [
-    { label: '平台收款', value: 'platform' },
-    { label: '线下', value: 'offline' },
-    { label: '赠送', value: 'gift' }
-  ]
-  var DIMENSION_OPTIONS = [
-    { label: '门店', value: 'store' },
-    { label: '产品类型', value: 'product' },
-    { label: '支付渠道', value: 'channel' }
-  ]
-  var CHANNEL_LABELS = { '2C2P': '2C2P', WALLET: '钱包', OFFLINE: '线下支付' }
-  var PRODUCT_TYPE_LABELS = {}
-  PRODUCT_TYPE_OPTIONS.forEach(function (item) { PRODUCT_TYPE_LABELS[item.value] = item.label })
-  var BUSINESS_TYPE_LABELS = {}
-  BUSINESS_TYPE_OPTIONS.forEach(function (item) { BUSINESS_TYPE_LABELS[item.value] = item.label })
+        // 展示选项与文案映射（接真实接口后需与主数据对齐）
+        var STORE_OPTIONS = ['旗舰店', '体验店', '直营店']
+        var PRODUCT_TYPE_OPTIONS = [
+          { label: '车辆', value: 'vehicle' },
+          { label: '电池', value: 'battery' },
+          { label: '套餐', value: 'package' }
+        ]
+        var BUSINESS_TYPE_OPTIONS = [
+          { label: '租赁', value: 'lease' },
+          { label: '以租代购', value: 'rentToOwn' }
+        ]
+        // 资金口径：平台收款 = 2C2P + 钱包充值；赠送 = 钱包赠送余额
+        var FUND_SOURCE_OPTIONS = [
+          { label: '平台收款', value: 'platform' },
+          { label: '线下', value: 'offline' },
+          { label: '赠送', value: 'gift' }
+        ]
+        var DIMENSION_OPTIONS = [
+          { label: '门店', value: 'store' },
+          { label: '产品类型', value: 'product' },
+          { label: '支付渠道', value: 'channel' }
+        ]
+        var CHANNEL_LABELS = { '2C2P': '2C2P', WALLET: '钱包', OFFLINE: '线下支付' }
+        var PRODUCT_TYPE_LABELS = {}
+        PRODUCT_TYPE_OPTIONS.forEach(function (item) { PRODUCT_TYPE_LABELS[item.value] = item.label })
+        var BUSINESS_TYPE_LABELS = {}
+        BUSINESS_TYPE_OPTIONS.forEach(function (item) { BUSINESS_TYPE_LABELS[item.value] = item.label })
 
-  // 订单号前缀
-  var ORDER_PREFIX = { vehicle: 'YD', battery: 'BAT', package: 'PKG' }
+        // 订单号前缀
+        var ORDER_PREFIX = { vehicle: 'YD', battery: 'BAT', package: 'PKG' }
 
-  // 租金基准（印尼盾）
-  var RENT_BASE = { vehicle: 150000, battery: 20000, package: 100000 }
-  // 押金标准（印尼盾）
-  var DEPOSIT_AMOUNT = { vehicle: 300000, battery: 100000, package: 90000 }
+        // 租金基准（印尼盾）
+        var RENT_BASE = { vehicle: 150000, battery: 20000, package: 100000 }
+        // 押金标准（印尼盾）
+        var DEPOSIT_AMOUNT = { vehicle: 300000, battery: 100000, package: 90000 }
 
-  // 固定种子随机数，保证 mock 数据稳定
-  var mulberry32 = function (seed) {
-    return function () {
-      seed |= 0
-      seed = (seed + 0x6d2b79f5) | 0
-      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
-      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-      return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-    }
-  }
-
-  // 按权重取值：items = [[value, weight], ...]
-  var pick = function (random, items) {
-    var total = items.reduce(function (sum, pair) { return sum + pair[1] }, 0)
-    var hit = random() * total
-    for (var i = 0; i < items.length; i++) {
-      hit -= items[i][1]
-      if (hit <= 0) return items[i][0]
-    }
-    return items[items.length - 1][0]
-  }
-
-  var roundTo = function (value, step) {
-    step = step || 1000
-    return Math.round(value / step) * step
-  }
-
-  // 生成资金流水：每笔支付 / 退款都是一条独立事件
-  var buildEvents = function () {
-    var random = mulberry32(20261117)
-    var events = []
-    var now = dayjs()
-    var start = dayjs('2024-01-01').startOf('day')
-    var days = now.startOf('day').diff(start, 'day') + 1
-    var seq = 0
-
-    // subType：MAIN 主订单首期 / RENEWAL 续租单 / INSTALLMENT 以租代购期单
-    var pushEvent = function (order, time, direction, amountType, amount, subType, subSeq, pool) {
-      subType = subType || 'MAIN'
-      subSeq = subSeq || 0
-      pool = pool || ''
-      if (time.valueOf() > now.valueOf() || amount <= 0) return
-      events.push({
-        orderNo: order.orderNo,
-        subType: subType,
-        subSeq: subSeq,
-        pool: pool,
-        time: time.valueOf(),
-        storeName: order.storeName,
-        productType: order.productType,
-        businessType: order.businessType,
-        channel: order.channel,
-        direction: direction,
-        amountType: amountType,
-        amount: amount
-      })
-    }
-
-    for (var dayIndex = 0; dayIndex < days; dayIndex++) {
-      var day = start.add(dayIndex, 'day')
-      var count = 6 + Math.floor(random() * 9)
-      for (var i = 0; i < count; i++) {
-        var productType = pick(random, [['vehicle', 45], ['battery', 30], ['package', 25]])
-        var businessType = pick(random, [['lease', 72], ['rentToOwn', 28]])
-        var storeName = pick(random, [['旗舰店', 40], ['体验店', 35], ['直营店', 25]])
-        var channel = pick(random, [['2C2P', 45], ['WALLET', 30], ['OFFLINE', 25]])
-        // 钱包双池：充值余额 / 赠送余额（约 30% 的钱包扣款来自赠送池）
-        var walletPool = channel === 'WALLET' ? (random() < 0.3 ? 'GIFT' : 'CASH') : ''
-        var rentAmount = roundTo(RENT_BASE[productType] * (0.7 + random() * 0.9))
-        var depositAmount = DEPOSIT_AMOUNT[productType]
-        var hasDeposit = random() < 0.85
-
-        var payTime = day
-          .hour(8 + Math.floor(random() * 12))
-          .minute(Math.floor(random() * 60))
-          .second(0)
-        var order = {
-          orderNo:
-            ORDER_PREFIX[productType] +
-            day.format('YYYYMMDD') +
-            String(++seq).padStart(5, '0'),
-          storeName: storeName,
-          productType: productType,
-          businessType: businessType,
-          channel: channel
-        }
-
-        pushEvent(order, payTime, 'PAY', 'RENT', rentAmount, 'MAIN', 0, walletPool)
-        if (hasDeposit) pushEvent(order, payTime, 'PAY', 'DEPOSIT', depositAmount, 'MAIN', 0, walletPool)
-
-        // 租金退款：约 6% 的订单发生部分或全部退款，原路退回（与支付同一池）
-        if (random() < 0.06) {
-          var refundTime = payTime.add(1 + Math.floor(random() * 20), 'day')
-          pushEvent(order, refundTime, 'REFUND', 'RENT', roundTo(rentAmount * (0.3 + random() * 0.7)), 'MAIN', 0, walletPool)
-        }
-
-        // 押金退还：约 65% 的已收押金订单在 7~45 天后原路退回
-        if (hasDeposit && random() < 0.65) {
-          var depositRefundTime = payTime.add(7 + Math.floor(random() * 39), 'day')
-          pushEvent(order, depositRefundTime, 'REFUND', 'DEPOSIT', depositAmount, 'MAIN', 0, walletPool)
-        }
-
-        // 续租单：仅租赁业务，约 18% 的主订单在 15~60 天后发生 1~2 次续租支付
-        if (businessType === 'lease' && random() < 0.18) {
-          var renewCount = 1 + Math.floor(random() * 2)
-          var renewTime = payTime
-          for (var r = 1; r <= renewCount; r++) {
-            renewTime = renewTime.add(15 + Math.floor(random() * 16), 'day')
-            pushEvent(order, renewTime, 'PAY', 'RENT', roundTo(rentAmount * (0.6 + random() * 0.5)), 'RENEWAL', r, walletPool)
+        // 固定种子随机数，保证 mock 数据稳定
+        var mulberry32 = function (seed) {
+          return function () {
+            seed |= 0
+            seed = (seed + 0x6d2b79f5) | 0
+            var t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296
           }
         }
 
-        // 以租代购期单：首期即主订单，后续期单每 30 天扣一期
-        if (businessType === 'rentToOwn') {
-          var periodCount = 6 + Math.floor(random() * 7)
-          var periodTime = payTime
-          for (var p = 2; p <= periodCount; p++) {
-            periodTime = periodTime.add(30, 'day')
-            pushEvent(order, periodTime, 'PAY', 'RENT', rentAmount, 'INSTALLMENT', p, walletPool)
+        // 按权重取值：items = [[value, weight], ...]
+        var pick = function (random, items) {
+          var total = items.reduce(function (sum, pair) { return sum + pair[1] }, 0)
+          var hit = random() * total
+          for (var i = 0; i < items.length; i++) {
+            hit -= items[i][1]
+            if (hit <= 0) return items[i][0]
+          }
+          return items[items.length - 1][0]
+        }
+
+        var roundTo = function (value, step) {
+          step = step || 1000
+          return Math.round(value / step) * step
+        }
+
+        // 生成资金流水：每笔支付 / 退款都是一条独立事件
+        var buildEvents = function () {
+          var random = mulberry32(20261117)
+          var events = []
+          var now = dayjs()
+          var start = dayjs('2024-01-01').startOf('day')
+          var days = now.startOf('day').diff(start, 'day') + 1
+          var seq = 0
+
+          // subType：MAIN 主订单首期 / RENEWAL 续租单 / INSTALLMENT 以租代购期单
+          var pushEvent = function (order, time, direction, amountType, amount, subType, subSeq, pool) {
+            subType = subType || 'MAIN'
+            subSeq = subSeq || 0
+            pool = pool || ''
+            if (time.valueOf() > now.valueOf() || amount <= 0) return
+            events.push({
+              orderNo: order.orderNo,
+              subType: subType,
+              subSeq: subSeq,
+              pool: pool,
+              time: time.valueOf(),
+              storeName: order.storeName,
+              productType: order.productType,
+              businessType: order.businessType,
+              channel: order.channel,
+              direction: direction,
+              amountType: amountType,
+              amount: amount
+            })
+          }
+
+          for (var dayIndex = 0; dayIndex < days; dayIndex++) {
+            var day = start.add(dayIndex, 'day')
+            var count = 6 + Math.floor(random() * 9)
+            for (var i = 0; i < count; i++) {
+              var productType = pick(random, [['vehicle', 45], ['battery', 30], ['package', 25]])
+              var businessType = pick(random, [['lease', 72], ['rentToOwn', 28]])
+              var storeName = pick(random, [['旗舰店', 40], ['体验店', 35], ['直营店', 25]])
+              var channel = pick(random, [['2C2P', 45], ['WALLET', 30], ['OFFLINE', 25]])
+              // 钱包双池：充值余额 / 赠送余额（约 30% 的钱包扣款来自赠送池）
+              var walletPool = channel === 'WALLET' ? (random() < 0.3 ? 'GIFT' : 'CASH') : ''
+              var rentAmount = roundTo(RENT_BASE[productType] * (0.7 + random() * 0.9))
+              var depositAmount = DEPOSIT_AMOUNT[productType]
+              var hasDeposit = random() < 0.85
+
+              var payTime = day
+                .hour(8 + Math.floor(random() * 12))
+                .minute(Math.floor(random() * 60))
+                .second(0)
+              var order = {
+                orderNo:
+                  ORDER_PREFIX[productType] +
+                  day.format('YYYYMMDD') +
+                  String(++seq).padStart(5, '0'),
+                storeName: storeName,
+                productType: productType,
+                businessType: businessType,
+                channel: channel
+              }
+
+              pushEvent(order, payTime, 'PAY', 'RENT', rentAmount, 'MAIN', 0, walletPool)
+              if (hasDeposit) pushEvent(order, payTime, 'PAY', 'DEPOSIT', depositAmount, 'MAIN', 0, walletPool)
+
+              // 租金退款：约 6% 的订单发生部分或全部退款，原路退回（与支付同一池）
+              if (random() < 0.06) {
+                var refundTime = payTime.add(1 + Math.floor(random() * 20), 'day')
+                pushEvent(order, refundTime, 'REFUND', 'RENT', roundTo(rentAmount * (0.3 + random() * 0.7)), 'MAIN', 0, walletPool)
+              }
+
+              // 押金退还：约 65% 的已收押金订单在 7~45 天后原路退回
+              if (hasDeposit && random() < 0.65) {
+                var depositRefundTime = payTime.add(7 + Math.floor(random() * 39), 'day')
+                pushEvent(order, depositRefundTime, 'REFUND', 'DEPOSIT', depositAmount, 'MAIN', 0, walletPool)
+              }
+
+              // 续租单：仅租赁业务，约 18% 的主订单在 15~60 天后发生 1~2 次续租支付
+              if (businessType === 'lease' && random() < 0.18) {
+                var renewCount = 1 + Math.floor(random() * 2)
+                var renewTime = payTime
+                for (var r = 1; r <= renewCount; r++) {
+                  renewTime = renewTime.add(15 + Math.floor(random() * 16), 'day')
+                  pushEvent(order, renewTime, 'PAY', 'RENT', roundTo(rentAmount * (0.6 + random() * 0.5)), 'RENEWAL', r, walletPool)
+                }
+              }
+
+              // 以租代购期单：首期即主订单，后续期单每 30 天扣一期
+              if (businessType === 'rentToOwn') {
+                var periodCount = 6 + Math.floor(random() * 7)
+                var periodTime = payTime
+                for (var p = 2; p <= periodCount; p++) {
+                  periodTime = periodTime.add(30, 'day')
+                  pushEvent(order, periodTime, 'PAY', 'RENT', rentAmount, 'INSTALLMENT', p, walletPool)
+                }
+              }
+            }
+          }
+
+          return events
+        }
+
+        var cachedEvents = null
+        var getEvents = function () {
+          if (!cachedEvents) cachedEvents = buildEvents()
+          return cachedEvents
+        }
+
+        var emptySummary = function () {
+          return {
+            rentReceived: 0,
+            rentRefund: 0,
+            rentNet: 0,
+            depositReceived: 0,
+            depositRefund: 0,
+            depositNet: 0,
+            paymentCount: 0,
+            renewalCount: 0,
+            installmentCount: 0
           }
         }
-      }
-    }
 
-    return events
-  }
-
-  var cachedEvents = null
-  var getEvents = function () {
-    if (!cachedEvents) cachedEvents = buildEvents()
-    return cachedEvents
-  }
-
-  var emptySummary = function () {
-    return {
-      rentReceived: 0,
-      rentRefund: 0,
-      rentNet: 0,
-      depositReceived: 0,
-      depositRefund: 0,
-      depositNet: 0,
-      paymentCount: 0,
-      renewalCount: 0,
-      installmentCount: 0
-    }
-  }
-
-  // 支付单数：同一订单同一时点的一次扣款（租金 + 押金合并）算 1 单
-  var paymentKey = function (event) {
-    return event.orderNo + '|' + event.subType + '|' + event.subSeq + '|' + event.time
-  }
-
-  var summarize = function (list) {
-    var summary = emptySummary()
-    var payments = {}
-    var renewals = {}
-    var installments = {}
-    list.forEach(function (event) {
-      if (event.direction === 'PAY') {
-        if (event.amountType === 'RENT') summary.rentReceived += event.amount
-        else summary.depositReceived += event.amount
-        var key = paymentKey(event)
-        payments[key] = 1
-        if (event.subType === 'RENEWAL') renewals[key] = 1
-        else if (event.subType === 'INSTALLMENT') installments[key] = 1
-      } else if (event.amountType === 'RENT') {
-        summary.rentRefund += event.amount
-      } else {
-        summary.depositRefund += event.amount
-      }
-    })
-    summary.rentNet = summary.rentReceived - summary.rentRefund
-    summary.depositNet = summary.depositReceived - summary.depositRefund
-    summary.paymentCount = Object.keys(payments).length
-    summary.renewalCount = Object.keys(renewals).length
-    summary.installmentCount = Object.keys(installments).length
-    return summary
-  }
-
-  var groupBy = function (list, keyOf, labelOf) {
-    labelOf =
-      labelOf ||
-      function (key) {
-        return key
-      }
-    var map = {}
-    list.forEach(function (event) {
-      var key = keyOf(event)
-      if (!map[key]) {
-        map[key] = {
-          name: labelOf(key),
-          rentReceived: 0,
-          rentRefund: 0,
-          rentNet: 0,
-          depositReceived: 0,
-          depositRefund: 0,
-          depositNet: 0,
-          paymentCount: 0,
-          renewalCount: 0,
-          installmentCount: 0,
-          payments: {},
-          renewals: {},
-          installments: {}
+        // 支付单数：同一订单同一时点的一次扣款（租金 + 押金合并）算 1 单
+        var paymentKey = function (event) {
+          return event.orderNo + '|' + event.subType + '|' + event.subSeq + '|' + event.time
         }
-      }
-      var row = map[key]
-      if (event.direction === 'PAY') {
-        if (event.amountType === 'RENT') row.rentReceived += event.amount
-        else row.depositReceived += event.amount
-        var payKey = paymentKey(event)
-        row.payments[payKey] = 1
-        if (event.subType === 'RENEWAL') row.renewals[payKey] = 1
-        else if (event.subType === 'INSTALLMENT') row.installments[payKey] = 1
-      } else if (event.amountType === 'RENT') {
-        row.rentRefund += event.amount
-      } else {
-        row.depositRefund += event.amount
-      }
-    })
 
-    return Object.keys(map)
-      .map(function (key) {
-        var row = map[key]
-        return {
-          name: row.name,
-          rentReceived: row.rentReceived,
-          rentRefund: row.rentRefund,
-          rentNet: row.rentReceived - row.rentRefund,
-          depositReceived: row.depositReceived,
-          depositRefund: row.depositRefund,
-          depositNet: row.depositReceived - row.depositRefund,
-          paymentCount: Object.keys(row.payments).length,
-          renewalCount: Object.keys(row.renewals).length,
-          installmentCount: Object.keys(row.installments).length
+        var summarize = function (list) {
+          var summary = emptySummary()
+          var payments = {}
+          var renewals = {}
+          var installments = {}
+          list.forEach(function (event) {
+            if (event.direction === 'PAY') {
+              if (event.amountType === 'RENT') summary.rentReceived += event.amount
+              else summary.depositReceived += event.amount
+              var key = paymentKey(event)
+              payments[key] = 1
+              if (event.subType === 'RENEWAL') renewals[key] = 1
+              else if (event.subType === 'INSTALLMENT') installments[key] = 1
+            } else if (event.amountType === 'RENT') {
+              summary.rentRefund += event.amount
+            } else {
+              summary.depositRefund += event.amount
+            }
+          })
+          summary.rentNet = summary.rentReceived - summary.rentRefund
+          summary.depositNet = summary.depositReceived - summary.depositRefund
+          summary.paymentCount = Object.keys(payments).length
+          summary.renewalCount = Object.keys(renewals).length
+          summary.installmentCount = Object.keys(installments).length
+          return summary
         }
-      })
-      .sort(function (a, b) { return b.rentReceived - a.rentReceived })
-  }
 
-  var buildBuckets = function (start, end, granularity) {
-    var unit = granularity === 'year' ? 'year' : granularity === 'month' ? 'month' : 'day'
-    var format =
-      granularity === 'year' ? 'YYYY' : granularity === 'month' ? 'YYYY-MM' : 'YYYY-MM-DD'
-    var label = granularity === 'year' ? 'YYYY' : granularity === 'month' ? 'YYYY-MM' : 'MM-DD'
-    var buckets = []
-    var cursor = start.startOf(unit)
-    var last = end.startOf(unit)
-    while (cursor.valueOf() <= last.valueOf()) {
-      buckets.push({
-        key: cursor.format(format),
-        label: cursor.format(label),
-        fullLabel: cursor.format(format),
-        rentReceived: 0,
-        rentRefund: 0
-      })
-      cursor = cursor.add(1, unit)
-    }
-    return buckets
-  }
+        var groupBy = function (list, keyOf, labelOf) {
+          labelOf =
+            labelOf ||
+            function (key) {
+              return key
+            }
+          var map = {}
+          list.forEach(function (event) {
+            var key = keyOf(event)
+            if (!map[key]) {
+              map[key] = {
+                name: labelOf(key),
+                rentReceived: 0,
+                rentRefund: 0,
+                rentNet: 0,
+                depositReceived: 0,
+                depositRefund: 0,
+                depositNet: 0,
+                paymentCount: 0,
+                renewalCount: 0,
+                installmentCount: 0,
+                payments: {},
+                renewals: {},
+                installments: {}
+              }
+            }
+            var row = map[key]
+            if (event.direction === 'PAY') {
+              if (event.amountType === 'RENT') row.rentReceived += event.amount
+              else row.depositReceived += event.amount
+              var payKey = paymentKey(event)
+              row.payments[payKey] = 1
+              if (event.subType === 'RENEWAL') row.renewals[payKey] = 1
+              else if (event.subType === 'INSTALLMENT') row.installments[payKey] = 1
+            } else if (event.amountType === 'RENT') {
+              row.rentRefund += event.amount
+            } else {
+              row.depositRefund += event.amount
+            }
+          })
 
-  var delay = function (ms) {
-    return new Promise(function (resolve) {
-      setTimeout(resolve, ms)
-    })
-  }
+          return Object.keys(map)
+            .map(function (key) {
+              var row = map[key]
+              return {
+                name: row.name,
+                rentReceived: row.rentReceived,
+                rentRefund: row.rentRefund,
+                rentNet: row.rentReceived - row.rentRefund,
+                depositReceived: row.depositReceived,
+                depositRefund: row.depositRefund,
+                depositNet: row.depositReceived - row.depositRefund,
+                paymentCount: Object.keys(row.payments).length,
+                renewalCount: Object.keys(row.renewals).length,
+                installmentCount: Object.keys(row.installments).length
+              }
+            })
+            .sort(function (a, b) { return b.rentReceived - a.rentReceived })
+        }
 
-  /**
-   * 查询营收统计数据（模拟接口，入参/出参与页面消费结构一致；
-   * 原型内 range 传 dayjs 对象，替换真实接口时改为字符串）
-   */
-  var queryRevenueStats = function (params) {
-    params = params || {}
-    var range = params.range
-    var stores = params.stores || []
-    var productTypes = params.productTypes || []
-    var businessTypes = params.businessTypes || []
-    // 资金口径：platform 平台收款 / offline 线下 / gift 赠送（空数组 = 全部）
-    var fundSources = params.fundSources || []
-    var granularity = params.granularity || 'day'
+        var buildBuckets = function (start, end, granularity) {
+          var unit = granularity === 'year' ? 'year' : granularity === 'month' ? 'month' : 'day'
+          var format =
+            granularity === 'year' ? 'YYYY' : granularity === 'month' ? 'YYYY-MM' : 'YYYY-MM-DD'
+          var label = granularity === 'year' ? 'YYYY' : granularity === 'month' ? 'YYYY-MM' : 'MM-DD'
+          var buckets = []
+          var cursor = start.startOf(unit)
+          var last = end.startOf(unit)
+          while (cursor.valueOf() <= last.valueOf()) {
+            buckets.push({
+              key: cursor.format(format),
+              label: cursor.format(label),
+              fullLabel: cursor.format(format),
+              rentReceived: 0,
+              rentRefund: 0
+            })
+            cursor = cursor.add(1, unit)
+          }
+          return buckets
+        }
 
-    return delay(180).then(function () {
-      var now = dayjs()
-      var start = (range && range[0]) || now.subtract(29, 'day').startOf('day')
-      var end = (range && range[1]) || now.endOf('day')
-      var startMs = start.valueOf()
-      var endMs = end.valueOf()
-
-      // 资金口径归类：2C2P 与钱包充值属于平台收款，线下支付单独一类，钱包赠送余额计入赠送
-      var fundSourceOf = function (event) {
-        if (event.channel === 'OFFLINE') return 'offline'
-        if (event.channel === 'WALLET') return event.pool === 'GIFT' ? 'gift' : 'platform'
-        return 'platform'
-      }
-
-      var matchFilters = function (event) {
-        return (
-          (!stores.length || stores.indexOf(event.storeName) !== -1) &&
-          (!productTypes.length || productTypes.indexOf(event.productType) !== -1) &&
-          (!businessTypes.length || businessTypes.indexOf(event.businessType) !== -1) &&
-          (!fundSources.length || fundSources.indexOf(fundSourceOf(event)) !== -1)
-        )
-      }
-
-      var events = getEvents()
-
-      var currentEvents = []
-      events.forEach(function (event) {
-        if (!matchFilters(event)) return
-        if (event.time >= startMs && event.time <= endMs) currentEvents.push(event)
-      })
-
-      var summary = summarize(currentEvents)
-
-      var buckets = buildBuckets(start, end, granularity)
-      var bucketMap = {}
-      buckets.forEach(function (bucket) { bucketMap[bucket.key] = bucket })
-      var bucketFormat =
-        granularity === 'year' ? 'YYYY' : granularity === 'month' ? 'YYYY-MM' : 'YYYY-MM-DD'
-      currentEvents.forEach(function (event) {
-        var bucket = bucketMap[dayjs(event.time).format(bucketFormat)]
-        if (!bucket) return
-        if (event.direction === 'PAY' && event.amountType === 'RENT')
-          bucket.rentReceived += event.amount
-        if (event.direction === 'REFUND' && event.amountType === 'RENT')
-          bucket.rentRefund += event.amount
-      })
-
-      return {
-        summary: summary,
-        trend: buckets,
-        groups: {
-          store: groupBy(currentEvents, function (event) { return event.storeName }),
-          product: groupBy(currentEvents, function (event) { return event.productType }, function (key) {
-            return PRODUCT_TYPE_LABELS[key] || key
-          }),
-          channel: groupBy(currentEvents, function (event) { return event.channel }, function (key) {
-            return CHANNEL_LABELS[key] || key
-          }),
-          business: groupBy(currentEvents, function (event) { return event.businessType }, function (key) {
-            return BUSINESS_TYPE_LABELS[key] || key
+        var delay = function (ms) {
+          return new Promise(function (resolve) {
+            setTimeout(resolve, ms)
           })
         }
+
+        /**
+         * 查询营收统计数据（模拟接口，入参/出参与页面消费结构一致；
+         * 原型内 range 传 dayjs 对象，替换真实接口时改为字符串）
+         */
+        var queryRevenueStats = function (params) {
+          params = params || {}
+          var range = params.range
+          var stores = params.stores || []
+          var productTypes = params.productTypes || []
+          var businessTypes = params.businessTypes || []
+          // 资金口径：platform 平台收款 / offline 线下 / gift 赠送（空数组 = 全部）
+          var fundSources = params.fundSources || []
+          var granularity = params.granularity || 'day'
+
+          return delay(180).then(function () {
+            var now = dayjs()
+            var start = (range && range[0]) || now.subtract(29, 'day').startOf('day')
+            var end = (range && range[1]) || now.endOf('day')
+            var startMs = start.valueOf()
+            var endMs = end.valueOf()
+
+            // 资金口径归类：2C2P 与钱包充值属于平台收款，线下支付单独一类，钱包赠送余额计入赠送
+            var fundSourceOf = function (event) {
+              if (event.channel === 'OFFLINE') return 'offline'
+              if (event.channel === 'WALLET') return event.pool === 'GIFT' ? 'gift' : 'platform'
+              return 'platform'
+            }
+
+            var matchFilters = function (event) {
+              return (
+                (!stores.length || stores.indexOf(event.storeName) !== -1) &&
+                (!productTypes.length || productTypes.indexOf(event.productType) !== -1) &&
+                (!businessTypes.length || businessTypes.indexOf(event.businessType) !== -1) &&
+                (!fundSources.length || fundSources.indexOf(fundSourceOf(event)) !== -1)
+              )
+            }
+
+            var events = getEvents()
+
+            var currentEvents = []
+            events.forEach(function (event) {
+              if (!matchFilters(event)) return
+              if (event.time >= startMs && event.time <= endMs) currentEvents.push(event)
+            })
+
+            var summary = summarize(currentEvents)
+
+            var buckets = buildBuckets(start, end, granularity)
+            var bucketMap = {}
+            buckets.forEach(function (bucket) { bucketMap[bucket.key] = bucket })
+            var bucketFormat =
+              granularity === 'year' ? 'YYYY' : granularity === 'month' ? 'YYYY-MM' : 'YYYY-MM-DD'
+            currentEvents.forEach(function (event) {
+              var bucket = bucketMap[dayjs(event.time).format(bucketFormat)]
+              if (!bucket) return
+              if (event.direction === 'PAY' && event.amountType === 'RENT')
+                bucket.rentReceived += event.amount
+              if (event.direction === 'REFUND' && event.amountType === 'RENT')
+                bucket.rentRefund += event.amount
+            })
+
+            return {
+              summary: summary,
+              trend: buckets,
+              groups: {
+                store: groupBy(currentEvents, function (event) { return event.storeName }),
+                product: groupBy(currentEvents, function (event) { return event.productType }, function (key) {
+                  return PRODUCT_TYPE_LABELS[key] || key
+                }),
+                channel: groupBy(currentEvents, function (event) { return event.channel }, function (key) {
+                  return CHANNEL_LABELS[key] || key
+                }),
+                business: groupBy(currentEvents, function (event) { return event.businessType }, function (key) {
+                  return BUSINESS_TYPE_LABELS[key] || key
+                })
+              }
+            }
+          })
+        }
+
+        global.RevenueMock = {
+          STORE_OPTIONS: STORE_OPTIONS,
+          PRODUCT_TYPE_OPTIONS: PRODUCT_TYPE_OPTIONS,
+          BUSINESS_TYPE_OPTIONS: BUSINESS_TYPE_OPTIONS,
+          FUND_SOURCE_OPTIONS: FUND_SOURCE_OPTIONS,
+          DIMENSION_OPTIONS: DIMENSION_OPTIONS,
+          CHANNEL_LABELS: CHANNEL_LABELS,
+          PRODUCT_TYPE_LABELS: PRODUCT_TYPE_LABELS,
+          BUSINESS_TYPE_LABELS: BUSINESS_TYPE_LABELS,
+          queryRevenueStats: queryRevenueStats
+        }
+      })(window)
+      ;
+    /**
+     * 营收统计接口服务层（异步，带模拟延迟与 loading 配合）
+     *
+     * TODO: 替换为真实接口后删除 RevenueMock 依赖，入参 / 出参结构与当前保持不变
+     */
+    (function (global) {
+      'use strict'
+
+      // 模拟网络延迟：150–300ms，纯前端感知为整页 Spin
+      var delay = function (ms) {
+        return new Promise(function (resolve) {
+          setTimeout(resolve, ms)
+        })
       }
-    })
-  }
 
-  global.RevenueMock = {
-    STORE_OPTIONS: STORE_OPTIONS,
-    PRODUCT_TYPE_OPTIONS: PRODUCT_TYPE_OPTIONS,
-    BUSINESS_TYPE_OPTIONS: BUSINESS_TYPE_OPTIONS,
-    FUND_SOURCE_OPTIONS: FUND_SOURCE_OPTIONS,
-    DIMENSION_OPTIONS: DIMENSION_OPTIONS,
-    CHANNEL_LABELS: CHANNEL_LABELS,
-    PRODUCT_TYPE_LABELS: PRODUCT_TYPE_LABELS,
-    BUSINESS_TYPE_LABELS: BUSINESS_TYPE_LABELS,
-    queryRevenueStats: queryRevenueStats
-  }
-})(window)
-;
-/**
- * 营收统计接口服务层（异步，带模拟延迟与 loading 配合）
- *
- * TODO: 替换为真实接口后删除 RevenueMock 依赖，入参 / 出参结构与当前保持不变
- */
-(function (global) {
-  'use strict'
+      /**
+       * 查询营收统计（原型内 range 传 dayjs 对象，替换真实接口时改为字符串）
+       */
+      var queryRevenueStats = function (params) {
+        return delay(180).then(function () {
+          return global.RevenueMock.queryRevenueStats(params)
+        })
+      }
 
-  // 模拟网络延迟：150–300ms，纯前端感知为整页 Spin
-  var delay = function (ms) {
-    return new Promise(function (resolve) {
-      setTimeout(resolve, ms)
-    })
-  }
-
-  /**
-   * 查询营收统计（原型内 range 传 dayjs 对象，替换真实接口时改为字符串）
-   */
-  var queryRevenueStats = function (params) {
-    return delay(180).then(function () {
-      return global.RevenueMock.queryRevenueStats(params)
-    })
-  }
-
-  global.RevenueAPI = {
-    queryRevenueStats: queryRevenueStats
-  }
-})(window)
+      global.RevenueAPI = {
+        queryRevenueStats: queryRevenueStats
+      }
+    })(window)
 
   </script>
 </head>
@@ -851,15 +850,11 @@ body {
               <a-col :xs="24" :lg="16">
                 <a-card title="营收趋势" class="chart-card">
                   <template #extra>
-                    <a-radio-group v-model:value="queryParams.granularity" button-style="solid" class="dim-tabs">
-                      <template v-for="item in GRANULARITY_OPTIONS" :key="item.value">
-                        <a-tooltip :title="availableGranularities.includes(item.value) ? '' : item.disabledTip">
-                          <a-radio-button :value="item.value"
-                            :disabled="!availableGranularities.includes(item.value)">
-                            {{ item.label }}
-                          </a-radio-button>
-                        </a-tooltip>
-                      </template>
+                    <a-radio-group v-model:value="queryParams.granularity" button-style="solid" class="dim-tabs"
+                      @change="fetchData">
+                      <a-radio-button v-for="item in GRANULARITY_OPTIONS" :key="item.value" :value="item.value">
+                        {{ item.label }}
+                      </a-radio-button>
                     </a-radio-group>
                   </template>
                   <chart-box :option="trendOption" height="320px"></chart-box>
@@ -945,13 +940,16 @@ body {
                     <li><b>营收：</b>只含租金；押金不计入营收，单独一组展示。</li>
                     <li><b>归集时间：</b>按资金发生时间：支付时间入实收，退款时间入退款；与下单时间、租期无关。</li>
                     <li><b>净营收：</b>净营收 = 实收租金 − 租金退款。</li>
-                    <li><b>支付单数：</b>区间内支付事件数，<b>非业务订单数</b>。同一订单同一时点的一次扣款（租金 + 押金合并）算 1 单。主单首期、续租单<!--、以租代购第 2..N 期-->各自独立计单。</li>
-                    <li><b>支付单数子项：</b>卡片与表格在支付单数下以小字展示子项：「含续租 X 单」（租赁业务续租扣款，<b>为 0 也展示</b>）。<!-- 当前无「以租代购」业务，恢复时取消注释：「含期单 Y 单」（第 2..N 期扣款，不含首期，首期计入主单支付） --></li>
+                    <li><b>支付单数：</b>区间内支付事件数，<b>非业务订单数</b>。同一订单同一时点的一次扣款（租金 + 押金合并）算 1 单；钱包「充值余额 + 赠送余额」混合支付的同一笔扣款也只算 1
+                      单，不按支付池拆分。主单首期、续租单<!--、以租代购第 2..N 期-->各自独立计单。</li>
+                    <li><b>支付单数子项：</b>卡片与表格在支付单数下以小字展示子项：「含续租 X 单」（租赁业务续租扣款，<b>为 0
+                        也展示</b>）。<!-- 当前无「以租代购」业务，恢复时取消注释：「含期单 Y 单」（第 2..N 期扣款，不含首期，首期计入主单支付） --></li>
                     <li><b>押金净额：</b>押金净额 = 实收押金 − 押金退款。</li>
                     <li><b>续租退款：</b>续租单发生的退款统一计入「租金退款」，不区分主单 / 续租单，不单列。</li>
                     <li><b>跨区间退款：</b>退款计入退款发生的当期；对应订单不计入当期支付单数，属正常口径。</li>
-                    <li><b>无数据空态：</b>金额类指标按 Rp 0 占位、支付单数按 0 占位；</li>
-                    <li><b>资金口径：</b>钱包扣款区分充值 / 赠送两池，先扣充值再扣赠送，凡动用赠送即整笔归为赠送池。筛选项「资金口径」按资金来源多选：平台收款（2C2P + 钱包充值）、线下、赠送（钱包赠送余额）；默认全选即全部资金，可任意组合。退款按原支付池原路归属，三类口径的实收 / 退款 / 净额分别加总等于「全部」。渠道维持 3 个不拆分。</li>
+                    <li><b>资金口径：</b>钱包扣款区分充值 / 赠送，筛选项「资金口径」按资金来源多选：平台收款（2C2P +
+                      钱包充值）、线下、赠送（钱包赠送余额）；默认不选即全部，清空即恢复全部，可任意组合。退款按原支付池原路归属，三类口径的实收 / 退款 / 净额分别加总等于「全部」。</li>
+                    <li><b>无数据空态：</b>金额类指标按 Rp 0 占位、支付单数按 0 占位。</li>
                   </ol>
                 </a-collapse-panel>
                 <a-collapse-panel key="features">
@@ -970,13 +968,14 @@ body {
                   <ul class="req-list">
                     <li>时间筛选（今天 / 近7天 / 近30天 / 本月 / 本年 + 自定义区间）<b>默认近 30 天</b>、进入页面即查询，<b>变化即查询</b>；自定义区间跨度上限 1100
                       天（约 3 年），超出时自动收敛到最近 1100 天并提示。</li>
-                    <li>资金口径多选（平台收款 / 线下 / 赠送，清空即全部）与门店 / 产品类型多选筛选（占位「全部」、清空即全部），点击「查询」生效；业务类型暂不展示（线上版本仅租赁）；「重置」恢复近 30 天 + 按天 + 清空筛选并立即查询。</li>
+                    <li>资金口径多选（平台收款 / 线下 / 赠送，清空即全部）与门店 / 产品类型多选筛选（占位「全部」、清空即全部），点击「查询」生效；业务类型暂不展示（线上版本仅租赁）；「重置」恢复近 30 天
+                      + 按天 + 清空筛选并立即查询。</li>
                     <li>指标卡两组：租金（实收租金 / 租金退款 / 净营收注明公式 / 支付单数注明子项）与押金（实收押金 / 押金退款 / 押金净额注明公式），桌面端同组一排等宽。</li>
                     <li>营收趋势：实收租金 vs 租金退款双折线，数据点超过 30 个自动启用缩放（滚轮 + 底部滑条）；卡头自带<b>统计周期</b>（按天 / 按月 /
-                      按年），仅控制本图分桶，不影响指标卡、营收占比与分组汇总，按跨度限制可用性（按天 1–92 天、按月 15–1100 天、按年
-                      ≥120 天），超限禁用并提示原因，时间变化后自动切换失效周期。</li>
+                      按年），仅控制本图分桶，不影响指标卡、营收占比与分组汇总，切换即重新查询。</li>
                     <li>营收占比：环形图展示当前分组维度下各分组实收租金占比；卡头自带<b>独立</b>维度 Tab，仅控制本图，默认门店，不与分组汇总联动。</li>
-                    <li>分组汇总表：卡头自带<b>独立</b>维度 Tab，仅控制本表，默认门店，不与营收占比联动；列固定为 序号 / 分组名 / 实收租金 / 租金退款 / 净营收 / 支付单数 / 实收押金 / 押金退款 /
+                    <li>分组汇总表：卡头自带<b>独立</b>维度 Tab，仅控制本表，默认门店，不与营收占比联动；列固定为 序号 / 分组名 / 实收租金 / 租金退款 / 净营收 / 支付单数 / 实收押金 /
+                      押金退款 /
                       押金净额；默认按实收租金倒序排列；分组名超长省略悬停全称；底部合计行。</li>
                     <li>任意查询整页 Spin。</li>
                   </ul>
@@ -1019,29 +1018,11 @@ body {
           { value: 'year', label: '本年' }
         ]
 
-        // 统计周期：按时间跨度限制可选范围，避免单点图或点数过多
+        // 统计周期：仅控制营收趋势图分桶，不做跨度限制
         var GRANULARITY_OPTIONS = [
-          {
-            value: 'day',
-            label: '按天',
-            minDays: 1,
-            maxDays: 92,
-            disabledTip: '时间跨度超过 92 天时请使用按月或按年统计'
-          },
-          {
-            value: 'month',
-            label: '按月',
-            minDays: 15,
-            maxDays: 1100,
-            disabledTip: '时间跨度少于 15 天或超过 3 年时不可按月统计'
-          },
-          {
-            value: 'year',
-            label: '按年',
-            minDays: 120,
-            maxDays: Infinity,
-            disabledTip: '时间跨度少于 120 天时无需按年统计'
-          }
+          { value: 'day', label: '按天' },
+          { value: 'month', label: '按月' },
+          { value: 'year', label: '按年' }
         ]
 
         var DIMENSION_OPTIONS = revenueMock.DIMENSION_OPTIONS
@@ -1104,12 +1085,6 @@ body {
           if (!range || !range[0] || !range[1]) return 30
           var days = Math.ceil((range[1].valueOf() - range[0].valueOf()) / 86400000)
           return Math.max(1, days)
-        }
-
-        var pickDefaultGranularity = function (days) {
-          if (days <= 31) return 'day'
-          if (days <= 366) return 'month'
-          return 'year'
         }
 
         // 查询跨度上限：与「按月」上限一致（约 3 年），避免长周期全量扫描
@@ -1371,21 +1346,6 @@ body {
             var dimension = ref('store')
             var shareDimension = ref('store')
 
-            var availableGranularities = computed(function () {
-              var days = getSpanDays(queryParams.range)
-              return GRANULARITY_OPTIONS
-                .filter(function (item) {
-                  return days >= item.minDays && days <= item.maxDays
-                })
-                .map(function (item) { return item.value })
-            })
-
-            // 时间范围变化后，若当前周期不再适用则自动切换
-            var syncGranularity = function () {
-              if (availableGranularities.value.indexOf(queryParams.granularity) !== -1) return
-              queryParams.granularity = pickDefaultGranularity(getSpanDays(queryParams.range))
-            }
-
             var fetchData = function () {
               loading.value = true
               queryRevenueStats({
@@ -1409,14 +1369,12 @@ body {
             // 时间快捷项、日期区间变化后立即查询；其余筛选项由「查询」按钮触发
             var handleQuickChange = function () {
               queryParams.range = resolveQuickRange(queryParams.quick)
-              syncGranularity()
               fetchData()
             }
 
             var handleRangeChange = function (value) {
               queryParams.quick = 'custom'
               queryParams.range = clampRange(value)
-              syncGranularity()
               fetchData()
             }
 
@@ -1581,7 +1539,6 @@ body {
               loading: loading,
               dimension: dimension,
               shareDimension: shareDimension,
-              availableGranularities: availableGranularities,
               dimensionLabel: dimensionLabel,
               metricGroups: metricGroups,
               trendOption: trendOption,
