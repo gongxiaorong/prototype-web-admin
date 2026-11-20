@@ -255,7 +255,8 @@ const dimensionLabel = computed(
 const orderSubText = (summary) => {
   const parts = []
   if (summary.renewalCount) parts.push(`含续租 ${summary.renewalCount} 单`)
-  if (summary.installmentCount) parts.push(`含期单 ${summary.installmentCount} 单`)
+  // 当前无「以租代购」业务，期单子项先隐藏；恢复时取消注释
+  // if (summary.installmentCount) parts.push(`含期单 ${summary.installmentCount} 单`)
   return parts.join(' · ')
 }
 
