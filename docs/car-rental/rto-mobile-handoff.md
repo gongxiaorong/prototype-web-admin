@@ -92,15 +92,19 @@ RTO 分两批提交，**两批都要对齐**，只做二期会漏掉定价和订
 
 ### 2.1 一期 `a526bdf`：定价方案支持以租代购
 
+> **定价结构已迭代**（2026-11-19）：原「4 个固定周期各一份配置」已改为**价格条目（定价卡片）列表**。现行口径见 [price-entry-model-spec.md](price-entry-model-spec.md) 与 [adr/0009-price-entry-model.md](adr/0009-price-entry-model.md)；下表已按新结构更新。
+
 | 改动 | 后台表现 | 移动端要跟随的点 |
 |------|----------|------------------|
-| 定价弹窗顶层双 Tab | 分「租赁 / 以租代购」，同一方案可同时配置两套价格且互不影响 | C 端商品/方案页按 `businessMode` 切换价格，不能把 RTO 的期租金当成租赁单价 |
-| RTO 价格独立存储 | `pricing.rto.periods[key]`，结构与租赁 `pricing[key]` 一致（统一价 / 费用明细、押金、天数、明细项） | 价格快照需区分 `pricing[key]` 与 `pricing.rto.periods[key]`，不要混用 |
-| 总期数必填 | RTO 方案额外必填 `totalPeriods`（N 期）；不设「支持以租代购」开关，方案开启即默认支持 | C 端 RTO 方案必须展示总期数 N、每期租金、押金 |
-| 定价展示与改价对比 | 按业务模式切换表头；RTO 列含 租金 / 押金 / 天数 / 期数，并展示「总期数：N 期」 | B 端移动端改价/比价页按同一结构展示 |
+| 定价弹窗顶层双 Tab | 分「租赁 / 以租代购」，同一实体可同时配置两套定价列表且互不影响 | C 端商品/方案页按 `businessMode` 切换价格，不能把 RTO 的期租金当成租赁单价 |
+| 定价数据结构 | `pricing.lease.entries[]` / `pricing.rentToOwn.entries[]`；每个条目 = 一张定价卡（租赁周期、每期时长、定价方式、租金或明细、押金、启用、排序），RTO 追加 `totalPeriods` / `finalPayment` / `payDayOffset` | 价格快照需区分 `lease` 与 `rentToOwn` 两套 entries，不要混用 |
+| 一周期多卡 | 同一租赁周期可存在多张卡（固定租金 / 按项累加），唯一性 = `(duration, composition)`，RTO 另含 `totalPeriods` | C 端按 `sort` 展示可选卡片，选卡即确定租期 |
+| 定价名称 | 自动生成 `Rp {金额}/{时长}{小时\|天}`，期数不进名称；金额 = 固定租金或 Σ 明细金额 | 直接用生成结果展示，不自行拼期数 |
+| 总期数必填 | RTO 条目额外必填 `totalPeriods`（N 期）；不设「支持以租代购」开关 | C 端 RTO 必须展示总期数 N、每期租金、押金 |
+| 定价展示与改价对比 | 按业务模式切换表头；RTO 列含 租金 / 押金 / 期数 / 付款日，并展示「总期数：N 期」 | B 端移动端改价/比价页按同一结构展示 |
 | 型号与套餐清理 | 车辆型号、电池型号、套餐删除 `rentToOwn` / `rentToOwnTimes` 模型级开关 | 不再出现「支持以租代购」开关 |
 
-数据口径与迁移规则：`docs/car-rental/migration/rto-legacy-pricing-migration.md`。
+旧版定价迁移规则见 `docs/car-rental/migration/rto-legacy-pricing-migration.md`（历史参考，已执行完毕）。
 
 ### 2.2 一期：订单账期与费用明细
 
@@ -597,11 +601,9 @@ export const performanceStatusColorMap = { 正常: 'green', 逾期: 'red' }
 | `src/views/car-rental/operation-vehicle/vehicle-detail/index.vue` | 资产详情关联用户 / 租用中关联订单 |
 | `src/views/car-rental/battery/list/index.vue` | 电池列表同结构 |
 | `src/views/car-rental/battery/list/detail/index.vue` | 电池详情同结构 |
-| `src/views/car-rental/components/PriceSchemeEditor.vue` | 定价弹窗「租赁 / 以租代购」双 Tab 与期数配置 |
-| `src/views/car-rental/components/PricePeriodForm.vue` | 按期价格行编辑 |
-| `src/views/car-rental/components/PriceSchemeDisplay.vue` | 定价展示（含总期数） |
-| `src/views/car-rental/components/PriceComparison.vue` | 改价前后对比，按业务模式切表头 |
-| `src/views/car-rental/utils/pricing.js` | `pricing.rto.periods` 读写与默认值 |
+| `src/views/car-rental/components/PriceSchemeEditor.vue` | 定价弹窗：租赁 / 以租代购双 Tab + 定价卡片列表（编辑 / 删除 / 启停 / 明细展开） |
+| `src/views/car-rental/components/PriceEntryForm.vue` | 新增 / 编辑定价抽屉表单（含以租代购付款日滑块） |
+| `src/views/car-rental/utils/pricing.js` | 价格条目模型（entries）、旧结构迁移、唯一性校验、定价名称生成、mock |
 | `src/views/car-rental/utils/orderLifecycle.js` | 订单/账期聚合与作废口径 |
 | `src/views/car-rental/config/notice/index.vue` | 消息推送四组与事件、渠道配置 |
 | `src/views/car-rental/config/operation/index.vue` | 门店业务模式 Tab 与 RTO 分期配置 |
@@ -629,7 +631,10 @@ export const performanceStatusColorMap = { 正常: 'green', 逾期: 'red' }
 |------|------|
 | `docs/car-rental/adr/0007-rent-to-own-business-mode.md` | RTO 业务模型、账期、买断、逾期、推送分组 |
 | `docs/car-rental/adr/0008-lease-and-rto-structures-separated.md` | 租赁与 RTO 资金结构分离、两套列结构 |
-| `docs/car-rental/migration/rto-legacy-pricing-migration.md` | 定价数据迁移与旧字段处理 |
+| `docs/car-rental/price-entry-model-spec.md` | 现行定价模型（价格条目 / 定价卡片）与 Web 页面规格 |
+| `docs/car-rental/b-app-pricing-spec.md` | 商户 App 定价页规范（卡片、详情、新增/编辑、长按拖拽） |
+| `docs/car-rental/c-app-pricing-spec.md` | 消费者 App 选卡规范 |
+| `docs/car-rental/migration/rto-legacy-pricing-migration.md` | 旧版定价迁移（历史参考，已执行完毕） |
 | `CONTEXT.md` | 全局术语与领域模型 |
 
 ---

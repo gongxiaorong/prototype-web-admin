@@ -1,7 +1,7 @@
 # 订单操作矩阵（C端用户APP / B端商户APP）
 
 > 适用范围：车辆租赁系统移动端两端订单列表与订单详情。
-> 依据：`rto-mobile-handoff.md`（术语与口径）、本文件所附 ADR 0008（列表只读决策）。
+> 依据：`rto-mobile-handoff.md`（术语与口径）、`adr/0010-list-readonly-actions-in-detail.md`（列表只读决策）。
 > 状态：已与产品确认（2026-11-19），待实施。
 
 ---

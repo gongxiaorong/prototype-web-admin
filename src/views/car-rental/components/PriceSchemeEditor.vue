@@ -79,7 +79,7 @@
             </div>
 
             <div class="card__foot">
-              <button type="button" class="foot-btn" @click.stop="openEdit(mode, entry)">编辑定价</button>
+              <button type="button" class="foot-btn" @click.stop="openEdit(mode, entry)">编辑</button>
               <button
                 type="button"
                 class="foot-btn"
@@ -236,9 +236,8 @@ const removeEntry = (mode, entry) => {
   Modal.confirm({
     title: '删除定价',
     content: '确定删除该定价吗？删除后不可恢复。',
-    okText: '删除',
-    okType: 'danger',
-    okButtonProps: { danger: true },
+    okText: '确定',
+    cancelText: '取消',
     onOk: () => {
       const list = groups[mode]
       list.splice(list.indexOf(entry), 1)
