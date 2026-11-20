@@ -946,7 +946,7 @@ body {
                     <li><b>归集时间：</b>按资金发生时间：支付时间入实收，退款时间入退款；与下单时间、租期无关。</li>
                     <li><b>净营收：</b>净营收 = 实收租金 − 租金退款。</li>
                     <li><b>支付单数：</b>区间内支付事件数，<b>非业务订单数</b>。同一订单同一时点的一次扣款（租金 + 押金合并）算 1 单。主单首期、续租单<!--、以租代购第 2..N 期-->各自独立计单。</li>
-                    <li><b>支付单数子项：</b>卡片与表格在支付单数下以小字展示子项：「含续租 X 单」（租赁业务续租扣款）。<!-- 当前无「以租代购」业务，恢复时取消注释：「含期单 Y 单」（第 2..N 期扣款，不含首期，首期计入主单支付） --></li>
+                    <li><b>支付单数子项：</b>卡片与表格在支付单数下以小字展示子项：「含续租 X 单」（租赁业务续租扣款，<b>为 0 也展示</b>）。<!-- 当前无「以租代购」业务，恢复时取消注释：「含期单 Y 单」（第 2..N 期扣款，不含首期，首期计入主单支付） --></li>
                     <li><b>押金净额：</b>押金净额 = 实收押金 − 押金退款。</li>
                     <li><b>续租退款：</b>续租单发生的退款统一计入「租金退款」，不区分主单 / 续租单，不单列。</li>
                     <li><b>跨区间退款：</b>退款计入退款发生的当期；对应订单不计入当期支付单数，属正常口径。</li>
@@ -1151,12 +1151,9 @@ body {
           }
         }
 
-        // 支付单数子项（C5）：期单不含首期；当前无以租代购业务，期单子项先隐藏
+        // 支付单数子项：续租单数常驻展示（为 0 也展示）；暂无「以租代购」业务，期单子项暂不展示
         var orderSubText = function (summary) {
-          var parts = []
-          if (summary.renewalCount) parts.push('含续租 ' + summary.renewalCount + ' 单')
-          // if (summary.installmentCount) parts.push('含期单 ' + summary.installmentCount + ' 单')
-          return parts.join(' · ')
+          return '含续租 ' + summary.renewalCount + ' 单'
         }
 
         // ===== ECharts 图表配置 =====
@@ -1543,7 +1540,7 @@ body {
                 return function (args) {
                   var sub = orderSubText(args.record)
                   var nodes = [h('span', { class: 'num' }, args.record.paymentCount.toLocaleString())]
-                  if (sub) nodes.push(h('span', { class: 'order-renewal' }, sub))
+                  nodes.push(h('span', { class: 'order-renewal' }, sub))
                   return nodes
                 }
               }

@@ -168,9 +168,7 @@
               </template>
               <template v-else-if="column.key === 'paymentCount'">
                 <span class="num">{{ record.paymentCount.toLocaleString() }}</span>
-                <span v-if="orderSubText(record)" class="order-renewal">
-                  {{ orderSubText(record) }}
-                </span>
+                <span class="order-renewal">{{ orderSubText(record) }}</span>
               </template>
             </template>
             <template #summary>
@@ -251,14 +249,8 @@ const dimensionLabel = computed(
   () => DIMENSION_OPTIONS.find((item) => item.value === dimension.value)?.label || '分组',
 )
 
-// 支付单数：同一订单同时点的扣款（含租金 + 押金）算 1 单
-const orderSubText = (summary) => {
-  const parts = []
-  if (summary.renewalCount) parts.push(`含续租 ${summary.renewalCount} 单`)
-  // 当前无「以租代购」业务，期单子项先隐藏；恢复时取消注释
-  // if (summary.installmentCount) parts.push(`含期单 ${summary.installmentCount} 单`)
-  return parts.join(' · ')
-}
+// 支付单数子项：续租单数常驻展示（为 0 也展示）；暂无「以租代购」业务，期单子项暂不展示
+const orderSubText = (summary) => `含续租 ${summary.renewalCount} 单`
 
 const metricGroups = computed(() => {
   const current = stats.value.summary
