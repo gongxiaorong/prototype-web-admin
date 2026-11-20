@@ -354,8 +354,7 @@ body {
   var DIMENSION_OPTIONS = [
     { label: '门店', value: 'store' },
     { label: '产品类型', value: 'product' },
-    { label: '支付渠道', value: 'channel' },
-    { label: '业务类型', value: 'business' }
+    { label: '支付渠道', value: 'channel' }
   ]
   var CHANNEL_LABELS = { '2C2P': '2C2P', WALLET: '钱包', OFFLINE: '线下支付' }
   var PRODUCT_TYPE_LABELS = {}
@@ -980,7 +979,7 @@ body {
                       ≥120 天），超限禁用并提示原因，时间变化后自动切换失效周期。</li>
                     <li>营收占比：环形图展示当前分组维度下各分组实收租金占比；卡头自带<b>独立</b>维度 Tab，仅控制本图，默认门店，不与分组汇总联动。</li>
                     <li>分组汇总表：卡头自带<b>独立</b>维度 Tab，仅控制本表，默认门店，不与营收占比联动；列固定为 序号 / 分组名 / 实收租金 / 租金退款 / 净营收 / 支付单数 / 实收押金 / 押金退款 /
-                      押金净额；按实收租金降序；分组名超长省略悬停全称；底部合计行。</li>
+                      押金净额；默认按实收租金倒序排列；分组名超长省略悬停全称；底部合计行。</li>
                     <li>任意查询整页 Spin。</li>
                   </ul>
                 </a-collapse-panel>

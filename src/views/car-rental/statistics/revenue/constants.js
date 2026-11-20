@@ -27,7 +27,6 @@ export const DIMENSION_OPTIONS = [
   { label: '门店', value: 'store' },
   { label: '产品类型', value: 'product' },
   { label: '支付渠道', value: 'channel' },
-  { label: '业务类型', value: 'business' },
 ]
 
 export const CHANNEL_LABELS = {
