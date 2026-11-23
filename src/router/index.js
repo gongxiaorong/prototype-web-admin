@@ -921,6 +921,12 @@ const router = createRouter({
                   meta: { title: '营收统计' },
                   component: () => import('@/views/car-rental/statistics/revenue/list/index.vue'),
                 },
+                {
+                  path: '/car-rental/statistics/vehicle-mileage',
+                  name: 'car-rental-statistics-vehicle-mileage',
+                  meta: { title: '车辆里程' },
+                  component: () => import('@/views/car-rental/statistics/vehicle-mileage/list/index.vue'),
+                },
               ],
             },
             {
