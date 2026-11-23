@@ -43,7 +43,7 @@
 
             <div class="card__rows">
               <div class="card__row">
-                <span>租赁周期</span>
+                <span>租赁方案</span>
                 <span>{{ PERIOD_LABELS[entry.basePeriod] || '-' }}</span>
               </div>
               <div v-if="mode === 'rentToOwn'" class="card__row">

@@ -181,7 +181,7 @@ const handleEditOk = async () => {
   editVisible.value = false
 }
 
-// 定价弹窗：仅维护租赁周期与计价方式
+// 定价弹窗：仅维护租赁方案与计价方式
 const operationRecords = ref([...pricingFilteredOperations])
 
 // 操作记录按操作时间倒序展示

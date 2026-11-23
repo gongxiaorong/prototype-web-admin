@@ -609,7 +609,7 @@ const handleModalOk = async () => {
   doSave()
 }
 
-// 定价弹窗：只维护租赁周期与计价方式，不改动基础信息
+// 定价弹窗：只维护租赁方案与计价方式，不改动基础信息
 const pricingModalVisible = ref(false)
 
 const pricingData = reactive({

@@ -1,8 +1,8 @@
 /**
- * 订单生命周期口径（ADR 0006 / ADR 0007）
+ * 订单生命周期口径（见 CONTEXT.md「订单资金 / 以租代购」）
  *
  * 订单列表的 租赁时间 / 租金 / 合计 覆盖「主订单 + 未取消续租单 + 未作废账期」，
- * 与订单详情费用明细（fee-detail）的聚合口径保持一致；押金仅主订单持有（ADR 0005）。
+ * 与订单详情费用明细（fee-detail）的聚合口径保持一致；押金仅主订单持有。
  * 已取消的续租单、买断后作废的账期保留展示但不计费、不计入租赁时间。
  */
 import dayjs from '@/utils/dayjs'
@@ -101,7 +101,7 @@ export const getLifecyclePaidTotal = (record) =>
   getLifecyclePaidRent(record) + getLifecyclePaidDeposit(record) + getLifecyclePaidFinal(record)
 
 // 原型 mock：为以租代购订单一次性生成第 2..N 期账期（主订单为第 1 期）
-// 期长度按租赁周期推导（日租=天、周租=7 天、月租=30 天，可取方案基准天数），总期数取定价方案配置
+// 期长度按租赁方案推导（日租=天、周租=7 天、月租=30 天，可取方案基准天数），总期数取定价方案配置
 export const attachMockInstallmentBills = (record, totalPeriods = 12) => {
   record.businessMode = 'rentToOwn'
   record.totalPeriods = Number(totalPeriods) || 12

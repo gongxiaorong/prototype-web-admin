@@ -14,10 +14,13 @@
       </a-table>
     </div>
 
-    <!-- 以租代购：进度（进度指标 + 账期明细），取代租赁的「资金明细」 -->
+    <!-- 以租代购：账期明细（进度指标 + 账期表），取代租赁的「订单明细」 -->
     <div v-if="isRentToOwn" class="fee-section">
-      <div class="fee-section__title">进度</div>
+      <div class="fee-section__title">账期明细</div>
       <a-descriptions :column="4">
+        <a-descriptions-item label="租赁方案">
+          {{ rentTypeMap[orderDetail.rentType] || '-' }}
+        </a-descriptions-item>
         <a-descriptions-item label="进度">
           {{ rtoProgress.paid }} / {{ rtoProgress.total }} 期
         </a-descriptions-item>
@@ -47,9 +50,9 @@
       <payday-modal ref="payDayRef" :order-detail="orderDetail" />
     </div>
 
-    <!-- 资金明细：租赁为主订单+续租单 -->
+    <!-- 订单明细：租赁为主订单+续租单 -->
     <div v-else class="fee-section">
-      <div class="fee-section__title">资金明细</div>
+      <div class="fee-section__title">订单明细</div>
       <a-table
         :columns="orderListColumns"
         :data-source="orderList"
@@ -409,7 +412,7 @@ const feeSummary = computed(() => {
   }
 })
 
-// 统一订单列表：主订单一行 + 每个续租单一行（平级）；以租代购的账期明细由「账期进度」区块承载
+// 统一订单列表：主订单一行 + 每个续租单一行（平级）；以租代购的账期明细由「账期明细」区块承载
 const orderList = computed(() => {
   const d = props.orderDetail
   if (!d || isRentToOwn.value) return []
@@ -524,11 +527,11 @@ const leaseColumns = computed(() => {
       onFilter: (value, record) => orderTypeText(record) === value,
     },
     {
-      title: '租赁周期',
+      title: '租赁方案',
       key: 'rentPlan',
       width: 150,
       customRender: ({ record }) => getRentTypeText(record.rentType, record.rentCount) || '-',
-      // 筛选只按租赁周期枚举（时租 / 日租 / 周租 / 月租），忽略 × 数量
+      // 筛选只按租赁方案枚举（时租 / 日租 / 周租 / 月租），忽略 × 数量
       filters: enumFilters(Object.values(rentTypeMap)),
       onFilter: (value, record) => rentTypeMap[record.rentType] === value,
     },

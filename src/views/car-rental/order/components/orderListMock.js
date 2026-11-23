@@ -101,7 +101,7 @@ const productSeed = {
   },
 }
 
-// 租赁周期：租赁支持时租 / 日租 / 周租 / 月租；以租代购不支持时租
+// 租赁方案：租赁支持时租 / 日租 / 周租 / 月租；以租代购不支持时租
 const leaseRentTypes = ['hourly', 'daily', 'weekly', 'monthly']
 const rtoRentTypes = ['daily', 'weekly', 'monthly']
 
@@ -326,7 +326,7 @@ const buildRecord = ({ mode, status, productType, seq, payChannel }) => {
             payTime: rentStart.format(fmt),
             operator: payChannel === 'OFFLINE' ? 'op_admin' : '-',
           },
-          // 静态呼应：命中的营销活动以「优惠抵扣」明细行呈现，remark 写活动名（不做动态写入/金额叠加，见 ADR 0009）
+          // 静态呼应：命中的营销活动以「优惠抵扣」明细行呈现，remark 写活动名（仅原型演示，不做动态写入/金额叠加）
           ...(seq % 3 === 0
             ? [
                 {

@@ -1,7 +1,7 @@
 # 移动端订单详情重设计 · 总案（C端定稿 v4.6 + 实施提示词 + 验收清单）
 
 > 项目：e:\test\prototype-app-yadea-rental（单文件 in-DOM Vue3 原型，含 C端用户APP 与 B端商户APP）
-> 业务依据：e:\test\prototype-web-admin\docs\car-rental\rto-mobile-handoff.md（定版术语与口径）、adr/0007-rent-to-own-business-mode.md
+> 业务依据：e:\test\prototype-web-admin\docs\car-rental\rto-mobile-handoff.md（定版术语与口径）、CONTEXT.md（业务模型与资金口径）
 > 范围说明：**本版仅 C端定稿**；B端待 C端落地后按同一产品框架另行设计（商户视角：催收/履约优先）。
 >
 > **使用方式**：将「四、实施提示词」章节全文复制给执行 AI（工作区 = e:\test\prototype-app-yadea-rental）；执行完成后按「六、验收清单」审查。
@@ -90,7 +90,7 @@ kv 押金   Rp 200.000（同上可展开）
 kv 合计   Rp 2.000.000（加粗；无括号说明）
 快捷区    续租待付按钮（待支付续租单，原逻辑）
 ─── 分隔线 ───
-入口行 资金明细 ›   右摘要：共3笔 · 1笔待付（待付红字）
+入口行 订单明细 ›   右摘要：共3笔 · 1笔待付（待付红字）
 入口行 退款记录 ›   右摘要：累计退款金额（普通态，无红字徽标）
 ```
 
@@ -133,9 +133,9 @@ label行  本期应付（12px #999） ······ 付款日 2025-12-25（12px �
 
 ### 3.8 二级列表页（每条 = 紧凑单据卡）
 
-**A · 资金明细**（仅租赁；标题复用 `common.rto.financeDetail`）
+**A · 订单明细**（仅租赁；标题复用 `common.rto.financeDetail`）
 ```
-nav「资金明细」
+nav「订单明细」
 ├─ 汇总卡：feeStatAgg（租金/押金/合计，无括号）
 └─ 单据卡×N（主单首位 + 续租单，倒序）
      行1  单据名（主订单/续租单，已取消置灰） ··· 支付状态（状态色文字）
@@ -186,7 +186,7 @@ nav「账期明细」
 ### 3.11 i18n 口径
 
 - C端专属金额口径（已付/待付/逾期未付/本期应付）新增 key 放 `user.orders.*`，中文为源；**不与商户端（已收/待收）共用 key**
-- 双端共用标题（订单资金/租赁物）放 `common.orders.*`；「资金明细」复用 `common.rto.financeDetail`；其余先搜索复用（common.rto.* / user.orders.*）再新增
+- 双端共用标题（订单资金/租赁物）放 `common.orders.*`；「订单明细」复用 `common.rto.financeDetail`；其余先搜索复用（common.rto.* / user.orders.*）再新增
 - 五语（zh-CN/zh-HK/en/id/th）全补齐；en/id/th 机翻初稿列「待复核」清单；`node scripts/i18n_bundle.mjs` → `i18n_check.mjs` 全绿
 
 ---
@@ -232,7 +232,7 @@ nav「账期明细」
 
 1. 静态：标签配平；`new Function()` 语法验证；grep 模板无中文字面量
 2. 实机：仓库根 `python -m http.server 8137`；Playwright 截图：
-   - C端 created（倒计时横幅+底部支付栏）、pickup（扫码按钮）、progress·租赁（展开费用明细+资金明细入口）、progress·RTO（本期账单+分段条+2×2）、overdue·RTO（红块+红状态字）、buyout（金）、cancelled（纯查看）
+   - C端 created（倒计时横幅+底部支付栏）、pickup（扫码按钮）、progress·租赁（展开费用明细+订单明细入口）、progress·RTO（本期账单+分段条+2×2）、overdue·RTO（红块+红状态字）、buyout（金）、cancelled（纯查看）
    - 二级页A（汇总+单据卡+操作行）、二级页B（8指标+期卡+尾款行+作废期置灰）
    - 每图控制台 0 error；navBack 返回正常
 3. i18n bundle+check 全绿
@@ -253,7 +253,7 @@ C端落地验收后，按同一产品框架出 B端稿：商户视角排序（�
 - [ ] RTO：本期应付大字+付款日文字色+立即支付+分段条（进度仅此处）+2×2 已付/待付/逾期/逾期未付；账期明细入口摘要无金额
 - [ ] 逾期红块仅 overdue/breach；买断仅 C端 canSelfBuyout；RTO 无续租入口
 - [ ] 租赁物卡无「已绑定」标识；用户卡现状样式且倒数第二
-- [ ] 二级页A「资金明细」/B「账期明细」结构与 3.8 一致；尾款常驻 =0 显 Rp 0.00；8指标顺序正确且用 C端口径
+- [ ] 二级页A「订单明细」/B「账期明细」结构与 3.8 一致；尾款常驻 =0 显 Rp 0.00；8指标顺序正确且用 C端口径
 - [ ] 旧 fee-detail 入口与页面已移除；navBack 正常
 - [ ] 业务函数零改动；B端零改动；展开 ref 无跨端串引
 - [ ] 时间格式统一 YYYY-MM-DD HH:mm:ss

@@ -85,7 +85,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="租赁周期">
+            <a-form-item label="租赁方案">
               <a-select
                 v-model:value="queryParams.rentTypes"
                 mode="multiple"
@@ -295,7 +295,7 @@ const productTypeOptions = [
   { label: '套餐', value: 'package' },
 ]
 
-// 租赁周期选项：以租代购不支持时租，筛选项同步剔除
+// 租赁方案选项：以租代购不支持时租，筛选项同步剔除
 const rentTypeOptions = computed(() =>
   Object.entries(rentTypeMap)
     .filter(([value]) => !(isRto.value && value === 'hourly'))
@@ -345,7 +345,7 @@ const columns = computed(() => {
     { title: '用户信息', key: 'accountInfo', width: 170 },
     { title: '产品类型', key: 'productType', width: 100 },
     { title: '产品信息', key: 'productInfo', width: 220 },
-    { title: '租赁周期', key: 'rentType', width: 110 },
+    { title: '租赁方案', key: 'rentType', width: 110 },
     { title: '租期', key: 'leaseRange', width: 230 },
   ]
   if (!isLease.value) {

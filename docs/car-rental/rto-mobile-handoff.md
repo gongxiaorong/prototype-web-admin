@@ -20,11 +20,10 @@
 e:\test\prototype-web-admin\docs\car-rental\rto-mobile-handoff.md
 ```
 
-同时建议一并提供两份规则来源（都在同一仓库）：
+同时建议一并提供定价链路总览（都在同一仓库）：
 
 ```
-e:\test\prototype-web-admin\docs\car-rental\adr\0007-rent-to-own-business-mode.md
-e:\test\prototype-web-admin\docs\car-rental\adr\0008-lease-and-rto-structures-separated.md
+e:\test\prototype-web-admin\docs\car-rental\pricing-overview.md
 ```
 
 ### 方式二：同一 git 仓库
@@ -39,14 +38,13 @@ git diff a526bdf^..3193706 -- src/views/car-rental src/utils/utils.js
 
 ### 方式三：跨仓库 / 跨机器
 
-把以下 4 个文件复制到目标项目（或共享目录），并把路径写进 prompt：
+把以下 3 个文件复制到目标项目（或共享目录），并把路径写进 prompt：
 
 | 文件 | 作用 |
 |------|------|
 | `docs/car-rental/rto-mobile-handoff.md` | 本文件，跨端落地清单 + 订单卡片规范 |
-| `docs/car-rental/adr/0007-rent-to-own-business-mode.md` | RTO 业务模型与资金规则 |
-| `docs/car-rental/adr/0008-lease-and-rto-structures-separated.md` | 租赁与 RTO 的结构分离 |
-| `docs/car-rental/migration/rto-legacy-pricing-migration.md` | 定价数据迁移口径 |
+| `docs/car-rental/pricing-overview.md` | 定价与下单链路总览（入口） |
+| `docs/car-rental/price-entry-model-spec.md` | 定价共享模型（价格条目 / 定价卡片） |
 
 ### 可直接粘贴的 prompt 模板
 
@@ -55,8 +53,8 @@ git diff a526bdf^..3193706 -- src/views/car-rental src/utils/utils.js
 提交为 3193706（一期为 a526bdf）。
 请先完整阅读：
 - e:\test\prototype-web-admin\docs\car-rental\rto-mobile-handoff.md
-- e:\test\prototype-web-admin\docs\car-rental\adr\0007-rent-to-own-business-mode.md
-- e:\test\prototype-web-admin\docs\car-rental\adr\0008-lease-and-rto-structures-separated.md
+- e:\test\prototype-web-admin\docs\car-rental\pricing-overview.md
+- e:\test\prototype-web-admin\CONTEXT.md
 然后按「第 4 节 移动端落地清单」逐项修改，订单卡片按「第 3 节 订单卡片规范」实现，
 严格使用「第 5 节 统一词表」。
 不要自行新增只有后台才有的能力（后台买断入口、账期级退款、RTO 续租）。
@@ -92,30 +90,30 @@ RTO 分两批提交，**两批都要对齐**，只做二期会漏掉定价和订
 
 ### 2.1 一期 `a526bdf`：定价方案支持以租代购
 
-> **定价结构已迭代**（2026-11-19）：原「4 个固定周期各一份配置」已改为**价格条目（定价卡片）列表**。现行口径见 [price-entry-model-spec.md](price-entry-model-spec.md) 与 [adr/0009-price-entry-model.md](adr/0009-price-entry-model.md)；下表已按新结构更新。
+> **定价结构已迭代**（2026-11-21）：原「4 个固定周期各一份配置」已改为**价格条目（定价卡片）列表**。链路入口见 [pricing-overview.md](pricing-overview.md)，共享模型见 [price-entry-model-spec.md](price-entry-model-spec.md) 与 [adr/0009-price-entry-model.md](adr/0009-price-entry-model.md)；下表已按新结构更新。
 
 | 改动 | 后台表现 | 移动端要跟随的点 |
 |------|----------|------------------|
 | 定价弹窗顶层双 Tab | 分「租赁 / 以租代购」，同一实体可同时配置两套定价列表且互不影响 | C 端商品/方案页按 `businessMode` 切换价格，不能把 RTO 的期租金当成租赁单价 |
-| 定价数据结构 | `pricing.lease.entries[]` / `pricing.rentToOwn.entries[]`；每个条目 = 一张定价卡（租赁周期、每期时长、定价方式、租金或明细、押金、启用、排序），RTO 追加 `totalPeriods` / `finalPayment` / `payDayOffset` | 价格快照需区分 `lease` 与 `rentToOwn` 两套 entries，不要混用 |
-| 一周期多卡 | 同一租赁周期可存在多张卡（固定租金 / 按项累加），唯一性 = `(duration, composition)`，RTO 另含 `totalPeriods` | C 端按 `sort` 展示可选卡片，选卡即确定租期 |
+| 定价数据结构 | `pricing.lease.entries[]` / `pricing.rentToOwn.entries[]`；每个条目 = 一张定价卡（租赁方案、每期时长、定价方式、租金或明细、押金、启用、排序），RTO 追加 `totalPeriods` / `finalPayment` / `payDayOffset` | 价格快照需区分 `lease` 与 `rentToOwn` 两套 entries，不要混用 |
+| 一周期多卡 | 同一租赁方案可存在多张卡（固定租金 / 按项累加），唯一性 = `(duration, composition)`，RTO 另含 `totalPeriods` | C 端按 `sort` 展示可选卡片，选卡即确定租期 |
 | 定价名称 | 自动生成 `Rp {金额}/{时长}{小时\|天}`，期数不进名称；金额 = 固定租金或 Σ 明细金额 | 直接用生成结果展示，不自行拼期数 |
 | 总期数必填 | RTO 条目额外必填 `totalPeriods`（N 期）；不设「支持以租代购」开关 | C 端 RTO 必须展示总期数 N、每期租金、押金 |
 | 定价展示与改价对比 | 按业务模式切换表头；RTO 列含 租金 / 押金 / 期数 / 付款日，并展示「总期数：N 期」 | B 端移动端改价/比价页按同一结构展示 |
 | 型号与套餐清理 | 车辆型号、电池型号、套餐删除 `rentToOwn` / `rentToOwnTimes` 模型级开关 | 不再出现「支持以租代购」开关 |
 
-旧版定价迁移规则见 `docs/car-rental/migration/rto-legacy-pricing-migration.md`（历史参考，已执行完毕）。
+旧版定价迁移规则已并入 [price-entry-model-spec.md](price-entry-model-spec.md) §9（迁移口径），原独立迁移文档已清理。
 
 ### 2.2 一期：订单账期与费用明细
 
 | 改动 | 后台表现 | 移动端要跟随的点 |
 |------|----------|------------------|
-| 资金明细两套列 | 租赁：订单类型 / 租赁周期 / 租期 / 创建时间 / 租金 / 押金 / 合计 / 支付渠道 / 支付状态 / 支付时间 / 操作。RTO：期次 / 账期 / 付款日 / 租金 / 押金 / 合计 / 支付状态 / 履约状态 / 支付渠道 / 支付时间 / 操作 | B 端移动端订单详情按 `businessMode` 切换两套列，不能共用一套 |
+| 订单明细两套列 | 租赁：订单类型 / 租赁方案 / 租期 / 创建时间 / 租金 / 押金 / 合计 / 支付渠道 / 支付状态 / 支付时间 / 操作。RTO：期次 / 账期 / 付款日 / 租金 / 押金 / 合计 / 支付状态 / 履约状态 / 支付渠道 / 支付时间 / 操作 | B 端移动端订单详情按 `businessMode` 切换两套列，不能共用一套 |
 | 分期表达 | RTO 期次列统一展示 `第 k/N 期`，不出现「首期」「主订单」等称谓 | 统一用「第 k/N 期」，不出现「主订单」「续租单」 |
-| 分区标题 | 「订单资金」卡片分两段：租赁为「资金汇总」+「资金明细」；RTO 为「资金汇总」+「进度」 | B 端移动端同结构呈现，RTO 不出现「资金明细」字样 |
+| 分区标题 | 「订单资金」卡片分两段：租赁为「资金汇总」+「订单明细」；RTO 为「资金汇总」+「账期明细」 | B 端移动端同结构呈现 |
 | 账期作废 | 买断后剩余账期标记作废：保留展示，不计费、不计入租期 | C 端买断后账期显示为不可支付/已作废，不再提示待付 |
 | 列表聚合口径 | 租期 / 租金 / 合计 = 主订单 + 未取消续租单 + 有效账期；RTO 不聚合续租 | B 端列表与详情金额、租期必须同口径，否则会和 C 端对不上 |
-| 进度 | RTO 订单列表列与详情区块同名「进度」，均展示 `k / N 期`；区块指标：进度 / 应收总额 / 已收 / 待收 / 尾款（常驻，=0 显示 Rp 0.00）/ 付款日 / 逾期 / 逾期未收（含逾期尾款） | C 端订单详情同步展示 |
+| 账期明细 | RTO 详情区块名为「账期明细」，指标顺序：租赁方案 / 进度（`k / N 期`）/ 应收总额 / 已收 / 待收 / 尾款（常驻，=0 显示 Rp 0.00）/ 付款日 / 逾期 / 逾期未收（含逾期尾款） | C 端订单详情同步展示 |
 | 账期改价 | 主订单、续租单、账期与尾款均支持改价（仅限待支付） | C 端不提供改价入口（后台能力） |
 | 账期退款 | 「退款 / 退款记录」入口按**单个账期 / 尾款行**独立，记录只展示该行，不跨行混排 | C 端退款记录入口落在期次行（尾款行同理），展示该行记录 |
 | 消息推送四组 | 见 2.3，「订单账期」为 RTO 专属 | C 端消息中心的分组与事件名必须一致 |
@@ -202,7 +200,7 @@ RTO 分两批提交，**两批都要对齐**，只做二期会漏掉定价和订
   status,        // 订单状态，见 3.11
   type,          // 'vehicle' | 'battery' | 'package'
   item,          // 资产名（车型 / 电池型号 / 套餐名）
-  plan,          // 租赁周期文案，如 '月租'
+  plan,          // 租赁方案文案，如 '月租'
   planPeriod, planCount,
   amount,        // 订单金额
   deposit,
@@ -501,7 +499,7 @@ No. YD202612100001                            待支付
 - [ ] 订单列表 / 详情展示业务模式与完整订单状态（含「已买断」）
 - [ ] 订单列表的租期 / 租金 / 合计按「主订单 + 未取消续租单 + 有效账期」聚合，RTO 不聚合续租
 - [ ] RTO 订单详情在「订单资金」卡片内按账期行展示，列顺序：期次 / 账期 / 付款日 / 租金 / 押金 / 合计 / 支付状态 / 履约状态 / 支付渠道 / 支付时间 / 操作
-- [ ] 「订单资金」分两段：租赁为「资金汇总」+「资金明细」；RTO 为「资金汇总」+「进度」
+- [ ] 「订单资金」分两段：租赁为「资金汇总」+「订单明细」；RTO 为「资金汇总」+「账期明细」
 - [ ] 账期行支持独立改价（仅待支付）与独立的「退款 / 退款记录」入口
 - [ ] RTO 订单操作按钮为「终止分期」，不出现「结束订单」；不出现续租
 - [ ] 若 B 端移动包含门店设置，需支持 2.3 的订单状态流转 / 账期扣款 / 买断配置字段
@@ -607,8 +605,7 @@ export const performanceStatusColorMap = { 正常: 'green', 逾期: 'red' }
 | `src/views/car-rental/utils/orderLifecycle.js` | 订单/账期聚合与作废口径 |
 | `src/views/car-rental/config/notice/index.vue` | 消息推送四组与事件、渠道配置 |
 | `src/views/car-rental/config/operation/index.vue` | 门店业务模式 Tab 与 RTO 分期配置 |
-| `docs/car-rental/adr/0007-rent-to-own-business-mode.md` | RTO 业务模型、买断、逾期、推送分组 |
-| `docs/car-rental/adr/0008-lease-and-rto-structures-separated.md` | 租赁与 RTO 资金结构分离、费用明细两套列 |
+| `CONTEXT.md` | RTO 业务模型、资金口径、术语（单一事实来源） |
 
 ---
 
@@ -629,13 +626,12 @@ export const performanceStatusColorMap = { 正常: 'green', 逾期: 'red' }
 
 | 文档 | 用途 |
 |------|------|
-| `docs/car-rental/adr/0007-rent-to-own-business-mode.md` | RTO 业务模型、账期、买断、逾期、推送分组 |
-| `docs/car-rental/adr/0008-lease-and-rto-structures-separated.md` | 租赁与 RTO 资金结构分离、两套列结构 |
-| `docs/car-rental/price-entry-model-spec.md` | 现行定价模型（价格条目 / 定价卡片）与 Web 页面规格 |
+| `docs/car-rental/pricing-overview.md` | 定价与下单链路总览（术语、定价详情定义、端差异对照） |
+| `docs/car-rental/price-entry-model-spec.md` | 定价共享模型（价格条目 / 定价卡片）与 Web 页面规格 |
 | `docs/car-rental/b-app-pricing-spec.md` | 商户 App 定价页规范（卡片、详情、新增/编辑、长按拖拽） |
 | `docs/car-rental/c-app-pricing-spec.md` | 消费者 App 选卡规范 |
-| `docs/car-rental/migration/rto-legacy-pricing-migration.md` | 旧版定价迁移（历史参考，已执行完毕） |
-| `CONTEXT.md` | 全局术语与领域模型 |
+| `docs/car-rental/order-actions-matrix.md` | 两端订单操作矩阵（状态 × 操作） |
+| `CONTEXT.md` | 全局术语、RTO 业务模型与资金口径 |
 
 ---
 

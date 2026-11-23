@@ -11,7 +11,7 @@
 
     <a-row :gutter="16">
       <a-col :span="showDuration ? 12 : 24">
-        <a-form-item label="租赁周期" required>
+        <a-form-item label="租赁方案" required>
           <a-radio-group
             :value="entry.basePeriod"
             button-style="solid"

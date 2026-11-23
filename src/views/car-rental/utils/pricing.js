@@ -106,10 +106,26 @@ export const getEntryRent = (entry) => {
 export const entryDurationText = (entry) =>
   `${Number(entry?.duration) || 0}${ENTRY_DURATION_UNIT[entry?.basePeriod] || '天'}`
 
-// 自动名称：Rp 320000.00/1天；名称不可编辑（期数由卡片/表格的「总期数」单独展示，避免重复）
+// 定价名称后缀：时长为 1 时省略数字（/小时、/天）
+export const entryPriceSuffix = (entry) => {
+  const duration = Number(entry?.duration) || 0
+  const unit = ENTRY_DURATION_UNIT[entry?.basePeriod] || '天'
+  return duration === 1 ? unit : `${duration}${unit}`
+}
+
+// 时长描述（用于详情/费用明细）：时租「X 小时」、日租「X 天」、周租「1 周 · X 天」、月租「1 月 · X 天」
+export const entryPeriodText = (entry) => {
+  const duration = Number(entry?.duration) || 0
+  const unit = ENTRY_DURATION_UNIT[entry?.basePeriod] || '天'
+  if (entry?.basePeriod === 'week') return `1 周 · ${duration} 天`
+  if (entry?.basePeriod === 'month') return `1 月 · ${duration} 天`
+  return `${duration} ${unit}`
+}
+
+// 自动名称：Rp 320000.00/天（时长为 1 时不重复写 1）；名称不可编辑（期数由卡片/表格的「总期数」单独展示，避免重复）
 export const getEntryName = (entry) => {
   const rent = getEntryRent(entry)
-  return `${rent == null ? '-' : formatPrice(rent)}/${entryDurationText(entry)}`
+  return `${rent == null ? '-' : formatPrice(rent)}/${entryPriceSuffix(entry)}`
 }
 
 // 唯一键：基础周期内 (每期时长, 价格构成)；以租代购另含期数

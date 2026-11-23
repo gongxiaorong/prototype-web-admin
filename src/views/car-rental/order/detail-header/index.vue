@@ -131,7 +131,7 @@ const statusColor = computed(() =>
   getOrderStatusColor(props.orderDetail.orderStatus, props.orderDetail.businessMode),
 )
 
-// 租赁时间 / 租期：主订单起 ~ 最后一个未取消续租单或有效账期止（ADR 0006）
+// 租赁时间 / 租期：主订单起 ~ 最后一个未取消续租单或有效账期止
 const leaseTimeRange = computed(() => getLeaseRange(props.orderDetail))
 
 // 以租代购账期口径

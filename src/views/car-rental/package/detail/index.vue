@@ -505,7 +505,7 @@ const handleEditOk = async () => {
   editVisible.value = false
 }
 
-// 定价弹窗：仅维护租赁周期与计价方式
+// 定价弹窗：仅维护租赁方案与计价方式
 const pricingVisible = ref(false)
 const pricingRef = ref()
 const pricingData = reactive({ rentalPeriod: [], pricing: {}, versions: [] })

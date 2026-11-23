@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>C 端定价选卡示意</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: #F2F3F5;
+    font-family: "PingFang SC", "SF Pro Text", system-ui, -apple-system, sans-serif;
+    color: #171717;
+  }
+  .row { display: flex; gap: 20px; align-items: flex-start; }
+  .col { flex: 1; min-width: 300px; }
+  .col-h { font-size: 12px; color: #52525B; margin-bottom: 8px; }
+  .col-h b { color: #171717; font-weight: 600; }
+  .phone {
+    background: #EFEFF2; border: 1px solid rgba(23,23,23,.12); border-radius: 12px;
+    padding: 12px; display: flex; flex-direction: column; gap: 12px; height: 560px;
+  }
+  .appbar { display: flex; justify-content: space-between; align-items: center; }
+  .appbar .t { font-size: 14px; font-weight: 500; }
+  .hint { font-size: 12px; color: #52525B; }
+  .seg, .pp { display: flex; background: #fff; border: 1px solid rgba(23,23,23,.12); border-radius: 999px; padding: 3px; }
+  .seg b, .pp b { flex: 1; text-align: center; font-size: 12px; font-weight: 500; color: #52525B; padding: 6px 0; border-radius: 999px; }
+  .seg b.on { background: #0FDC78; color: #004D26; }
+  .pp b.on { background: #E5FFF2; color: #004D26; }
+  .filters { display: flex; gap: 8px; }
+  .fw { flex: 1; }
+  .fl { font-size: 11px; color: #52525B; margin-bottom: 2px; }
+  .sel { display: flex; justify-content: space-between; background: #EFEFF2; border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 500; }
+  .sel i { font-style: normal; color: #52525B; font-size: 10px; }
+  .pc { background: #fff; border: 1px solid rgba(23,23,23,.12); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; }
+  .th { width: 48px; height: 48px; flex: none; border-radius: 8px; background: #EFEFF2; border: 1px solid rgba(23,23,23,.12); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .pc .i { display: flex; flex-direction: column; gap: 4px; }
+  .pn { font-size: 14px; font-weight: 500; }
+  .price { font-size: 16px; font-weight: 600; color: #004D26; font-family: Inter, "SF Pro Text", sans-serif; }
+  .price small { font-size: 12px; font-weight: 500; color: #52525B; margin-left: 2px; }
+  .na { font-size: 12px; color: #52525B; }
+  .ptags { font-size: 12px; color: #52525B; }
+  .prow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .prow .price { font-size: 14px; }
+  .cs { display: flex; gap: 8px; }
+  .card { flex: 1; background: #fff; border: 1px solid rgba(23,23,23,.12); border-radius: 12px; padding: 12px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+  .card.on { border-color: #0FDC78; box-shadow: 0 0 0 1px #0FDC78 inset; background: #E5FFF2; }
+  .card .cp { font-size: 13px; font-weight: 600; font-family: Inter, "SF Pro Text", sans-serif; }
+  .card .sub { font-size: 12px; color: #52525B; }
+  .qty { display: flex; align-items: center; justify-content: space-between; background: #fff; border: 1px solid rgba(23,23,23,.12); border-radius: 12px; padding: 8px 12px; }
+  .qty .lb { font-size: 12px; color: #52525B; }
+  .step { display: flex; align-items: center; gap: 16px; }
+  .step span.b { width: 26px; height: 26px; border-radius: 999px; border: 1px solid rgba(23,23,23,.12); background: #EFEFF2; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; }
+  .step .n { min-width: 16px; text-align: center; font-size: 14px; font-weight: 600; font-family: Inter, sans-serif; }
+  .dt { background: #fff; border: 1px solid rgba(23,23,23,.12); border-radius: 12px; padding: 12px; }
+  .dtt { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .dr { display: flex; justify-content: space-between; padding: 3px 0; font-size: 12px; }
+  .dr .k { color: #52525B; }
+  .dr .v { font-family: Inter, "SF Pro Text", sans-serif; }
+  .dr.strong { margin-top: 8px; }
+  .dr.strong .k { color: #171717; font-weight: 600; font-size: 13px; }
+  .dr.strong .v { font-weight: 600; font-size: 13px; }
+  .cta { margin-top: auto; display: flex; justify-content: space-between; align-items: center; background: #0FDC78; color: #004D26; border-radius: 12px; padding: 12px 16px; }
+  .cta .l { font-size: 11px; }
+  .cta .a { font-size: 16px; font-weight: 600; font-family: Inter, sans-serif; }
+  .cta .g { font-size: 14px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="row">
+  <div class="col">
+    <div class="col-h"><b>① 商品列表</b></div>
+    <div class="phone">
+      <div class="appbar"><span class="t">车辆</span></div>
+      <div class="seg"><b class="on">租赁</b><b>以租代购</b></div>
+      <div class="filters">
+        <div class="fw"><div class="fl">产品类型</div><div class="sel">全部<i>▼</i></div></div>
+        <div class="fw"><div class="fl">租赁方案</div><div class="sel">全部<i>▼</i></div></div>
+      </div>
+      <div class="pc"><div class="th">🛵</div><div class="i"><span class="pn">标准版电动两轮</span><span class="prow"><span class="ptags">1 周 · 7 天</span><span class="price">Rp 175.000,00/7天</span></span></div></div>
+      <div class="pc"><div class="th">🛵</div><div class="i"><span class="pn">标准版电动两轮</span><span class="prow"><span class="ptags">1 月 · 30 天</span><span class="price">Rp 780.000,00/30天</span></span></div></div>
+      <div class="pc"><div class="th">🔋</div><div class="i"><span class="pn">电池月租套餐</span><span class="prow"><span class="ptags">1 天</span><span class="price">Rp 35.000,00/天</span></span></div></div>
+      <div class="pc"><div class="th">🛵</div><div class="i"><span class="pn">长续航版</span><span class="prow"><span class="ptags">1 天</span><span class="price">Rp 42.000,00/天</span></span></div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="col-h"><b>② 详情 · 租赁</b></div>
+    <div class="phone">
+      <div class="appbar"><span class="t">标准版电动两轮</span><span class="hint">租赁</span></div>
+      <div class="pp"><b>时租</b><b class="on">周租</b><b>月租</b></div>
+      <div class="cs">
+        <div class="card on"><span class="cp">Rp 175.000,00/7天</span></div>
+        <div class="card"><span class="cp">Rp 205.000,00/7天</span></div>
+      </div>
+      <div class="qty"><span class="lb">租期</span><span class="step"><span class="b">−</span><span class="n">3</span><span class="b">+</span></span></div>
+      <div class="dt">
+        <div class="dtt">费用明细</div>
+        <div class="dr"><span class="k">租车费</span><span class="v">Rp 175.000,00</span></div>
+        <div class="dr"><span class="k">租期</span><span class="v">3 周 · 21 天</span></div>
+        <div class="dr strong"><span class="k">总租金</span><span class="v">Rp 525.000,00</span></div>
+        <div class="dr"><span class="k">押金</span><span class="v">Rp 200.000,00</span></div>
+      </div>
+      <div class="cta"><div><div class="l">合计</div><div class="a">Rp 725.000,00</div></div><div class="g">立即下单</div></div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="col-h"><b>③ 详情 · 以租代购</b></div>
+    <div class="phone">
+      <div class="appbar"><span class="t">标准版电动两轮</span><span class="hint">以租代购</span></div>
+      <div class="pp"><b class="on">日租</b><b>周租</b><b>月租</b></div>
+      <div class="cs">
+        <div class="card on"><span class="cp">Rp 45.000,00/天</span><span class="sub">共 12 期</span></div>
+        <div class="card"><span class="cp">Rp 52.000,00/天</span><span class="sub">共 12 期</span></div>
+      </div>
+      <div class="dt">
+        <div class="dtt">费用明细</div>
+        <div class="dr"><span class="k">租车费</span><span class="v">Rp 45.000,00</span></div>
+        <div class="dr strong"><span class="k">每期租金</span><span class="v">Rp 45.000,00</span></div>
+        <div class="dr"><span class="k">总期数</span><span class="v">12 期</span></div>
+        <div class="dr strong"><span class="k">总租金</span><span class="v">Rp 540.000,00</span></div>
+        <div class="dr"><span class="k">尾款</span><span class="v">Rp 0,00</span></div>
+        <div class="dr"><span class="k">押金</span><span class="v">Rp 600.000,00</span></div>
+      </div>
+      <div class="cta"><div><div class="l">合计</div><div class="a">Rp 645.000,00</div></div><div class="g">立即下单</div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 项目 Code Wiki 文档
 
-> 本文件描述当前仓库的实际代码结构与模块组织，随代码演进维护。业务术语与领域共识见仓库根 `CONTEXT.md`，架构决策见 `docs/car-rental/adr/`（按业务域归类），页面规范见 `AGENTS.md`。
+> 本文件描述当前仓库的实际代码结构与模块组织，随代码演进维护。业务术语与领域共识见仓库根 `CONTEXT.md`，定价链路见 `docs/car-rental/pricing-overview.md`，页面规范见 `AGENTS.md`。
 
 ## 1. 项目概述
 
@@ -67,8 +67,8 @@ graph TD
 ├── docs/                       # 文档
 │   ├── CODE_WIKI.md            # 本文档（全局结构）
 │   └── car-rental/             # 租车业务域
-│       ├── adr/                # 租车域 ADR 决策记录（0000 起连续编号）
-│       ├── rental-extensions-adr.md
+│       ├── adr/                # 租车域 ADR 决策记录
+│       ├── pricing-overview.md # 定价与下单链路总览（入口）
 │       └── recharge-order-merchant-mobile.md
 ├── public/                     # 静态资源
 ├── src/
@@ -377,5 +377,5 @@ pnpm format     # 代码格式化（oxfmt src/）
 | 工具函数       | `src/utils/utils.js`                              |
 | 全局配置 store | `src/stores/config.js`                            |
 | 领域术语       | `CONTEXT.md`                                      |
-| 架构决策记录   | `docs/car-rental/adr/`（租车业务域）              |
+| 架构决策记录   | `docs/car-rental/adr/`（当前仅定价模型 0009）      |
 | 页面规范       | `AGENTS.md`                                       |
