@@ -31,6 +31,7 @@
 | [rto-mobile-handoff.md](car-rental/rto-mobile-handoff.md) | 移动端跨端对齐：业务模型、术语、资金口径、平台端改动、订单卡片规范与验收清单（合并原 mobile-order-card-spec） | 生效 |
 | [order-actions-matrix.md](car-rental/order-actions-matrix.md) | 两端订单操作矩阵：状态集、操作 × 状态显隐、二次确认与文案 | 已确认，待实施 |
 | [revenue-statistics-prd.md](car-rental/revenue-statistics-prd.md) | 平台端营收统计 PRD（MVP 定版）：指标口径、筛选、图表、分组汇总 | 已落地 |
+| [vehicle-mileage-prd.md](car-rental/vehicle-mileage-prd.md) | 平台端车辆里程 PRD（Axure 标注版）：筛选、里程明细、里程趋势、明细弹窗，按功能说明/交互逻辑/数据来源/校验规则/异常状态/UI 六板块组织 | 已落地 |
 | [recharge-order-merchant-mobile.md](car-rental/recharge-order-merchant-mobile.md) | 充值订单详情：商户端移动端对接 | 生效 |
 | [rental-order-refund-record-mobile.md](car-rental/rental-order-refund-record-mobile.md) | 租车订单退款记录：字段、列、渠道明细与数据契约（商户端移动端对接） | 生效 |
 
