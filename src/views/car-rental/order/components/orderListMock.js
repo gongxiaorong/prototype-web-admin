@@ -2,8 +2,8 @@
  * 订单列表 / 详情共用的 mock 数据
  *
  * 覆盖规则：
- * - 两种业务（lease / rentToOwn）× 各自全部订单状态 × 三种产品类型（车辆 / 电池 / 套餐），每个组合 1 条
- * - 同一状态下三条订单分别使用 2C2P / 线下（OFFLINE）/ 钱包（WALLET），保证每种状态、每种产品类型都覆盖三种渠道
+ * - 两种业务（lease / rentToOwn）× 各自全部订单状态 × 三种商品构成（车辆 / 电池 / 车辆+电池），每个组合 1 条
+ * - 同一状态下三条订单分别使用 2C2P / 线下（OFFLINE）/ 钱包（WALLET），保证每种状态、每种商品构成都覆盖三种渠道
  * - 以租代购账期由 attachMockInstallmentBills 统一生成（主订单为第 1 期），再按订单状态调整
  */
 import dayjs from '@/utils/dayjs'
@@ -52,7 +52,7 @@ const accounts = [
   'fajar_nugroho',
 ]
 
-// 产品基础信息：金额、型号、资产编号
+// 产品基础信息：金额、型号、设备编号
 const productSeed = {
   vehicle: (n) => {
     const models = ['V3', 'V5', 'V2']
@@ -85,7 +85,7 @@ const productSeed = {
     }
   },
   package: (n) => {
-    const names = ['标准骑行套餐', '长租尊享套餐', '周末畅骑套餐']
+    const names = ['标准骑行商品', '长租尊享商品', '周末畅骑商品']
     const name = names[n % names.length]
     return {
       orderNoPrefix: 'PKG',

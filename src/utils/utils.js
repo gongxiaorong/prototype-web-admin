@@ -145,11 +145,11 @@ export const businessModeColorMap = {
   rentToOwn: 'gold',
 }
 
-// 商品类型文本映射：车辆 / 电池 / 套餐（业务模式之外的维度）
+// 订单商品构成映射：车辆 / 电池 / 车辆+电池（业务模式之外的维度，ADR 0011）
 export const productTypeTextMap = {
   vehicle: '车辆',
   battery: '电池',
-  package: '套餐',
+  package: '车辆+电池',
 }
 
 // 商品类型颜色映射
@@ -541,24 +541,24 @@ export const getPermissionSystemText = (isSystem) => {
   return permissionSystemMap[isSystem] || isSystem
 }
 
-// 套餐状态映射
+// 商品状态映射
 export const packageStatusMap = {
   ENABLE: '上架',
   DISABLE: '下架',
 }
 
-// 套餐状态颜色映射
+// 商品状态颜色映射
 export const packageStatusColorMap = {
   ENABLE: 'green',
   DISABLE: 'default',
 }
 
-// 获取套餐状态文本
+// 获取商品状态文本
 export const getPackageStatusText = (status) => {
   return packageStatusMap[status] || status
 }
 
-// 获取套餐状态颜色
+// 获取商品状态颜色
 export const getPackageStatusColor = (status) => {
   return packageStatusColorMap[status] || 'default'
 }

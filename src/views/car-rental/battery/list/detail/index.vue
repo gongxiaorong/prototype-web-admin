@@ -167,7 +167,7 @@ const goUserDetail = () => {
 const goOrderDetail = () => {
   if (!detailData.value?.orderNo) return
   router.push({
-    name: 'car-rental-order-battery-detail',
+    name: 'car-rental-order-detail',
     query: { orderNo: detailData.value.orderNo },
   })
 }

@@ -42,7 +42,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="产品类型">
+            <a-form-item label="商品构成">
               <a-select
                 v-model:value="queryParams.productType"
                 mode="multiple"
@@ -61,7 +61,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="资产编号">
+            <a-form-item label="设备编号">
               <a-input v-model:value="queryParams.assetNo" allow-clear placeholder="请输入" />
             </a-form-item>
           </a-col>
@@ -292,7 +292,7 @@ const shopOptions = ['旗舰店', '体验店', '直营店']
 const productTypeOptions = [
   { label: '车辆', value: 'vehicle' },
   { label: '电池', value: 'battery' },
-  { label: '套餐', value: 'package' },
+  { label: '车辆+电池', value: 'package' },
 ]
 
 // 租赁方案选项：以租代购不支持时租，筛选项同步剔除
@@ -343,7 +343,7 @@ const columns = computed(() => {
     { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 100 },
     { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 170 },
     { title: '用户信息', key: 'accountInfo', width: 170 },
-    { title: '产品类型', key: 'productType', width: 100 },
+    { title: '商品构成', key: 'productType', width: 100 },
     { title: '产品信息', key: 'productInfo', width: 220 },
     { title: '租赁方案', key: 'rentType', width: 110 },
     { title: '租期', key: 'leaseRange', width: 230 },
@@ -372,7 +372,7 @@ const sumBalance = (amount, paid) => Math.max(Number(amount || 0) - Number(paid 
 const isAssetBound = (record) =>
   !['CREATED', 'READY', 'CANCELLED'].includes(record.orderStatus)
 
-// 产品信息副标题：车辆展示车型，电池展示电池型号，套餐展示车型 / 电池型号
+// 产品信息副标题：车辆展示车型，电池展示电池型号，组合商品展示车型 / 电池型号
 const productModelText = (record) => {
   if (record.productType === 'battery') return record.batteryModel
   if (record.productType === 'package') {
@@ -402,7 +402,7 @@ const matchFilters = (record) => {
   if (!keywordMatch(record.account, queryParams.account)) return false
   if (!keywordMatch(record.phone, queryParams.phone)) return false
   if (!keywordMatch(record.email, queryParams.email)) return false
-  // 资产编号：车架号与电池编号统一模糊匹配
+  // 设备编号：车架号与电池编号统一模糊匹配
   if (
     queryParams.assetNo &&
     !keywordMatch(record.vin, queryParams.assetNo) &&
@@ -478,16 +478,10 @@ const goBatteryDetail = (record) => {
   router.push({ name: 'car-rental-device-battery-detail', params: { id: record.batteryNo } })
 }
 
-// 查看详情：按产品类型跳转对应详情页
-const detailRouteMap = {
-  vehicle: 'car-rental-order-detail',
-  battery: 'car-rental-order-battery-detail',
-  package: 'car-rental-order-package-detail',
-}
-
+// 查看详情：订单不再区分车辆 / 电池 / 商品，统一进同一详情页
 const handleView = (record) => {
   router.push({
-    name: detailRouteMap[record.productType] || 'car-rental-order-detail',
+    name: 'car-rental-order-detail',
     query: { orderNo: record.orderNo },
   })
 }

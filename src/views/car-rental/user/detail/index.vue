@@ -178,24 +178,18 @@ import WalletAdjust from '../wallet/adjust/modal.vue'
 const route = useRoute()
 const router = useRouter()
 
-// 跳转：按订单类型跳转到对应的订单详情（三类型路由不同，均以 ?orderNo= 定位）
-const orderDetailRouteName = {
-  VEHICLE: 'car-rental-order-detail',
-  BATTERY: 'car-rental-order-battery-detail',
-  PACKAGE: 'car-rental-order-package-detail',
-}
+// 跳转订单详情：订单不再按车辆 / 电池 / 商品分路由，统一一个详情页（?orderNo= 定位）
 const goOrderDetail = (record) => {
-  const name = orderDetailRouteName[record.orderType]
-  if (!name) {
-    Modal.warning({ title: '提示', content: '未知订单类型，无法跳转' })
+  if (!record || !record.orderNo) {
+    Modal.warning({ title: '提示', content: '缺少订单编号，无法跳转' })
     return
   }
-  router.push({ name, query: { orderNo: record.orderNo } })
+  router.push({ name: 'car-rental-order-detail', query: { orderNo: record.orderNo } })
 }
 
 // 跳转车辆详情
 const goVehicleDetail = (record) => {
-  router.push({ name: 'car-rental-product-vehicle-model-detail', query: { id: record.frameNo } })
+  router.push({ name: 'car-rental-basic-data-vehicle-model-detail', query: { id: record.frameNo } })
 }
 
 // 跳转电池详情

@@ -6,7 +6,7 @@
 
 1. [CONTEXT.md](../CONTEXT.md) — 租车业务术语与资金口径（**单一事实来源**，冲突时以此为准）
 2. [pricing-overview.md](car-rental/pricing-overview.md) — **定价与下单链路总览**（文档地图、术语、定价详情定义、端差异）
-3. [price-entry-model-spec.md](car-rental/price-entry-model-spec.md) — 定价共享模型（定版 v1.3，含 Web 页面规格）
+3. [price-entry-model-spec.md](car-rental/price-entry-model-spec.md) — 定价共享模型（定版 v1.14，含 Web 页面规格）
 4. [rto-mobile-handoff.md](car-rental/rto-mobile-handoff.md) — 移动端跨端交接（业务模型、资金口径、订单卡片规范）
 5. [CODE_WIKI.md](CODE_WIKI.md) — 代码结构与模块导览
 
@@ -24,10 +24,10 @@
 
 | 文档 | 内容 | 状态 |
 |------|------|------|
-| [pricing-overview.md](car-rental/pricing-overview.md) | **定价与下单链路总览（v1.0）**：文档地图、统一术语、定价详情三端定义、端差异对照、版本矩阵、维护约定 | 生效（定价链路入口） |
-| [price-entry-model-spec.md](car-rental/price-entry-model-spec.md) | **定价共享模型（定版 v1.3）**：价格条目列表、唯一性、校验、计价、续租回落、生命周期、迁移 + Web 定价页规格 | 已定版，Web 已实施 |
-| [b-app-pricing-spec.md](car-rental/b-app-pricing-spec.md) | **商户 App 定价规范（v1.7）**：精简卡片（长按拖拽排序）+ 单卡片定价详情、新增/编辑、付款日、接口契约、UI/UX、实施提示词 | 已落地 |
-| [c-app-pricing-spec.md](car-rental/c-app-pricing-spec.md) | **消费者 App 选卡规范（定版 v1.4）**：列表 SKU 行（明确价格、无「起」）、选卡 + 期数、费用明细（定价详情）、下单竞态、实施提示词 | 已定版，待实施 |
+| [pricing-overview.md](car-rental/pricing-overview.md) | **定价与下单链路总览（v1.3）**：文档地图、统一术语（含「商品」）、定价详情三端定义、端差异对照、版本矩阵、维护约定 | 生效（定价链路入口） |
+| [price-entry-model-spec.md](car-rental/price-entry-model-spec.md) | **定价共享模型（定版 v1.14）**：价格条目列表（含可选自定义名称）、唯一性、校验（押金非必填）、计价、`displayOrder` 陈列排序、续租取价（手动可换卡 / 自动锁原卡）、生命周期、迁移 + Web 定价页规格 | 已定版，Web 已实施 |
+| [b-app-pricing-spec.md](car-rental/b-app-pricing-spec.md) | **商户 App 定价规范（v1.12）**：精简卡片（长按拖拽排序）+ 单卡片定价详情、商品排序页（陈列编排）、新增/编辑、付款日、接口契约、UI/UX、实施提示词 | 已落地 |
+| [c-app-pricing-spec.md](car-rental/c-app-pricing-spec.md) | **消费者 App 选卡规范（定版 v2.6）**：列表 SKU 行（商品名 + 构成摘要 + 明确价格、无「起」）、选卡 + 期数（1–100）、费用明细、下单竞态、续租口径、实施提示词 | 已定版，待实施 |
 | [rto-mobile-handoff.md](car-rental/rto-mobile-handoff.md) | 移动端跨端对齐：业务模型、术语、资金口径、平台端改动、订单卡片规范与验收清单（合并原 mobile-order-card-spec） | 生效 |
 | [order-actions-matrix.md](car-rental/order-actions-matrix.md) | 两端订单操作矩阵：状态集、操作 × 状态显隐、二次确认与文案 | 已确认，待实施 |
 | [revenue-statistics-prd.md](car-rental/revenue-statistics-prd.md) | 平台端营收统计 PRD（MVP 定版）：指标口径、筛选、图表、分组汇总 | 已落地 |
@@ -40,8 +40,10 @@
 | 编号 | 主题 | 状态 |
 |------|------|------|
 | [0009](car-rental/adr/0009-price-entry-model.md) | 定价改为价格条目（卡片）模型：唯一性、固定租期选卡、续租取价、软删、迁移 | 已定案（已落地） |
+| [0010](car-rental/adr/0010-product-template-library.md) | 产品模板库：平台端维护车型 / 电池型号模板，运营端仅做表单预填 | 已定案（已落地） |
+| [0011](car-rental/adr/0011-goods-as-pricing-host.md) | 商品（原「套餐」）成为唯一定价承载实体；车型 / 电池型号退化为纯基础数据 | 已定案（待实施） |
 
-> 0001–0008、0010、0011 已随迭代清理；相关结论已并入 `CONTEXT.md` 与各端规范。
+> 0001–0008 已随迭代清理；相关结论已并入 `CONTEXT.md` 与各端规范。
 
 ## 维护约定
 

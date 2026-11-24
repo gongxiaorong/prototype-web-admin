@@ -30,7 +30,7 @@
 import { computed, ref } from 'vue'
 import { message } from 'ant-design-vue'
 
-// 共享「绑定/换绑车辆」弹窗：车辆订单（vehicleModel）与套餐订单（carModel）统一使用
+// 共享「绑定/换绑车辆」弹窗：商品含车辆的订单统一使用
 // modelKey 用于读取订单上的车型展示字段
 const props = defineProps({
   orderDetail: { type: Object, required: true },
@@ -51,7 +51,7 @@ const vinOptions = [
 const visible = ref(false)
 const vin = ref('')
 
-// 车型文案与轨迹面板一致：限制了 → 名称「、」拼接；车辆订单直接展示自身车型；套餐订单未限制 → 「不限制」
+// 车型文案与轨迹面板一致：限制了 → 名称「、」拼接；无限制字段时展示订单自身车型；否则「不限制」
 const modelText = computed(() => {
   const limit = props.orderDetail?.[`${props.modelKey}List`]
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []

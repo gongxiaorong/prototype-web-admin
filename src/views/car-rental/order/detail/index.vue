@@ -12,30 +12,44 @@
 
     <!-- 改价记录弹窗：由公共组件按行展示改价/拆分历史记录 -->
 
-    <!-- 用户资料 / 车辆轨迹 / 电池轨迹：统一合并 tab（车辆订单仅车辆轨迹） -->
+    <!-- 用户资料 / 车辆轨迹 / 电池轨迹：统一合并 tab；按商品构成（是否含车辆 / 电池）自动显隐 -->
     <detail-tabs
       :order-detail="orderDetail"
-      :show-vehicle="true"
-      :show-battery="false"
+      :show-vehicle="hasVehicle"
+      :show-battery="hasBattery"
       @assign-vehicle="handleAssignVehicle"
+      @assign-battery="handleAssignBattery"
     />
 
-    <!-- 绑定车辆弹窗：公共组件（车型字段 vehicleModel） -->
-    <assign-vehicle-modal ref="assignVehicleRef" :order-detail="orderDetail" />
+    <!-- 绑定车辆弹窗：公共组件（商品含车辆时使用） -->
+    <assign-vehicle-modal
+      ref="assignVehicleRef"
+      :order-detail="orderDetail"
+      :model-key="hasCarModel ? 'carModel' : 'vehicleModel'"
+    />
 
-    <!-- 取消订单弹窗：公共组件（仅原因填写） -->
-    <cancel-order-modal ref="cancelOrderRef" :order-detail="orderDetail" />
+    <!-- 绑定电池弹窗：公共组件（商品含电池时使用） -->
+    <assign-battery-modal ref="assignBatteryRef" :order-detail="orderDetail" />
+
+    <!-- 取消订单弹窗：公共组件（支付状态 + 线下金额） -->
+    <cancel-order-modal
+      ref="cancelOrderRef"
+      :order-detail="orderDetail"
+      :show-offline-amount="true"
+      :show-pay-status="true"
+    />
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import DetailTabs from '../detail-tabs/index.vue'
 import FeeDetail from '../fee-detail/index.vue'
 import CancelOrderModal from '../cancel-order/modal.vue'
 import OrderDetailHeader from '../detail-header/index.vue'
 import AssignVehicleModal from '../assign-vehicle/modal.vue'
+import AssignBatteryModal from '../assign-battery/modal.vue'
 import { orderListMock } from '../components/orderListMock.js'
 
 const route = useRoute()
@@ -47,9 +61,8 @@ const photoSrc = (seed) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="160"><rect width="100%" height="100%" fill="#eef0f3"/><text x="50%" y="50%" font-size="13" fill="#8c8c8c" text-anchor="middle" dominant-baseline="middle">${seed}</text></svg>`,
   )
 
-// 与列表同构的模拟数据，保证详情与列表展示一致
-// 与列表共用同一份 mock 数据（按产品类型过滤），保证详情与列表口径一致
-const mockOrders = orderListMock.filter((o) => o.productType === 'vehicle')
+// 与列表共用同一份 mock 数据，保证详情与列表口径一致
+const mockOrders = orderListMock
 
 // 为主订单统一补充用车人示例，保证详情「用户资料」有模拟数据展示
 const PERIOD_KEY_MAP = { hourly: 'hour', daily: 'day', weekly: 'week', monthly: 'month' }
@@ -131,6 +144,21 @@ const assignVehicleRef = ref()
 const handleAssignVehicle = () => {
   assignVehicleRef.value?.open()
 }
+
+const assignBatteryRef = ref()
+const handleAssignBattery = () => {
+  assignBatteryRef.value?.open()
+}
+
+// 订单不再分类：详情按商品构成决定展示哪些资产区块
+// 商品含车辆 → 展示车辆轨迹与绑定入口；含电池 → 展示电池轨迹与绑定入口（两者可并存）
+const hasCarModel = computed(() => !!orderDetail.value?.carModel)
+const hasVehicle = computed(
+  () => hasCarModel.value || !!orderDetail.value?.vehicleModel || !!orderDetail.value?.vin,
+)
+const hasBattery = computed(
+  () => !!orderDetail.value?.batteryModel || !!orderDetail.value?.battNo,
+)
 
 const cancelOrderRef = ref()
 const handleOpenCancelModal = () => {

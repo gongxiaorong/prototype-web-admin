@@ -1,5 +1,5 @@
 <template>
-  <!-- 订单详情头部：车辆 / 电池 / 套餐三个详情页共用，按业务模式分叉 -->
+  <!-- 订单详情头部：单一详情页共用，按业务模式分叉 -->
   <a-card class="mb-4">
     <template #title>
       <span>订单详情</span>
@@ -146,12 +146,12 @@ const cancelledPeriods = computed(
 // 自动续租开关（订单维度 opt-in，默认关闭；是否可操作由订单配置联动）
 const autoRenewOn = ref(!!props.orderDetail.autoRenew)
 const autoRenewEnabled = computed(() => {
-  const orderType = props.orderDetail.orderType || 'VEHICLE'
+  const composition = props.orderDetail.productType || 'vehicle'
   const isHourlyOrder = props.orderDetail.rentType === 'hourly'
   return (
     renewConfig.enabled &&
     (isHourlyOrder ? renewConfig.allowAutoHourly : renewConfig.allowAutoOther) &&
-    renewConfig.autoRenewOrderTypes.includes(orderType)
+    renewConfig.autoRenewOrderTypes.includes(composition)
   )
 })
 const onAutoRenewChange = (checked) => {

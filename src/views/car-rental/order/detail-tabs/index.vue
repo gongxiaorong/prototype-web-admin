@@ -191,7 +191,7 @@ const modelLabel = computed(() => {
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []
   if (list.length) return list.join('、')
   // 车辆 / 电池订单没有「可绑定型号列表」字段，直接展示自身明确型号；
-  // 套餐订单有该字段但为空表示不限制，才显示「任意车型 / 任意型号」
+  // 组合商品订单有该字段但为空表示不限制，才显示「任意车型 / 任意型号」
   const hasLimitField = isBattery.value
     ? d.batteryModelList !== undefined
     : d.carModelList !== undefined || d.vehicleModelList !== undefined

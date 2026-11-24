@@ -156,7 +156,7 @@ const handleAllowCustomToggle = () => {}
 const loading = ref(false)
 const dataList = ref([
   { id: 1, storeId: 1, amount: 100, giftAmount: 10, status: 1, remark: '新用户首充优惠' },
-  { id: 2, storeId: 1, amount: 200, giftAmount: 30, status: 1, remark: '常规定制套餐' },
+  { id: 2, storeId: 1, amount: 200, giftAmount: 30, status: 1, remark: '常规定制档位' },
   { id: 3, storeId: 2, amount: 500, giftAmount: 80, status: 0, remark: '' },
 ])
 

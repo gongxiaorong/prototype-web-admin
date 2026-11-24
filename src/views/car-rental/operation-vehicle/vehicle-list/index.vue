@@ -172,8 +172,13 @@
         </a-form-item>
         <a-form-item label="车型" name="modelId">
           <a-select v-model:value="formData.modelId" placeholder="请选择">
-            <a-select-option value="1">电动两轮-标准版</a-select-option>
-            <a-select-option value="2">电动两轮-高配版</a-select-option>
+            <a-select-option
+              v-for="item in formModelOptions"
+              :key="item.value"
+              :value="item.value"
+            >
+              {{ item.label }}
+            </a-select-option>
           </a-select>
         </a-form-item>
         <template v-if="formData.id">
@@ -263,28 +268,27 @@ const shopNameMap = {
   3: '雅迪门店B',
 }
 
-// 搜索：门店 → 车型选项
-const shopModelMap = {
+// 门店 → 所属代理商（实际应从接口获取）
+const shopAgentMap = {
+  1: '1',
+  2: '1',
+  3: '1',
+}
+
+// 代理商 → 车型选项（车型主数据归属代理商）
+const agentModelMap = {
   1: [
-    { label: '电动两轮-标准版', value: '1' },
-    { label: '电动两轮-高配版', value: '2' },
-  ],
-  2: [
-    { label: '电动两轮-标准版', value: '1' },
-    { label: '电动两轮-高配版', value: '2' },
-  ],
-  3: [
     { label: '电动两轮-标准版', value: '1' },
     { label: '电动两轮-高配版', value: '2' },
   ],
 }
 
-// 搜索：当前门店可选车型
+// 搜索：当前门店所属代理商下的可选车型
 const searchModelOptions = ref([])
 
 const handleShopChange = (val) => {
   queryParams.modelId = undefined
-  searchModelOptions.value = val ? shopModelMap[val] || [] : []
+  searchModelOptions.value = val ? agentModelMap[shopAgentMap[val]] || [] : []
 }
 
 const queryParams = reactive({
@@ -469,10 +473,17 @@ const columns = [
 
 const defaultForm = () => ({
   id: null,
+  shopId: null,
   shopName: '',
   modelId: undefined,
   vin: '',
   controllerNo: '',
+})
+
+// 表单：当前门店所属代理商下的可选车型（新增时默认取雅迪代理商A）
+const formModelOptions = computed(() => {
+  const agentId = shopAgentMap[formData.shopId] || '1'
+  return agentModelMap[agentId] || []
 })
 
 // 切换车型时清空中控编号

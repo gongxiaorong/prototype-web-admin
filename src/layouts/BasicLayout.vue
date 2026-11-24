@@ -1,11 +1,12 @@
 <template>
   <pro-layout
     v-bind="proConfig"
+    :class="isPlatformTop ? 'platform-top-nav' : ''"
     v-model:collapsed="state.collapsed"
     v-model:selectedKeys="state.selectedKeys"
     v-model:openKeys="state.openKeys"
     :loading="loading"
-    :menu-data="filteredMenuData"
+    :menu-data="layoutMenuData"
     style="min-height: 100vh"
     iconfont-url="//at.alicdn.com/t/font_2804900_2sp8hxw3ln8.js"
   >
@@ -84,6 +85,17 @@ const filteredMenuData = computed(() => {
   return node?.children || allMenuData
 })
 
+// 管理平台：顶部一级导航（首页/运营中心/…/系统管理），选中项的子菜单显示在左侧
+const PLATFORM_TOP = '/car-rental-platform'
+const isPlatformTop = computed(() => currentTopPath.value === PLATFORM_TOP)
+const platformMenuData = computed(() => {
+  const node = findMenuNode(allMenuData, PLATFORM_TOP)
+  return node?.children || []
+})
+const layoutMenuData = computed(() =>
+  isPlatformTop.value ? platformMenuData.value : filteredMenuData.value,
+)
+
 const currentSystemTitle = computed(
   () => systems.find((s) => s.path === currentTopPath.value)?.title || '系统切换',
 )
@@ -99,16 +111,17 @@ const state = reactive({
   selectedKeys: [],
 })
 const loading = ref(false)
-const proConfig = ref({
+const proConfig = computed(() => ({
   title: '管理系统',
   logo: 'https://gw.alipayobjects.com/zos/rmsportal/KDpgvguMpGfqaHPjicRK.svg',
-  layout: 'side',
-  theme: 'light',
+  // 管理平台为「顶部一级导航 + 左侧二级菜单」，其余系统保持侧边栏
+  layout: isPlatformTop.value ? 'mix' : 'side',
+  theme: isPlatformTop.value ? 'dark' : 'light',
   menuTheme: 'dark',
   fixedHeader: true,
   fixSiderbar: true,
-  splitMenus: false,
-})
+  splitMenus: isPlatformTop.value,
+}))
 
 const currentUser = reactive({
   nickname: 'Admin',
@@ -119,7 +132,14 @@ watch(
   router.currentRoute,
   () => {
     const matched = router.currentRoute.value.matched.concat()
-    state.selectedKeys = matched.filter((r) => r.name !== 'index').map((r) => r.path)
+    // 过滤无 name 的壳路由（如 /system），避免其 path 抢占 selectedKeys[0]
+    let keys = matched.filter((r) => r.name && r.name !== 'index').map((r) => r.path)
+    // 管理平台 mix 布局下，splitMenus 以 selectedKeys[0] 定位一级菜单，
+    // 需剔除系统根路径，保证首个 key 是当前一级模块路径
+    if (isPlatformTop.value) {
+      keys = keys.filter((k) => k !== PLATFORM_TOP)
+    }
+    state.selectedKeys = keys
     state.openKeys = matched
       .filter((r) => r.path !== router.currentRoute.value.path)
       .map((r) => r.path)
@@ -131,6 +151,19 @@ watch(
 </script>
 
 <style scoped>
+/* 管理平台顶部导航抬高至 64px（antd 默认 48px 偏矮），仅 mix 布局生效 */
+:deep(.platform-top-nav .ant-pro-header-mix) {
+  height: 64px;
+  line-height: 64px;
+}
+:deep(.platform-top-nav .ant-pro-header-mix .ant-menu-horizontal) {
+  line-height: 64px;
+  border-bottom: none;
+}
+:deep(.platform-top-nav .logo-row) {
+  height: 64px;
+  padding: 0 16px;
+}
 .logo-row {
   display: flex;
   align-items: center;

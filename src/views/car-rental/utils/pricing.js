@@ -80,6 +80,7 @@ export const createEntry = (basePeriod = 'day', businessMode = 'lease') => {
   const days = basePeriod === 'week' ? 7 : basePeriod === 'month' ? 30 : defaultDuration(basePeriod)
   return {
     id: createEntryId(),
+    name: '',
     basePeriod,
     duration: days,
     composition: 'fixed',
@@ -122,11 +123,18 @@ export const entryPeriodText = (entry) => {
   return `${duration} ${unit}`
 }
 
-// 自动名称：Rp 320000.00/天（时长为 1 时不重复写 1）；名称不可编辑（期数由卡片/表格的「总期数」单独展示，避免重复）
+// 自动名称：Rp 320000.00/天（时长为 1 时不重复写 1）；期数由卡片/表格的「总期数」单独展示，避免重复
 export const getEntryName = (entry) => {
   const rent = getEntryRent(entry)
   return `${rent == null ? '-' : formatPrice(rent)}/${entryPriceSuffix(entry)}`
 }
+
+// 自定义名称（可选）：运营用于区分同价不同卡；C 端不展示
+export const hasEntryName = (entry) => !!String(entry?.name || '').trim()
+
+// 卡片/列表标题：有自定义名称则优先，否则用自动名称
+export const getEntryDisplayName = (entry) =>
+  hasEntryName(entry) ? String(entry.name).trim() : getEntryName(entry)
 
 // 唯一键：基础周期内 (每期时长, 价格构成)；以租代购另含期数
 export const entryUniqueKey = (entry) =>
@@ -201,6 +209,7 @@ export const entriesFromLegacy = (record) => {
 // 归一化：已是条目结构直接补齐字段；旧结构走迁移
 export const normalizeEntry = (entry) => ({
   ...entry,
+  name: typeof entry.name === 'string' ? entry.name : '',
   duration: Number(entry.duration) || defaultDuration(entry.basePeriod),
   composition: ENTRY_COMPOSITIONS.includes(entry.composition) ? entry.composition : 'itemized',
   items: itemsWithVisible(entry.items),
@@ -245,8 +254,8 @@ export const validateEntries = (groups) => {
           push('duration', `${label}每期天数需为 1–365 的整数`)
         }
       }
-      if (entry.deposit == null || entry.deposit === '' || Number(entry.deposit) < 0) {
-        push('deposit', `${label}押金必填且不小于 0`)
+      if (entry.deposit != null && entry.deposit !== '' && Number(entry.deposit) < 0) {
+        push('deposit', `${label}押金不能小于 0`)
       }
       if (entry.composition === 'fixed') {
         if (entry.price == null || entry.price === '' || Number(entry.price) < 0) {

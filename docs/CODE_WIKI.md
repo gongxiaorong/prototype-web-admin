@@ -377,5 +377,5 @@ pnpm format     # 代码格式化（oxfmt src/）
 | 工具函数       | `src/utils/utils.js`                              |
 | 全局配置 store | `src/stores/config.js`                            |
 | 领域术语       | `CONTEXT.md`                                      |
-| 架构决策记录   | `docs/car-rental/adr/`（当前仅定价模型 0009）      |
+| 架构决策记录   | `docs/car-rental/adr/`（0009 定价模型、0010 商品模板库、0011 商品承载定价） |
 | 页面规范       | `AGENTS.md`                                       |

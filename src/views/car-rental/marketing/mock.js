@@ -1,12 +1,12 @@
 // 营销活动模块共享 mock 数据（运营平台）
 // 状态：DRAFT / ACTIVE / PAUSED / ENDED；玩法：FIRST_ORDER / INVITE / COUPON / FLASH
-// 使用范围 Scope：产品（车型 vehicle / 电池 battery / 套餐 package）+ 门店 store
+// 使用范围 Scope：商品（构成：车型 vehicle / 电池 battery / 车辆+电池 package）+ 门店 store
 import { ref } from 'vue'
 
 export const productTypeOptions = [
   { label: '车型', value: 'vehicle' },
   { label: '电池', value: 'battery' },
-  { label: '套餐', value: 'package' },
+  { label: '商品', value: 'package' },
 ]
 
 export const vehicleOptions = [
@@ -22,8 +22,8 @@ export const batteryOptions = [
 ]
 
 export const packageOptions = [
-  { label: '标准套餐', value: 'P001' },
-  { label: '高配套餐', value: 'P002' },
+  { label: '标准商品', value: 'P001' },
+  { label: '高配商品', value: 'P002' },
 ]
 
 export const storeOptions = [
@@ -114,7 +114,7 @@ export const firstOrderCampaigns = ref([
   },
   {
     id: 'FO003',
-    name: '新客电池套餐首单8.8折',
+    name: '新客电池商品首单8.8折',
     status: 'PAUSED',
     discountType: 'DISCOUNT',
     discountValue: 8.8,
@@ -283,7 +283,7 @@ export const flashCampaigns = ref([
   },
   {
     id: 'FL003',
-    name: '新套餐上架9折',
+    name: '新商品上架9折',
     status: 'DRAFT',
     discountValue: 9,
     quota: 1000,

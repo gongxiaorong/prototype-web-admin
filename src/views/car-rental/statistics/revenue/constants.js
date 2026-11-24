@@ -8,7 +8,7 @@ export const STORE_OPTIONS = ['旗舰店', '体验店', '直营店']
 export const PRODUCT_TYPE_OPTIONS = [
   { label: '车辆', value: 'vehicle' },
   { label: '电池', value: 'battery' },
-  { label: '套餐', value: 'package' },
+  { label: '车辆+电池', value: 'package' },
 ]
 
 export const BUSINESS_TYPE_OPTIONS = [

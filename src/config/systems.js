@@ -33,15 +33,8 @@ export const systems = [
     key: 'car-rental',
     title: '租车系统-运营平台',
     path: '/car-rental',
-    description: '车型、车辆、电池与套餐运营管理',
+    description: '商品、车型、车辆与电池运营管理',
     icon: 'CarOutlined',
-  },
-  {
-    key: 'app-center',
-    title: 'APP发布管理',
-    path: '/app-center',
-    description: '客户端与系统版本发布管理',
-    icon: 'AppstoreOutlined',
   },
 ]
 

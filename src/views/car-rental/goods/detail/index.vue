@@ -1,6 +1,6 @@
 <template>
   <div class="page-detail p-5">
-    <a-card title="套餐信息">
+    <a-card title="商品信息">
       <template #extra>
         <a-space>
           <a-button @click="handlePricing">定价</a-button>
@@ -8,8 +8,12 @@
         </a-space>
       </template>
       <a-row :gutter="[24, 12]">
-        <a-col :span="8">套餐名称：{{ detailData?.packageName || '-' }}</a-col>
-        <a-col :span="8">套餐介绍：{{ detailData?.remark || '-' }}</a-col>
+        <a-col :span="8">商品名称：{{ detailData?.packageName || '-' }}</a-col>
+        <a-col :span="8"
+          >商品类型：
+          <a-tag :color="goodsType.color">{{ goodsType.text }}</a-tag>
+        </a-col>
+        <a-col :span="8">商品简介：{{ detailData?.remark || '-' }}</a-col>
         <a-col :span="8"
           >状态：
           <a-tag :color="getPackageStatusColor(detailData?.status)">
@@ -17,21 +21,21 @@
           </a-tag>
         </a-col>
         <a-col :span="8">
-          套餐主图：
+          商品主图：
           <a
             v-if="detailData?.mainImage"
             class="view-link"
-            @click="handlePreview(detailData?.mainImage, '套餐主图')"
+            @click="handlePreview(detailData?.mainImage, '商品主图')"
             >查看</a
           >
           <span v-else>-</span>
         </a-col>
         <a-col :span="8">
-          缩略图：
+          商品封面：
           <a
             v-if="detailData?.thumbnailImage"
             class="view-link"
-            @click="handlePreview(detailData?.thumbnailImage, '缩略图')"
+            @click="handlePreview(detailData?.thumbnailImage, '商品封面')"
             >查看</a
           >
           <span v-else>-</span>
@@ -91,7 +95,7 @@
 
     <a-modal
       v-model:open="editVisible"
-      title="编辑套餐"
+      title="编辑商品"
       width="900px"
       destroy-on-close
       @ok="handleEditOk"
@@ -100,66 +104,70 @@
       <a-form ref="editFormRef" :model="editForm" :rules="editRules" layout="vertical">
         <a-row :gutter="16">
           <a-col :span="12">
-            <a-form-item label="所属门店">
-              <a-input
-                :value="shopOptions.find((s) => s.value === detailData?.shopId)?.label || '-'"
-                disabled
-              />
+            <a-form-item label="商品名称" name="packageName">
+              <a-input v-model:value="editForm.packageName" placeholder="请输入商品名称" :maxlength="64" />
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="套餐名称" name="packageName">
-              <a-input v-model:value="editForm.packageName" placeholder="请输入套餐名称" :maxlength="64" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="状态" name="status">
-              <a-radio-group v-model:value="editForm.status">
-                <a-radio value="ENABLE">上架</a-radio>
-                <a-radio value="DISABLE">下架</a-radio>
+            <a-form-item label="商品类型" name="goodsType">
+              <a-radio-group v-model:value="editForm.goodsType" @change="handleGoodsTypeChange">
+                <a-radio value="package">车辆（含电池）</a-radio>
+                <a-radio value="vehicle">仅车辆</a-radio>
+                <a-radio value="battery">仅电池</a-radio>
               </a-radio-group>
             </a-form-item>
           </a-col>
+        </a-row>
+
+        <!-- 商品信息：设备品类 × 型号，车辆与电池均支持多选 -->
+        <div class="goods-info">
+          <div class="goods-info-title">商品信息</div>
+          <div class="goods-info-table">
+            <div class="goods-info-row goods-info-head">
+              <div class="goods-info-category">设备品类</div>
+              <div class="goods-info-model">型号</div>
+            </div>
+            <div v-if="editForm.goodsType !== 'battery'" class="goods-info-row">
+              <div class="goods-info-category">车辆</div>
+              <div class="goods-info-model">
+                <a-form-item name="vehicleId" class="goods-info-form-item">
+                  <a-select
+                    v-model:value="editForm.vehicleId"
+                    mode="multiple"
+                    placeholder="请选择车型"
+                    allow-clear
+                  >
+                    <a-select-option v-for="item in vehicleOptions" :key="item.id" :value="item.id">
+                      {{ item.vehicleName }}
+                    </a-select-option>
+                  </a-select>
+                </a-form-item>
+              </div>
+            </div>
+            <div v-if="editForm.goodsType !== 'vehicle'" class="goods-info-row">
+              <div class="goods-info-category">电池</div>
+              <div class="goods-info-model">
+                <a-form-item name="batteryId" class="goods-info-form-item">
+                  <a-select
+                    v-model:value="editForm.batteryId"
+                    mode="multiple"
+                    placeholder="请选择电池"
+                    allow-clear
+                    @change="editFormRef?.clearValidate('vehicleId')"
+                  >
+                    <a-select-option v-for="item in batteryOptions" :key="item.id" :value="item.id">
+                      {{ item.modelName }}
+                    </a-select-option>
+                  </a-select>
+                </a-form-item>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a-row :gutter="16">
           <a-col :span="12">
-            <a-form-item label="排序" name="sort">
-              <a-input-number
-                v-model:value="editForm.sort"
-                style="width: 100%"
-                :min="0"
-                placeholder="请输入排序"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="适用车型" name="vehicleId">
-              <a-select
-                v-model:value="editForm.vehicleId"
-                mode="multiple"
-                placeholder="请选择车型"
-                allow-clear
-              >
-                <a-select-option v-for="item in vehicleOptions" :key="item.id" :value="item.id">
-                  {{ item.vehicleName }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="适用电池" name="batteryId">
-              <a-select
-                v-model:value="editForm.batteryId"
-                mode="multiple"
-                placeholder="请选择电池"
-                allow-clear
-              >
-                <a-select-option v-for="item in batteryOptions" :key="item.id" :value="item.id">
-                  {{ item.modelName }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="套餐主图" name="mainImage">
+            <a-form-item label="商品主图" name="mainImage">
               <a-upload
                 v-model:file-list="editFileList"
                 list-type="picture-card"
@@ -176,7 +184,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="缩略图" name="thumbnailImage">
+            <a-form-item label="商品封面" name="thumbnailImage">
               <a-upload
                 v-model:file-list="editThumbFileList"
                 list-type="picture-card"
@@ -193,12 +201,39 @@
             </a-form-item>
           </a-col>
           <a-col :span="24">
-            <a-form-item label="备注" name="remark">
+            <a-form-item label="商品简介" name="remark">
               <a-textarea
                 v-model:value="editForm.remark"
-                placeholder="请输入备注"
+                placeholder="请输入商品简介"
                 :rows="3"
                 :maxlength="255"
+                show-count
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="排序" name="sort">
+              <a-input-number
+                v-model:value="editForm.sort"
+                style="width: 100%"
+                :min="0"
+                placeholder="请输入排序"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="状态" name="status">
+              <a-radio-group v-model:value="editForm.status">
+                <a-radio value="ENABLE">上架</a-radio>
+                <a-radio value="DISABLE">下架</a-radio>
+              </a-radio-group>
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="所属门店">
+              <a-input
+                :value="shopOptions.find((s) => s.value === detailData?.shopId)?.label || '-'"
+                disabled
               />
             </a-form-item>
           </a-col>
@@ -235,7 +270,7 @@ import { useRoute } from 'vue-router'
 import { message, Modal } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import { getPackageStatusText, getPackageStatusColor } from '@/utils/utils'
-import { mockData } from '@/views/car-rental/package/list/mock'
+import { mockData } from '@/views/car-rental/goods/list/mock'
 import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
 import BasicChangeComparison from '@/views/car-rental/components/BasicChangeComparison.vue'
 import {
@@ -269,7 +304,18 @@ const previewTitle = ref('')
 const contentVisible = ref(false)
 const contentRecord = ref({})
 
-const packageFields = ['套餐名称', '状态', '排序', '适用车型', '适用电池', '套餐主图', '缩略图', '备注']
+const packageFields = ['商品名称', '商品类型', '状态', '排序', '适用车型', '适用电池', '商品主图', '商品封面', '商品简介']
+
+// 商品类型：运营在表单中选择，决定可配置的车型池 / 电池池
+const GOODS_TYPE_MAP = {
+  package: { text: '车辆（含电池）', color: 'orange' },
+  vehicle: { text: '仅车辆', color: 'blue' },
+  battery: { text: '仅电池', color: 'green' },
+}
+
+const goodsType = computed(
+  () => GOODS_TYPE_MAP[detailData.value?.goodsType] || { text: '-', color: 'default' },
+)
 
 const getVehicleName = (ids) => {
   const list = Array.isArray(ids) ? ids : ids != null ? [ids] : []
@@ -310,14 +356,14 @@ const operationList = ref([
     type: '基础信息',
     before: {},
     after: {
-      套餐名称: '两轮轻骑-标准版',
+      商品名称: '两轮轻骑-标准版',
       状态: '上架',
       排序: '1',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-001',
-      套餐主图: '已上传',
-      缩略图: '已上传',
-      备注: '新手推荐套餐',
+      商品主图: '已上传',
+      商品封面: '已上传',
+      商品简介: '新手推荐商品',
     },
   },
   {
@@ -326,24 +372,24 @@ const operationList = ref([
     time: '2024-03-10 09:15:42',
     type: '基础信息',
     before: {
-      套餐名称: '两轮轻骑-标准版',
+      商品名称: '两轮轻骑-标准版',
       状态: '上架',
       排序: '1',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-001',
-      套餐主图: '已上传',
-      缩略图: '已上传',
-      备注: '新手推荐套餐',
+      商品主图: '已上传',
+      商品封面: '已上传',
+      商品简介: '新手推荐商品',
     },
     after: {
-      套餐名称: '两轮轻骑-升级版',
+      商品名称: '两轮轻骑-升级版',
       状态: '上架',
       排序: '2',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-001',
-      套餐主图: '已上传',
-      缩略图: '已上传',
-      备注: '含增值服务',
+      商品主图: '已上传',
+      商品封面: '已上传',
+      商品简介: '含增值服务',
     },
   },
   {
@@ -352,20 +398,20 @@ const operationList = ref([
     time: '2024-03-12 16:48:05',
     type: '基础信息',
     before: {
-      套餐名称: '两轮轻骑-升级版',
+      商品名称: '两轮轻骑-升级版',
       状态: '上架',
       排序: '2',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-001',
-      备注: '含增值服务',
+      商品简介: '含增值服务',
     },
     after: {
-      套餐名称: '两轮轻骑-升级版',
+      商品名称: '两轮轻骑-升级版',
       状态: '下架',
       排序: '3',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-002',
-      备注: '暂停售卖',
+      商品简介: '暂停售卖',
     },
   },
 ])
@@ -385,8 +431,9 @@ const handleEdit = () => {
   const record = detailData.value || {}
   Object.assign(editForm, {
     packageName: record.packageName || '',
+    goodsType: record.goodsType || 'package',
     status: record.status || 'ENABLE',
-    sort: record.sort ?? null,
+    sort: record.sort ?? 99,
     remark: record.remark || '',
     // 兼容旧的单值数据，统一转为数组（多选）
     vehicleId: Array.isArray(record.vehicleId)
@@ -419,8 +466,9 @@ const editThumbFileList = ref([])
 
 const editForm = reactive({
   packageName: '',
+  goodsType: 'package',
   status: 'ENABLE',
-  sort: null,
+  sort: 99,
   remark: '',
   vehicleId: [],
   batteryId: [],
@@ -428,19 +476,45 @@ const editForm = reactive({
   thumbnailImage: '',
 })
 
+// 切换商品类型时清空不再适用的池，避免残留脏数据
+const handleGoodsTypeChange = () => {
+  if (editForm.goodsType === 'vehicle') editForm.batteryId = []
+  if (editForm.goodsType === 'battery') editForm.vehicleId = []
+  editFormRef.value?.clearValidate(['vehicleId', 'batteryId'])
+}
+
 const editRules = {
   packageName: [
-    { required: true, message: '请输入套餐名称', trigger: 'blur' },
-    { max: 64, message: '套餐名称最多64位', trigger: 'blur' },
+    { required: true, message: '请输入商品名称', trigger: 'blur' },
+    { max: 64, message: '商品名称最多64字符', trigger: 'blur' },
   ],
+  remark: [{ max: 255, message: '商品简介最多255字符', trigger: 'blur' }],
   sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
+  goodsType: [{ required: true, message: '请选择商品类型', trigger: 'change' }],
+  vehicleId: [
+    {
+      // 构成校验按商品类型收敛：仅电池不校验车型池，仅车辆不校验电池池
+      validator: () => {
+        const needVehicle = editForm.goodsType !== 'battery'
+        const needBattery = editForm.goodsType !== 'vehicle'
+        if (needVehicle && !editForm.vehicleId.length) {
+          return Promise.reject('请选择适用车型')
+        }
+        if (needBattery && !editForm.batteryId.length) {
+          return Promise.reject('请选择适用电池')
+        }
+        return Promise.resolve()
+      },
+      trigger: 'change',
+    },
+  ],
   mainImage: [
     {
       required: true,
       validator: (_rule, _value, callback) => {
         if (!editForm.mainImage) {
-          callback(new Error('请上传套餐主图'))
+          callback(new Error('请上传商品主图'))
         } else {
           callback()
         }
@@ -492,6 +566,7 @@ const handleEditOk = async () => {
   }
   Object.assign(detailData.value, {
     packageName: editForm.packageName,
+    goodsType: editForm.goodsType,
     status: editForm.status,
     sort: editForm.sort,
     remark: editForm.remark,
@@ -572,7 +647,7 @@ const handleViewContent = (record) => {
   contentVisible.value = true
 }
 
-// TODO: 接入套餐详情接口，当前用 query.id 取模拟数据
+// TODO: 接入商品详情接口，当前用 query.id 取模拟数据
 const loadDetail = () => {
   const id = route.query.id
   const found = mockData.find((p) => String(p.id) === String(id))
@@ -599,5 +674,55 @@ loadDetail()
 }
 :deep(.view-link:hover) {
   color: #4096ff;
+}
+
+/* 商品信息：设备品类 × 型号 表格化布局 */
+.goods-info {
+  margin-bottom: 16px;
+}
+
+.goods-info-title {
+  margin-bottom: 8px;
+  color: rgba(0, 0, 0, 0.85);
+}
+
+.goods-info-table {
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.goods-info-row {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #f0f0f0;
+}
+
+.goods-info-row:first-child {
+  border-top: none;
+}
+
+.goods-info-head {
+  background: #fafafa;
+  font-weight: 500;
+}
+
+.goods-info-category {
+  width: 160px;
+  padding: 12px 16px;
+  flex-shrink: 0;
+}
+
+.goods-info-model {
+  flex: 1;
+  padding: 12px 16px;
+}
+
+.goods-info-form-item {
+  margin-bottom: 0;
+}
+
+.goods-info-form-item :deep(.ant-form-item-explain) {
+  padding-top: 4px;
 }
 </style>

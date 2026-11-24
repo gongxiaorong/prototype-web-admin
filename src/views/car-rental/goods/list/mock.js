@@ -1,4 +1,4 @@
-// 套餐列表 mock 数据（列表页与详情页共用）
+// 商品列表 mock 数据（列表页与详情页共用）
 // 定价结构：rentalPeriod 开放档位 + pricing 档位明细（租金 = Σ明细）+ versions 版本快照
 import { attachMockDualPricing } from '@/views/car-rental/utils/pricing'
 
@@ -6,7 +6,8 @@ export const mockData = [
   {
     id: 1,
     shopId: '1',
-    packageName: '标准套餐',
+    packageName: '标准商品',
+    goodsType: 'package',
     mainImage: 'https://placehold.co/454x454/1677ff/fff?text=Package-01',
     thumbnailImage: 'https://placehold.co/170x170/1677ff/fff?text=Package-01',
     vehicleId: 1,
@@ -86,11 +87,12 @@ export const mockData = [
   {
     id: 2,
     shopId: '2',
-    packageName: '高配套餐',
+    packageName: '高配商品',
+    goodsType: 'vehicle',
     mainImage: 'https://placehold.co/454x454/52c41a/fff?text=Package-02',
     thumbnailImage: 'https://placehold.co/170x170/52c41a/fff?text=Package-02',
     vehicleId: 2,
-    batteryId: 2,
+    batteryId: null,
     sort: 2,
     status: 'ENABLE',
     rentalPeriod: ['day', 'week', 'month'],
@@ -157,5 +159,5 @@ export const mockData = [
   },
 ]
 
-// 原型 mock：为每个套餐补齐「租赁 / 以租代购」两种业务模式，且每个周期都有固定租金与按项累加两种价格
+// 原型 mock：为每个商品补齐「租赁 / 以租代购」两种业务模式，且每个周期都有固定租金与按项累加两种价格
 mockData.forEach((item) => attachMockDualPricing(item))

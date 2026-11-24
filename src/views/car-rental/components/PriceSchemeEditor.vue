@@ -28,7 +28,7 @@
           >
             <div class="card__head">
               <span class="card__handle" title="按住拖拽排序" @click.stop>⠿</span>
-              <span class="card__name">{{ getEntryName(entry) }}</span>
+              <span class="card__name">{{ getEntryDisplayName(entry) }}</span>
               <a-tag :color="entry.composition === 'fixed' ? 'blue' : 'green'">
                 {{ ENTRY_COMPOSITION_LABELS[entry.composition] }}
               </a-tag>
@@ -54,6 +54,34 @@
                 <span>尾款</span>
                 <span>{{ formatPrice(entry.finalPayment ?? 0) }}</span>
               </div>
+              <div
+                class="card__row"
+                :class="{ 'is-clickable': entry.composition === 'itemized' }"
+                @click.stop="entry.composition === 'itemized' && toggleExpand(entry)"
+              >
+                <span>租金</span>
+                <span class="card__rent">
+                  {{ getEntryName(entry) }}
+                  <DownOutlined
+                    v-if="entry.composition === 'itemized'"
+                    class="card__chevron"
+                    :class="{ 'is-open': expandedEntryIds.includes(entry.id) }"
+                  />
+                </span>
+              </div>
+              <div
+                v-if="entry.composition === 'itemized' && expandedEntryIds.includes(entry.id)"
+                class="card__detail"
+              >
+                <div v-for="item in visibleItemsOf(entry)" :key="item.id" class="items-pop__row">
+                  <span class="items-pop__name">{{ item.name }}</span>
+                  <span class="items-pop__amt">{{ formatPrice(item.amount) }}</span>
+                </div>
+                <div v-if="hiddenSumOf(entry) > 0" class="items-pop__row">
+                  <span class="items-pop__name">已含其他费用</span>
+                  <span class="items-pop__amt">{{ formatPrice(hiddenSumOf(entry)) }}</span>
+                </div>
+              </div>
               <div class="card__row">
                 <span>押金</span>
                 <span>{{ formatPrice(entry.deposit ?? 0) }}</span>
@@ -62,20 +90,6 @@
                 <span>付款日</span>
                 <span>{{ payDayText(entry.payDayOffset, entry.duration) }}</span>
               </div>
-            </div>
-
-            <div v-if="entry.composition === 'itemized'" class="card__items">
-              <div v-for="item in previewOf(entry).list" :key="item.id" class="card__item">
-                {{ item.name }}：{{ formatPrice(item.amount) }}
-              </div>
-              <button
-                v-if="previewOf(entry).more || previewOf(entry).expanded"
-                type="button"
-                class="card__more"
-                @click.stop="toggleExpand(entry)"
-              >
-                {{ previewOf(entry).expanded ? '收起' : `等 ${previewOf(entry).more} 项…` }}
-              </button>
             </div>
 
             <div class="card__foot">
@@ -123,6 +137,7 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { message, Modal } from 'ant-design-vue'
+import { DownOutlined } from '@ant-design/icons-vue'
 import PriceEntryForm from './PriceEntryForm.vue'
 import {
   BUSINESS_MODES,
@@ -131,6 +146,7 @@ import {
   PERIOD_LABELS,
   createEntry,
   formatPrice,
+  getEntryDisplayName,
   getEntryName,
   isItemVisible,
   normalizeEntryGroups,
@@ -180,20 +196,14 @@ const syncOut = () => {
 const entriesOf = (mode) => groups[mode] || []
 const enabledCount = (mode) => entriesOf(mode).filter((entry) => entry.enabled).length
 
-// 卡片明细：默认最多 3 行，超出折叠为「等 N 项」，可点击就地展开/收起
-const MAX_PREVIEW_ITEMS = 3
+// 卡片明细：行内 accordion。租金行整行可点（仅按项累加），点击在租金与押金之间展开明细，
+// 展开区限高 160px 内部滚动，隐藏项合并为「已含其他费用」
+const visibleItemsOf = (entry) => (entry.items || []).filter(isItemVisible)
+const hiddenSumOf = (entry) =>
+  (entry.items || [])
+    .filter((item) => item.visible === false)
+    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
 const expandedEntryIds = ref([])
-
-const previewOf = (entry) => {
-  const items = (entry.items || []).filter(isItemVisible)
-  const expanded = expandedEntryIds.value.includes(entry.id)
-  return {
-    list: expanded ? items : items.slice(0, MAX_PREVIEW_ITEMS),
-    more: expanded ? 0 : Math.max(0, items.length - MAX_PREVIEW_ITEMS),
-    expanded,
-  }
-}
-
 const toggleExpand = (entry) => {
   const index = expandedEntryIds.value.indexOf(entry.id)
   if (index === -1) expandedEntryIds.value.push(entry.id)
@@ -426,27 +436,54 @@ defineExpose({
 .card__row > span:last-child {
   color: rgba(0, 0, 0, 0.85);
 }
-.card__items {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed #f0f0f0;
+.card__rent {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+}
+.card__row.is-clickable {
+  cursor: pointer;
+}
+.card__chevron {
+  font-size: 10px;
+  color: rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease;
+}
+.card__chevron.is-open {
+  transform: rotate(180deg);
+}
+.card__detail {
+  margin: 2px 0 4px;
+  padding: 8px 10px;
+  background: #fafafa;
+  border-radius: 6px;
+  max-height: 160px;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
 }
-.card__item {
+.items-pop__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 13px;
+  line-height: 1.5;
+}
+.items-pop__name {
   color: rgba(0, 0, 0, 0.65);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.card__more {
-  align-self: flex-start;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  font-size: 13px;
-  line-height: 1.6;
-  color: #1677ff;
-  cursor: pointer;
+.items-pop__amt {
+  color: rgba(0, 0, 0, 0.85);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .card__foot {
   margin-top: auto;

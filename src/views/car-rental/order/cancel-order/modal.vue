@@ -39,7 +39,7 @@ import { computed, ref } from 'vue'
 import { Modal, message } from 'ant-design-vue'
 import { getCurrencySymbol } from '@/utils/utils'
 
-// 公共「取消订单」弹窗：车辆 / 电池 / 套餐订单详情统一使用
+// 公共「取消订单」弹窗：全部订单详情统一使用
 // 差异按 props 显隐：showOfflineAmount（线下支付金额）、showPayStatus（支付状态标签）
 const props = defineProps({
   orderDetail: { type: Object, required: true },

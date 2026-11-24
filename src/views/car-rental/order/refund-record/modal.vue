@@ -32,7 +32,7 @@
 import { computed, ref } from 'vue'
 import { getCurrencySymbol } from '@/utils/utils'
 
-// 共享「退款记录」弹窗：车辆 / 电池 / 套餐订单详情统一使用
+// 共享「退款记录」弹窗：全部订单详情统一使用
 // 通过 ref 调用 open(record)，record 为该次退款的目标行（主订单 / 续租单），内部仅统计该行退款记录
 const visible = ref(false)
 const targetRef = ref(null)

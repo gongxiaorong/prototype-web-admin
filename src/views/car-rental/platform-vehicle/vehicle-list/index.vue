@@ -192,23 +192,22 @@ const cascaderOptions = [
   },
 ]
 
-// 车型选项（根据门店联动）
-const allModelOptions = {
-  1001: [
+// 代理商 → 车型选项（车型主数据归属代理商）
+const agentModelOptions = {
+  101: [
     { label: '电动两轮-标准版', value: '1' },
     { label: '电动两轮-高配版', value: '2' },
   ],
-  1002: [{ label: '电动两轮-标准版', value: '1' }],
-  1003: [{ label: '电动两轮-高配版', value: '2' }],
-  2001: [{ label: '爱玛经典款', value: '3' }],
+  102: [{ label: '电动两轮-高配版', value: '2' }],
+  201: [{ label: '爱玛经典款', value: '3' }],
 }
 
 const modelOptions = ref([])
 
 const handleCascaderChange = (value) => {
   queryParams.modelId = undefined
-  if (value && value.length === 3) {
-    modelOptions.value = allModelOptions[value[2]] || []
+  if (value && value.length >= 2) {
+    modelOptions.value = agentModelOptions[value[1]] || []
   } else {
     modelOptions.value = []
   }
@@ -221,21 +220,18 @@ const shopOptions = [
   { label: '雅迪门店B', value: '3' },
 ]
 
-// 表单：门店 → 车型选项
-const formShopModels = {
-  1: [
-    { label: '电动两轮-标准版', value: '1' },
-    { label: '电动两轮-高配版', value: '2' },
-  ],
-  2: [
-    { label: '电动两轮-标准版', value: '1' },
-    { label: '电动两轮-高配版', value: '2' },
-  ],
-  3: [
-    { label: '电动两轮-标准版', value: '1' },
-    { label: '电动两轮-高配版', value: '2' },
-  ],
+// 门店 → 所属代理商（实际应从接口获取）
+const shopAgentMap = {
+  1: '101',
+  2: '101',
+  3: '101',
 }
+
+// 表单：当前门店所属代理商下的可选车型
+const formModelOptions = computed(() => {
+  if (!formData.shopId) return []
+  return agentModelOptions[shopAgentMap[formData.shopId]] || []
+})
 
 // 车型 id → 名称映射
 const modelNameMap = {
@@ -243,12 +239,8 @@ const modelNameMap = {
   2: '电动两轮-高配版',
 }
 
-// 表单：当前门店可选车型
-const formModelOptions = ref([])
-
-// 门店变化时联动车型选项并清空已选车型
-const handleShopChange = (val) => {
-  formModelOptions.value = val ? formShopModels[val] || [] : []
+// 门店变化时清空已选车型
+const handleShopChange = () => {
   formData.modelId = undefined
 }
 
@@ -374,13 +366,11 @@ const handleEdit = (record) => {
     vin: record.vin,
     controllerNo: record.controllerNo,
   })
-  formModelOptions.value = record.shopId ? formShopModels[record.shopId] || [] : []
   modalVisible.value = true
 }
 
 const handleAdd = () => {
   Object.assign(formData, defaultForm())
-  formModelOptions.value = []
   modalVisible.value = true
 }
 

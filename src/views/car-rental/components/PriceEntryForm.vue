@@ -10,6 +10,24 @@
     />
 
     <a-row :gutter="16">
+      <a-col :span="12">
+        <a-form-item label="定价名称">
+          <a-input
+            v-model:value="entry.name"
+            :maxlength="64"
+            show-count
+            placeholder="请输入定价名称"
+          />
+        </a-form-item>
+      </a-col>
+      <a-col :span="12">
+        <a-form-item label="启用状态">
+          <a-switch v-model:checked="entry.enabled" checked-children="启用" un-checked-children="停用" />
+        </a-form-item>
+      </a-col>
+    </a-row>
+
+    <a-row :gutter="16">
       <a-col :span="showDuration ? 12 : 24">
         <a-form-item label="租赁方案" required>
           <a-radio-group
@@ -154,7 +172,7 @@
 
     <a-row :gutter="16">
       <a-col :span="12">
-        <a-form-item label="押金" required>
+        <a-form-item label="押金">
           <a-input-number
             v-model:value="entry.deposit"
             style="width: 100%"
@@ -162,13 +180,8 @@
             :precision="2"
             :addon-before="currency"
             :controls="false"
-            placeholder="请输入押金"
+            placeholder="选填，默认 0"
           />
-        </a-form-item>
-      </a-col>
-      <a-col v-if="!isRto" :span="12">
-        <a-form-item label="启用状态">
-          <a-switch v-model:checked="entry.enabled" checked-children="启用" un-checked-children="停用" />
         </a-form-item>
       </a-col>
     </a-row>
@@ -191,10 +204,6 @@
           提示：如若希望消费者“先付款再使用”，请滑动至“期初”，若您希望“先使用、后付款”，请滑动选择付款的时刻。
         </div>
       </div>
-    </a-form-item>
-
-    <a-form-item v-if="isRto" label="启用状态">
-      <a-switch v-model:checked="entry.enabled" checked-children="启用" un-checked-children="停用" />
     </a-form-item>
   </a-form>
 </template>

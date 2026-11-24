@@ -2,10 +2,7 @@
   <div class="page-detail p-5">
     <a-card title="型号信息">
       <template #extra>
-        <a-space>
-          <a-button @click="handlePricing">定价</a-button>
-          <a-button type="primary" @click="handleEdit">编辑</a-button>
-        </a-space>
+        <a-button type="primary" @click="handleEdit">编辑</a-button>
       </template>
       <a-row :gutter="[24, 12]">
         <a-col :span="8">型号名称：{{ detailData?.modelName || '-' }}</a-col>
@@ -95,26 +92,6 @@
         </a-row>
       </a-form>
     </a-modal>
-
-    <a-modal
-      v-model:open="pricingVisible"
-      title="定价"
-      width="1400px"
-      destroy-on-close
-      :mask-closable="false"
-      @cancel="handlePricingClose"
-    >
-      <PriceSchemeEditor
-        ref="pricingRef"
-        v-model:rental-period="pricingData.rentalPeriod"
-        v-model:pricing="pricingData.pricing"
-        v-model:sync-orders="syncOrders"
-        :sync-order-count="syncOrderCount"
-      />
-      <template #footer>
-        <a-button type="primary" @click="pricingRef.openCreate()">新增定价</a-button>
-      </template>
-    </a-modal>
   </div>
 </template>
 
@@ -122,15 +99,9 @@
 import { ref, reactive, computed } from 'vue'
 import dayjs from '@/utils/dayjs'
 import { useRoute } from 'vue-router'
-import { message, Modal } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
 import { batteryModelList, operationList, batteryFields } from '../mock.js'
-import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
 import BasicChangeComparison from '@/views/car-rental/components/BasicChangeComparison.vue'
-import {
-  appendVersion,
-  normalizePricing,
-  getSyncOrderCount,
-} from '@/views/car-rental/utils/pricing'
 
 const route = useRoute()
 
@@ -188,68 +159,13 @@ const handleEditOk = async () => {
   editVisible.value = false
 }
 
-// 定价弹窗：仅维护租赁方案与计价方式
+// 操作记录（基础数据变更留痕）
 const operationRecords = ref([...pricingFilteredOperations])
 
 // 操作记录按操作时间倒序展示
 const sortedOperations = computed(() =>
   [...operationRecords.value].sort((a, b) => String(b.time).localeCompare(String(a.time))),
 )
-const pricingVisible = ref(false)
-const pricingRef = ref()
-const pricingData = reactive({ rentalPeriod: [], pricing: {}, versions: [] })
-
-const handlePricing = () => {
-  const record = detailData.value || {}
-  pricingData.rentalPeriod = [...(record.rentalPeriod || [])]
-  pricingData.pricing = normalizePricing(record)
-  pricingData.versions = record.versions ? JSON.parse(JSON.stringify(record.versions)) : []
-  syncOrders.value = false
-  pricingVisible.value = true
-}
-
-// 同步进行中订单（勾选后保存时二次确认）
-const syncOrders = ref(false)
-const syncOrderCount = computed(() => getSyncOrderCount(detailData.value?.id))
-
-const doSavePricing = () => {
-  const record = detailData.value
-  const versions = appendVersion(pricingData.versions, pricingData)
-  Object.assign(record, {
-    rentalPeriod: [...pricingData.rentalPeriod],
-    pricing: JSON.parse(JSON.stringify(pricingData.pricing)),
-    versions,
-    updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-  })
-  message.success(
-    syncOrders.value
-      ? `定价已保存，已同步 ${syncOrderCount.value} 个订单为新定价`
-      : '定价已保存',
-  )
-  pricingVisible.value = false
-}
-
-const handlePricingOk = async () => {
-  if (!(await pricingRef.value?.validate())) return
-  if (syncOrders.value) {
-    Modal.confirm({
-      title: '同步订单定价',
-      content: `确定同步 ${syncOrderCount.value} 个订单为新定价吗？同步后无法回退，请谨慎操作。`,
-      onOk: doSavePricing,
-    })
-    return
-  }
-  doSavePricing()
-}
-
-// 弹窗底部仅有「新增定价」，关闭即保存（无改动则直接关闭）
-const handlePricingClose = () => {
-  if (pricingRef.value?.isDirty?.()) {
-    handlePricingOk()
-    return
-  }
-  pricingVisible.value = false
-}
 
 // 操作记录统一展示当前登录用户（原型阶段与右上角账号一致）
 const CURRENT_OPERATOR = 'Admin'

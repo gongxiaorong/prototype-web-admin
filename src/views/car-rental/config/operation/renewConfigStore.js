@@ -44,7 +44,7 @@ export const defaultStoreConfig = {
     allowAutoOther: true, // 允许其它方案（天租、周租、月租）自动续租
     autoRenewAdvanceDays: 0, // 自动续租：非时租方案到期前 N 天触发
     autoRenewAdvanceMinutes: 10, // 自动续租：时租方案到期前 N 分钟触发
-    autoRenewOrderTypes: ['VEHICLE', 'BATTERY', 'PACKAGE'], // 自动续租适用订单类型
+    autoRenewOrderTypes: ['vehicle', 'battery', 'package'], // 自动续租适用商品构成
     failThreshold: 10, // 连续扣款失败次数上限
   },
   // 买断配置（以租代购）：期数 N 由方案级「总期数」负责；状态流转与扣款见 statusFlow.rentToOwn
