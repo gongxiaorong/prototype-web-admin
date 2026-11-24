@@ -15,7 +15,7 @@
   "dependencies": {
     "@ant-design/icons-vue": "^7.0.1",
     "ant-design-vue": "^4.2.3",
-    "antdv-pro-layout": "^4.2.1",
+    "antdv-pro-layout": "^4.2.7",
     "dayjs": "^1.11.20",
     "echarts": "^5.6.0",
     "pinia": "^3.0.4",

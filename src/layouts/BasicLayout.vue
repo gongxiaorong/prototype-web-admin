@@ -1,15 +1,16 @@
 <template>
-  <pro-layout
-    v-bind="proConfig"
-    :class="isPlatformTop ? 'platform-top-nav' : ''"
-    v-model:collapsed="state.collapsed"
-    v-model:selectedKeys="state.selectedKeys"
-    v-model:openKeys="state.openKeys"
-    :loading="loading"
-    :menu-data="layoutMenuData"
-    style="min-height: 100vh"
-    iconfont-url="//at.alicdn.com/t/font_2804900_2sp8hxw3ln8.js"
-  >
+  <!-- pro-layout 是 inheritAttrs: false，class 不会透传到 DOM，故用外层 div 承载平台标识类 -->
+  <div :class="isPlatformTop ? 'platform-top-nav' : ''">
+    <pro-layout
+      v-bind="proConfig"
+      v-model:collapsed="state.collapsed"
+      v-model:selectedKeys="state.selectedKeys"
+      v-model:openKeys="state.openKeys"
+      :loading="loading"
+      :menu-data="layoutMenuData"
+      style="min-height: 100vh"
+      iconfont-url="//at.alicdn.com/t/font_2804900_2sp8hxw3ln8.js"
+    >
     <template #menuHeaderRender="{ collapsed }">
       <div v-if="!collapsed" class="logo-row">
         <img
@@ -41,7 +42,8 @@
         {{ route.breadcrumbName }}
       </RouterLink>
     </template>
-  </pro-layout>
+    </pro-layout>
+  </div>
 </template>
 
 <script setup>
@@ -121,6 +123,8 @@ const proConfig = computed(() => ({
   fixedHeader: true,
   fixSiderbar: true,
   splitMenus: isPlatformTop.value,
+  // 顶栏高度：库默认 48px 偏矮，管理平台用 64px（库会自动联动侧边栏偏移）
+  headerHeight: isPlatformTop.value ? 64 : 48,
 }))
 
 const currentUser = reactive({
@@ -151,19 +155,6 @@ watch(
 </script>
 
 <style scoped>
-/* 管理平台顶部导航抬高至 64px（antd 默认 48px 偏矮），仅 mix 布局生效 */
-:deep(.platform-top-nav .ant-pro-header-mix) {
-  height: 64px;
-  line-height: 64px;
-}
-:deep(.platform-top-nav .ant-pro-header-mix .ant-menu-horizontal) {
-  line-height: 64px;
-  border-bottom: none;
-}
-:deep(.platform-top-nav .logo-row) {
-  height: 64px;
-  padding: 0 16px;
-}
 .logo-row {
   display: flex;
   align-items: center;
@@ -178,5 +169,39 @@ watch(
   font-weight: 600;
   color: #ffffff;
   white-space: nowrap;
+}
+
+/* 管理平台顶栏（64px）：logo 区与左侧菜单栏等宽，菜单从侧栏右边缘开始 */
+:global(.platform-top-nav .ant-pro-top-nav-header-main) {
+  height: 100%;
+  padding-left: 0;
+}
+:global(.platform-top-nav .ant-pro-top-nav-header-main-left) {
+  flex: 0 0 200px;
+  width: 200px;
+  height: 100%;
+}
+:global(.platform-top-nav .ant-pro-top-nav-header-logo) {
+  height: 100%;
+  padding-left: 16px;
+  overflow: visible;
+}
+/* 清掉 logo-row 的固定高度与内边距，让它与 64px 顶栏等高居中 */
+:global(.platform-top-nav .ant-pro-top-nav-header-logo .logo-row) {
+  height: 64px;
+  padding: 0;
+  line-height: 1;
+}
+:global(.platform-top-nav .ant-pro-top-nav-header-main-menu) {
+  margin-left: 0;
+}
+:global(.platform-top-nav .ant-pro-top-nav-header-main-menu .ant-menu-horizontal) {
+  line-height: 64px;
+  border-bottom: none;
+}
+:global(.platform-top-nav .ant-pro-top-nav-header-main-menu .ant-menu-horizontal > .ant-menu-item),
+:global(.platform-top-nav .ant-pro-top-nav-header-main-menu .ant-menu-horizontal > .ant-menu-submenu) {
+  height: 64px;
+  line-height: 64px;
 }
 </style>

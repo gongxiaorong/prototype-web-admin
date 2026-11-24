@@ -1,5 +1,26 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { createVNode } from 'vue'
+import {
+  HomeOutlined,
+  DashboardOutlined,
+  TeamOutlined,
+  UserOutlined,
+  AppstoreOutlined,
+  SafetyCertificateOutlined,
+  SettingOutlined,
+} from '@ant-design/icons-vue'
 import BlankLayout from '../layouts/BlankLayout.vue'
+
+// 菜单图标：antdv-pro-layout 支持 meta.icon 传 VNode（见其 typings：icon?: string | VNode）
+const platformIcons = {
+  home: createVNode(HomeOutlined),
+  operationCenter: createVNode(DashboardOutlined),
+  agent: createVNode(TeamOutlined),
+  user: createVNode(UserOutlined),
+  product: createVNode(AppstoreOutlined),
+  auth: createVNode(SafetyCertificateOutlined),
+  system: createVNode(SettingOutlined),
+}
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -847,13 +868,13 @@ const router = createRouter({
             {
               path: '/car-rental-platform/home',
               name: 'car-rental-platform-home',
-              meta: { title: '首页' },
+              meta: { title: '首页', icon: platformIcons.home },
               component: () => import('@/views/car-rental/platform-placeholder/index.vue'),
             },
             {
               path: '/car-rental-platform/operation-center',
               name: 'car-rental-platform-operation-center',
-              meta: { title: '运营中心', flat: true },
+              meta: { title: '运营中心', icon: platformIcons.operationCenter, flat: true },
               component: BlankLayout,
               redirect: () => ({ name: 'car-rental-platform-operation-center-index' }),
               children: [
@@ -868,7 +889,7 @@ const router = createRouter({
             {
               path: '/car-rental-platform/agent',
               name: 'car-rental-platform-agent',
-              meta: { title: '代理商管理', flat: true },
+              meta: { title: '代理商管理', icon: platformIcons.agent, flat: true },
               component: BlankLayout,
               redirect: () => ({ name: 'car-rental-platform-agent-index' }),
               children: [
@@ -883,7 +904,7 @@ const router = createRouter({
             {
               path: '/car-rental-platform/user',
               name: 'car-rental-platform-user',
-              meta: { title: '用户管理', icon: 'icon-tuijian', flat: true },
+              meta: { title: '用户管理', icon: platformIcons.user, flat: true },
               component: BlankLayout,
               redirect: () => ({ name: 'car-rental-platform-user-feedback' }),
               children: [
@@ -905,7 +926,7 @@ const router = createRouter({
             {
               path: '/car-rental-platform/product',
               name: 'car-rental-platform-product',
-              meta: { title: '产品管理', icon: 'icon-tuijian', flat: true },
+              meta: { title: '产品管理', icon: platformIcons.product, flat: true },
               component: BlankLayout,
               redirect: () => ({ name: 'car-rental-platform-vehicle-model-list' }),
               children: [
@@ -935,7 +956,7 @@ const router = createRouter({
             {
               path: '/car-rental-platform/auth',
               name: 'car-rental-platform-auth',
-              meta: { title: '权限管理', flat: true },
+              meta: { title: '权限管理', icon: platformIcons.auth, flat: true },
               component: BlankLayout,
               redirect: () => ({ name: 'car-rental-platform-auth-index' }),
               children: [
@@ -950,7 +971,7 @@ const router = createRouter({
             {
               path: '/car-rental-platform/system',
               name: 'car-rental-platform-system',
-              meta: { title: '系统管理', icon: 'icon-tuijian', flat: true },
+              meta: { title: '系统管理', icon: platformIcons.system, flat: true },
               component: BlankLayout,
               redirect: () => ({ name: 'car-rental-platform-system-menu' }),
               children: [
