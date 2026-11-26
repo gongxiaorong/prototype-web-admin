@@ -54,7 +54,6 @@
             <a-space>
               <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
-              <a @click="handlePricing(record)">定价</a>
             </a-space>
           </template>
         </template>
@@ -86,42 +85,14 @@
         </a-row>
       </a-form>
     </a-modal>
-
-    <!-- 定价弹窗：仅维护定价方案 -->
-    <a-modal
-      v-model:open="pricingModalVisible"
-      title="定价"
-      width="1400px"
-      destroy-on-close
-      :mask-closable="false"
-      @cancel="handlePricingClose"
-    >
-      <PriceSchemeEditor
-        ref="pricingRef"
-        v-model:rental-period="pricingData.rentalPeriod"
-        v-model:pricing="pricingData.pricing"
-        v-model:sync-orders="syncOrders"
-        :sync-order-count="syncOrderCount"
-      />
-      <template #footer>
-        <a-button type="primary" @click="pricingRef.openCreate()">新增定价</a-button>
-      </template>
-    </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
-import dayjs from '@/utils/dayjs'
+import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { message, Modal } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
 import { batteryModelList } from '../mock.js'
-import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
-import {
-  appendVersion,
-  normalizePricing,
-  getSyncOrderCount,
-} from '@/views/car-rental/utils/pricing'
 
 const route = useRoute()
 const router = useRouter()
@@ -169,9 +140,6 @@ const formRef = ref()
 const formData = reactive({
   id: null,
   sort: null,
-  rentalPeriod: ['hour', 'day', 'week', 'month'],
-  pricing: {},
-  versions: [],
 })
 
 const rules = {
@@ -211,9 +179,6 @@ const handleReset = () => {
   fetchData()
 }
 
-// 定价方案编辑器（仅定价弹窗使用）
-const pricingRef = ref()
-
 const handleEdit = (record) => {
   Object.assign(formData, { ...record })
   modalVisible.value = true
@@ -238,71 +203,6 @@ const handleModalOk = async () => {
     return
   }
   doSave()
-}
-
-// 定价弹窗：只维护租赁方案与计价方式，不改动基础信息
-const pricingModalVisible = ref(false)
-
-const pricingData = reactive({
-  id: null,
-  rentalPeriod: [],
-  pricing: {},
-  versions: [],
-})
-
-const handlePricing = (record) => {
-  pricingData.id = record.id
-  pricingData.rentalPeriod = [...(record.rentalPeriod || [])]
-  pricingData.pricing = normalizePricing(record)
-  pricingData.versions = record.versions ? JSON.parse(JSON.stringify(record.versions)) : []
-  syncOrders.value = false
-  pricingModalVisible.value = true
-}
-
-// 同步进行中订单（勾选后保存时二次确认）
-const syncOrders = ref(false)
-const syncOrderCount = computed(() => getSyncOrderCount(pricingData.id))
-
-const doSavePricing = () => {
-  const versions = appendVersion(pricingData.versions, pricingData)
-  const index = dataList.value.findIndex((item) => item.id === pricingData.id)
-  if (index !== -1) {
-    dataList.value[index] = {
-      ...dataList.value[index],
-      rentalPeriod: [...pricingData.rentalPeriod],
-      pricing: JSON.parse(JSON.stringify(pricingData.pricing)),
-      versions,
-      updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-    }
-  }
-  message.success(
-    syncOrders.value
-      ? `定价已保存，已同步 ${syncOrderCount.value} 个订单为新定价`
-      : '定价已保存',
-  )
-  pricingModalVisible.value = false
-}
-
-const handlePricingOk = async () => {
-  if (!(await pricingRef.value?.validate())) return
-  if (syncOrders.value) {
-    Modal.confirm({
-      title: '同步订单定价',
-      content: `确定同步 ${syncOrderCount.value} 个订单为新定价吗？同步后无法回退，请谨慎操作。`,
-      onOk: doSavePricing,
-    })
-    return
-  }
-  doSavePricing()
-}
-
-// 弹窗底部仅有「新增定价」，关闭即保存（无改动则直接关闭）
-const handlePricingClose = () => {
-  if (pricingRef.value?.isDirty?.()) {
-    handlePricingOk()
-    return
-  }
-  pricingModalVisible.value = false
 }
 </script>
 
