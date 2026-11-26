@@ -3,8 +3,8 @@
 - 版本：v1.0（2026-11-25）
 - 状态：定价模块已落地（`E:\test\prototype-app-yadea-rental\index.html`，`#root-merchant`）；订单 / 充值 / 资产按本文对齐
 - 定位：移动端**商户端页面层**。跨端共用的业务模型、状态枚举、资金口径、订单卡片、操作矩阵、词表见 [mobile-overview.md](mobile-overview.md)，本文不重复。
-- 上游：共享模型 [price-entry-model-spec.md](price-entry-model-spec.md)、链路总览 [pricing-overview.md](pricing-overview.md)、本期需求总册 [prd-rental-org-pricing.md](prd-rental-org-pricing.md)（子册 [prd-01](prd-01-agent-owns-master-data.md) / [prd-02](prd-02-model-template-library.md) / [prd-03](prd-03-rto-and-pricing.md)）、术语主源 [CONTEXT.md](../../CONTEXT.md)
-- 决策依据：ADR [0009](adr/0009-price-entry-model.md)、[0011](adr/0011-goods-as-pricing-host.md)、[0012](adr/0012-shop-as-site-agent-owns-goods.md)
+- 上游：共享模型 [price-entry-model-spec.md](../web/price-entry-model-spec.md)、链路总览 [pricing-overview.md](../web/pricing-overview.md)、本期需求总册 [prd-rental-org-pricing.md](../web/prd-rental-org-pricing.md)（子册 [prd-01](../web/prd-01-agent-owns-master-data.md) / [prd-02](../web/prd-02-model-template-library.md) / [prd-03](../web/prd-03-rto-and-pricing.md)）、术语主源 [CONTEXT.md](../../CONTEXT.md)
+- 决策依据：ADR [0009](../adr/0009-price-entry-model.md)、[0011](../adr/0011-goods-as-pricing-host.md)、[0012](../adr/0012-shop-as-site-agent-owns-goods.md)
 - 视觉参考：`assets/mockup-entity.png`（列表与详情卡片）、`assets/mockup-payday.png`（付款日滑块）、`assets/mockup-error.png`（错误态）、`assets/mockup-flow.png`（页面切换）
 
 ---
@@ -675,8 +675,8 @@ Rp 180.000,00/7天                        [开关]
 任务：商户 App 定价补「可用门店」+ 新增「商品排序」页
 
 == 零、边界 ==
-只改 #root-merchant；数据模型见 docs/car-rental/price-entry-model-spec.md；
-可用门店口径见 docs/car-rental/prd-03-rto-and-pricing.md §4.4。
+只改 #root-merchant；数据模型见 docs/web/price-entry-model-spec.md；
+可用门店口径见 docs/web/prd-03-rto-and-pricing.md §4.4。
 
 == 一、可用门店（B3）==
 1. Entry 新增 shopIds: string[]，非必填，空数组 = 不限制门店。

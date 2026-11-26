@@ -34,8 +34,8 @@ L2  端页面层
 |---|---|
 | 理解定价是什么、字段怎么定义 | 本文 §2 → [price-entry-model-spec.md](price-entry-model-spec.md) §2–§4 |
 | 改 Web 定价弹窗 | [price-entry-model-spec.md](price-entry-model-spec.md) §8 |
-| 改商户 App 定价页 | [b-app-spec.md](b-app-spec.md) §4 |
-| 改消费者 App 选卡/下单 | [c-app-spec.md](c-app-spec.md) §3–§5 |
+| 改商户 App 定价页 | [b-app-spec.md](../app/b-app-spec.md) §4 |
+| 改消费者 App 选卡/下单 | [c-app-spec.md](../app/c-app-spec.md) §3–§5 |
 | 交付给 App 执行 Agent | 对应端文档的「实施提示词」章节 |
 | 旧 4 周期数据如何迁移 | [price-entry-model-spec.md](price-entry-model-spec.md) §9 |
 
@@ -117,11 +117,11 @@ L2  端页面层
 |---|---|---|
 | [pricing-overview.md](pricing-overview.md)（本文） | v1.3 | 生效 |
 | [price-entry-model-spec.md](price-entry-model-spec.md) | v1.14 | 已定版，Web 已实施 |
-| [b-app-spec.md](b-app-spec.md) | v1.1 | 定价已落地 |
-| [c-app-spec.md](c-app-spec.md) | v1.1 | 定版，待实施 |
-| [mobile-overview.md](mobile-overview.md) | v1.0 | 生效 |
-| [adr/0009-price-entry-model.md](adr/0009-price-entry-model.md) | — | 已定案（已落地） |
-| [adr/0011-goods-as-pricing-host.md](adr/0011-goods-as-pricing-host.md) | — | 已定案（待实施） |
+| [b-app-spec.md](../app/b-app-spec.md) | v1.1 | 定价已落地 |
+| [c-app-spec.md](../app/c-app-spec.md) | v1.1 | 定版，待实施 |
+| [mobile-overview.md](../app/mobile-overview.md) | v1.0 | 生效 |
+| [adr/0009-price-entry-model.md](../adr/0009-price-entry-model.md) | — | 已定案（已落地） |
+| [adr/0011-goods-as-pricing-host.md](../adr/0011-goods-as-pricing-host.md) | — | 已定案（待实施） |
 
 ---
 
@@ -141,7 +141,7 @@ L2  端页面层
 | 实施提示词 | —（Web 已实施） | §15 迭代批次 | §9 + §10 迭代批次 |
 | 变更记录 | §12 | §16 | §11 |
 
-> 跨端共用的状态枚举、资金口径、订单卡片、操作矩阵、词表统一在 [mobile-overview.md](mobile-overview.md)，端册不重复。
+> 跨端共用的状态枚举、资金口径、订单卡片、操作矩阵、词表统一在 [mobile-overview.md](../app/mobile-overview.md)，端册不重复。
 
 > 新增端文档时按此表覆盖全部要素；章节编号可不同，但要素不得缺失。
 

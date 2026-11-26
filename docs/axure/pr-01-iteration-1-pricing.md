@@ -3,8 +3,8 @@
 | 项目 | 内容 |
 | --- | --- |
 | 迭代 | 第一次迭代（三次累积迭代的第一批） |
-| 需求 | [REQ-03 以租代购与定价](../car-rental/prd-03-rto-and-pricing.md) |
-| 关联决策 | [ADR 0009](../car-rental/adr/0009-price-entry-model.md) 价格条目模型、[ADR 0011](../car-rental/adr/0011-goods-as-pricing-host.md) 商品承载定价 |
+| 需求 | [REQ-03 以租代购与定价](../web/prd-03-rto-and-pricing.md) |
+| 关联决策 | [ADR 0009](../adr/0009-price-entry-model.md) 价格条目模型、[ADR 0011](../adr/0011-goods-as-pricing-host.md) 商品承载定价 |
 | 状态 | 已交付 |
 
 ---

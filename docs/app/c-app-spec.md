@@ -3,8 +3,8 @@
 - 版本：v1.0（2026-11-25）
 - 状态：定版，待实施（目标文件 `E:\test\prototype-app-yadea-rental\index.html` 的 `#root-user`）
 - 定位：移动端**消费者端页面层**。跨端共用的业务模型、状态枚举、资金口径、订单卡片、操作矩阵、词表见 [mobile-overview.md](mobile-overview.md)，本文不重复。
-- 上游：共享模型 [price-entry-model-spec.md](price-entry-model-spec.md)、链路总览 [pricing-overview.md](pricing-overview.md)、本期需求总册 [prd-rental-org-pricing.md](prd-rental-org-pricing.md)（子册 [prd-01](prd-01-agent-owns-master-data.md) / [prd-02](prd-02-model-template-library.md) / [prd-03](prd-03-rto-and-pricing.md)）、术语主源 [CONTEXT.md](../../CONTEXT.md)
-- 决策依据：ADR [0009](adr/0009-price-entry-model.md)、[0011](adr/0011-goods-as-pricing-host.md)、[0012](adr/0012-shop-as-site-agent-owns-goods.md)
+- 上游：共享模型 [price-entry-model-spec.md](../web/price-entry-model-spec.md)、链路总览 [pricing-overview.md](../web/pricing-overview.md)、本期需求总册 [prd-rental-org-pricing.md](../web/prd-rental-org-pricing.md)（子册 [prd-01](../web/prd-01-agent-owns-master-data.md) / [prd-02](../web/prd-02-model-template-library.md) / [prd-03](../web/prd-03-rto-and-pricing.md)）、术语主源 [CONTEXT.md](../../CONTEXT.md)
+- 决策依据：ADR [0009](../adr/0009-price-entry-model.md)、[0011](../adr/0011-goods-as-pricing-host.md)、[0012](../adr/0012-shop-as-site-agent-owns-goods.md)
 - 视觉参考：`assets/c-app-pricing-mockup.png`（源文件 `assets/c-app-pricing-mockup.html`，改样式后重新截图覆盖）
 - 范围：商品列表 / 商品详情 / 选卡 / 费用明细 / 下单 / 续租选卡层 / 订单。不含支付收银台、账期明细页的独立设计（沿用既有实现，操作显隐见 [mobile-overview.md §6.2](mobile-overview.md)）。
 
@@ -72,7 +72,7 @@
 
 ## 3. 页面规范
 
-![C 端定价选卡示意：商品列表 / 租赁详情 / 以租代购详情](assets/c-app-pricing-mockup.png)
+![C 端定价选卡示意：商品列表 / 租赁详情 / 以租代购详情](../car-rental/assets/c-app-pricing-mockup.png)
 
 ### 3.1 商品列表
 

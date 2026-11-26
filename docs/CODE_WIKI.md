@@ -1,6 +1,6 @@
 # 项目 Code Wiki 文档
 
-> 本文件描述当前仓库的实际代码结构与模块组织，随代码演进维护。业务术语与领域共识见仓库根 `CONTEXT.md`，定价链路见 `docs/car-rental/pricing-overview.md`，页面规范见 `AGENTS.md`。
+> 本文件描述当前仓库的实际代码结构与模块组织，随代码演进维护。业务术语与领域共识见仓库根 `CONTEXT.md`，定价链路见 `docs/web/pricing-overview.md`，页面规范见 `AGENTS.md`。
 
 ## 1. 项目概述
 
@@ -387,5 +387,5 @@ pnpm format     # 代码格式化（oxfmt src/）
 | 工具函数       | `src/utils/utils.js`                              |
 | 全局配置 store | `src/stores/config.js`                            |
 | 领域术语       | `CONTEXT.md`                                      |
-| 架构决策记录   | `docs/car-rental/adr/`（0009 定价模型、0010 商品模板库、0011 商品承载定价） |
+| 架构决策记录   | `docs/adr/`（0009 定价模型、0010 型号模板库、0011 商品承载定价、0012 门店降级为站点） |
 | 页面规范       | `AGENTS.md`                                       |

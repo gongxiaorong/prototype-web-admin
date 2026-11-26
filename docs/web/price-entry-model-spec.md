@@ -2,8 +2,8 @@
 
 > 状态：**已定版 v1.14（2026-11-23）**
 > 定位：定价链路的**共享模型层**（数据模型 / 唯一性 / 校验 / 计价 / 续租 / 生命周期 / 迁移）；页面规格按端拆分，入口见 [pricing-overview.md](pricing-overview.md)
-> 决策依据：[ADR 0009](adr/0009-price-entry-model.md)、[ADR 0011](adr/0011-goods-as-pricing-host.md)、[CONTEXT.md](../../CONTEXT.md)（术语与资金口径冲突时以 CONTEXT 为准）
-> 端覆盖：Web 已实施（本文 §8）；商户 App（B 端）见 [b-app-spec.md](b-app-spec.md)；消费者 App（C 端）见 [c-app-spec.md](c-app-spec.md)；跨端共用的状态 / 资金 / 订单卡片 / 操作矩阵见 [mobile-overview.md](mobile-overview.md)
+> 决策依据：[ADR 0009](../adr/0009-price-entry-model.md)、[ADR 0011](../adr/0011-goods-as-pricing-host.md)、[CONTEXT.md](../../CONTEXT.md)（术语与资金口径冲突时以 CONTEXT 为准）
+> 端覆盖：Web 已实施（本文 §8）；商户 App（B 端）见 [b-app-spec.md](../app/b-app-spec.md)；消费者 App（C 端）见 [c-app-spec.md](../app/c-app-spec.md)；跨端共用的状态 / 资金 / 订单卡片 / 操作矩阵见 [mobile-overview.md](../app/mobile-overview.md)
 > 门店范围：价格条目 `shopIds`（非必填、默认全选、全选 / 清空）以 [prd-03-rto-and-pricing.md](prd-03-rto-and-pricing.md) §4.4 为准，本文未覆盖该字段。
 >
 > **定价承载**：定价只挂在**商品**（Goods，原「套餐」）上；车型 / 电池型号是纯基础数据，不承载定价、无定价入口（ADR 0011）。
