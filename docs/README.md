@@ -7,10 +7,9 @@
 ```
 docs/
 ├── web/         Web 端（运营平台 / 平台端）需求、定价链路与单功能 PRD
-├── app/         移动端（商户 App / 用户 App）规范
+├── app/         移动端（商户 App / 用户 App）规范 + 原型图与 mockup
 ├── adr/         架构决策记录
-├── axure/       Axure 标注与迭代 PR
-└── car-rental/assets/   原型图与 mockup（Web / App 共用）
+└── axure/       Axure 标注与迭代 PR
 ```
 
 ## 阅读顺序
@@ -77,9 +76,21 @@ docs/
 | [pricing-axure-annotations.md](axure/pricing-axure-annotations.md) | 定价链路标注：商品列表、定价弹窗、业务模式页签、价格卡片列表、价格卡片、条目表单抽屉、付款日滑块、租金明细表、定价详情抽屉，共 9 个元件，每个按功能说明 / 交互逻辑 / 数据来源 / 校验规则 / 异常状态 / UI 六板块组织 |
 | [pr-01-iteration-1-pricing.md](axure/pr-01-iteration-1-pricing.md) | 迭代一 PR（产品层）：定价改为价格条目、以租代购独立定价、商品成为唯一可售与定价单元、订单去分类、菜单重组；含移除项、不包含范围与验收要点 |
 
-### 原型资源（`docs/car-rental/assets/`）
+### 原型资源（`docs/app/assets/`）
 
-B / C 端 mockup 图片与 HTML 源文件（`mockup-entity` / `mockup-error` / `mockup-flow` / `mockup-payday` / `c-app-pricing-mockup`）以及车型示意图 `images/`，由 `app/b-app-spec.md`、`app/c-app-spec.md` 引用。
+供移动端参考的 mockup 图片与 HTML 源文件：
+
+| 文件 | 用途 |
+| --- | --- |
+| `mockup-entity.html/.png` | 商户 App 定价列表与详情卡片 |
+| `mockup-payday.html/.png` | 商户 App 付款日滑块 |
+| `mockup-error.html/.png` | 商户 App 错误态 |
+| `mockup-flow.html/.png` | 商户 App 页面切换 |
+| `c-app-pricing-mockup.html/.png` | 用户 App 定价选卡（商品列表 / 租赁详情 / 以租代购详情） |
+| `mockup.css` | 上述 mockup 共用样式 |
+| `images/bike-*.svg` | 车型示意图（mockup-entity 引用） |
+
+修改样式后重新截图覆盖对应 `.png`，HTML 源文件与图片同目录、内部引用为相对路径，可整体迁移。
 
 ## 维护约定
 

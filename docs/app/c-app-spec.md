@@ -72,7 +72,7 @@
 
 ## 3. 页面规范
 
-![C 端定价选卡示意：商品列表 / 租赁详情 / 以租代购详情](../car-rental/assets/c-app-pricing-mockup.png)
+![C 端定价选卡示意：商品列表 / 租赁详情 / 以租代购详情](assets/c-app-pricing-mockup.png)
 
 ### 3.1 商品列表
 
