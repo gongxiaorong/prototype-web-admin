@@ -3,7 +3,8 @@
 > 状态：**已定版 v1.14（2026-11-23）**
 > 定位：定价链路的**共享模型层**（数据模型 / 唯一性 / 校验 / 计价 / 续租 / 生命周期 / 迁移）；页面规格按端拆分，入口见 [pricing-overview.md](pricing-overview.md)
 > 决策依据：[ADR 0009](adr/0009-price-entry-model.md)、[ADR 0011](adr/0011-goods-as-pricing-host.md)、[CONTEXT.md](../../CONTEXT.md)（术语与资金口径冲突时以 CONTEXT 为准）
-> 端覆盖：Web 已实施（本文 §8）；商户 App（B 端）见 [b-app-pricing-spec.md](b-app-pricing-spec.md)；消费者 App（C 端）见 [c-app-pricing-spec.md](c-app-pricing-spec.md)
+> 端覆盖：Web 已实施（本文 §8）；商户 App（B 端）见 [b-app-spec.md](b-app-spec.md)；消费者 App（C 端）见 [c-app-spec.md](c-app-spec.md)；跨端共用的状态 / 资金 / 订单卡片 / 操作矩阵见 [mobile-overview.md](mobile-overview.md)
+> 门店范围：价格条目 `shopIds`（非必填、默认全选、全选 / 清空）以 [prd-03-rto-and-pricing.md](prd-03-rto-and-pricing.md) §4.4 为准，本文未覆盖该字段。
 >
 > **定价承载**：定价只挂在**商品**（Goods，原「套餐」）上；车型 / 电池型号是纯基础数据，不承载定价、无定价入口（ADR 0011）。
 >
@@ -168,7 +169,7 @@ Entry = {
 ## 10. 验收清单
 
 1. 定价页展示卡片列表，可拖拽排序，顺序刷新后保持；每排 4 张、同 Tab 卡片等高。
-2. Web 卡片展示租赁方案、押金（RTO 追加总期数、尾款、付款日）；Web 卡片正文不可点击，无独立详情弹窗（B 端有独立详情页，见 b-app-pricing-spec.md §4.3）。
+2. Web 卡片展示租赁方案、押金（RTO 追加总期数、尾款、付款日）；Web 卡片正文不可点击，无独立详情弹窗（B 端有独立详情页，见 b-app-spec.md §4.3）。
 3. 时租/日租不显示「每期天数」；周/月可填 1–365 整数，越界或小数被拦截。
 4. 同租赁方案重复「每期时长 + 定价方式」被拦截并指出冲突卡片；以租代购唯一性含期数。
 5. 同租赁方案「固定租金」与「按项累加」可并存；固定租金卡片不展示租金明细。

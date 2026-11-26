@@ -12,8 +12,8 @@
 | --------------------- | ---------------------- | ------------------------------------------------------------------------- |
 | **支付系统**          | `/payment`             | 支付订单、退款订单、交易流水、对账、渠道/币种/时区配置、权限管理          |
 | **换电系统-新增**     | `/battery-swap`        | 两轮车换电业务，含平台 / 品牌 / 加盟商三级运营                            |
-| **租车系统-平台端**   | `/car-rental-platform` | 平台侧车辆（车型/车辆）、电池（型号）管理                                 |
-| **租车系统-运营平台** | `/car-rental`          | 用户、订单（车辆租赁/电池租赁/车电套餐/充值）、车辆、电池、套餐、运营配置 |
+| **租车系统-平台端**   | `/car-rental-platform` | 平台侧资产中心（型号管理：车型 / 电池型号模板；设备管理：车辆 / 电池） |
+| **租车系统-运营平台** | `/car-rental`          | 首页、数据统计、型号管理、设备管理、用户管理、商品管理（含定价）、订单管理、门店管理、运营配置 |
 | **APP 发布管理**      | `/app-center`          | 客户端应用列表与版本发布管理                                              |
 
 `/`（`src/views/system-portal/index.vue`）为系统门户首页，展示上述系统卡片墙；`/login` 为登录页（`src/views/payment/login/`）。
@@ -69,7 +69,9 @@ graph TD
 │   └── car-rental/             # 租车业务域
 │       ├── adr/                # 租车域 ADR 决策记录
 │       ├── pricing-overview.md # 定价与下单链路总览（入口）
-│       └── recharge-order-merchant-mobile.md
+│       ├── mobile-overview.md  # 移动端总纲（状态 / 资金 / 订单卡片 / 操作矩阵）
+│       ├── b-app-spec.md       # 商户 App 端册
+│       └── c-app-spec.md       # 用户 App 端册
 ├── public/                     # 静态资源
 ├── src/
 │   ├── assets/                 # 全局样式
@@ -141,16 +143,24 @@ graph TD
 
 视图位于 `views/car-rental/`，按平台端与运营端拆分两套路由：
 
-- **平台端**（`/car-rental-platform`，`views/car-rental/platform-vehicle|platform-battery`）：车型列表、车辆列表、电池型号。
-- **运营平台**（`/car-rental`，`views/car-rental/{operation-vehicle,battery,order,package,user,config}`）：
+- **平台端**（`/car-rental-platform`，`views/car-rental/platform-vehicle|platform-battery`）：
+  - 资产中心 → 型号管理：车型管理（`platform-vehicle/model-list`，模板维护）、电池型号管理（`platform-battery/model-list`，模板维护）
+  - 资产中心 → 设备管理：车辆列表（`platform-vehicle/vehicle-list`）、电池列表（`platform-battery/battery-list`，只读）
+- **运营平台**（`/car-rental`）：
+  - 首页（`platform-placeholder` 占位）
+  - 数据统计（`statistics/`）：营收统计、车辆里程
+  - 型号管理（`operation-vehicle/model-list`、`battery/model/list`）：车型管理、电池型号管理；支持「从模板库选择」预填
+  - 设备管理（`operation-vehicle/vehicle-list`、`battery/list`、`charging/list`）：车辆、电池、充电桩列表
   - 用户管理（`user/list` + `user/detail` 钱包弹窗）
-  - 订单管理（`order/`）：车辆租赁、电池租赁、车电套餐、充值订单，各含列表 + 详情（详情页复用 `order/detail-tabs`、`order/fee-detail` 等公共组件）
-  - 车辆管理（`operation-vehicle/`）：车型/车辆 列表与详情
-  - 电池管理（`battery/`）：型号与电池
-  - 套餐管理（`package/`）
-  - 运营配置（`config/operation|service|recharge`）：订单配置（含自动续租 `renewConfigStore`）、客服配置、充值配置
+  - 商品管理（`goods/`）：商品列表 + 商品详情（定价入口 `components/PriceSchemeEditor`）
+  - 订单管理（`order/`）：租赁订单、以租代购、充电订单、充值订单，各含列表 + 详情（复用 `order/detail-tabs`、`order/fee-detail` 等公共组件）
+  - 门店管理（`store/config`）：门店列表
+  - 运营配置（`config/operation|recharge|notice|service`）：订单配置（含自动续租 `renewConfigStore`）、充值配置、消息推送、客服配置
+  - 系统管理 / 日志管理：`platform-placeholder` 占位
+  - **营销活动**（`marketing/`）：菜单与路由整组注释，属后续版本
 
 > 说明：`views/car-rental/{installment,strategy,insurance}` 目录为早期遗留骨架，对应路由已被注释；`views/car-rental-old/` 为更早版本，均未挂路由。
+> 定价模型与三端差异见 `pricing-overview.md` / `price-entry-model-spec.md`；需求口径见 `prd-rental-org-pricing.md` 及三个子册。
 
 ### 3.5 APP 发布管理 (app-center)
 
@@ -256,7 +266,7 @@ graph TD
 | 属性         | 类型    | 说明                           |
 | ------------ | ------- | ------------------------------ |
 | `title`      | string  | 菜单显示名称                   |
-| `icon`       | string  | 菜单图标（iconfont/antd 图标） |
+| `icon`       | string \| VNode | 菜单图标。字符串走 iconfont；`rentalIcons` / `platformIcons` 常量传 VNode（antd 图标） |
 | `flat`       | boolean | 是否平铺显示                   |
 | `hideInMenu` | boolean | 详情等隐藏页不展示在菜单       |
 

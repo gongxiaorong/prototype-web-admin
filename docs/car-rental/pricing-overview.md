@@ -3,6 +3,7 @@
 > 状态：**生效 v1.3（2026-11-23）**
 > 定位：定价相关文档的**唯一入口**。所有定价 / 选卡 / 下单的规范都从这里进入，冲突时以 [CONTEXT.md](../../CONTEXT.md) 为准。
 > 适用：平台端（Web）、商户 App（B 端）、消费者 App（C 端）。
+> 门店范围（价格条目 `shopIds`）口径见 [prd-03-rto-and-pricing.md](prd-03-rto-and-pricing.md) §4.4，本文与其不一致处以后者为准。
 
 ---
 
@@ -19,13 +20,12 @@ L1  共享模型层
     │
 L2  端页面层
     ├── price-entry-model-spec.md §8     Web 定价页（卡片即全部信息，无详情页）
-    ├── b-app-pricing-spec.md            商户 App 定价页 + 定价详情 + 新增/编辑
-    └── c-app-pricing-spec.md            消费者 App 商品列表 + 选卡 + 定价详情（费用明细）+ 下单
+    ├── b-app-spec.md §4                 商户 App 定价页 + 定价详情 + 新增/编辑
+    └── c-app-spec.md §3–§5              消费者 App 商品列表 + 选卡 + 定价详情（费用明细）+ 下单 + 续租
     │
 支撑
     ├── adr/0009-price-entry-model.md    定价模型决策背景
-    ├── rto-mobile-handoff.md            跨端订单/资金口径
-    └── order-actions-matrix.md          两端订单操作矩阵
+    └── mobile-overview.md               跨端订单 / 资金 / 状态 / 卡片 / 操作矩阵
 ```
 
 **读法**
@@ -34,8 +34,8 @@ L2  端页面层
 |---|---|
 | 理解定价是什么、字段怎么定义 | 本文 §2 → [price-entry-model-spec.md](price-entry-model-spec.md) §2–§4 |
 | 改 Web 定价弹窗 | [price-entry-model-spec.md](price-entry-model-spec.md) §8 |
-| 改商户 App 定价页 | [b-app-pricing-spec.md](b-app-pricing-spec.md) §4 |
-| 改消费者 App 选卡/下单 | [c-app-pricing-spec.md](c-app-pricing-spec.md) §3–§4 |
+| 改商户 App 定价页 | [b-app-spec.md](b-app-spec.md) §4 |
+| 改消费者 App 选卡/下单 | [c-app-spec.md](c-app-spec.md) §3–§5 |
 | 交付给 App 执行 Agent | 对应端文档的「实施提示词」章节 |
 | 旧 4 周期数据如何迁移 | [price-entry-model-spec.md](price-entry-model-spec.md) §9 |
 
@@ -117,8 +117,9 @@ L2  端页面层
 |---|---|---|
 | [pricing-overview.md](pricing-overview.md)（本文） | v1.3 | 生效 |
 | [price-entry-model-spec.md](price-entry-model-spec.md) | v1.14 | 已定版，Web 已实施 |
-| [b-app-pricing-spec.md](b-app-pricing-spec.md) | v1.12 | 已落地 |
-| [c-app-pricing-spec.md](c-app-pricing-spec.md) | v2.6 | 已定版，待实施 |
+| [b-app-spec.md](b-app-spec.md) | v1.1 | 定价已落地 |
+| [c-app-spec.md](c-app-spec.md) | v1.1 | 定版，待实施 |
+| [mobile-overview.md](mobile-overview.md) | v1.0 | 生效 |
 | [adr/0009-price-entry-model.md](adr/0009-price-entry-model.md) | — | 已定案（已落地） |
 | [adr/0011-goods-as-pricing-host.md](adr/0011-goods-as-pricing-host.md) | — | 已定案（待实施） |
 
@@ -128,17 +129,19 @@ L2  端页面层
 
 三份端文档内容不同、篇幅差异大（B 端含 UI/UX 与接口契约），**不强制统一章节号**，但必须覆盖以下要素；下表给出实际章节位置，便于交叉对照：
 
-| 要素 | Web（price-entry-model-spec） | B 端（b-app-pricing-spec） | C 端（c-app-pricing-spec） |
+| 要素 | Web（price-entry-model-spec） | B 端（b-app-spec） | C 端（c-app-spec） |
 |---|---|---|---|
 | 结论速览 | §1 | §1 | §1 |
-| 术语 | §2 | §2 | 引用总览 §2 |
+| 术语 | §2 | §2 | 引用总览 §10 |
 | 数据模型 / 契约 | §3 | §8 | §2 |
 | 页面规范 | §8 | §4 | §3 |
-| 交互规则 | §7 生命周期 | §5 | §3 + §4 |
+| 交互规则 | §7 生命周期 | §5 | §3 + §5 |
 | 校验 | §4 | §7 | — |
-| 验收清单 | §10 | §11 | §6 |
-| 实施提示词 | —（Web 已实施） | §13 | §9 |
-| 变更记录 | §12 | §15 | §8 |
+| 验收清单 | §10 | §14 | §8 |
+| 实施提示词 | —（Web 已实施） | §15 迭代批次 | §9 + §10 迭代批次 |
+| 变更记录 | §12 | §16 | §11 |
+
+> 跨端共用的状态枚举、资金口径、订单卡片、操作矩阵、词表统一在 [mobile-overview.md](mobile-overview.md)，端册不重复。
 
 > 新增端文档时按此表覆盖全部要素；章节编号可不同，但要素不得缺失。
 

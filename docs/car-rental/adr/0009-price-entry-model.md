@@ -2,7 +2,7 @@
 
 > 状态：Accepted（原型阶段，2026-11-17；2026-11-18 定版 v1.0）
 > 术语更新：文中的「基础周期」现称**租赁方案**、「价格构成」现称**定价方式**（字段名 `basePeriod` / `composition` 不变）
-> 关联：CONTEXT.md「定价 / 价格条目 / 期数」、[price-entry-model-spec.md](../price-entry-model-spec.md)、[b-app-pricing-spec.md](../b-app-pricing-spec.md)、[c-app-pricing-spec.md](../c-app-pricing-spec.md)
+> 关联：CONTEXT.md「定价 / 价格条目 / 期数」、[price-entry-model-spec.md](../price-entry-model-spec.md)、[b-app-spec.md](../b-app-spec.md)、[c-app-spec.md](../c-app-spec.md)
 
 ## 背景
 
