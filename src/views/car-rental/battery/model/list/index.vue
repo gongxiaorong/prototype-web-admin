@@ -4,12 +4,12 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="所属代理商">
+            <a-form-item label="所属门店">
               <a-select
-                v-model:value="queryParams.agentId"
+                v-model:value="queryParams.shopId"
                 placeholder="请选择"
                 allow-clear
-                :options="agentOptions"
+                :options="shopOptions"
                 style="width: 100%"
               />
             </a-form-item>
@@ -32,9 +32,6 @@
     </a-card>
 
     <a-card title="电池型号">
-      <template #extra>
-        <a-button type="primary" @click="handleAdd">新增型号</a-button>
-      </template>
       <a-table
         :columns="columns"
         :data-source="dataList"
@@ -57,35 +54,24 @@
             <a-space>
               <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
+              <a @click="handlePricing(record)">定价</a>
             </a-space>
           </template>
         </template>
       </a-table>
     </a-card>
 
-    <!-- 新增/编辑弹窗：维护基础信息 -->
+    <!-- 编辑弹窗：仅维护基础信息 -->
     <a-modal
       v-model:open="modalVisible"
-      :title="formData.id ? '编辑型号' : '新增型号'"
+      title="编辑型号"
       width="600px"
       destroy-on-close
       @ok="handleModalOk"
       @cancel="modalVisible = false"
     >
       <a-form ref="formRef" :model="formData" :rules="rules" layout="vertical">
-        <a-form-item v-if="!formData.id">
-          <a-button style="width: 100%" @click="openTemplatePicker">从模板库选择</a-button>
-        </a-form-item>
         <a-row :gutter="16">
-          <a-col :span="12">
-            <a-form-item label="所属代理商" name="agentId">
-              <a-select v-model:value="formData.agentId" placeholder="请选择" allow-clear>
-                <a-select-option v-for="item in agentOptions" :key="item.value" :value="item.value">
-                  {{ item.label }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
           <a-col :span="12">
             <a-form-item label="排序" name="sort">
               <a-input-number
@@ -98,122 +84,28 @@
             </a-form-item>
           </a-col>
         </a-row>
-        <a-row :gutter="16">
-          <a-col :span="12">
-            <a-form-item label="型号名称" name="modelName">
-              <a-input
-                v-model:value="formData.modelName"
-                placeholder="请输入型号名称"
-                :maxlength="64"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="电压（V）" name="voltage">
-              <a-input-number
-                v-model:value="formData.voltage"
-                style="width: 100%"
-                :min="0"
-                :max="96"
-                placeholder="请输入"
-              />
-            </a-form-item>
-          </a-col>
-        </a-row>
-        <a-row :gutter="16">
-          <a-col :span="12">
-            <a-form-item label="容量（Ah）" name="capacity">
-              <a-input-number
-                v-model:value="formData.capacity"
-                style="width: 100%"
-                :min="0"
-                :max="100"
-                placeholder="请输入"
-              />
-            </a-form-item>
-          </a-col>
-        </a-row>
-        <a-row :gutter="16">
-          <a-col :span="12">
-            <a-form-item label="电池主图" name="mainImage">
-              <a-upload
-                v-model:file-list="mainFileList"
-                list-type="picture-card"
-                :before-upload="beforeUpload"
-                :max-count="1"
-                @remove="handleRemove"
-              >
-                <div v-if="mainFileList.length < 1">
-                  <PlusOutlined />
-                  <div style="margin-top: 8px">上传图片</div>
-                </div>
-              </a-upload>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="缩略图" name="thumbnailImage">
-              <a-upload
-                v-model:file-list="thumbnailFileList"
-                list-type="picture-card"
-                :before-upload="beforeThumbnailUpload"
-                :max-count="1"
-                @remove="handleThumbnailRemove"
-              >
-                <div v-if="thumbnailFileList.length < 1">
-                  <PlusOutlined />
-                  <div style="margin-top: 8px">上传图片</div>
-                </div>
-              </a-upload>
-            </a-form-item>
-          </a-col>
-        </a-row>
-        <a-form-item label="型号介绍" name="remark">
-          <a-textarea
-            v-model:value="formData.remark"
-            placeholder="请输入型号介绍"
-            :rows="3"
-            :maxlength="255"
-          />
-        </a-form-item>
       </a-form>
     </a-modal>
 
-    <!-- 从模板库选择弹窗：仅预填描述性字段，保存后与模板无关联 -->
+    <!-- 定价弹窗：仅维护定价方案 -->
     <a-modal
-      v-model:open="templatePickerVisible"
-      title="从模板库选择"
-      width="900px"
-      @ok="confirmTemplate"
-      @cancel="templatePickerVisible = false"
+      v-model:open="pricingModalVisible"
+      title="定价"
+      width="1400px"
+      destroy-on-close
+      :mask-closable="false"
+      @cancel="handlePricingClose"
     >
-      <a-form>
-        <a-row :gutter="16">
-          <a-col :span="8">
-            <a-form-item label="型号名称">
-              <a-input v-model:value="templateQuery.modelName" placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-        </a-row>
-      </a-form>
-      <a-table :columns="templateColumns" :data-source="filteredTemplates" :pagination="false">
-        <template #bodyCell="{ column, record }">
-          <template v-if="column.key === 'select'">
-            <a-radio
-              :checked="selectedTemplateId === record.id"
-              @change="selectedTemplateId = record.id"
-            />
-          </template>
-          <template v-else-if="column.key === 'mainImage'">
-            <a-image :src="record.mainImage" :width="40" style="object-fit: cover; border-radius: 4px" />
-          </template>
-          <template v-else-if="column.key === 'voltage'">
-            {{ record.voltage }}V
-          </template>
-          <template v-else-if="column.key === 'capacity'">
-            {{ record.capacity }}Ah
-          </template>
-        </template>
-      </a-table>
+      <PriceSchemeEditor
+        ref="pricingRef"
+        v-model:rental-period="pricingData.rentalPeriod"
+        v-model:pricing="pricingData.pricing"
+        v-model:sync-orders="syncOrders"
+        :sync-order-count="syncOrderCount"
+      />
+      <template #footer>
+        <a-button type="primary" @click="pricingRef.openCreate()">新增定价</a-button>
+      </template>
     </a-modal>
   </div>
 </template>
@@ -222,16 +114,19 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import dayjs from '@/utils/dayjs'
 import { useRoute, useRouter } from 'vue-router'
-import { message } from 'ant-design-vue'
-import { PlusOutlined } from '@ant-design/icons-vue'
+import { message, Modal } from 'ant-design-vue'
 import { batteryModelList } from '../mock.js'
-import { batteryTemplates } from '../../../mock/model-templates'
+import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
+import {
+  appendVersion,
+  normalizePricing,
+  getSyncOrderCount,
+} from '@/views/car-rental/utils/pricing'
 
 const route = useRoute()
 const router = useRouter()
 
 const columns = [
-  { title: '所属代理商', dataIndex: 'agentName', key: 'agentName', width: 120 },
   { title: '型号名称', dataIndex: 'modelName', key: 'modelName', width: 120 },
   { title: '电池主图', dataIndex: 'mainImage', key: 'mainImage', width: 80 },
   { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 80 },
@@ -244,15 +139,14 @@ const columns = [
 ]
 
 const queryParams = reactive({
-  agentId: undefined,
+  shopId: undefined,
   modelName: '',
 })
 
-// 代理商选项（实际应从接口获取）
-const agentOptions = [
-  { label: '雅迪代理商A', value: '1' },
-  { label: '爱玛总代理', value: '2' },
-  { label: '台铃代理', value: '3' },
+const shopOptions = [
+  { label: '雅迪中心店', value: '1' },
+  { label: '雅迪城东店', value: '2' },
+  { label: '雅迪城西店', value: '3' },
 ]
 
 const loading = ref(false)
@@ -271,55 +165,17 @@ const pagination = ref({
 
 const modalVisible = ref(false)
 const formRef = ref()
-const mainFileList = ref([])
-const thumbnailFileList = ref([])
 
-const emptyForm = () => ({
+const formData = reactive({
   id: null,
-  agentId: undefined,
-  modelName: '',
-  voltage: undefined,
-  capacity: undefined,
-  mainImage: '',
-  thumbnailImage: '',
-  remark: '',
-  sort: 99,
+  sort: null,
+  rentalPeriod: ['hour', 'day', 'week', 'month'],
+  pricing: {},
+  versions: [],
 })
 
-const formData = reactive(emptyForm())
-
-// 唯一键：同一代理商内 型号名称，冲突时表单内联提示
-const validateModelUnique = (_rule, value) => {
-  if (!value || !formData.agentId) return Promise.resolve()
-  const conflict = dataList.value.find(
-    (item) =>
-      item.id !== formData.id && item.agentId === formData.agentId && item.modelName === value,
-  )
-  return conflict ? Promise.reject('该代理商下已存在同名型号') : Promise.resolve()
-}
-
 const rules = {
-  agentId: [{ required: true, message: '请选择所属代理商', trigger: 'change' }],
-  modelName: [
-    { required: true, message: '请输入型号名称', trigger: 'blur' },
-    { max: 64, message: '型号名称最多64位', trigger: 'blur' },
-    { validator: validateModelUnique, trigger: ['blur', 'change'] },
-  ],
-  voltage: [{ required: true, message: '请输入电压', trigger: 'blur' }],
-  capacity: [{ required: true, message: '请输入容量', trigger: 'blur' }],
-  mainImage: [
-    {
-      required: true,
-      validator: (_rule, _value, callback) => {
-        if (!formData.mainImage) {
-          callback(new Error('请上传电池主图'))
-        } else {
-          callback()
-        }
-      },
-      trigger: 'change',
-    },
-  ],
+  sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
 }
 
 const fetchData = async () => {
@@ -337,167 +193,41 @@ const handleSearch = () => {
 }
 
 const handleDetail = (record) => {
-  router.push({ name: 'car-rental-basic-data-battery-model-detail', query: { id: record.id } })
+  router.push({ name: 'car-rental-product-battery-model-detail', query: { id: record.id } })
 }
 
 onMounted(() => {
   if (route.query.edit === '1' && route.query.id) {
     const target = dataList.value.find((item) => String(item.id) === String(route.query.id))
     if (target) handleEdit(target)
-    router.replace({ name: 'car-rental-basic-data-battery-model-list' })
+    router.replace({ name: 'car-rental-product-battery-model-list' })
   }
 })
 
 const handleReset = () => {
-  queryParams.agentId = undefined
+  queryParams.shopId = undefined
   queryParams.modelName = ''
   pagination.value.current = 1
   fetchData()
 }
 
-// 电池主图上传校验
-const beforeUpload = (file) => {
-  const reader = new FileReader()
-  reader.readAsDataURL(file)
-  reader.onload = (e) => {
-    mainFileList.value = [
-      {
-        uid: file.uid,
-        name: file.name,
-        status: 'done',
-        url: e.target.result,
-      },
-    ]
-    formData.mainImage = e.target.result
-    formRef.value?.clearValidate('mainImage')
-  }
-  return false
-}
-
-const handleRemove = () => {
-  mainFileList.value = []
-  formData.mainImage = ''
-  formRef.value?.clearValidate('mainImage')
-}
-
-// 缩略图上传校验
-const beforeThumbnailUpload = (file) => {
-  const reader = new FileReader()
-  reader.readAsDataURL(file)
-  reader.onload = (e) => {
-    thumbnailFileList.value = [
-      {
-        uid: file.uid,
-        name: file.name,
-        status: 'done',
-        url: e.target.result,
-      },
-    ]
-    formData.thumbnailImage = e.target.result
-  }
-  return false
-}
-
-const handleThumbnailRemove = () => {
-  thumbnailFileList.value = []
-  formData.thumbnailImage = ''
-}
-
-// 从模板库选择：仅预填描述性字段，选中后可继续修改，保存后与模板无关联
-const templatePickerVisible = ref(false)
-const selectedTemplateId = ref(null)
-const templateQuery = reactive({ modelName: '' })
-
-const filteredTemplates = computed(() =>
-  batteryTemplates.filter(
-    (item) =>
-      item.enabled &&
-      (!templateQuery.modelName || item.modelName.includes(templateQuery.modelName)),
-  ),
-)
-
-const templateColumns = [
-  { title: '', key: 'select', width: 48 },
-  { title: '所属品牌', dataIndex: 'brandName', key: 'brandName', width: 90 },
-  { title: '型号名称', dataIndex: 'modelName', key: 'modelName', width: 160 },
-  { title: '电池主图', key: 'mainImage', width: 80 },
-  { title: '电压', key: 'voltage', width: 80 },
-  { title: '容量', key: 'capacity', width: 80 },
-  { title: '型号介绍', dataIndex: 'remark', key: 'remark', ellipsis: true },
-]
-
-const openTemplatePicker = () => {
-  selectedTemplateId.value = null
-  templateQuery.modelName = ''
-  templatePickerVisible.value = true
-}
-
-const confirmTemplate = () => {
-  const tpl = batteryTemplates.find((item) => item.id === selectedTemplateId.value)
-  if (!tpl) {
-    message.warning('请先选择模板')
-    return
-  }
-  formData.modelName = tpl.modelName
-  formData.mainImage = tpl.mainImage
-  formData.thumbnailImage = tpl.thumbnailImage
-  formData.voltage = tpl.voltage
-  formData.capacity = tpl.capacity
-  formData.remark = tpl.remark
-  mainFileList.value = tpl.mainImage
-    ? [{ uid: '-1', name: 'main.png', status: 'done', url: tpl.mainImage }]
-    : []
-  thumbnailFileList.value = tpl.thumbnailImage
-    ? [{ uid: '-2', name: 'thumbnail.png', status: 'done', url: tpl.thumbnailImage }]
-    : []
-  formRef.value?.clearValidate()
-  templatePickerVisible.value = false
-}
-
-const handleAdd = () => {
-  Object.assign(formData, emptyForm())
-  mainFileList.value = []
-  thumbnailFileList.value = []
-  modalVisible.value = true
-}
+// 定价方案编辑器（仅定价弹窗使用）
+const pricingRef = ref()
 
 const handleEdit = (record) => {
-  Object.assign(formData, emptyForm(), { ...record })
-  // 编辑时回显电池主图
-  mainFileList.value = record.mainImage
-    ? [{ uid: '-1', name: 'main.png', status: 'done', url: record.mainImage }]
-    : []
-  // 编辑时回显缩略图
-  thumbnailFileList.value = record.thumbnailImage
-    ? [{ uid: '-2', name: 'thumbnail.png', status: 'done', url: record.thumbnailImage }]
-    : []
+  Object.assign(formData, { ...record })
   modalVisible.value = true
 }
 
 const doSave = () => {
-  const agentName = agentOptions.find((item) => item.value === formData.agentId)?.label || ''
-  if (formData.id) {
-    const index = dataList.value.findIndex((item) => item.id === formData.id)
-    if (index !== -1) {
-      dataList.value[index] = {
-        ...dataList.value[index],
-        ...formData,
-        agentName,
-        updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      }
-    }
-    message.success('编辑成功')
-  } else {
-    dataList.value.push({
+  const index = dataList.value.findIndex((item) => item.id === formData.id)
+  if (index !== -1) {
+    dataList.value[index] = {
+      ...dataList.value[index],
       ...formData,
-      agentName,
-      id: Date.now(),
-      batteryCount: 0,
-      createTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-      updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-    })
-    message.success('新增成功')
+    }
   }
+  message.success('编辑成功')
   modalVisible.value = false
 }
 
@@ -508,6 +238,71 @@ const handleModalOk = async () => {
     return
   }
   doSave()
+}
+
+// 定价弹窗：只维护租赁方案与计价方式，不改动基础信息
+const pricingModalVisible = ref(false)
+
+const pricingData = reactive({
+  id: null,
+  rentalPeriod: [],
+  pricing: {},
+  versions: [],
+})
+
+const handlePricing = (record) => {
+  pricingData.id = record.id
+  pricingData.rentalPeriod = [...(record.rentalPeriod || [])]
+  pricingData.pricing = normalizePricing(record)
+  pricingData.versions = record.versions ? JSON.parse(JSON.stringify(record.versions)) : []
+  syncOrders.value = false
+  pricingModalVisible.value = true
+}
+
+// 同步进行中订单（勾选后保存时二次确认）
+const syncOrders = ref(false)
+const syncOrderCount = computed(() => getSyncOrderCount(pricingData.id))
+
+const doSavePricing = () => {
+  const versions = appendVersion(pricingData.versions, pricingData)
+  const index = dataList.value.findIndex((item) => item.id === pricingData.id)
+  if (index !== -1) {
+    dataList.value[index] = {
+      ...dataList.value[index],
+      rentalPeriod: [...pricingData.rentalPeriod],
+      pricing: JSON.parse(JSON.stringify(pricingData.pricing)),
+      versions,
+      updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    }
+  }
+  message.success(
+    syncOrders.value
+      ? `定价已保存，已同步 ${syncOrderCount.value} 个订单为新定价`
+      : '定价已保存',
+  )
+  pricingModalVisible.value = false
+}
+
+const handlePricingOk = async () => {
+  if (!(await pricingRef.value?.validate())) return
+  if (syncOrders.value) {
+    Modal.confirm({
+      title: '同步订单定价',
+      content: `确定同步 ${syncOrderCount.value} 个订单为新定价吗？同步后无法回退，请谨慎操作。`,
+      onOk: doSavePricing,
+    })
+    return
+  }
+  doSavePricing()
+}
+
+// 弹窗底部仅有「新增定价」，关闭即保存（无改动则直接关闭）
+const handlePricingClose = () => {
+  if (pricingRef.value?.isDirty?.()) {
+    handlePricingOk()
+    return
+  }
+  pricingModalVisible.value = false
 }
 </script>
 

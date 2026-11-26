@@ -17,14 +17,6 @@
               <a-input v-model:value="queryParams.modelName" placeholder="请输入" />
             </a-form-item>
           </a-col>
-          <a-col :span="6">
-            <a-form-item label="状态">
-              <a-select v-model:value="queryParams.enabled" placeholder="请选择" allow-clear>
-                <a-select-option :value="true">启用</a-select-option>
-                <a-select-option :value="false">禁用</a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
         </a-row>
         <a-row justify="end">
           <a-col>
@@ -68,16 +60,9 @@
           <template v-else-if="column.key === 'capacity'">
             {{ record.capacity }}Ah
           </template>
-          <template v-else-if="column.key === 'status'">
-            <a-tag :color="record.enabled ? 'green' : 'default'">
-              {{ record.enabled ? '启用' : '禁用' }}
-            </a-tag>
-          </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
-              <a @click="handleToggleStatus(record)">{{ record.enabled ? '禁用' : '启用' }}</a>
-              <a class="danger-link" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
         </template>
@@ -99,19 +84,12 @@
         :label-col="{ span: 6 }"
         :wrapper-col="{ span: 16 }"
       >
-        <a-form-item label="所属品牌" name="brandId">
-          <a-select v-model:value="formData.brandId" placeholder="请选择" allow-clear>
-            <a-select-option v-for="item in brandOptions" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </a-select-option>
-          </a-select>
-        </a-form-item>
         <a-form-item label="型号名称" name="modelName">
           <a-input
             v-model:value="formData.modelName"
             placeholder="请输入型号名称"
             :maxlength="64"
-
+           
           />
         </a-form-item>
         <a-form-item label="电池主图" name="mainImage">
@@ -183,11 +161,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive } from 'vue'
 import dayjs from '@/utils/dayjs'
-import { message, Modal } from 'ant-design-vue'
+import { message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
-import { batteryTemplates } from '../../mock/model-templates'
 
 // 品牌选项（实际应从接口获取）
 const brandOptions = [
@@ -199,7 +176,6 @@ const brandOptions = [
 const queryParams = reactive({
   brandId: undefined,
   modelName: '',
-  enabled: undefined,
 })
 
 const columns = [
@@ -210,26 +186,51 @@ const columns = [
   { title: '电压', dataIndex: 'voltage', key: 'voltage', width: 120 },
   { title: '容量', dataIndex: 'capacity', key: 'capacity', width: 120 },
   { title: '型号介绍', dataIndex: 'remark', key: 'remark', ellipsis: true },
-  { title: '状态', key: 'status', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
-  { title: '操作', key: 'action', width: 160, fixed: 'right' },
+  { title: '操作', key: 'action', width: 100, fixed: 'right' },
 ]
 
 const loading = ref(false)
-// 模板库数据（与运营端模板选择弹窗共享）
-const dataList = ref(batteryTemplates)
+const dataList = ref([
+  {
+    id: 1,
+    brandName: '雅迪',
+    modelName: '石墨烯电池-标准版',
+    mainImage: 'https://placehold.co/454x454/1677ff/fff?text=Battery-001',
+    thumbnailImage: 'https://placehold.co/170x170/1677ff/thumb-001',
+    voltage: 48,
+    capacity: 20,
+    batteryCount: 2,
+    remark: '48V20Ah 石墨烯电池，标准续航',
+    createTime: '2026-07-15 10:30:00',
+    updateTime: '2026-07-28 09:15:00',
+  },
+  {
+    id: 2,
+    brandName: '雅迪',
+    modelName: '石墨烯电池-高配版',
+    mainImage: 'https://placehold.co/454x454/52c41a/fff?text=Battery-002',
+    thumbnailImage: 'https://placehold.co/170x170/52c41a/thumb-002',
+    voltage: 72,
+    capacity: 32,
+    batteryCount: 1,
+    remark: '72V32Ah 高配电池，长续航',
+    createTime: '2026-07-20 14:20:00',
+    updateTime: '2026-07-30 16:40:00',
+  },
+])
 
-const pagination = computed(() => ({
+const pagination = ref({
   current: 1,
   pageSize: 10,
-  total: dataList.value.length,
+  total: 2,
   position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-}))
+})
 
 const fetchData = () => {
   loading.value = true
@@ -241,35 +242,7 @@ const fetchData = () => {
 const handleReset = () => {
   queryParams.brandId = undefined
   queryParams.modelName = ''
-  queryParams.enabled = undefined
   fetchData()
-}
-
-const handleToggleStatus = (record) => {
-  const actionText = record.enabled ? '禁用' : '启用'
-  Modal.confirm({
-    title: `${actionText}型号`,
-    content: `确定要${actionText}该型号吗？`,
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      record.enabled = !record.enabled
-      message.success(`型号已${actionText}`)
-    },
-  })
-}
-
-const handleDelete = (record) => {
-  Modal.confirm({
-    title: '删除型号',
-    content: '确定要删除该型号吗？',
-    okText: '确定',
-    cancelText: '取消',
-    onOk() {
-      dataList.value = dataList.value.filter((item) => item.id !== record.id)
-      message.success('删除成功')
-    },
-  })
 }
 
 const modalVisible = ref(false)
@@ -279,7 +252,6 @@ const thumbnailFileList = ref([])
 
 const formData = reactive({
   id: null,
-  brandId: undefined,
   modelName: '',
   voltage: undefined,
   capacity: undefined,
@@ -287,17 +259,6 @@ const formData = reactive({
   thumbnailImage: '',
   remark: '',
 })
-
-// 模板唯一键：品牌 + 型号名称，冲突时表单内联提示
-const validateModelUnique = (_rule, value) => {
-  if (!value || !formData.brandId) return Promise.resolve()
-  const conflict = dataList.value.find(
-    (item) => item.id !== formData.id && item.brandId === formData.brandId && item.modelName === value,
-  )
-  return conflict
-    ? Promise.reject('该品牌下已存在同名型号')
-    : Promise.resolve()
-}
 
 // 电池主图上传校验
 const beforeUpload = (file) => {
@@ -350,11 +311,9 @@ const handleThumbnailRemove = () => {
 }
 
 const rules = {
-  brandId: [{ required: true, message: '请选择所属品牌', trigger: 'change' }],
   modelName: [
     { required: true, message: '请输入型号名称', trigger: 'blur' },
     { max: 64, message: '型号名称最多64位', trigger: 'blur' },
-    { validator: validateModelUnique, trigger: ['blur', 'change'] },
   ],
   voltage: [{ required: true, message: '请输入电压', trigger: 'blur' }],
   capacity: [{ required: true, message: '请输入容量', trigger: 'blur' }],
@@ -378,7 +337,6 @@ const handleAdd = () => {
   thumbnailFileList.value = []
   Object.assign(formData, {
     id: null,
-    brandId: undefined,
     modelName: '',
     voltage: undefined,
     capacity: undefined,
@@ -408,21 +366,14 @@ const handleModalOk = async () => {
   } catch {
     return
   }
-  const brandName = brandOptions.find((item) => item.value === formData.brandId)?.label || ''
   if (formData.id) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
     if (index !== -1) {
-      dataList.value[index] = { ...dataList.value[index], ...formData, brandName }
+      dataList.value[index] = { ...dataList.value[index], ...formData }
     }
     message.success('编辑成功')
   } else {
-    dataList.value.push({
-      ...formData,
-      brandName,
-      enabled: true,
-      id: Date.now(),
-      createTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-    })
+    dataList.value.push({ ...formData, id: Date.now(), createTime: dayjs().format('YYYY-MM-DD HH:mm:ss') })
     message.success('新增成功')
   }
   modalVisible.value = false
@@ -442,8 +393,5 @@ const handleModalCancel = () => {
 }
 .upload-tip p {
   margin: 0;
-}
-.danger-link {
-  color: #ff4d4f;
 }
 </style>
