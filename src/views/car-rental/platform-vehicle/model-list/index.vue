@@ -45,7 +45,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="车型列表">
+    <a-card title="车型管理">
       <template #extra>
         <a-button type="primary" @click="handleAdd">新增车型</a-button>
       </template>
@@ -114,7 +114,7 @@
             v-model:value="formData.modelName"
             placeholder="请输入车型名称"
             :maxlength="64"
-
+            show-count
           />
         </a-form-item>
         <a-form-item label="车型主图" name="modelImage">
@@ -174,7 +174,7 @@
             placeholder="请输入车型介绍"
             :rows="3"
             :maxlength="255"
-           
+            show-count
           />
         </a-form-item>
       </a-form>
@@ -234,13 +234,14 @@
 import { ref, reactive, watch, computed } from 'vue'
 import { message, Modal } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
+import dayjs from '@/utils/dayjs'
 import { vehicleTemplates } from '../../mock/model-templates'
 
 // 品牌选项（实际应从接口获取）
 const brandOptions = [
-  { label: '雅迪', value: '1' },
-  { label: '爱玛', value: '2' },
-  { label: '台铃', value: '3' },
+  { label: '品牌A', value: '1' },
+  { label: '品牌B', value: '2' },
+  { label: '品牌C', value: '3' },
 ]
 
 const queryParams = reactive({
@@ -252,16 +253,16 @@ const queryParams = reactive({
 
 const columns = [
   { title: '所属品牌', dataIndex: 'brandName', key: 'brandName', width: 120 },
-  { title: '车型名称', dataIndex: 'modelName', key: 'modelName', width: 180 },
-  { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 100 },
-  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
+  { title: '车型名称', dataIndex: 'modelName', key: 'modelName', width: 120 },
+  { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 90 },
+  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 90 },
   { title: '中控类型', dataIndex: 'protocolType', key: 'protocolType', width: 120 },
   { title: '启动方式', dataIndex: 'startModeText', key: 'startMode', width: 120 },
   { title: '车型介绍', dataIndex: 'modelIntro', key: 'modelIntro', ellipsis: true },
   { title: '状态', key: 'status', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
-  { title: '操作', key: 'action', width: 220, fixed: 'right' },
+  { title: '操作', key: 'action', width: 260, fixed: 'right' },
 ]
 
 const loading = ref(false)
@@ -448,6 +449,7 @@ const handleModalOk = async () => {
     ...formData,
     brandName,
     startModeText: formData.startMode ? startModeMap[formData.startMode] : '-',
+    updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
   }
   if (formData.id) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
@@ -482,10 +484,10 @@ const featureGroups = reactive([
     key: 'smartControl',
     name: '智能控制',
     features: [
-      { key: 'powerLock', name: '车辆启停', action: '开锁、关锁', enabled: true },
+      { key: 'powerLock', name: '车辆启停', action: '启动、停止', enabled: true },
       { key: 'findCar', name: '寻车', action: '寻车', enabled: true },
       { key: 'antiTheft', name: '防盗报警', action: '设防、解除设防', enabled: true },
-      { key: 'reportLost', name: '报失模式', action: '报失、解除报失', enabled: true },
+      { key: 'reportLost', name: '报失模式', action: '锁车、解锁', enabled: true },
     ],
   },
 ])
@@ -542,6 +544,12 @@ const handleConfigCancel = () => {
 </script>
 
 <style scoped>
+:deep(.ant-table-thead > tr > th) {
+  white-space: nowrap;
+}
+:deep(.ant-table-tbody > tr > td:last-child) {
+  white-space: nowrap;
+}
 .upload-tip {
   margin-top: 8px;
   font-size: 12px;

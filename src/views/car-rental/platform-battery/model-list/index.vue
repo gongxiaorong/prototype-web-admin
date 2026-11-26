@@ -37,7 +37,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="电池型号">
+    <a-card title="电池型号管理">
       <template #extra>
         <a-button type="primary" @click="handleAdd">新增型号</a-button>
       </template>
@@ -111,7 +111,7 @@
             v-model:value="formData.modelName"
             placeholder="请输入型号名称"
             :maxlength="64"
-
+            show-count
           />
         </a-form-item>
         <a-form-item label="电池主图" name="mainImage">
@@ -174,7 +174,7 @@
             placeholder="请输入型号介绍"
             :rows="3"
             :maxlength="255"
-           
+            show-count
           />
         </a-form-item>
       </a-form>
@@ -191,9 +191,9 @@ import { batteryTemplates } from '../../mock/model-templates'
 
 // 品牌选项（实际应从接口获取）
 const brandOptions = [
-  { label: '雅迪', value: '1' },
-  { label: '爱玛', value: '2' },
-  { label: '台铃', value: '3' },
+  { label: '品牌A', value: '1' },
+  { label: '品牌B', value: '2' },
+  { label: '品牌C', value: '3' },
 ]
 
 const queryParams = reactive({
@@ -204,16 +204,16 @@ const queryParams = reactive({
 
 const columns = [
   { title: '所属品牌', dataIndex: 'brandName', key: 'brandName', width: 120 },
-  { title: '型号名称', dataIndex: 'modelName', key: 'modelName', width: 180 },
-  { title: '电池主图', dataIndex: 'mainImage', key: 'mainImage', width: 100 },
-  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
-  { title: '电压', dataIndex: 'voltage', key: 'voltage', width: 120 },
-  { title: '容量', dataIndex: 'capacity', key: 'capacity', width: 120 },
+  { title: '型号名称', dataIndex: 'modelName', key: 'modelName', width: 120 },
+  { title: '电池主图', dataIndex: 'mainImage', key: 'mainImage', width: 90 },
+  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 90 },
+  { title: '电压（V）', dataIndex: 'voltage', key: 'voltage', width: 120 },
+  { title: '容量（Ah）', dataIndex: 'capacity', key: 'capacity', width: 120 },
   { title: '型号介绍', dataIndex: 'remark', key: 'remark', ellipsis: true },
   { title: '状态', key: 'status', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
-  { title: '操作', key: 'action', width: 160, fixed: 'right' },
+  { title: '操作', key: 'action', width: 260, fixed: 'right' },
 ]
 
 const loading = ref(false)
@@ -409,10 +409,11 @@ const handleModalOk = async () => {
     return
   }
   const brandName = brandOptions.find((item) => item.value === formData.brandId)?.label || ''
+  const updateTime = dayjs().format('YYYY-MM-DD HH:mm:ss')
   if (formData.id) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
     if (index !== -1) {
-      dataList.value[index] = { ...dataList.value[index], ...formData, brandName }
+      dataList.value[index] = { ...dataList.value[index], ...formData, brandName, updateTime }
     }
     message.success('编辑成功')
   } else {
@@ -434,6 +435,12 @@ const handleModalCancel = () => {
 </script>
 
 <style scoped>
+:deep(.ant-table-thead > tr > th) {
+  white-space: nowrap;
+}
+:deep(.ant-table-tbody > tr > td:last-child) {
+  white-space: nowrap;
+}
 .upload-tip {
   margin-top: 8px;
   font-size: 12px;
