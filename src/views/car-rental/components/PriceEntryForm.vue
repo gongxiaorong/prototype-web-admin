@@ -62,6 +62,7 @@
             v-model:value="entry.totalPeriods"
             style="width: 100%"
             :min="1"
+            :max="10000"
             :precision="0"
             placeholder="请输入总期数"
           />

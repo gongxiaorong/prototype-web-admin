@@ -264,7 +264,9 @@ export const validateEntries = (groups) => {
       }
       if (mode === 'rentToOwn') {
         const periods = Number(entry.totalPeriods)
-        if (!Number.isInteger(periods) || periods < 1) push('totalPeriods', `${label}总期数需为不小于 1 的整数`)
+        if (!Number.isInteger(periods) || periods < 1 || periods > 10000) {
+          push('totalPeriods', `${label}总期数需为 1 ~ 10000 的整数`)
+        }
         const days = Number(entry.duration) || 1
         if (Number(entry.payDayOffset) > days * 2) push('payDayOffset', '付款日不能超出下一期期末')
       }
