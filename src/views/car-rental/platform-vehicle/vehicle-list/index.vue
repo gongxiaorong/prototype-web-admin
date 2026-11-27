@@ -114,7 +114,8 @@
           <template v-else-if="column.key === 'boundUser'">
             <template v-if="record.boundUser && record.boundUser !== '-'">
               <div class="contact-text">{{ record.boundUser }}</div>
-              <div class="contact-text">{{ record.userContact || '-' }}</div>
+              <div class="contact-text">{{ record.userPhone || '-' }}</div>
+              <div class="contact-text">{{ record.userEmail || '-' }}</div>
             </template>
             <template v-else>-</template>
           </template>
@@ -390,7 +391,8 @@ const dataList = ref([
     shopId: '1',
     shopName: '雅迪总店',
     boundUser: 'user001',
-    userContact: '+86 13571893628',
+    userPhone: '+86 13571893628',
+    userEmail: 'user001@example.com',
     onlineStatus: 1,
     operationStatus: 2,
     operationStatusText: '租用中',
@@ -410,7 +412,8 @@ const dataList = ref([
     shopId: '2',
     shopName: '雅迪代理商A',
     boundUser: '-',
-    userContact: '',
+    userPhone: '',
+    userEmail: '',
     onlineStatus: 0,
     operationStatus: 0,
     operationStatusText: '空闲',
@@ -430,7 +433,8 @@ const dataList = ref([
     shopId: '3',
     shopName: '雅迪门店B',
     boundUser: 'user002',
-    userContact: '359878734@qq.com',
+    userPhone: '+86 13800001111',
+    userEmail: '359878734@qq.com',
     onlineStatus: 1,
     operationStatus: 1,
     operationStatusText: '占用中',

@@ -137,7 +137,12 @@
               </div>
               <div>
                 <a class="contact-link" @click="goUserDetail(record)">
-                  {{ record.userContact || '-' }}
+                  {{ record.userPhone || '-' }}
+                </a>
+              </div>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">
+                  {{ record.userEmail || '-' }}
                 </a>
               </div>
             </template>
@@ -399,7 +404,8 @@ const dataList = ref([
     controllerNo: '',
     onlineStatus: 1,
     boundUser: 'user001',
-    userContact: '+86 13571893628',
+    userPhone: '+86 13571893628',
+    userEmail: 'user001@example.com',
     operationStatus: 2,
     operationStatusText: '租用中',
     motorStatus: 0,
@@ -419,7 +425,8 @@ const dataList = ref([
     controllerNo: 'KZ-2026-0012',
     onlineStatus: 0,
     boundUser: '-',
-    userContact: '',
+    userPhone: '',
+    userEmail: '',
     operationStatus: 2,
     operationStatusText: '租用中',
     motorStatus: 1,
@@ -439,7 +446,8 @@ const dataList = ref([
     controllerNo: '',
     onlineStatus: 1,
     boundUser: 'user002',
-    userContact: '359878734@qq.com',
+    userPhone: '+86 13800001111',
+    userEmail: '359878734@qq.com',
     operationStatus: 1,
     operationStatusText: '占用中',
     motorStatus: 0,
@@ -459,7 +467,8 @@ const dataList = ref([
     controllerNo: 'KZ-2026-0033',
     onlineStatus: 1,
     boundUser: '-',
-    userContact: '',
+    userPhone: '',
+    userEmail: '',
     operationStatus: 0,
     operationStatusText: '空闲',
     motorStatus: 0,
@@ -479,7 +488,8 @@ const dataList = ref([
     controllerNo: 'KZ-2026-0045',
     onlineStatus: 0,
     boundUser: 'user004',
-    userContact: '+86 13700002222',
+    userPhone: '+86 13700002222',
+    userEmail: 'user004@example.com',
     operationStatus: 3,
     operationStatusText: '已买断',
     motorStatus: 0,
