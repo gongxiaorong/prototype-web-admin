@@ -309,7 +309,7 @@ const feeSummary = computed(() => {
     (r) => !r.cancelRenew,
   )
   const renewRent = renews.reduce((s, r) => s + (r.renewRentFee || 0), 0)
-  // 账期租金合计：买断后作废的账期不计费
+  // 账期租金合计：终止分期后作废的账期不计费（买断为全部已支付）
   const bills = (d.installmentBills || []).filter((b) => !b.cancelled)
   const billsRent = bills.reduce((s, b) => s + (Number(b.rentAmount) || 0), 0)
   const rentFee = d.rentFee + renewRent + billsRent

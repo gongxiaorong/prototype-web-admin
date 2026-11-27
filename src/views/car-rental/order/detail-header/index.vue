@@ -93,32 +93,14 @@
     </a-descriptions>
   </a-card>
 
-  <!-- 以租代购：买断信息 -->
-  <a-card v-if="isRto && orderDetail.orderStatus === 'BUYOUT'" title="买断信息" class="mb-4">
-    <a-descriptions :column="4">
-      <a-descriptions-item label="买断时间">{{
-        orderDetail.completeTime || '-'
-      }}</a-descriptions-item>
-      <a-descriptions-item label="买断金额">{{
-        orderDetail.buyoutAmount ? formatAmount(orderDetail.buyoutAmount) : '-'
-      }}</a-descriptions-item>
-      <a-descriptions-item label="已还期数">{{ progress.paid }} 期</a-descriptions-item>
-      <a-descriptions-item label="作废期数">{{ cancelledPeriods }} 期</a-descriptions-item>
-    </a-descriptions>
-  </a-card>
-
 </template>
 
 <script setup>
 import { computed, ref } from 'vue'
 import OrderTopActions from '../order-top-actions/index.vue'
 import { renewConfig } from '../../config/operation/renewConfigStore.js'
-import {
-  formatAmount,
-  getOrderStatusColor,
-  getOrderStatusText,
-} from '@/utils/utils'
-import { getLeaseRange, getRtoProgress, isRentToOwnOrder } from '../../utils/orderLifecycle.js'
+import { getOrderStatusColor, getOrderStatusText } from '@/utils/utils'
+import { getLeaseRange, isRentToOwnOrder } from '../../utils/orderLifecycle.js'
 
 const props = defineProps({
   orderDetail: { type: Object, required: true },
@@ -134,15 +116,6 @@ const statusColor = computed(() =>
 // 租赁时间 / 租期：主订单起 ~ 最后一个未取消续租单或有效账期止
 const leaseTimeRange = computed(() => getLeaseRange(props.orderDetail))
 
-// 以租代购账期口径
-const progress = computed(() => {
-  const { paid, total } = getRtoProgress(props.orderDetail)
-  return { paid, total, due: total ? total - paid : 0 }
-})
-const cancelledPeriods = computed(
-  () => (props.orderDetail.installmentBills || []).filter((b) => b.cancelled).length,
-)
-
 // 自动续租开关（订单维度 opt-in，默认关闭；是否可操作由订单配置联动）
 const autoRenewOn = ref(!!props.orderDetail.autoRenew)
 const autoRenewEnabled = computed(() => {
@@ -156,6 +129,8 @@ const autoRenewEnabled = computed(() => {
 })
 const onAutoRenewChange = (checked) => {
   autoRenewOn.value = checked
+  // 原型直接回写订单对象，配合列表 mock 展示开关状态
+  // eslint-disable-next-line vue/no-mutating-props
   props.orderDetail.autoRenew = checked
 }
 </script>

@@ -251,7 +251,7 @@ const statusColor = (status) =>
           ? 'default'
           : 'orange'
 
-// 首期（主订单）+ 第 2..N 期账期（买断后作废的账期保留展示）+ 尾款行
+// 首期（主订单）+ 第 2..N 期账期（终止分期后作废的账期保留展示）+ 尾款行
 const rows = computed(() => {
   const d = props.orderDetail
   if (!d) return []

@@ -3,7 +3,8 @@
  *
  * 订单列表的 租赁时间 / 租金 / 合计 覆盖「主订单 + 未取消续租单 + 未作废账期」，
  * 与订单详情费用明细（fee-detail）的聚合口径保持一致；押金仅主订单持有。
- * 已取消的续租单、买断后作废的账期保留展示但不计费、不计入租赁时间。
+ * 已取消的续租单、终止分期后作废的账期保留展示但不计费、不计入租赁时间；
+ * 买断为一次性付清剩余款项，剩余账期全部转为已支付（不作废）。
  */
 import dayjs from '@/utils/dayjs'
 
@@ -14,7 +15,7 @@ export const getActiveRenewals = (record) =>
 // 是否以租代购订单
 export const isRentToOwnOrder = (record) => record?.businessMode === 'rentToOwn'
 
-// 有效账期（买断后剩余账期作废，不再计费）
+// 有效账期（终止分期后剩余账期作废，不再计费）
 export const getInstallmentBills = (record) =>
   (record?.installmentBills || []).filter((b) => !b.cancelled)
 

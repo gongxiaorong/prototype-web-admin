@@ -177,14 +177,15 @@ const adjustBills = (record, status) => {
     }
   }
   if (status === 'BUYOUT') {
+    // 买断 = 一次性付清剩余款项：剩余账期全部转为已支付（不作废、不逾期）
     payFirst(3)
-    bills.filter((b) => b.periodNo > 4).forEach((b) => {
-      b.cancelled = true
+    bills.forEach((b) => {
+      b.cancelled = false
+      b.payStatus = '已支付'
+      b.overdueStatus = '正常'
+      b.overdueDays = 0
+      b.payTime = b.dueDate
     })
-    // 买断金额 = 被作废的剩余期数 × 期租金 + 尾款
-    record.buyoutAmount =
-      bills.filter((b) => b.cancelled).length * (Number(record.periodRent) || 0) +
-      (Number(record.finalPayment) || 0)
   }
   if (status === 'COMPLETED') {
     // 以租代购的「已终止」：剩余账期作废
