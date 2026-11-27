@@ -16,7 +16,7 @@
             v-model:value="entry.name"
             :maxlength="64"
             show-count
-            placeholder="留空按「租金/每期时长」自动命名"
+            placeholder="请输入定价名称"
           />
         </a-form-item>
       </a-col>
@@ -154,7 +154,7 @@
             />
           </template>
           <template v-else-if="column.key === 'name'">
-            <a-input v-model:value="record.name" :maxlength="64" placeholder="明细名称" />
+            <a-input v-model:value="record.name" :maxlength="64" placeholder="请输入明细名称" />
           </template>
           <template v-else-if="column.key === 'amount'">
             <a-input-number
@@ -164,7 +164,7 @@
               :precision="2"
               :addon-before="currency"
               :controls="false"
-              placeholder="金额"
+              placeholder="请输入金额"
             />
           </template>
           <template v-else-if="column.key === 'action'">
@@ -184,7 +184,7 @@
             :precision="2"
             :addon-before="currency"
             :controls="false"
-            placeholder="选填，默认 0"
+            placeholder="请输入押金"
           />
         </a-form-item>
       </a-col>

@@ -16,7 +16,7 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="商品名称">
-              <a-input v-model:value="queryParams.packageName" placeholder="请输入" />
+              <a-input v-model:value="queryParams.packageName" placeholder="请输入商品名称" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
