@@ -46,7 +46,11 @@
               @click="handleOpenRefund(record)"
               >退款</a
             >
-            <a v-if="!record.isBill" @click="openFundDetail(record)">改价记录</a>
+            <a
+              v-if="!record.isBill && record.priceChanges?.length"
+              @click="openFundDetail(record)"
+              >改价记录</a
+            >
             <a
               v-if="['部分退款', '退款中', '全部退款'].includes(record.payStatusText)"
               @click="handleRefundRecord(record)"

@@ -100,7 +100,7 @@
               @click="handleOpenRefund(record)"
               >退款</a
             >
-            <template v-if="!record.isBill">
+            <template v-if="!record.isBill && record.priceChanges?.length">
               <a @click="openFundDetail(record)">改价记录</a>
             </template>
             <a
