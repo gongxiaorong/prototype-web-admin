@@ -139,7 +139,7 @@
         <a-row :gutter="16">
           <a-col :span="12">
             <a-form-item label="所属门店">
-              <a-input :value="displayShopName" disabled />
+              <div>{{ displayShopName || '-' }}</div>
             </a-form-item>
           </a-col>
           <a-col :span="12">
