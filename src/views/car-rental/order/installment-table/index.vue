@@ -296,7 +296,7 @@ const rows = computed(() => {
     periodNo: b.periodNo,
     periodCount: b.periodCount,
     orderNo: b.billNo,
-    rentFee: b.cancelled ? 0 : b.rentAmount,
+    rentFee: b.rentAmount,
     deposit: 0,
     pricingSnapshot: b.cancelled ? null : d.pricingSnapshot,
     rentType: d.rentType,

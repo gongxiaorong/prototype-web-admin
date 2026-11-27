@@ -846,7 +846,10 @@ const handleRefundSubmit = ({ mode, refundNo, rentAmount, depositAmount, items, 
     // 以租代购终止分期：未支付账期与未支付尾款一并作废
     if (target.businessMode === 'rentToOwn') {
       ;(target.installmentBills || []).forEach((b) => {
-        if (b.payStatus === '待支付') b.cancelled = true
+        if (b.payStatus === '待支付') {
+          b.cancelled = true
+          b.payStatus = '已取消'
+        }
       })
       if (target.finalPaymentStatus === '待支付') target.finalPaymentStatus = '已取消'
     }
