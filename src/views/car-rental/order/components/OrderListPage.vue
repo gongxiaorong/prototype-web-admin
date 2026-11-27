@@ -36,6 +36,18 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="商品类型">
+              <a-select
+                v-model:value="queryParams.productTypes"
+                mode="multiple"
+                allow-clear
+                placeholder="请选择"
+                style="width: 100%"
+                :options="productTypeOptions"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="商品信息">
               <a-select
                 v-model:value="queryParams.productNames"
@@ -224,7 +236,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import dayjs from '@/utils/dayjs'
 import {
@@ -271,11 +283,18 @@ const listTitle = computed(() => props.title || '订单列表')
 
 const shopOptions = ['旗舰店', '体验店', '直营店']
 
-// 商品信息选项：取当前业务模式订单中出现的商品，label 带商品类型，支持按类型关键字本地搜索
+// 商品类型选项：与租赁商品页枚举一致
+const productTypeOptions = computed(() =>
+  Object.entries(productTypeTextMap).map(([value, label]) => ({ value, label })),
+)
+
+// 商品信息选项：取当前业务模式订单中出现的商品，按已选商品类型过滤；label 带类型，支持本地搜索
 const productOptions = computed(() => {
+  const typeFilter = queryParams.productTypes
   const map = new Map()
   orderListMock
     .filter((record) => (record.businessMode || 'lease') === props.mode)
+    .filter((record) => !typeFilter.length || typeFilter.includes(record.productType))
     .forEach((record) => {
       if (!record.productName || map.has(record.productName)) return
       map.set(record.productName, {
@@ -305,6 +324,7 @@ const createDefaultQueryParams = () => ({
   orderNo: '',
   userKeyword: '',
   assetNo: '',
+  productTypes: [],
   productNames: [],
   orderStatuses: [],
   rentTypes: [],
@@ -312,6 +332,16 @@ const createDefaultQueryParams = () => ({
 })
 
 const queryParams = reactive(createDefaultQueryParams())
+
+// 商品类型变化后，移除已不在候选内的商品选择，避免两个条件互相冲突
+watch(
+  () => queryParams.productTypes,
+  () => {
+    const valid = new Set(productOptions.value.map((item) => item.value))
+    queryParams.productNames = queryParams.productNames.filter((name) => valid.has(name))
+  },
+  { deep: true },
+)
 
 const pagination = ref({
   current: 1,
@@ -410,6 +440,9 @@ const matchFilters = (record) => {
     !keywordMatch(record.vin, queryParams.assetNo) &&
     !keywordMatch(record.batteryNo, queryParams.assetNo)
   ) {
+    return false
+  }
+  if (queryParams.productTypes.length && !queryParams.productTypes.includes(record.productType)) {
     return false
   }
   if (queryParams.productNames.length && !queryParams.productNames.includes(record.productName)) {
