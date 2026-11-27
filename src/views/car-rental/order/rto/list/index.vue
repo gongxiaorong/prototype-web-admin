@@ -1,5 +1,5 @@
 <template>
-  <OrderListPage mode="rentToOwn" title="以租代购" />
+  <OrderListPage mode="rentToOwn" title="以租代购订单" />
 </template>
 
 <script setup>
