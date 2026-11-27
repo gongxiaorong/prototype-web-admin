@@ -113,8 +113,8 @@
           </template>
           <template v-else-if="column.key === 'boundUser'">
             <template v-if="record.boundUser && record.boundUser !== '-'">
-              <span class="contact-text">{{ record.boundUser }}</span>
-              <span v-if="record.userContact" class="contact-text">{{ record.userContact }}</span>
+              <div class="contact-text">{{ record.boundUser }}</div>
+              <div class="contact-text">{{ record.userContact || '-' }}</div>
             </template>
             <template v-else>-</template>
           </template>

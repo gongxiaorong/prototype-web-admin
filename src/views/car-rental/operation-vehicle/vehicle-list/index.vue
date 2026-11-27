@@ -132,10 +132,14 @@
           </template>
           <template v-else-if="column.key === 'boundUser'">
             <template v-if="record.boundUser && record.boundUser !== '-'">
-              <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
-              <a v-if="record.userContact" class="contact-link" @click="goUserDetail(record)">
-                {{ record.userContact }}
-              </a>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
+              </div>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">
+                  {{ record.userContact || '-' }}
+                </a>
+              </div>
             </template>
             <template v-else>-</template>
           </template>
@@ -670,6 +674,7 @@ fetchData()
 <style scoped>
 .contact-link {
   display: block;
+  color: #1677ff;
   font-size: 12px;
   line-height: 20px;
 }
