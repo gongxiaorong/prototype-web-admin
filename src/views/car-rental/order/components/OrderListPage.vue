@@ -36,22 +36,17 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="商品类型">
+            <a-form-item label="商品信息">
               <a-select
-                v-model:value="queryParams.productType"
+                v-model:value="queryParams.productNames"
                 mode="multiple"
                 allow-clear
-                placeholder="请选择"
+                show-search
+                option-filter-prop="label"
+                placeholder="请输入搜索"
                 style="width: 100%"
-              >
-                <a-select-option
-                  v-for="item in productTypeOptions"
-                  :key="item.value"
-                  :value="item.value"
-                >
-                  {{ item.label }}
-                </a-select-option>
-              </a-select>
+                :options="productOptions"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -292,11 +287,20 @@ const listTitle = computed(() => props.title || '订单列表')
 
 const shopOptions = ['旗舰店', '体验店', '直营店']
 
-const productTypeOptions = [
-  { label: '车辆', value: 'vehicle' },
-  { label: '电池', value: 'battery' },
-  { label: '车辆+电池', value: 'package' },
-]
+// 商品信息选项：取当前业务模式订单中出现的商品，label 带商品类型，支持按类型关键字本地搜索
+const productOptions = computed(() => {
+  const map = new Map()
+  orderListMock
+    .filter((record) => (record.businessMode || 'lease') === props.mode)
+    .forEach((record) => {
+      if (!record.productName || map.has(record.productName)) return
+      map.set(record.productName, {
+        value: record.productName,
+        label: `${record.productName}（${productTypeTextMap[record.productType] || '-'}）`,
+      })
+    })
+  return [...map.values()]
+})
 
 // 租赁方案选项：以租代购不支持时租，筛选项同步剔除
 const rentTypeOptions = computed(() =>
@@ -317,7 +321,7 @@ const createDefaultQueryParams = () => ({
   orderNo: '',
   userKeyword: '',
   assetNo: '',
-  productType: [],
+  productNames: [],
   orderStatuses: [],
   rentTypes: [],
   rentTimeRange: null,
@@ -424,7 +428,7 @@ const matchFilters = (record) => {
   ) {
     return false
   }
-  if (queryParams.productType.length && !queryParams.productType.includes(record.productType)) {
+  if (queryParams.productNames.length && !queryParams.productNames.includes(record.productName)) {
     return false
   }
   if (
