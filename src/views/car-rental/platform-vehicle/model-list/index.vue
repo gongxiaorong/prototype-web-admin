@@ -37,7 +37,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="车型列表">
+    <a-card title="车型管理">
       <template #extra>
         <a-button type="primary" @click="handleAdd">新增车型</a-button>
       </template>

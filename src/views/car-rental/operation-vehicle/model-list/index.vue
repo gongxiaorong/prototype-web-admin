@@ -29,7 +29,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="车型列表">
+    <a-card title="车型管理">
       <a-table
         :columns="columns"
         :data-source="dataList"

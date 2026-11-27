@@ -967,14 +967,14 @@ const router = createRouter({
                     {
                       path: '/car-rental-platform/product/model/vehicle-model',
                       name: 'car-rental-platform-vehicle-model-list',
-                      meta: { title: '车型列表' },
+                      meta: { title: '车型管理' },
                       component: () =>
                         import('@/views/car-rental/platform-vehicle/model-list/index.vue'),
                     },
                     {
                       path: '/car-rental-platform/product/model/battery-model',
                       name: 'car-rental-platform-battery-model-list',
-                      meta: { title: '电池型号' },
+                      meta: { title: '电池型号管理' },
                       component: () =>
                         import('@/views/car-rental/platform-battery/model-list/index.vue'),
                     },

@@ -31,7 +31,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="电池型号">
+    <a-card title="电池型号管理">
       <a-table
         :columns="columns"
         :data-source="dataList"

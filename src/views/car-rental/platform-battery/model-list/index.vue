@@ -29,7 +29,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="电池型号">
+    <a-card title="电池型号管理">
       <template #extra>
         <a-button type="primary" @click="handleAdd">新增型号</a-button>
       </template>
