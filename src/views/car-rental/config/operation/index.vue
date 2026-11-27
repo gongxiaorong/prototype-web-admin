@@ -221,17 +221,6 @@
           <div class="section-title">订单状态流转</div>
           <div class="section-body">
             <div class="rule-item">
-              <span>付款日后</span>
-              <a-input-number
-                v-model:value="statusFlowConfig.rentToOwn.overdue.afterDueHours"
-                :min="0"
-                :max="720"
-                style="width: 100px"
-              />
-              <span>小时未支付，自动变更为「已逾期」状态</span>
-            </div>
-
-            <div class="rule-item">
               <span>累计逾期</span>
               <a-input-number
                 v-model:value="statusFlowConfig.rentToOwn.breach.overdueTimes"
@@ -260,14 +249,14 @@
           <div class="section-title">账期扣款配置</div>
           <div class="section-body">
             <div class="rule-item">
-              <span>连续扣款失败</span>
+              <span>自动扣款失败后重试</span>
               <a-input-number
-                v-model:value="statusFlowConfig.rentToOwn.deduct.failThreshold"
+                v-model:value="statusFlowConfig.rentToOwn.deduct.retryTimes"
                 :min="1"
                 :max="10"
                 style="width: 100px"
               />
-              <span>次后，履约状态转为「逾期」</span>
+              <span>次（仅影响重试，不决定逾期状态）</span>
             </div>
           </div>
         </div>

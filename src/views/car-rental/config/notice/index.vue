@@ -1,90 +1,71 @@
 <template>
   <div class="page-list p-5">
-    <a-card class="mb-4">
-      <a-form>
-        <a-row :gutter="16">
-          <a-col :span="6">
-            <a-form-item label="所属门店">
-              <a-select
-                v-model:value="selectedStoreId"
-                placeholder="请选择门店"
-                style="width: 100%"
-                @change="handleStoreChange"
-              >
-                <a-select-option v-for="item in storeOptions" :key="item.id" :value="item.id">
-                  {{ item.storeName }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-        </a-row>
-      </a-form>
-    </a-card>
-
-    <!-- 消息推送总开关（独立卡片，结构与客服电话/充值配置一致） -->
-    <a-card class="mb-4">
+    <a-card :tab-list="audienceTabs" :active-tab-key="activeKey" @tab-change="handleTabChange">
+      <!-- 端级总开关（C 端 / B 端各自独立） -->
       <a-space size="large" align="center">
         <span class="font-medium">消息推送</span>
-        <a-switch v-model:checked="msgCfg.enabled" />
+        <a-switch v-model:checked="currentCfg.enabled" />
+        <span class="push-tip">关闭后该端全部消息停止推送，下方配置保留</span>
       </a-space>
-    </a-card>
 
-    <!-- 消息类型（总开关关闭时下方内容禁用，不隐藏） -->
-    <a-card class="mb-4" title="消息类型">
+      <!-- 分组与事件 -->
       <div
-        v-for="(cat, catIndex) in categories"
+        v-for="(cat, catIndex) in currentGroups"
         :key="cat.key"
-        :class="{ 'cat-block': catIndex > 0, 'event-disabled': !msgCfg.enabled }"
+        :class="{ 'cat-block': catIndex > 0, 'event-disabled': !currentCfg.enabled }"
       >
         <div class="rule-item rule-scope">
           <span>{{ cat.name }}</span>
-          <a-switch v-model:checked="msgCfg.cats[cat.key]" :disabled="!msgCfg.enabled" />
+          <a-switch v-model:checked="currentCfg.groups[cat.key]" :disabled="!currentCfg.enabled" />
         </div>
         <div class="rule-sub">
           <!-- 分组级推送渠道：作用于该分组下全部事件 -->
           <div
             class="rule-item channel-row"
-            :class="{ 'event-disabled': !msgCfg.cats[cat.key] }"
+            :class="{ 'event-disabled': !currentCfg.groups[cat.key] }"
           >
             <span class="event-name">推送渠道</span>
             <a-checkbox-group
-              v-model:value="msgChannel[cat.key]"
-              :disabled="!msgCfg.enabled || !msgCfg.cats[cat.key]"
+              v-model:value="currentCfg.channels[cat.key]"
+              :disabled="!currentCfg.enabled || !currentCfg.groups[cat.key]"
               :options="CHANNELS"
-              :name="`msgChannels_${cat.key}`"
-              @change="handleGroupChannelChange(cat.key)"
+              :name="`msgChannels_${activeKey}_${cat.key}`"
             />
           </div>
           <div
             v-for="ev in cat.events"
             :key="ev.key"
             class="rule-item event-row"
-            :class="{ 'event-disabled': !msgCfg.cats[cat.key] }"
+            :class="{ 'event-disabled': !currentCfg.groups[cat.key] }"
           >
             <span class="event-name">{{ ev.name }}</span>
-            <a-switch v-model:checked="msgCfg.events[ev.key]" :disabled="!msgCfg.enabled || !msgCfg.cats[cat.key]" />
+            <a-switch
+              v-model:checked="currentCfg.events[ev.key]"
+              :disabled="!currentCfg.enabled || !currentCfg.groups[cat.key]"
+            />
           </div>
         </div>
       </div>
+
       <div class="text-right" style="margin-top: 24px">
-        <a-button type="primary" :loading="saving" @click="handleSave">保存</a-button>
+        <a-button type="primary" @click="handleSave">保存</a-button>
       </div>
     </a-card>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
-import { message } from 'ant-design-vue'
+import { computed, reactive, ref } from 'vue'
+import { message, Modal } from 'ant-design-vue'
 
-// 推送渠道枚举：OS = 手机系统，EMAIL = 邮件
+// 推送渠道枚举：OS = 手机系统，EMAIL = 邮件（两端一致，按分组统一设置）
 const CHANNELS = [
   { value: 'OS', label: '手机系统' },
   { value: 'EMAIL', label: '邮件' },
 ]
 
-// 事件字典（大类 → 事件），触发时机由「订单配置」页管理
-const categories = [
+// 订单相关分组：C / B 两端共用
+const ORDER_GROUPS = [
   {
     key: 'orderStatus',
     name: '订单状态',
@@ -122,113 +103,99 @@ const categories = [
   },
 ]
 
-// 初始默认值：总开关开、大类全开、事件全开、渠道全选
-const createDefaultCfg = () => {
+// 「租用设备」为 B 端独有分组
+const DEVICE_GROUP = {
+  key: 'device',
+  name: '租用设备',
+  events: [
+    { key: 'deviceOffline', name: '车辆离线' },
+    { key: 'deviceGpsLost', name: 'GPS信号丢失' },
+    { key: 'deviceGpsStale', name: 'GPS定位过时' },
+    { key: 'devicePowerOff', name: '疑似断电' },
+  ],
+}
+
+// 受众端页签与各自分组
+const audienceTabs = [
+  { key: 'user', tab: 'C 端' },
+  { key: 'merchant', tab: 'B 端' },
+]
+const GROUPS_BY_AUDIENCE = {
+  user: ORDER_GROUPS,
+  merchant: [...ORDER_GROUPS, DEVICE_GROUP],
+}
+const AUDIENCE_LABEL = { user: 'C 端', merchant: 'B 端' }
+
+// 初始默认值：总开关开、分组全开、事件全开、渠道全选
+const createCfg = (audienceKey) => {
+  const groups = {}
+  const channels = {}
   const events = {}
-  const channel = {}
-  categories.forEach((cat) => {
+  GROUPS_BY_AUDIENCE[audienceKey].forEach((cat) => {
+    groups[cat.key] = true
+    channels[cat.key] = CHANNELS.map((item) => item.value)
     cat.events.forEach((ev) => {
       events[ev.key] = true
-      channel[ev.key] = CHANNELS.map((item) => item.value)
     })
   })
-  return {
-    enabled: true,
-    cats: { orderStatus: true, renew: true, installment: true, feeRefund: true },
-    events,
-    channel,
-  }
+  return { enabled: true, groups, channels, events }
 }
 
-const defaultCfg = createDefaultCfg()
+const cloneCfg = (cfg) => JSON.parse(JSON.stringify(cfg))
 
-// 深拷贝配置（events/channel 为嵌套结构）
-const cloneCfg = (cfg) => ({
-  enabled: cfg.enabled,
-  cats: { ...cfg.cats },
-  events: { ...cfg.events },
-  channel: Object.fromEntries(Object.entries(cfg.channel).map(([key, value]) => [key, [...value]])),
-})
+// 已保存配置与编辑草稿（原型：内存保存，两端各自独立）
+const savedCfg = reactive({ user: createCfg('user'), merchant: createCfg('merchant') })
+const draftCfg = reactive({ user: cloneCfg(savedCfg.user), merchant: cloneCfg(savedCfg.merchant) })
 
-// 门店选项（仅默认门店，与订单配置页一致）
-const storeOptions = [{ id: 1, storeName: '默认门店' }]
+const activeKey = ref('user')
+const currentCfg = computed(() => draftCfg[activeKey.value])
+const currentGroups = computed(() => GROUPS_BY_AUDIENCE[activeKey.value])
 
-// 当前选中的门店
-const selectedStoreId = ref(1)
+// 当前端是否存在未保存修改
+const isDirty = (audienceKey) =>
+  JSON.stringify(draftCfg[audienceKey]) !== JSON.stringify(savedCfg[audienceKey])
 
-// 各门店的消息推送配置（原型：内存保存，按门店区分）
-const storeMsgCfgMap = reactive({ 1: cloneCfg(defaultCfg) })
-
-// 当前编辑中的配置
-const msgCfg = reactive(cloneCfg(storeMsgCfgMap[1]))
-
-// 加载指定门店的配置（不存在时按默认值创建）
-const loadMsgCfg = (storeId) => {
-  if (!storeMsgCfgMap[storeId]) {
-    storeMsgCfgMap[storeId] = cloneCfg(defaultCfg)
+// 切换端：有未保存修改时先确认
+const handleTabChange = (key) => {
+  if (key === activeKey.value) return
+  if (!isDirty(activeKey.value)) {
+    activeKey.value = key
+    return
   }
-  const cfg = cloneCfg(storeMsgCfgMap[storeId])
-  msgCfg.enabled = cfg.enabled
-  msgCfg.cats = cfg.cats
-  msgCfg.events = cfg.events
-  msgCfg.channel = cfg.channel
-  syncGroupChannel()
-}
-
-// 分组级推送渠道（显示值，作用于该分组下全部事件）
-const msgChannel = reactive({ orderStatus: [], renew: [], installment: [], feeRefund: [] })
-
-// 从当前配置重算分组级渠道（取组内第一个事件的渠道）
-function syncGroupChannel() {
-  categories.forEach((cat) => {
-    const first = cat.events[0]
-    msgChannel[cat.key] = [...(msgCfg.channel[first.key] || [])]
+  Modal.confirm({
+    title: '切换端',
+    content: `当前${AUDIENCE_LABEL[activeKey.value]}有未保存的修改，切换后将丢失，是否继续？`,
+    okText: '继续切换',
+    cancelText: '留在当前端',
+    onOk: () => {
+      activeKey.value = key
+    },
   })
 }
-
-// 分组渠道修改：应用到该组全部事件
-const handleGroupChannelChange = (catKey) => {
-  const cat = categories.find((item) => item.key === catKey)
-  if (!cat) return
-  const value = [...msgChannel[catKey]]
-  cat.events.forEach((ev) => {
-    msgCfg.channel[ev.key] = value
-  })
-}
-
-// 初始化分组级渠道
-syncGroupChannel()
-
-// 切换门店：加载该门店配置（未保存的修改将丢失）
-const handleStoreChange = () => {
-  loadMsgCfg(selectedStoreId.value)
-}
-
-const saving = ref(false)
 
 const handleSave = () => {
-  // 校验：开启的分组必须至少选择一个推送渠道
-  for (const cat of categories) {
-    const hasEventOn = cat.events.some((ev) => msgCfg.events[ev.key])
-    if (msgCfg.cats[cat.key] && hasEventOn && !msgChannel[cat.key].length) {
+  // 校验：开启的分组且存在开启的事件时，至少选择一个推送渠道
+  for (const cat of currentGroups.value) {
+    if (!currentCfg.value.groups[cat.key]) continue
+    const hasEventOn = cat.events.some((ev) => currentCfg.value.events[ev.key])
+    if (hasEventOn && !currentCfg.value.channels[cat.key].length) {
       message.warning(`「${cat.name}」分组已开启，请至少选择一个推送渠道`)
       return
     }
   }
-  saving.value = true
-  setTimeout(() => {
-    // 写回当前门店配置（原型：内存保存）
-    storeMsgCfgMap[selectedStoreId.value] = cloneCfg(msgCfg)
-    saving.value = false
-    const store = storeOptions.find((item) => item.id === selectedStoreId.value)
-    message.success(`${store ? store.storeName + ' ' : ''}消息推送配置保存成功`)
-  }, 400)
+  savedCfg[activeKey.value] = cloneCfg(currentCfg.value)
+  message.success(`${AUDIENCE_LABEL[activeKey.value]}消息推送配置保存成功`)
 }
 </script>
 
 <style scoped>
 .text-right {
   text-align: right;
+}
+
+.push-tip {
+  color: rgba(0, 0, 0, 0.45);
+  font-size: 12px;
 }
 
 .rule-item {
@@ -245,6 +212,7 @@ const handleSave = () => {
 }
 
 .rule-scope {
+  margin-top: 24px;
   font-weight: 600;
 }
 
@@ -265,4 +233,3 @@ const handleSave = () => {
   min-width: 160px;
 }
 </style>
-

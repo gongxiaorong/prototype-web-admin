@@ -17,21 +17,17 @@ export const defaultStoreConfig = {
       autoLockVehicle: true,
       autoLockBattery: true,
     },
-    // 以租代购：状态流转（付款日后未支付转已逾期 → 累计逾期转逾期锁单）+ 账期扣款（扣款时点由定价方案的「付款日」决定）
+    // 以租代购：状态流转（任一期过付款日未支付即订单「已逾期」→ 累计逾期转「逾期锁单」）+ 账期扣款（扣款时点由定价方案的「付款日」决定）
     rentToOwn: {
-      // 已逾期：扣款失败重试结束且超过宽限期仍未支付时触发
-      overdue: {
-        afterDueHours: 0, // 宽限期 N 小时（从付款日时刻起算），期满仍未支付转「已逾期」
-      },
       // 逾期锁单：由逾期次数触发（而非到期）
       breach: {
         overdueTimes: 1, // 逾期 N 期后转「逾期锁单」
         autoLockVehicle: true,
         autoLockBattery: true,
       },
-      // 账期自动扣款（扣款时点由定价方案的「付款日」决定）
+      // 账期自动扣款：失败后的重试次数上限（仅影响重试，不决定逾期状态）
       deduct: {
-        failThreshold: 10, // 连续扣款失败 N 次后转「逾期」
+        retryTimes: 10, // 自动扣款失败后最多重试 N 次
       },
     },
   },
@@ -72,10 +68,6 @@ export const loadStoreConfig = (storeId) => {
     hourly: { ...c.statusFlow.hourly },
     other: { ...c.statusFlow.other },
     rentToOwn: {
-      overdue: {
-        ...defaultStoreConfig.statusFlow.rentToOwn.overdue,
-        ...c.statusFlow.rentToOwn?.overdue,
-      },
       breach: {
         ...defaultStoreConfig.statusFlow.rentToOwn.breach,
         ...c.statusFlow.rentToOwn?.breach,
@@ -111,7 +103,6 @@ export const saveStoreConfig = (storeId) => {
       hourly: { ...statusFlowConfig.hourly },
       other: { ...statusFlowConfig.other },
       rentToOwn: {
-        overdue: { ...statusFlowConfig.rentToOwn.overdue },
         breach: { ...statusFlowConfig.rentToOwn.breach },
         deduct: { ...statusFlowConfig.rentToOwn.deduct },
       },
