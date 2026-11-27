@@ -168,7 +168,7 @@ const renderTotalCell = ({ record }) =>
 
 // ===== 表头枚举筛选 + 账期排序（受控 sortOrder） =====
 const channelText = (record) =>
-  ['待支付', '已作废'].includes(record.payStatusText) ? '-' : record.payChannelText || '-'
+  ['待支付', '已取消'].includes(record.payStatusText) ? '-' : record.payChannelText || '-'
 
 // 支付状态完整枚举（与后端字典一致）
 const PAY_STATUS_OPTIONS = ['待支付', '支付中', '已支付', '退款中', '部分退款', '全部退款', '已取消']
@@ -229,7 +229,7 @@ const columns = computed(() => {
       title: '支付渠道',
       key: 'payChannel',
       width: 120,
-      // 未支付 / 已作废的账期没有实际支付渠道
+      // 未支付 / 已取消的账期没有实际支付渠道
       customRender: ({ record }) => channelText(record),
       filters: enumFilters(PAY_CHANNEL_OPTIONS),
       onFilter: (value, record) => channelText(record) === value,
@@ -247,7 +247,7 @@ const statusColor = (status) =>
       ? 'gold'
       : status === '全部退款'
         ? 'red'
-        : status === '已作废'
+        : status === '已取消'
           ? 'default'
           : 'orange'
 
@@ -308,7 +308,7 @@ const rows = computed(() => {
     overdueDays: b.overdueDays || 0,
     payChannel: b.payChannel,
     payChannelText: getPayChannelText(b.payChannel),
-    payStatusText: b.cancelled ? '已作废' : b.payStatus,
+    payStatusText: b.cancelled ? '已取消' : b.payStatus,
     payStatusColor: b.cancelled ? 'default' : statusColor(b.payStatus),
     payTime: b.payTime || '-',
     createTime: d.createTime || '-',
@@ -347,7 +347,7 @@ const rows = computed(() => {
           payStatusColor: statusColor(finalStatus),
           payTime: d.finalPaymentPayTime || '-',
           canOperate: finalStatus === '待支付',
-          cancelled: finalStatus === '已作废',
+          cancelled: finalStatus === '已取消',
           refundRecords: d.finalPaymentRefundRecords || (d.finalPaymentRefundRecords = []),
           priceChanges: d.finalPaymentPriceChanges || (d.finalPaymentPriceChanges = []),
         }

@@ -177,7 +177,7 @@ const rtoSummary = computed(() => {
   const finalPayment = Number(d.finalPayment) || 0
   // 尾款仅在定价方案配置 > 0 时生成，且绑定后才出账；终止分期后未支付尾款作废，不再计入应收
   const finalActive =
-    hasRtoFinalPayment(d) && bills.length > 0 && d.finalPaymentStatus !== '已作废'
+    hasRtoFinalPayment(d) && bills.length > 0 && d.finalPaymentStatus !== '已取消'
       ? finalPayment
       : 0
   const total = rentFee + (Number(d.deposit) || 0) + finalActive
@@ -848,7 +848,7 @@ const handleRefundSubmit = ({ mode, refundNo, rentAmount, depositAmount, items, 
       ;(target.installmentBills || []).forEach((b) => {
         if (b.payStatus === '待支付') b.cancelled = true
       })
-      if (target.finalPaymentStatus === '待支付') target.finalPaymentStatus = '已作废'
+      if (target.finalPaymentStatus === '待支付') target.finalPaymentStatus = '已取消'
     }
     message.success(
       `订单已结束${depositAmount > 0 ? `，已退押金 ${getCurrencySymbol()} ${Number(depositAmount).toFixed(2)}` : ''}`,

@@ -188,10 +188,14 @@ const adjustBills = (record, status) => {
     })
   }
   if (status === 'COMPLETED') {
-    // 以租代购的「已终止」：剩余账期作废
+    // 以租代购的「已终止」：剩余未付账期作废，支付状态置为已取消
     payFirst(2)
     bills.filter((b) => b.periodNo > 3).forEach((b) => {
       b.cancelled = true
+      b.payStatus = '已取消'
+      b.overdueStatus = '正常'
+      b.overdueDays = 0
+      b.payTime = '-'
     })
   }
   if (status === 'CANCELLED') {
@@ -385,8 +389,8 @@ const buildRecord = ({ mode, status, productType, seq, payChannel }) => {
       record.finalPaymentStatus = '已支付'
       record.finalPaymentPayTime = record.completeTime
     } else if (status === 'COMPLETED') {
-      // 终止分期：未付尾款作废
-      record.finalPaymentStatus = '已作废'
+      // 终止分期：未付尾款作废，状态置为已取消
+      record.finalPaymentStatus = '已取消'
       record.finalPaymentPayTime = '-'
     }
   }

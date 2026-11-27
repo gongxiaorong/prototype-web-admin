@@ -61,7 +61,7 @@ export const hasRtoFinalPayment = (record) => (Number(record?.finalPayment) || 0
 export const getLifecycleTotal = (record) => {
   const billed = (record?.installmentBills || []).length > 0
   const finalPayment =
-    billed && record?.finalPaymentStatus !== '已作废' && hasRtoFinalPayment(record)
+    billed && record?.finalPaymentStatus !== '已取消' && hasRtoFinalPayment(record)
       ? Number(record?.finalPayment) || 0
       : 0
   return getLifecycleRentFee(record) + getLifecycleDeposit(record) + finalPayment
@@ -87,7 +87,7 @@ export const getLifecyclePaidRent = (record) => {
 
 // 已支付尾款（尾款独立应收项，不计入租金列）
 export const getLifecyclePaidFinal = (record) =>
-  record?.finalPaymentStatus === '已作废' || !hasRtoFinalPayment(record)
+  record?.finalPaymentStatus === '已取消' || !hasRtoFinalPayment(record)
     ? 0
     : PAID_STATUSES.includes(record?.finalPaymentStatus)
       ? Number(record?.finalPayment) || 0
@@ -166,7 +166,7 @@ export const getRtoPayDayText = (record) => {
   return `到期后${offset - days}天`
 }
 
-// 调整付款日后，仅重算未支付账期的应缴日（已支付 / 已作废账期不变）
+// 调整付款日后，仅重算未支付账期的应缴日（已支付 / 已取消账期不变）
 export const applyPayDayOffset = (record) => {
   const offset = Number(record?.payDayOffset) || 0
   ;(record?.installmentBills || []).forEach((b) => {
