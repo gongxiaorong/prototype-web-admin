@@ -107,13 +107,17 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'vehicleId'">
-            <a-tooltip :title="getScopeTooltip(vehicleScopeNames(record.vehicleId))">
-              {{ getScopeText(vehicleScopeNames(record.vehicleId)) }}
+            <a-tooltip
+              :title="getScopeTooltip(vehicleScopeNames(record.vehicleId), vehicleOptions.length)"
+            >
+              {{ getScopeText(vehicleScopeNames(record.vehicleId), vehicleOptions.length) }}
             </a-tooltip>
           </template>
           <template v-else-if="column.key === 'batteryId'">
-            <a-tooltip :title="getScopeTooltip(batteryScopeNames(record.batteryId))">
-              {{ getScopeText(batteryScopeNames(record.batteryId)) }}
+            <a-tooltip
+              :title="getScopeTooltip(batteryScopeNames(record.batteryId), batteryOptions.length)"
+            >
+              {{ getScopeText(batteryScopeNames(record.batteryId), batteryOptions.length) }}
             </a-tooltip>
           </template>
           <template v-else-if="column.key === 'action'">
@@ -396,13 +400,14 @@ const getScopeNames = (ids, options, labelKey) => {
     .map((item) => item[labelKey])
 }
 
-const getScopeText = (names) => {
-  if (!names.length) return '全部'
+const getScopeText = (names, total) => {
+  if (!names.length || names.length === total) return '全部'
   if (names.length <= 2) return names.join('、')
   return `共${names.length}款`
 }
 
-const getScopeTooltip = (names) => (names.length > 2 ? names.join('、') : '')
+const getScopeTooltip = (names, total) =>
+  names.length > 2 && names.length !== total ? names.join('、') : ''
 
 const vehicleScopeNames = (ids) => getScopeNames(ids, vehicleOptions, 'vehicleName')
 
