@@ -79,11 +79,6 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="6">
-            <a-form-item label="最后定位时间">
-              <a-range-picker v-model:value="queryParams.lastLocationTime" style="width: 100%" />
-            </a-form-item>
-          </a-col>
         </a-row>
         <a-row justify="end">
           <a-col>
@@ -110,6 +105,8 @@
             </template>
           </a-dropdown>
           <a-button type="primary"> 匹配编辑 </a-button>
+          <a-button type="primary" @click="handleExport">车辆导出</a-button>
+          <a-button type="primary" @click="handleDownloadReport">下载车辆报表</a-button>
         </a-space>
       </template>
       <a-table
@@ -124,6 +121,9 @@
           </template>
           <template v-else-if="column.key === 'plateNo'">
             {{ record.plateNo || '-' }}
+          </template>
+          <template v-else-if="column.key === 'lastSignalTime'">
+            {{ record.lastSignalTime || '-' }}
           </template>
           <template v-else-if="column.key === 'onlineStatus'">
             <a-tag :color="onlineStatusColor[record.onlineStatus]">
@@ -317,7 +317,6 @@ const queryParams = reactive({
   onlineStatus: undefined,
   operationStatus: undefined,
   motorStatus: undefined,
-  lastLocationTime: null,
 })
 
 // 运营状态：0-空闲 1-占用中 2-租用中 3-已买断
@@ -401,6 +400,7 @@ const dataList = ref([
     operationStatusText: '租用中',
     motorStatus: 0,
     motorStatusText: '未锁',
+    lastSignalTime: '2026-08-04 09:20:00',
     lastLocationTime: '2026-08-04 09:15:30',
     createTime: '2026-08-01 10:30:00',
   },
@@ -420,6 +420,7 @@ const dataList = ref([
     operationStatusText: '租用中',
     motorStatus: 1,
     motorStatusText: '已锁',
+    lastSignalTime: '2026-08-03 18:50:00',
     lastLocationTime: '2026-08-03 18:42:11',
     createTime: '2026-08-02 14:20:00',
   },
@@ -439,6 +440,7 @@ const dataList = ref([
     operationStatusText: '占用中',
     motorStatus: 0,
     motorStatusText: '未锁',
+    lastSignalTime: '2026-08-04 08:00:00',
     lastLocationTime: '2026-08-04 07:50:05',
     createTime: '2026-08-03 09:10:00',
   },
@@ -458,6 +460,7 @@ const dataList = ref([
     operationStatusText: '空闲',
     motorStatus: 0,
     motorStatusText: '未锁',
+    lastSignalTime: '2026-08-04 10:05:00',
     lastLocationTime: '2026-08-04 10:02:18',
     createTime: '2026-08-04 08:00:00',
   },
@@ -477,6 +480,7 @@ const dataList = ref([
     operationStatusText: '已买断',
     motorStatus: 0,
     motorStatusText: '未锁',
+    lastSignalTime: '2026-07-20 16:35:00',
     lastLocationTime: '2026-07-20 16:30:12',
     createTime: '2026-03-12 11:00:00',
   },
@@ -491,6 +495,7 @@ const columns = [
   { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'operationStatusText', key: 'operationStatus', width: 100 },
   { title: '电机状态', dataIndex: 'motorStatusText', key: 'motorStatus', width: 100 },
+  { title: '最后信号时间', dataIndex: 'lastSignalTime', key: 'lastSignalTime', width: 180 },
   { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '操作', key: 'action', width: 180, fixed: 'right' },
@@ -546,6 +551,15 @@ const handleAddMenuClick = ({ key }) => {
   } else if (key === 'template') {
     message.info('下载导入模板功能开发中')
   }
+}
+
+// 车辆导出 / 下载车辆报表（原型占位）
+const handleExport = () => {
+  message.info('车辆导出功能开发中')
+}
+
+const handleDownloadReport = () => {
+  message.info('下载车辆报表功能开发中')
 }
 
 const handleModalOk = async () => {
@@ -645,7 +659,6 @@ const handleReset = () => {
     onlineStatus: undefined,
     operationStatus: undefined,
     motorStatus: undefined,
-    lastLocationTime: null,
   })
   searchModelOptions.value = []
   handleSearch()
