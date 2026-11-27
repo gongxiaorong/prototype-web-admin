@@ -153,7 +153,7 @@
           </a-col>
           <a-col :span="24">
             <a-form-item label="商品类型" name="goodsType">
-              <a-radio-group v-model:value="formData.goodsType" @change="handleGoodsTypeChange">
+              <a-radio-group v-model:value="formData.goodsType">
                 <a-radio value="package">车辆（含电池）</a-radio>
                 <a-radio value="vehicle">仅车辆</a-radio>
                 <a-radio value="battery">仅电池</a-radio>
@@ -162,55 +162,46 @@
           </a-col>
         </a-row>
 
-        <!-- 商品信息：设备品类 × 型号，车辆与电池均支持多选 -->
-        <div class="goods-info">
-          <div class="goods-info-title">商品信息</div>
-          <div class="goods-info-table">
-            <div class="goods-info-row goods-info-head">
-              <div class="goods-info-category">设备品类</div>
-              <div class="goods-info-model">型号</div>
-            </div>
-            <div v-if="formData.goodsType !== 'battery'" class="goods-info-row">
-              <div class="goods-info-category">车辆</div>
-              <div class="goods-info-model">
-                <a-form-item name="vehicleId" class="goods-info-form-item">
-                  <a-select
-                    v-model:value="formData.vehicleId"
-                    mode="multiple"
-                    placeholder="请选择车型"
-                    allow-clear
-                  >
-                    <a-select-option
-                      v-for="item in formVehicleOptions"
-                      :key="item.id"
-                      :value="item.id"
-                    >
-                      {{ item.vehicleName }}
-                    </a-select-option>
-                  </a-select>
-                </a-form-item>
-              </div>
-            </div>
-            <div v-if="formData.goodsType !== 'vehicle'" class="goods-info-row">
-              <div class="goods-info-category">电池</div>
-              <div class="goods-info-model">
-                <a-form-item name="batteryId" class="goods-info-form-item">
-                  <a-select
-                    v-model:value="formData.batteryId"
-                    mode="multiple"
-                    placeholder="请选择电池"
-                    allow-clear
-                    @change="formRef?.clearValidate('vehicleId')"
-                  >
-                    <a-select-option v-for="item in batteryOptions" :key="item.id" :value="item.id">
-                      {{ item.modelName }}
-                    </a-select-option>
-                  </a-select>
-                </a-form-item>
-              </div>
-            </div>
-          </div>
-        </div>
+        <a-row :gutter="16">
+          <a-col :span="12">
+            <a-form-item label="适用车型" name="vehicleId">
+              <a-select
+                v-model:value="formData.vehicleId"
+                mode="multiple"
+                placeholder="请选择车型"
+                allow-clear
+                :options="vehicleSelectOptions"
+              >
+                <template #dropdownRender="{ menuNode }">
+                  <div class="select-bulk">
+                    <a @click="selectAllVehicles">全选</a>
+                    <a @click="clearVehicles">清空</a>
+                  </div>
+                  <component :is="menuNode" />
+                </template>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="适用电池" name="batteryId">
+              <a-select
+                v-model:value="formData.batteryId"
+                mode="multiple"
+                placeholder="请选择电池"
+                allow-clear
+                :options="batterySelectOptions"
+              >
+                <template #dropdownRender="{ menuNode }">
+                  <div class="select-bulk">
+                    <a @click="selectAllBatteries">全选</a>
+                    <a @click="clearBatteries">清空</a>
+                  </div>
+                  <component :is="menuNode" />
+                </template>
+              </a-select>
+            </a-form-item>
+          </a-col>
+        </a-row>
 
         <a-row :gutter="16">
           <a-col :span="12">
@@ -364,6 +355,31 @@ const batteryOptions = ref([
   { id: 2, modelName: 'YD-BAT-002' },
 ])
 
+// 编辑弹窗：下拉选项（支持全选 / 清空）
+const vehicleSelectOptions = computed(() =>
+  formVehicleOptions.value.map((item) => ({ label: item.vehicleName, value: item.id })),
+)
+
+const batterySelectOptions = computed(() =>
+  batteryOptions.value.map((item) => ({ label: item.modelName, value: item.id })),
+)
+
+const selectAllVehicles = () => {
+  formData.vehicleId = formVehicleOptions.value.map((item) => item.id)
+}
+
+const clearVehicles = () => {
+  formData.vehicleId = []
+}
+
+const selectAllBatteries = () => {
+  formData.batteryId = batteryOptions.value.map((item) => item.id)
+}
+
+const clearBatteries = () => {
+  formData.batteryId = []
+}
+
 const formatNames = (ids, options, labelKey) => {
   const list = Array.isArray(ids) ? ids : ids != null ? [ids] : []
   if (!list.length) return '-'
@@ -503,13 +519,6 @@ const formData = reactive({
   remark: '',
 })
 
-// 切换商品类型时清空不再适用的池，避免残留脏数据
-const handleGoodsTypeChange = () => {
-  if (formData.goodsType === 'vehicle') formData.batteryId = []
-  if (formData.goodsType === 'battery') formData.vehicleId = []
-  formRef.value?.clearValidate(['vehicleId', 'batteryId'])
-}
-
 // 所属门店回显固定值（占位，后续按业务确定归属门店）
 const displayShopName = computed(() => {
   const match = shopOptions.find((item) => item.value === formData.shopId)
@@ -528,23 +537,6 @@ const rules = {
   sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   goodsType: [{ required: true, message: '请选择商品类型', trigger: 'change' }],
-  vehicleId: [
-    {
-      // 构成校验按商品类型收敛：仅电池不校验车型池，仅车辆不校验电池池
-      validator: () => {
-        const needVehicle = formData.goodsType !== 'battery'
-        const needBattery = formData.goodsType !== 'vehicle'
-        if (needVehicle && !formData.vehicleId.length) {
-          return Promise.reject('请选择适用车型')
-        }
-        if (needBattery && !formData.batteryId.length) {
-          return Promise.reject('请选择适用电池')
-        }
-        return Promise.resolve()
-      },
-      trigger: 'change',
-    },
-  ],
   mainImage: [
     {
       required: true,
@@ -795,53 +787,11 @@ const handlePricingClose = () => {
   margin: 0;
 }
 
-/* 商品信息：设备品类 × 型号 表格化布局 */
-.goods-info {
-  margin-bottom: 16px;
-}
-
-.goods-info-title {
-  margin-bottom: 8px;
-  color: rgba(0, 0, 0, 0.85);
-}
-
-.goods-info-table {
-  border: 1px solid #f0f0f0;
-  border-radius: 6px;
-  overflow: hidden;
-}
-
-.goods-info-row {
+/* 多选下拉顶部：全选 / 清空 */
+.select-bulk {
   display: flex;
-  align-items: center;
-  border-top: 1px solid #f0f0f0;
-}
-
-.goods-info-row:first-child {
-  border-top: none;
-}
-
-.goods-info-head {
-  background: #fafafa;
-  font-weight: 500;
-}
-
-.goods-info-category {
-  width: 160px;
-  padding: 12px 16px;
-  flex-shrink: 0;
-}
-
-.goods-info-model {
-  flex: 1;
-  padding: 12px 16px;
-}
-
-.goods-info-form-item {
-  margin-bottom: 0;
-}
-
-.goods-info-form-item :deep(.ant-form-item-explain) {
-  padding-top: 4px;
+  gap: 16px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #f0f0f0;
 }
 </style>
