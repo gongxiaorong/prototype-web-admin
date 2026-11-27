@@ -279,6 +279,8 @@ const getPayStatusColor = (status, orderStatus) => {
 const rentTypeMap = { hourly: '时租', daily: '日租', weekly: '周租', monthly: '月租' }
 const rentTypeUnitMap = { hourly: '小时', daily: '天', weekly: '周', monthly: '月' }
 const getRentTypeText = (type, count) => {
+  // 缺失租赁方案（如历史续租单）时兜底展示，避免出现 undefined
+  if (!type) return '-'
   const unit = rentTypeUnitMap[type] || ''
   return `${rentTypeMap[type] || type} × ${count || 1}${unit}`
 }

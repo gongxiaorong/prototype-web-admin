@@ -119,6 +119,8 @@ const buildRenewals = (record, status, n) => {
     {
       subOrderNo: `${record.orderNo}-R1`,
       renewType: 'MANUAL',
+      rentType: record.rentType,
+      rentCount: record.rentCount,
       newRentStart: base.format(fmt),
       newRentEnd: base.add(3, 'day').format(fmt),
       renewRentFee: record.rentFee,
@@ -128,6 +130,8 @@ const buildRenewals = (record, status, n) => {
     {
       subOrderNo: `${record.orderNo}-R2`,
       renewType: 'AUTO',
+      rentType: record.rentType,
+      rentCount: record.rentCount,
       newRentStart: base.add(3, 'day').format(fmt),
       newRentEnd: base.add(6, 'day').format(fmt),
       renewRentFee: record.rentFee,
