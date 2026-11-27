@@ -192,7 +192,13 @@
             {{ getLeaseRange(record) }}
           </template>
           <template v-else-if="column.key === 'renewRecord'">
-            {{ record.renewSubOrders?.length ? `${record.renewSubOrders.length} 条` : '-' }}
+            <template v-if="record.renewSubOrders?.length">
+              <div>{{ record.renewSubOrders.length }} 条</div>
+              <div v-if="renewPendingCount(record)" class="renew-pending">
+                待支付 {{ renewPendingCount(record) }} 条
+              </div>
+            </template>
+            <span v-else>-</span>
           </template>
           <template v-else-if="column.key === 'orderStatus'">
             <a-tag :color="getOrderStatusColor(record.orderStatus, record.businessMode)">
@@ -350,7 +356,7 @@ const columns = computed(() => {
     )
   } else {
     // 租赁列表保留「续租记录」列（以租代购无续租语义）
-    baseColumns.push({ title: '续租记录', key: 'renewRecord', width: 110 })
+    baseColumns.push({ title: '续租记录', key: 'renewRecord', width: 120 })
   }
   baseColumns.push(
     { title: '订单状态', key: 'orderStatus', width: 100 },
@@ -365,6 +371,10 @@ const columns = computed(() => {
 
 // 待支付金额 = 应收 - 已支付（不小于 0）
 const sumBalance = (amount, paid) => Math.max(Number(amount || 0) - Number(paid || 0), 0)
+
+// 续租记录：续租单总数与其中待支付条数（已取消不计）
+const renewPendingCount = (record) =>
+  (record.renewSubOrders || []).filter((r) => (r.subPayStatus || '') === '待支付').length
 
 // 是否已绑定具体资产：已创建 / 待绑定 / 已取消 尚未绑定车辆、电池
 const isAssetBound = (record) =>
@@ -514,5 +524,11 @@ fetchData()
 
 .amount-sub-text {
   color: rgba(0, 0, 0, 0.45);
+}
+
+.renew-pending {
+  color: #fa8c16;
+  font-size: 12px;
+  line-height: 20px;
 }
 </style>
