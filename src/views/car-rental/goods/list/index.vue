@@ -374,7 +374,7 @@
                     <a-tag :color="entry.composition === 'fixed' ? 'blue' : 'green'">
                       {{ ENTRY_COMPOSITION_LABELS[entry.composition] }}
                     </a-tag>
-                    <a-tag :color="entry.enabled ? 'blue' : 'default'">
+                    <a-tag :color="entry.enabled ? 'green' : 'default'">
                       {{ entry.enabled ? '启用' : '停用' }}
                     </a-tag>
                   </div>

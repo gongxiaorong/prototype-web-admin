@@ -16,13 +16,17 @@
             v-model:value="entry.name"
             :maxlength="64"
             show-count
-            placeholder="选填，留空按「租金/每期时长」自动命名"
+            placeholder="留空按「租金/每期时长」自动命名"
           />
         </a-form-item>
       </a-col>
       <a-col :span="12">
         <a-form-item label="启用状态">
-          <a-switch v-model:checked="entry.enabled" checked-children="启用" un-checked-children="停用" />
+          <a-switch
+            v-model:checked="entry.enabled"
+            checked-children="启用"
+            un-checked-children="停用"
+          />
         </a-form-item>
       </a-col>
     </a-row>
@@ -30,11 +34,7 @@
     <a-row :gutter="16">
       <a-col :span="showDuration ? 12 : 24">
         <a-form-item label="租赁方案" required>
-          <a-radio-group
-            :value="entry.basePeriod"
-            button-style="solid"
-            @change="onPeriodChange"
-          >
+          <a-radio-group :value="entry.basePeriod" button-style="solid" @change="onPeriodChange">
             <a-radio-button v-for="opt in periodOptions" :key="opt.value" :value="opt.value">
               {{ opt.label }}
             </a-radio-button>
@@ -137,7 +137,11 @@
         </template>
         <template #bodyCell="{ column, record, index }">
           <template v-if="column.key === 'drag'">
-            <span class="drag-handle" @mousedown="dragEnabled = true" @mouseup="dragEnabled = false">
+            <span
+              class="drag-handle"
+              @mousedown="dragEnabled = true"
+              @mouseup="dragEnabled = false"
+            >
               ⠿
             </span>
           </template>

@@ -145,7 +145,7 @@
             {{ ENTRY_COMPOSITION_LABELS[detailEntry.composition] || '-' }}
           </a-descriptions-item>
           <a-descriptions-item label="状态">
-            <a-tag :color="detailEntry.enabled ? 'blue' : 'default'">
+            <a-tag :color="detailEntry.enabled ? 'green' : 'default'">
               {{ detailEntry.enabled ? '启用' : '停用' }}
             </a-tag>
           </a-descriptions-item>
