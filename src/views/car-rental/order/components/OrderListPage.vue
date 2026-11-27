@@ -36,7 +36,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="产品类型">
+            <a-form-item label="商品类型">
               <a-select
                 v-model:value="queryParams.productType"
                 mode="multiple"
@@ -338,8 +338,8 @@ const columns = computed(() => {
     { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 100 },
     { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 170 },
     { title: '用户信息', key: 'accountInfo', width: 170 },
-    { title: '产品类型', key: 'productType', width: 100 },
-    { title: '产品信息', key: 'productInfo', width: 220 },
+    { title: '商品类型', key: 'productType', width: 100 },
+    { title: '商品信息', key: 'productInfo', width: 220 },
     { title: '租赁方案', key: 'rentType', width: 110 },
     { title: '租期', key: 'leaseRange', width: 230 },
   ]
