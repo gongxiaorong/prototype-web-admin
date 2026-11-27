@@ -107,10 +107,14 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'vehicleId'">
-            {{ getVehicleScopeText(record.vehicleId) }}
+            <a-tooltip :title="getScopeTooltip(vehicleScopeNames(record.vehicleId))">
+              {{ getScopeText(vehicleScopeNames(record.vehicleId)) }}
+            </a-tooltip>
           </template>
           <template v-else-if="column.key === 'batteryId'">
-            {{ getBatteryScopeText(record.batteryId) }}
+            <a-tooltip :title="getScopeTooltip(batteryScopeNames(record.batteryId))">
+              {{ getScopeText(batteryScopeNames(record.batteryId)) }}
+            </a-tooltip>
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -383,23 +387,26 @@ const clearBatteries = () => {
   formData.batteryId = []
 }
 
-// 适用范围展示：未选 = 全部；1–2 个逗号展示名称；3 个及以上展示数量
-const getScopeText = (ids, options, labelKey, allText) => {
+// 适用范围展示：未选 = 全部；1–2 个用顿号连接名称；3 个及以上显示数量，悬浮展示全部名称
+const getScopeNames = (ids, options, labelKey) => {
   const list = Array.isArray(ids) ? ids : ids != null ? [ids] : []
-  if (!list.length) return allText
-  if (list.length > 2) return `共${list.length}款`
-  const names = list.map((id) => {
-    const item = options.value.find((o) => o.id === id)
-    return item ? item[labelKey] : null
-  })
-  return names.filter(Boolean).join('、') || allText
+  return list
+    .map((id) => options.value.find((o) => o.id === id))
+    .filter(Boolean)
+    .map((item) => item[labelKey])
 }
 
-const getVehicleScopeText = (ids) =>
-  getScopeText(ids, vehicleOptions, 'vehicleName', '全部车型')
+const getScopeText = (names) => {
+  if (!names.length) return '全部'
+  if (names.length <= 2) return names.join('、')
+  return `共${names.length}款`
+}
 
-const getBatteryScopeText = (ids) =>
-  getScopeText(ids, batteryOptions, 'modelName', '全部电池')
+const getScopeTooltip = (names) => (names.length > 2 ? names.join('、') : '')
+
+const vehicleScopeNames = (ids) => getScopeNames(ids, vehicleOptions, 'vehicleName')
+
+const batteryScopeNames = (ids) => getScopeNames(ids, batteryOptions, 'modelName')
 
 // 商品类型：由运营在表单中选择，决定可配置的车型池 / 电池池
 const GOODS_TYPE_MAP = {
