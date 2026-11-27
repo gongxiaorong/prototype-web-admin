@@ -92,13 +92,7 @@
               <button type="button" class="foot-btn" @click.stop="openEdit(mode, entry)">
                 编辑
               </button>
-              <button
-                type="button"
-                class="foot-btn"
-                :class="{ 'is-disabled': entry.referenced }"
-                :title="entry.referenced ? '已被订单引用，仅可停用' : ''"
-                @click.stop="removeEntry(mode, entry)"
-              >
+              <button type="button" class="foot-btn" @click.stop="removeEntry(mode, entry)">
                 删除
               </button>
             </div>
@@ -272,26 +266,19 @@ const toggleExpand = (entry) => {
 const toggleEntry = (mode, entry, checked) => {
   entry.enabled = checked
   syncOut()
-  if (checked) {
-    message.success('定价已启用')
-    return
-  }
   message.success(
-    entry.referenced
-      ? '定价已停用：不再出现在 C 端与新单选卡；已产生的租赁订单与续租仍可识别，自动续租锁定原卡，原卡失效将按扣款失败处理'
+    checked
+      ? '定价已启用'
       : '定价已停用：不再出现在 C 端与新单选卡，手动续租换卡列表也不再可选',
   )
 }
 
+// 定价可任意删除：订单已保存下单时的价格快照，删除只影响后续选卡
 const removeEntry = (mode, entry) => {
-  if (entry.referenced) {
-    message.warning('该定价已被订单引用，只能停用，不能删除；停用后自动续租将锁定原卡')
-    return
-  }
   Modal.confirm({
     title: '删除定价',
     content:
-      '删除后不可恢复，该定价将不再出现在 C 端与新单选卡，手动续租换卡列表也不再可选；已按该定价生成的订单不受影响。',
+      '删除后不可恢复，该定价将不再出现在 C 端与新单选卡，手动续租换卡列表也不再可选；已生成的订单按下单快照不受影响。',
     okText: '确定',
     cancelText: '取消',
     onOk: () => {
@@ -565,10 +552,6 @@ defineExpose({
 }
 .foot-btn + .foot-btn {
   border-left: 1px solid #f0f0f0;
-}
-.foot-btn.is-disabled {
-  color: rgba(0, 0, 0, 0.25);
-  cursor: not-allowed;
 }
 .drawer-footer {
   display: flex;

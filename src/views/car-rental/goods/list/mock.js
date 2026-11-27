@@ -161,9 +161,3 @@ export const mockData = [
 
 // 原型 mock：为每个商品补齐「租赁 / 以租代购」两种业务模式，且每个周期都有固定租金与按项累加两种价格
 mockData.forEach((item) => attachMockDualPricing(item))
-
-// 原型演示：标记首张租赁卡与首张以租代购卡已被订单引用——删除置灰仅可停用，用于演示续租口径
-const [firstLeaseEntry] = mockData[0]?.pricing?.lease?.entries || []
-if (firstLeaseEntry) firstLeaseEntry.referenced = true
-const [firstRtoEntry] = mockData[0]?.pricing?.rentToOwn?.entries || []
-if (firstRtoEntry) firstRtoEntry.referenced = true

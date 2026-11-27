@@ -4,7 +4,7 @@ import dayjs from '@/utils/dayjs'
 // 新结构：
 //   record.pricing = { lease: { entries: [Entry] }, rentToOwn: { entries: [Entry] } }
 //   Entry = { id, basePeriod, duration, composition, price, items[], deposit, enabled,
-//             sort, totalPeriods?, finalPayment?, payDayOffset?, referenced?, deletedAt? }
+//             sort, totalPeriods?, finalPayment?, payDayOffset?, deletedAt? }
 // 旧结构（保留一个版本只读，读取时在内存中迁移）：
 //   record.rentalPeriod = ['hour','day','week','month']
 //   record.pricing[key] = { mode, deposit, days?, price, items[] }；以租代购在 pricing.rto.periods[key]
