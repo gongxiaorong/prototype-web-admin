@@ -93,6 +93,7 @@
             </div>
 
             <div class="card__foot">
+              <button type="button" class="foot-btn" @click.stop="openDetail(mode, entry)">详情</button>
               <button type="button" class="foot-btn" @click.stop="openEdit(mode, entry)">编辑</button>
               <button
                 type="button"
@@ -131,6 +132,66 @@
         </div>
       </template>
     </a-drawer>
+
+    <!-- 定价详情：只读查看单张价格卡 -->
+    <a-drawer v-model:open="detailVisible" title="定价详情" width="560" :footer="null">
+      <template v-if="detailEntry">
+        <a-descriptions title="基础信息" :column="2" class="detail-block">
+          <a-descriptions-item label="定价名称">{{ detailEntry.name || '-' }}</a-descriptions-item>
+          <a-descriptions-item label="业务模式">
+            {{ BUSINESS_MODE_LABELS[detailBiz] || '-' }}
+          </a-descriptions-item>
+          <a-descriptions-item label="租赁方案">
+            {{ PERIOD_LABELS[detailEntry.basePeriod] || '-' }}
+          </a-descriptions-item>
+          <a-descriptions-item label="每期时长">
+            {{ entryDurationText(detailEntry) }}
+          </a-descriptions-item>
+          <a-descriptions-item label="定价方式">
+            {{ ENTRY_COMPOSITION_LABELS[detailEntry.composition] || '-' }}
+          </a-descriptions-item>
+          <a-descriptions-item label="状态">
+            <a-tag :color="detailEntry.enabled ? 'blue' : 'default'">
+              {{ detailEntry.enabled ? '启用' : '停用' }}
+            </a-tag>
+          </a-descriptions-item>
+          <a-descriptions-item v-if="detailBiz === 'rentToOwn'" label="总期数">
+            {{ detailEntry.totalPeriods ? `${detailEntry.totalPeriods} 期` : '-' }}
+          </a-descriptions-item>
+          <a-descriptions-item v-if="detailBiz === 'rentToOwn'" label="尾款">
+            {{ formatPrice(detailEntry.finalPayment ?? 0) }}
+          </a-descriptions-item>
+          <a-descriptions-item v-if="detailBiz === 'rentToOwn'" label="付款日">
+            {{ payDayText(detailEntry.payDayOffset, detailEntry.duration) }}
+          </a-descriptions-item>
+        </a-descriptions>
+
+        <a-descriptions title="价格" :column="2" class="detail-block">
+          <a-descriptions-item label="租金">{{ getEntryName(detailEntry) }}</a-descriptions-item>
+          <a-descriptions-item label="押金">
+            {{ formatPrice(detailEntry.deposit ?? 0) }}
+          </a-descriptions-item>
+        </a-descriptions>
+
+        <template v-if="detailEntry.composition === 'itemized'">
+          <div class="detail-title">租金明细</div>
+          <a-table
+            :columns="detailItemColumns"
+            :data-source="detailEntry.items"
+            :pagination="false"
+            size="small"
+          >
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'name'">{{ record.name || '-' }}</template>
+              <template v-else-if="column.key === 'amount'">{{ formatPrice(record.amount) }}</template>
+              <template v-else-if="column.key === 'visible'">
+                {{ record.visible !== false ? '展示' : '不展示' }}
+              </template>
+            </template>
+          </a-table>
+        </template>
+      </template>
+    </a-drawer>
   </div>
 </template>
 
@@ -145,6 +206,7 @@ import {
   ENTRY_COMPOSITION_LABELS,
   PERIOD_LABELS,
   createEntry,
+  entryDurationText,
   formatPrice,
   getEntryDisplayName,
   getEntryName,
@@ -279,6 +341,23 @@ const openEdit = (mode, entry) => {
   if (!draft.value.items?.length && draft.value.composition === 'itemized') draft.value.items = []
   draftErrors.value = []
   formVisible.value = true
+}
+
+/* ── 详情（只读） ── */
+const detailVisible = ref(false)
+const detailBiz = ref('lease')
+const detailEntry = ref(null)
+
+const detailItemColumns = [
+  { key: 'name', title: '明细名称' },
+  { key: 'amount', title: '金额', width: 140 },
+  { key: 'visible', title: '列表展示', width: 96 },
+]
+
+const openDetail = (mode, entry) => {
+  detailBiz.value = mode
+  detailEntry.value = JSON.parse(JSON.stringify(entry))
+  detailVisible.value = true
 }
 
 const errorsOfDraft = () => {
@@ -490,7 +569,7 @@ defineExpose({
   padding-top: 10px;
   border-top: 1px solid #f0f0f0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
 }
 .foot-btn {
   border: 0;
@@ -515,6 +594,14 @@ defineExpose({
 .drawer-footer {
   display: flex;
   justify-content: flex-end;
+}
+.detail-block {
+  margin-bottom: 24px;
+}
+.detail-title {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.88);
 }
 .mb-3 {
   margin-bottom: 12px;

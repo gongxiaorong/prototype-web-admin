@@ -76,7 +76,10 @@
 
     <a-card title="租赁商品">
       <template #extra>
-        <a-button type="primary" @click="handleAdd"> 新增商品 </a-button>
+        <a-space>
+          <a-button @click="handleSort">排序</a-button>
+          <a-button type="primary" @click="handleAdd"> 新增商品 </a-button>
+        </a-space>
       </template>
       <a-table
         :columns="columns"
@@ -269,16 +272,6 @@
               />
             </a-form-item>
           </a-col>
-          <a-col :span="12">
-            <a-form-item label="排序" name="sort">
-              <a-input-number
-                v-model:value="formData.sort"
-                style="width: 100%"
-                :min="0"
-                placeholder="请输入排序"
-              />
-            </a-form-item>
-          </a-col>
         </a-row>
       </a-form>
     </a-modal>
@@ -303,6 +296,101 @@
         <a-button type="primary" @click="pricingRef.openCreate()">新增定价</a-button>
       </template>
     </a-modal>
+
+    <!-- 排序弹窗：商品顺序 + 各商品定价卡片顺序 -->
+    <a-modal
+      v-model:open="sortVisible"
+      title="排序"
+      width="900px"
+      ok-text="保存"
+      @ok="handleSortOk"
+    >
+      <div class="sort-panel">
+        <div class="sort-col">
+          <div class="sort-col__head">
+            <span>商品排序</span>
+            <span class="sort-col__tip">拖拽调整，序号即列表顺序</span>
+          </div>
+          <div v-if="!sortGoods.length" class="sort-empty">暂无商品</div>
+          <div v-else class="sort-list">
+            <div
+              v-for="(item, index) in sortGoods"
+              :key="item.id"
+              class="sort-item"
+              :class="{
+                'is-active': item.id === activeSortGoodsId,
+                'is-dragging': sortDragType === 'goods' && sortDragIndex === index,
+              }"
+              draggable="true"
+              @dragstart="onSortDragStart('goods', '', index)"
+              @dragover.prevent
+              @drop="onSortDrop('goods', '', index)"
+              @dragend="resetSortDrag"
+              @click="activeSortGoodsId = item.id"
+            >
+              <span class="sort-handle" title="按住拖拽排序" @click.stop>⠿</span>
+              <span class="sort-index">{{ index + 1 }}</span>
+              <span class="sort-name">{{ item.packageName }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sort-col">
+          <div class="sort-col__head">
+            <span>定价排序</span>
+            <span class="sort-col__tip">
+              {{ activeSortGoods?.packageName || '请先在左侧选择商品' }}
+            </span>
+          </div>
+          <a-tabs v-model:active-key="sortPricingMode" size="small" class="sort-tabs">
+            <a-tab-pane
+              v-for="mode in BUSINESS_MODES"
+              :key="mode"
+              :tab="BUSINESS_MODE_LABELS[mode]"
+            >
+              <div v-if="!sortPricingEntries(mode).length" class="sort-empty">暂无定价</div>
+              <div v-else class="sort-list">
+                <div
+                  v-for="(entry, index) in sortPricingEntries(mode)"
+                  :key="entry.id"
+                  class="sort-item sort-item--price"
+                  :class="{
+                    'is-off': !entry.enabled,
+                    'is-dragging':
+                      sortDragType === 'pricing' &&
+                      sortDragMode === mode &&
+                      sortDragIndex === index,
+                  }"
+                  draggable="true"
+                  @dragstart="onSortDragStart('pricing', mode, index)"
+                  @dragover.prevent
+                  @drop="onSortDrop('pricing', mode, index)"
+                  @dragend="resetSortDrag"
+                >
+                  <div class="sort-item__head">
+                    <span class="sort-handle" title="按住拖拽排序" @click.stop>⠿</span>
+                    <span class="sort-index">{{ index + 1 }}</span>
+                    <span class="sort-name">{{ getEntryDisplayName(entry) }}</span>
+                    <a-tag :color="entry.composition === 'fixed' ? 'blue' : 'green'">
+                      {{ ENTRY_COMPOSITION_LABELS[entry.composition] }}
+                    </a-tag>
+                    <a-tag :color="entry.enabled ? 'blue' : 'default'">
+                      {{ entry.enabled ? '启用' : '停用' }}
+                    </a-tag>
+                  </div>
+                  <div class="sort-item__meta">
+                    <span>租赁方案 {{ PERIOD_LABELS[entry.basePeriod] }}</span>
+                    <span>每期 {{ entryPeriodText(entry) }}</span>
+                    <span>押金 {{ formatPrice(entry.deposit ?? 0) }}</span>
+                    <span v-if="mode === 'rentToOwn'">总期数 {{ entry.totalPeriods || '-' }} 期</span>
+                  </div>
+                </div>
+              </div>
+            </a-tab-pane>
+          </a-tabs>
+        </div>
+      </div>
+    </a-modal>
   </div>
 </template>
 
@@ -316,9 +404,16 @@ import { getPackageStatusText, getPackageStatusColor } from '@/utils/utils'
 import { mockData } from './mock'
 import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.vue'
 import {
+  BUSINESS_MODES,
+  BUSINESS_MODE_LABELS,
+  ENTRY_COMPOSITION_LABELS,
+  PERIOD_LABELS,
   appendVersion,
   normalizePricing,
   getSyncOrderCount,
+  getEntryDisplayName,
+  entryPeriodText,
+  formatPrice,
 } from '@/views/car-rental/utils/pricing'
 
 const router = useRouter()
@@ -553,7 +648,6 @@ const rules = {
     { max: 64, message: '商品名称最多64字符', trigger: 'blur' },
   ],
   remark: [{ max: 255, message: '商品简介最多255字符', trigger: 'blur' }],
-  sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   goodsType: [{ required: true, message: '请选择商品类型', trigger: 'change' }],
   mainImage: [
@@ -611,7 +705,8 @@ const handleAdd = () => {
     goodsType: 'package',
     vehicleId: [],
     batteryId: [],
-    sort: 99,
+    // 排序由列表「排序」弹窗统一维护，新增时排到末位
+    sort: dataList.value.length + 1,
     status: 'ENABLE',
     mainImage: '',
     thumbnailImage: '',
@@ -787,6 +882,89 @@ const handlePricingClose = () => {
   }
   pricingModalVisible.value = false
 }
+
+/* ── 排序弹窗：商品之间、以及每个商品的定价卡片（分业务模式）拖拽排序 ── */
+const sortVisible = ref(false)
+const sortGoods = ref([])
+const activeSortGoodsId = ref(null)
+const sortPricingMode = ref('lease')
+
+const sortDragType = ref('')
+const sortDragMode = ref('')
+const sortDragIndex = ref(-1)
+
+const activeSortGoods = computed(
+  () => sortGoods.value.find((item) => item.id === activeSortGoodsId.value) || null,
+)
+
+const sortPricingEntries = (mode) => activeSortGoods.value?.pricing?.[mode]?.entries || []
+
+const handleSort = () => {
+  sortGoods.value = dataList.value.map((item) => ({
+    id: item.id,
+    packageName: item.packageName,
+    pricing: normalizePricing(item),
+  }))
+  activeSortGoodsId.value = sortGoods.value[0]?.id ?? null
+  sortPricingMode.value = 'lease'
+  resetSortDrag()
+  sortVisible.value = true
+}
+
+const onSortDragStart = (type, mode, index) => {
+  sortDragType.value = type
+  sortDragMode.value = mode
+  sortDragIndex.value = index
+}
+
+const resetSortDrag = () => {
+  sortDragType.value = ''
+  sortDragMode.value = ''
+  sortDragIndex.value = -1
+}
+
+const moveItem = (list, from, to) => {
+  const [row] = list.splice(from, 1)
+  list.splice(to, 0, row)
+}
+
+const onSortDrop = (type, mode, index) => {
+  const from = sortDragIndex.value
+  const matched = sortDragType.value === type && sortDragMode.value === mode
+  resetSortDrag()
+  if (!matched || from === -1 || from === index) return
+  if (type === 'goods') {
+    moveItem(sortGoods.value, from, index)
+    return
+  }
+  moveItem(sortPricingEntries(mode), from, index)
+}
+
+// 保存：商品顺序即列表顺序（sort 重排为 1..N），定价卡片顺序写回 entries 的 sort
+const handleSortOk = () => {
+  const pricingById = new Map(sortGoods.value.map((item) => [item.id, item.pricing]))
+  dataList.value = sortGoods.value
+    .map((item, index) => {
+      const record = dataList.value.find((row) => row.id === item.id)
+      if (!record) return null
+      const pricing = pricingById.get(item.id)
+      return {
+        ...record,
+        sort: index + 1,
+        pricing: {
+          lease: {
+            entries: pricing.lease.entries.map((entry, i) => ({ ...entry, sort: i })),
+          },
+          rentToOwn: {
+            entries: pricing.rentToOwn.entries.map((entry, i) => ({ ...entry, sort: i })),
+          },
+        },
+      }
+    })
+    .filter(Boolean)
+  sortVisible.value = false
+  message.success('排序已保存')
+}
 </script>
 
 <style scoped>
@@ -812,5 +990,107 @@ const handlePricingClose = () => {
   gap: 16px;
   padding: 6px 12px;
   border-bottom: 1px solid #f0f0f0;
+}
+
+/* 排序弹窗 */
+.sort-panel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.sort-col {
+  min-width: 0;
+}
+.sort-col__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.88);
+}
+.sort-col__tip {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sort-tabs :deep(.ant-tabs-nav) {
+  margin-bottom: 8px;
+}
+.sort-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.sort-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #ebedf0;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.sort-item:hover {
+  border-color: #91caff;
+}
+.sort-item.is-active {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 1px rgba(22, 119, 255, 0.15);
+}
+.sort-item.is-off {
+  background: #fafafa;
+}
+.sort-item.is-dragging {
+  opacity: 0.5;
+}
+.sort-item--price {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.sort-item__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sort-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding-left: 28px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+}
+.sort-handle {
+  color: rgba(0, 0, 0, 0.35);
+  cursor: grab;
+}
+.sort-index {
+  width: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+.sort-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sort-empty {
+  padding: 24px 0;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.45);
 }
 </style>
