@@ -251,10 +251,13 @@ const itemSum = computed(() =>
 )
 
 // 切换基础周期：时租/日租固定 1，周租默认 7、月租默认 30
+// 周期变化会改变每期天数与付款日取值范围，付款日回显清空（重置为期初当天），避免沿用旧方案的天数
 const onPeriodChange = (event) => {
   const value = event.target.value
+  if (value === props.entry.basePeriod) return
   props.entry.basePeriod = value
   props.entry.duration = value === 'week' ? 7 : value === 'month' ? 30 : 1
+  if (isRto.value) props.entry.payDayOffset = 0
 }
 
 const itemColumns = [

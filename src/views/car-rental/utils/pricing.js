@@ -297,6 +297,9 @@ export const appendVersion = (versions, record) => {
 // 原型 mock：把旧结构定价展开为「每个周期都含固定租金 / 按项累加两种价格」的条目结构
 const MOCK_PERIOD_DAYS = { hour: 1, day: 1, week: 7, month: 30 }
 
+// 原型 mock：以租代购按周期模拟不同付款日，便于卡片回显「期初当天 / 到期前 X 天」等文案
+const MOCK_RTO_PAY_OFFSET = { day: 0, week: 4, month: 15 }
+
 export const attachMockDualPricing = (record) => {
   const openPeriods = record?.rentalPeriod || []
   const lease = []
@@ -346,7 +349,11 @@ export const attachMockDualPricing = (record) => {
       conf,
       suffix: '-rto',
       deposit: conf.deposit == null ? null : Number((Number(conf.deposit) * 1.5).toFixed(2)),
-      extra: { totalPeriods: 12, finalPayment: 0, payDayOffset: 0 },
+      extra: {
+        totalPeriods: 12,
+        finalPayment: 0,
+        payDayOffset: MOCK_RTO_PAY_OFFSET[key] ?? 0,
+      },
     })
   })
 
