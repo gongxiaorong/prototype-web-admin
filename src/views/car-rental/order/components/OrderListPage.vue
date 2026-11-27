@@ -515,7 +515,7 @@ fetchData()
 }
 
 .renew-pending {
-  color: #fa8c16;
+  color: #ff4d4f;
   font-size: 12px;
   line-height: 20px;
 }
