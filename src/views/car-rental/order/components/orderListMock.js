@@ -136,7 +136,8 @@ const buildRenewals = (record, status, n) => {
       newRentEnd: base.add(6, 'day').format(fmt),
       renewRentFee: record.rentFee,
       subPayStatus: n % 2 === 0 ? '待支付' : '已支付',
-      payChannel: record.payChannel,
+      // 自动续租由系统按期扣款，支付渠道默认钱包
+      payChannel: 'WALLET',
     },
   ]
 }
@@ -145,8 +146,8 @@ const buildRenewals = (record, status, n) => {
 const adjustBills = (record, status) => {
   const bills = record.installmentBills || []
   bills.forEach((bill) => {
-    // 账期支付渠道沿用订单渠道（覆盖 2C2P / 线下 / 钱包）
-    bill.payChannel = record.payChannel
+    // 账期按期从钱包扣款：支付渠道默认钱包，不跟随订单渠道
+    bill.payChannel = 'WALLET'
     bill.payStatus = '待支付'
     bill.overdueStatus = '正常'
     bill.overdueDays = 0
