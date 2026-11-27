@@ -74,7 +74,7 @@
       </a-form>
     </a-card>
 
-    <a-card title="商品列表">
+    <a-card title="租赁商品">
       <template #extra>
         <a-button type="primary" @click="handleAdd"> 新增商品 </a-button>
       </template>

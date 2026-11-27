@@ -1194,7 +1194,7 @@ const router = createRouter({
                 {
                   path: '/car-rental/product/goods',
                   name: 'car-rental-product-goods-list',
-                  meta: { title: '商品列表' },
+                  meta: { title: '租赁商品' },
                   component: () => import('@/views/car-rental/goods/list/index.vue'),
                 },
                 {
