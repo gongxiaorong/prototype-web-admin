@@ -142,10 +142,10 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'productInfo'">
-            <!-- 统一商品模型：商品名 → 车型 / 电池型号 → 车架号 → 电池编号 -->
+            <!-- 统一商品模型：商品名 → 车型 / 电池型号 → 车架号 → 电池编号；后三行仅已绑定资产时展示 -->
             <div>{{ record.productName || '-' }}</div>
-            <div class="product-sub-text">{{ productModelText(record) || '-' }}</div>
             <template v-if="isAssetBound(record)">
+              <div class="product-sub-text">{{ productModelText(record) || '-' }}</div>
               <div v-if="record.vin">
                 <a class="contact-link" @click="goVehicleDetail(record)">{{ record.vin }}</a>
               </div>
