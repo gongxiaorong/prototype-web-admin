@@ -145,18 +145,18 @@ export const businessModeColorMap = {
   rentToOwn: 'gold',
 }
 
-// 订单商品构成映射：车辆 / 电池 / 车辆+电池（业务模式之外的维度，ADR 0011）
+// 订单商品类型映射：与租赁商品页的商品类型枚举/文案/配色保持一致（ADR 0011）
 export const productTypeTextMap = {
-  vehicle: '车辆',
-  battery: '电池',
-  package: '车辆+电池',
+  vehicle: '仅车辆',
+  battery: '仅电池',
+  package: '车辆（含电池）',
 }
 
 // 商品类型颜色映射
 export const productTypeColorMap = {
   vehicle: 'blue',
   battery: 'green',
-  package: 'purple',
+  package: 'orange',
 }
 
 // ============ 订单状态（租赁 / 以租代购两套状态机） ============
