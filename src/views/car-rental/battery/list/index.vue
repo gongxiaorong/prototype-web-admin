@@ -125,10 +125,19 @@
           </template>
           <template v-else-if="column.key === 'boundUser'">
             <template v-if="record.boundUser && record.boundUser !== '-'">
-              <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
-              <a v-if="record.userContact" class="contact-link" @click="goUserDetail(record)">
-                {{ record.userContact }}
-              </a>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
+              </div>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">
+                  {{ record.userPhone || '-' }}
+                </a>
+              </div>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">
+                  {{ record.userEmail || '-' }}
+                </a>
+              </div>
             </template>
             <template v-else>-</template>
           </template>
@@ -281,7 +290,8 @@ const dataList = ref([
     modelId: '1',
     modelName: 'YD-BAT-001',
     boundUser: 'user001',
-    userContact: '+86 13571893628',
+    userPhone: '+86 13571893628',
+    userEmail: 'user001@example.com',
     onlineStatus: 1,
     status: 2,
     statusText: '租用中',
@@ -312,7 +322,8 @@ const dataList = ref([
     modelId: '2',
     modelName: 'YD-BAT-002',
     boundUser: 'user003',
-    userContact: '+86 13900001111',
+    userPhone: '+86 13900001111',
+    userEmail: 'user003@example.com',
     onlineStatus: 1,
     status: 1,
     statusText: '占用中',
@@ -328,7 +339,8 @@ const dataList = ref([
     modelId: '2',
     modelName: 'YD-BAT-002',
     boundUser: 'user004',
-    userContact: '+86 13700002222',
+    userPhone: '+86 13700002222',
+    userEmail: 'user004@example.com',
     onlineStatus: 0,
     status: 3,
     statusText: '已买断',
@@ -530,6 +542,7 @@ const handleShopModalCancel = () => {
 <style scoped>
 .contact-link {
   display: block;
+  color: #1677ff;
   font-size: 12px;
   line-height: 20px;
 }

@@ -18,9 +18,7 @@
           <template v-if="detailData?.boundUser && detailData?.boundUser !== '-'">
             <a @click="goUserDetail"
               >{{ detailData?.boundUser
-              }}<template v-if="detailData?.userContact"
-                >（{{ detailData?.userContact }}）</template
-              ></a
+              }}<template v-if="userContactText">（{{ userContactText }}）</template></a
             >
             <a class="ml-1" @click="handleUnbind">解绑</a>
           </template>
@@ -151,7 +149,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
-import { Modal, message } from 'ant-design-vue'
+import { Modal } from 'ant-design-vue'
 import { CalendarOutlined, CaretRightOutlined, EnvironmentOutlined } from '@ant-design/icons-vue'
 
 const route = useRoute()
@@ -178,7 +176,8 @@ const mockData = reactive({
   modelName: 'YD-BAT-001',
   shopName: '雅迪中心店',
   boundUser: 'user001',
-  userContact: '+86 13571893628',
+  userPhone: '+86 13571893628',
+  userEmail: 'user001@example.com',
   orderNo: 'BAT202608130003',
   onlineStatus: 1,
   status: 2,
@@ -218,6 +217,11 @@ const detailData = computed(() => {
   const id = Number(route.params.id)
   return Number.isNaN(id) || id === 1 ? mockData : {}
 })
+
+// 关联用户的联系方式：手机号 / 邮箱，用「 / 」连接，空值忽略
+const userContactText = computed(() =>
+  [detailData.value?.userPhone, detailData.value?.userEmail].filter(Boolean).join(' / '),
+)
 
 const dischargeStatus = ref(mockData.dischargeStatus)
 
