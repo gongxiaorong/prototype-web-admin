@@ -259,10 +259,12 @@ const statusColor = (status) =>
 const rows = computed(() => {
   const d = props.orderDetail
   if (!d) return []
-  // 首期应付时间 = 期初 + 付款日偏移
-  const mainDueDate = d.rentStart
-    ? dayjs(d.rentStart).add(Number(d.payDayOffset) || 0, 'day').format('YYYY-MM-DD HH:mm:ss')
-    : '-'
+  // 首期应付时间 = 期初 + 付款日偏移；已支付的首期冻结在支付时点，不随付款日调整
+  const mainPaid = !!d.payTime && d.payTime !== '-'
+  const mainDueDate =
+    mainPaid || !d.rentStart
+      ? d.payTime || '-'
+      : dayjs(d.rentStart).add(Number(d.payDayOffset) || 0, 'day').format('YYYY-MM-DD HH:mm:ss')
   const main = {
     rowKey: d.orderNo,
     isMain: true,
