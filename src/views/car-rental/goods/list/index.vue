@@ -107,10 +107,10 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'vehicleId'">
-            {{ getVehicleName(record.vehicleId) }}
+            {{ getVehicleScopeText(record.vehicleId) }}
           </template>
           <template v-else-if="column.key === 'batteryId'">
-            {{ getBatteryName(record.batteryId) }}
+            {{ getBatteryScopeText(record.batteryId) }}
           </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
@@ -151,12 +151,20 @@
               />
             </a-form-item>
           </a-col>
-          <a-col :span="24">
+          <a-col :span="12">
             <a-form-item label="商品类型" name="goodsType">
               <a-radio-group v-model:value="formData.goodsType">
                 <a-radio value="package">车辆（含电池）</a-radio>
                 <a-radio value="vehicle">仅车辆</a-radio>
                 <a-radio value="battery">仅电池</a-radio>
+              </a-radio-group>
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
+            <a-form-item label="状态" name="status">
+              <a-radio-group v-model:value="formData.status">
+                <a-radio value="ENABLE">上架</a-radio>
+                <a-radio value="DISABLE">下架</a-radio>
               </a-radio-group>
             </a-form-item>
           </a-col>
@@ -263,14 +271,6 @@
               />
             </a-form-item>
           </a-col>
-          <a-col :span="12">
-            <a-form-item label="状态" name="status">
-              <a-radio-group v-model:value="formData.status">
-                <a-radio value="ENABLE">上架</a-radio>
-                <a-radio value="DISABLE">下架</a-radio>
-              </a-radio-group>
-            </a-form-item>
-          </a-col>
         </a-row>
       </a-form>
     </a-modal>
@@ -326,6 +326,7 @@ const shopOptions = [
 const vehicleOptions = ref([
   { id: 1, vehicleName: '电动两轮-标准版' },
   { id: 2, vehicleName: '电动两轮-高配版' },
+  { id: 3, vehicleName: '电动两轮-豪华版' },
 ])
 
 // 门店 → 所属代理商（实际应从接口获取）
@@ -340,6 +341,7 @@ const agentVehicleOptions = {
   1: [
     { id: 1, vehicleName: '电动两轮-标准版' },
     { id: 2, vehicleName: '电动两轮-高配版' },
+    { id: 3, vehicleName: '电动两轮-豪华版' },
   ],
 }
 
@@ -353,6 +355,7 @@ const formVehicleOptions = computed(() => {
 const batteryOptions = ref([
   { id: 1, modelName: 'YD-BAT-001' },
   { id: 2, modelName: 'YD-BAT-002' },
+  { id: 3, modelName: 'YD-BAT-003' },
 ])
 
 // 编辑弹窗：下拉选项（支持全选 / 清空）
@@ -380,19 +383,23 @@ const clearBatteries = () => {
   formData.batteryId = []
 }
 
-const formatNames = (ids, options, labelKey) => {
+// 适用范围展示：未选 = 全部；1–2 个逗号展示名称；3 个及以上展示数量
+const getScopeText = (ids, options, labelKey, allText) => {
   const list = Array.isArray(ids) ? ids : ids != null ? [ids] : []
-  if (!list.length) return '-'
+  if (!list.length) return allText
+  if (list.length > 2) return `共${list.length}款`
   const names = list.map((id) => {
     const item = options.value.find((o) => o.id === id)
     return item ? item[labelKey] : null
   })
-  return names.filter(Boolean).join('、') || '-'
+  return names.filter(Boolean).join('、') || allText
 }
 
-const getVehicleName = (ids) => formatNames(ids, vehicleOptions, 'vehicleName')
+const getVehicleScopeText = (ids) =>
+  getScopeText(ids, vehicleOptions, 'vehicleName', '全部车型')
 
-const getBatteryName = (ids) => formatNames(ids, batteryOptions, 'modelName')
+const getBatteryScopeText = (ids) =>
+  getScopeText(ids, batteryOptions, 'modelName', '全部电池')
 
 // 商品类型：由运营在表单中选择，决定可配置的车型池 / 电池池
 const GOODS_TYPE_MAP = {
