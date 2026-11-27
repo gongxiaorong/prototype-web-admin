@@ -953,30 +953,50 @@ const router = createRouter({
             {
               path: '/car-rental-platform/product',
               name: 'car-rental-platform-product',
-              meta: { title: '产品管理', icon: platformIcons.product, flat: true },
+              meta: { title: '产品管理', icon: platformIcons.product },
               component: BlankLayout,
               redirect: () => ({ name: 'car-rental-platform-vehicle-model-list' }),
               children: [
                 {
-                  path: '/car-rental-platform/product/vehicle-model/list',
-                  name: 'car-rental-platform-vehicle-model-list',
-                  meta: { title: '车型列表' },
-                  component: () =>
-                    import('@/views/car-rental/platform-vehicle/model-list/index.vue'),
+                  path: '/car-rental-platform/product/model',
+                  name: 'car-rental-platform-product-model',
+                  meta: { title: '型号管理' },
+                  component: BlankLayout,
+                  redirect: () => ({ name: 'car-rental-platform-vehicle-model-list' }),
+                  children: [
+                    {
+                      path: '/car-rental-platform/product/model/vehicle-model',
+                      name: 'car-rental-platform-vehicle-model-list',
+                      meta: { title: '车型列表' },
+                      component: () =>
+                        import('@/views/car-rental/platform-vehicle/model-list/index.vue'),
+                    },
+                    {
+                      path: '/car-rental-platform/product/model/battery-model',
+                      name: 'car-rental-platform-battery-model-list',
+                      meta: { title: '电池型号' },
+                      component: () =>
+                        import('@/views/car-rental/platform-battery/model-list/index.vue'),
+                    },
+                  ],
                 },
                 {
-                  path: '/car-rental-platform/product/vehicle-model/vehicle-list',
-                  name: 'car-rental-platform-vehicle-model-vehicle-list',
-                  meta: { title: '车辆列表' },
-                  component: () =>
-                    import('@/views/car-rental/platform-vehicle/vehicle-list/index.vue'),
-                },
-                {
-                  path: '/car-rental-platform/product/battery/model/list',
-                  name: 'car-rental-platform-battery-model-list',
-                  meta: { title: '电池型号' },
-                  component: () =>
-                    import('@/views/car-rental/platform-battery/model-list/index.vue'),
+                  path: '/car-rental-platform/product/device',
+                  name: 'car-rental-platform-product-device',
+                  meta: { title: '设备管理' },
+                  component: BlankLayout,
+                  redirect: () => ({
+                    name: 'car-rental-platform-vehicle-model-vehicle-list',
+                  }),
+                  children: [
+                    {
+                      path: '/car-rental-platform/product/device/vehicle-list',
+                      name: 'car-rental-platform-vehicle-model-vehicle-list',
+                      meta: { title: '车辆列表' },
+                      component: () =>
+                        import('@/views/car-rental/platform-vehicle/vehicle-list/index.vue'),
+                    },
+                  ],
                 },
               ],
             },
