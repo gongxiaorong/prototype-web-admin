@@ -3,7 +3,7 @@
     <a-card class="mb-4">
       <a-form>
         <a-row :gutter="16">
-          <a-col :span="12">
+          <a-col :span="6">
             <a-form-item label="所属门店">
               <a-select
                 v-model:value="queryParams.shopId"
@@ -14,12 +14,12 @@
               />
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="6">
             <a-form-item label="商品名称">
               <a-input v-model:value="queryParams.packageName" placeholder="请输入" />
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="6">
             <a-form-item label="适用车型">
               <a-select
                 v-model:value="queryParams.vehicleId"
@@ -34,7 +34,7 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="6">
             <a-form-item label="适用电池">
               <a-select
                 v-model:value="queryParams.batteryId"
@@ -49,7 +49,7 @@
               </a-select>
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="6">
             <a-form-item label="状态">
               <a-select
                 v-model:value="queryParams.status"
