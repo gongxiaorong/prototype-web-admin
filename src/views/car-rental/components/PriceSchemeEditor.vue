@@ -8,26 +8,19 @@
           </span>
         </div>
 
-        <a-empty v-if="!entriesOf(mode).length" description="暂无价格，点击「新增定价」新增" />
+        <a-empty v-if="!entriesOf(mode).length" description="暂无数据" />
 
         <div v-else class="grid">
           <div
-            v-for="(entry, index) in entriesOf(mode)"
+            v-for="entry in entriesOf(mode)"
             :key="entry.id"
             class="card"
             :class="{
               'is-off': !entry.enabled,
               'is-error': errorEntryIds.includes(entry.id),
-              'is-dragging': dragIndex === index && dragBiz === mode,
             }"
-            draggable="true"
-            @dragstart="onDragStart(mode, index)"
-            @dragover.prevent
-            @drop="onDrop(mode, index)"
-            @dragend="resetDrag"
           >
             <div class="card__head">
-              <span class="card__handle" title="按住拖拽排序" @click.stop>⠿</span>
               <span class="card__name">{{ getEntryDisplayName(entry) }}</span>
               <a-tag :color="entry.composition === 'fixed' ? 'blue' : 'green'">
                 {{ ENTRY_COMPOSITION_LABELS[entry.composition] }}
@@ -93,8 +86,12 @@
             </div>
 
             <div class="card__foot">
-              <button type="button" class="foot-btn" @click.stop="openDetail(mode, entry)">详情</button>
-              <button type="button" class="foot-btn" @click.stop="openEdit(mode, entry)">编辑</button>
+              <button type="button" class="foot-btn" @click.stop="openDetail(mode, entry)">
+                详情
+              </button>
+              <button type="button" class="foot-btn" @click.stop="openEdit(mode, entry)">
+                编辑
+              </button>
               <button
                 type="button"
                 class="foot-btn"
@@ -117,12 +114,7 @@
       :body-style="{ paddingBottom: '24px' }"
       destroy-on-close
     >
-      <PriceEntryForm
-        v-if="draft"
-        :entry="draft"
-        :business-mode="draftBiz"
-        :errors="draftErrors"
-      />
+      <PriceEntryForm v-if="draft" :entry="draft" :business-mode="draftBiz" :errors="draftErrors" />
       <template #footer>
         <div class="drawer-footer">
           <a-space>
@@ -183,7 +175,9 @@
           >
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'name'">{{ record.name || '-' }}</template>
-              <template v-else-if="column.key === 'amount'">{{ formatPrice(record.amount) }}</template>
+              <template v-else-if="column.key === 'amount'">{{
+                formatPrice(record.amount)
+              }}</template>
               <template v-else-if="column.key === 'visible'">
                 {{ record.visible !== false ? '展示' : '不展示' }}
               </template>
@@ -270,27 +264,6 @@ const toggleExpand = (entry) => {
   const index = expandedEntryIds.value.indexOf(entry.id)
   if (index === -1) expandedEntryIds.value.push(entry.id)
   else expandedEntryIds.value.splice(index, 1)
-}
-
-/* ── 排序 ── */
-const dragBiz = ref('')
-const dragIndex = ref(-1)
-
-const onDragStart = (mode, index) => {
-  dragBiz.value = mode
-  dragIndex.value = index
-}
-const resetDrag = () => {
-  dragBiz.value = ''
-  dragIndex.value = -1
-}
-const onDrop = (mode, index) => {
-  if (dragBiz.value !== mode || dragIndex.value === -1 || dragIndex.value === index) return resetDrag()
-  const list = groups[mode]
-  const [row] = list.splice(dragIndex.value, 1)
-  list.splice(index, 0, row)
-  resetDrag()
-  syncOut()
 }
 
 /* ── 启停 / 删除 ── */
@@ -461,7 +434,9 @@ defineExpose({
   background: #fff;
   display: flex;
   flex-direction: column;
-  transition: box-shadow 0.15s, border-color 0.15s;
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s;
 }
 .card:hover {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
@@ -472,17 +447,10 @@ defineExpose({
 .card.is-error {
   border-color: #ff4d4f;
 }
-.card.is-dragging {
-  opacity: 0.5;
-}
 .card__head {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.card__handle {
-  cursor: grab;
-  color: rgba(0, 0, 0, 0.35);
 }
 .card__name {
   flex: 1 1 auto;
