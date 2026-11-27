@@ -27,18 +27,12 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="账号">
-              <a-input v-model:value="queryParams.account" allow-clear placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="手机号">
-              <a-input v-model:value="queryParams.phone" allow-clear placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="邮箱">
-              <a-input v-model:value="queryParams.email" allow-clear placeholder="请输入" />
+            <a-form-item label="用户信息">
+              <a-input
+                v-model:value="queryParams.userKeyword"
+                allow-clear
+                placeholder="请输入账号 / 手机号 / 邮箱"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -312,9 +306,7 @@ const statusOrder = computed(() => getOrderStatusOrderMap(props.mode))
 const createDefaultQueryParams = () => ({
   shopName: undefined,
   orderNo: '',
-  account: '',
-  phone: '',
-  email: '',
+  userKeyword: '',
   assetNo: '',
   productType: [],
   orderStatuses: [],
@@ -399,9 +391,15 @@ const keywordMatch = (value, keyword) => {
 const matchFilters = (record) => {
   if (queryParams.shopName && record.shopName !== queryParams.shopName) return false
   if (!keywordMatch(record.orderNo, queryParams.orderNo)) return false
-  if (!keywordMatch(record.account, queryParams.account)) return false
-  if (!keywordMatch(record.phone, queryParams.phone)) return false
-  if (!keywordMatch(record.email, queryParams.email)) return false
+  // 用户信息：账号 / 手机号 / 邮箱任一命中即可
+  if (
+    queryParams.userKeyword &&
+    !keywordMatch(record.account, queryParams.userKeyword) &&
+    !keywordMatch(record.phone, queryParams.userKeyword) &&
+    !keywordMatch(record.email, queryParams.userKeyword)
+  ) {
+    return false
+  }
   // 设备编号：车架号与电池编号统一模糊匹配
   if (
     queryParams.assetNo &&
