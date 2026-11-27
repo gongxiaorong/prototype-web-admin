@@ -434,10 +434,10 @@ const featureGroups = reactive([
     key: 'smartControl',
     name: '智能控制',
     features: [
-      { key: 'powerLock', name: '车辆启停', action: '开锁、关锁', enabled: true },
+      { key: 'powerLock', name: '车辆启停', action: '启动、停止', enabled: true },
       { key: 'findCar', name: '寻车', action: '寻车', enabled: true },
       { key: 'antiTheft', name: '防盗报警', action: '设防、解除设防', enabled: true },
-      { key: 'reportLost', name: '报失模式', action: '报失、解除报失', enabled: true },
+      { key: 'reportLost', name: '报失模式', action: '锁车、解锁', enabled: true },
     ],
   },
 ])
