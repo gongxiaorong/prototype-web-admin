@@ -255,7 +255,7 @@
 | [adr/0010](../adr/0010-product-template-library.md) | 型号模板库决策（含备选方案取舍） |
 | [adr/0011](../adr/0011-goods-as-pricing-host.md) | 商品成为唯一定价承载实体 |
 | [adr/0012](../adr/0012-shop-as-site-agent-owns-goods.md) | 门店降级为站点（含 2026-11-25 / 11-26 修订） |
-| [price-entry-model-spec.md](price-entry-model-spec.md) | 价格条目共享模型（字段与唯一性真源） |
+| [price-entry-model-spec.md](price-entry-model-spec.md) | 价格条目共享模型（字段与校验真源） |
 | [pricing-overview.md](pricing-overview.md) | 定价链路总览与三端差异对照 |
 | [mobile-overview.md](../app/mobile-overview.md) | 移动端总纲（状态枚举、资金口径、订单卡片、词表） |
 | [b-app-spec.md](../app/b-app-spec.md) / [c-app-spec.md](../app/c-app-spec.md) | 移动端 B / C 端册与迭代批次 |

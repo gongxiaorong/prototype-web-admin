@@ -16,7 +16,7 @@ L0  本文（总览）
     ├── 术语、定价详情定义、端差异对照、版本矩阵
     │
 L1  共享模型层
-    └── price-entry-model-spec.md        数据模型 / 唯一性 / 校验 / 计价 / 续租 / 生命周期 / 迁移
+    └── price-entry-model-spec.md        数据模型 / 校验 / 计价 / 续租 / 生命周期 / 迁移
     │
 L2  端页面层
     ├── price-entry-model-spec.md §8     Web 定价页（卡片即全部信息，无详情页）

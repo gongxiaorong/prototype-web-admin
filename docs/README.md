@@ -44,9 +44,9 @@ docs/
 | [prd-rental-org-pricing.md](web/prd-rental-org-pricing.md) | **本期需求总册（v2.0）**：需求背景、目标、术语表、需求拆分总览（REQ-01 / 02 / 03）、跨子需求共性规则（归属 / 金额格式 / 非功能 / 移动端口径）、上线与风险、附录 | 生效（需求入口） |
 | [prd-01-agent-owns-master-data.md](web/prd-01-agent-owns-master-data.md) | **REQ-01 门店配置权限剥离，运营商统一管控（v1.0）**：归属与唯一键、运营端去门店 / 去品牌、运营配置改运营商维度、充值订单、用户、设备资产保留门店、验收 | 生效，Web 已实现 |
 | [prd-02-model-template-library.md](web/prd-02-model-template-library.md) | **REQ-02 车型模板库（v1.0）**：预填机制与字段边界、平台端模板维护（列表 / 弹窗 / 功能配置）、运营端从模板库选择、运营端型号列表与删除校验、验收 | 生效，Web 已实现 |
-| [prd-03-rto-and-pricing.md](web/prd-03-rto-and-pricing.md) | **REQ-03 以租代购与定价（v1.0）**：价格条目模型、RTO 定价与订单口径、唯一性与校验、门店范围 `shopIds`、Web 页面规格、生命周期、续租取价、`displayOrder`、迁移、验收 | 生效，Web 已实现 |
+| [prd-03-rto-and-pricing.md](web/prd-03-rto-and-pricing.md) | **REQ-03 以租代购与定价（v1.0）**：价格条目模型、RTO 定价与订单口径、校验（无唯一性）、门店范围 `shopIds`、Web 页面规格、生命周期、续租取价、`displayOrder`、迁移、验收 | 生效，Web 已实现 |
 | [pricing-overview.md](web/pricing-overview.md) | **定价与下单链路总览（v1.3）**：文档地图、统一术语（含「商品」）、定价详情三端定义、端差异对照、版本矩阵、维护约定 | 生效（定价链路入口；门店范围见 prd-03 §4.4） |
-| [price-entry-model-spec.md](web/price-entry-model-spec.md) | **定价共享模型（定版 v1.14）**：价格条目列表（含可选自定义名称）、唯一性、校验（押金非必填）、计价、`displayOrder` 陈列排序、续租取价（手动可换卡 / 自动锁原卡）、生命周期、迁移 + Web 定价页规格 | 已定版，Web 已实施（门店范围见 prd-03 §4.4） |
+| [price-entry-model-spec.md](web/price-entry-model-spec.md) | **定价共享模型（定版 v1.16）**：价格条目列表（含可选自定义名称）、校验（无唯一性、押金非必填）、计价、`displayOrder` 陈列排序、续租取价（手动可换卡 / 自动锁原卡）、生命周期、迁移 + Web 定价页规格 | 已定版，Web 已实施（门店范围见 prd-03 §4.4） |
 | [revenue-statistics-prd.md](web/revenue-statistics-prd.md) | 平台端营收统计 PRD（MVP 定版）：指标口径、筛选、图表、分组汇总 | 已落地 |
 | [vehicle-mileage-prd.md](web/vehicle-mileage-prd.md) | 平台端车辆里程 PRD（Axure 标注版）：筛选、里程明细、里程趋势、明细弹窗，按功能说明 / 交互逻辑 / 数据来源 / 校验规则 / 异常状态 / UI 六板块组织 | 已落地 |
 
@@ -62,7 +62,7 @@ docs/
 
 | 编号 | 主题 | 状态 |
 |------|------|------|
-| [0009](adr/0009-price-entry-model.md) | 定价改为价格条目（卡片）模型：唯一性、固定租期选卡、续租取价、软删、迁移 | 已定案（已落地） |
+| [0009](adr/0009-price-entry-model.md) | 定价改为价格条目（卡片）模型：校验、固定租期选卡、续租取价、软删、迁移（v1.16 取消唯一性校验） | 已定案（已落地） |
 | [0010](adr/0010-product-template-library.md) | 设备型号模板库：平台端维护车型 / 电池型号模板，运营端仅做表单预填 | 已定案（已落地） |
 | [0011](adr/0011-goods-as-pricing-host.md) | 商品（原「套餐」）成为唯一定价承载实体；车型 / 电池型号退化为纯基础数据 | 已定案（已落地） |
 | [0012](adr/0012-shop-as-site-agent-owns-goods.md) | 门店降级为站点；车型 / 商品 / 定价 / 充值档位上移运营商；门店范围下沉到价格条目；钱包不再区分门店 | 已定案（已落地，2026-11-25 修订） |

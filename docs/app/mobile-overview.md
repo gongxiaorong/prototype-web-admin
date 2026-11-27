@@ -33,7 +33,7 @@ L2  c-app-spec.md        用户 App：商品列表、选卡、费用明细、下
 | 搞清订单状态 / 金额口径 / 卡片长什么样 | 本文 §3–§7 |
 | 改商户 App 定价页或订单页 | [b-app-spec.md](b-app-spec.md) |
 | 改用户 App 列表 / 选卡 / 下单 / 续租 | [c-app-spec.md](c-app-spec.md) |
-| 搞清价格条目字段与唯一性 | [price-entry-model-spec.md](../web/price-entry-model-spec.md) |
+| 搞清价格条目字段与校验 | [price-entry-model-spec.md](../web/price-entry-model-spec.md) |
 | 搞清本期组织与门店改动 | [prd-01-agent-owns-master-data.md](../web/prd-01-agent-owns-master-data.md) |
 | 搞清模板库与型号预填 | [prd-02-model-template-library.md](../web/prd-02-model-template-library.md) |
 | 搞清定价条目、RTO 与门店范围 | [prd-03-rto-and-pricing.md](../web/prd-03-rto-and-pricing.md) |

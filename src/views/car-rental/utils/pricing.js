@@ -136,15 +136,6 @@ export const hasEntryName = (entry) => !!String(entry?.name || '').trim()
 export const getEntryDisplayName = (entry) =>
   hasEntryName(entry) ? String(entry.name).trim() : getEntryName(entry)
 
-// 唯一键：基础周期内 (每期时长, 价格构成)；以租代购另含期数
-export const entryUniqueKey = (entry) =>
-  [
-    entry.basePeriod,
-    Number(entry.duration) || 0,
-    entry.composition,
-    entry.basePeriod && Number(entry.totalPeriods) > 0 ? Number(entry.totalPeriods) : '',
-  ].join('|')
-
 // 付款日文案：期初当天 / 到期前X天 / 到期当天 / 到期后X天
 export const payDayText = (offset, days) => {
   const n = Number(offset) || 0
@@ -276,20 +267,6 @@ export const validateEntries = (groups) => {
         if (!Number.isInteger(periods) || periods < 1) push('totalPeriods', `${label}总期数需为不小于 1 的整数`)
         const days = Number(entry.duration) || 1
         if (Number(entry.payDayOffset) > days * 2) push('payDayOffset', '付款日不能超出下一期期末')
-      }
-    })
-    // 唯一性：同 (每期时长, 价格构成[+期数]) 不允许重复（停用卡同样占用）
-    const seen = new Map()
-    entries.forEach((entry) => {
-      const key = entryUniqueKey(entry)
-      if (seen.has(key)) {
-        errors.push({
-          entryId: entry.id,
-          field: 'duplicate',
-          message: `已存在「${PERIOD_LABELS[entry.basePeriod]} ${entryDurationText(entry)} · ${ENTRY_COMPOSITION_LABELS[entry.composition]}${Number(entry.totalPeriods) > 0 ? ` · ${entry.totalPeriods} 期` : ''}」，不能重复添加`,
-        })
-      } else {
-        seen.set(key, entry)
       }
     })
   })
