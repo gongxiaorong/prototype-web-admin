@@ -129,7 +129,9 @@
     <a-drawer v-model:open="detailVisible" title="定价详情" width="560" :footer="null">
       <template v-if="detailEntry">
         <a-descriptions title="基础信息" :column="2" class="detail-block">
-          <a-descriptions-item label="定价名称">{{ detailEntry.name || '-' }}</a-descriptions-item>
+          <a-descriptions-item label="定价名称">
+            {{ getEntryDisplayName(detailEntry) }}
+          </a-descriptions-item>
           <a-descriptions-item label="业务模式">
             {{ BUSINESS_MODE_LABELS[detailBiz] || '-' }}
           </a-descriptions-item>

@@ -16,7 +16,7 @@
             v-model:value="entry.name"
             :maxlength="64"
             show-count
-            placeholder="请输入定价名称"
+            placeholder="选填，留空按「租金/每期时长」自动命名"
           />
         </a-form-item>
       </a-col>
