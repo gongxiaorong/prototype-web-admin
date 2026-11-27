@@ -55,12 +55,12 @@ const accounts = [
 // 产品基础信息：金额、型号、设备编号
 const productSeed = {
   vehicle: (n) => {
-    const models = ['V3', 'V5', 'V2']
-    const model = models[n % models.length]
+    const models = ['YD-E-Bike Lite', 'YD-E-Bike Pro', 'YD-E-Bike Max']
+    const names = ['标准骑行商品', '轻享骑行商品', '长租骑行商品']
     return {
       orderNoPrefix: 'YD',
-      productName: `雅迪 ${model}`,
-      vehicleModel: model,
+      productName: names[n % names.length],
+      vehicleModel: models[n % models.length],
       vin: `LVFAC2AG5J30${String(10000 + n)}`,
       batteryModel: '',
       batteryNo: '',
@@ -72,9 +72,10 @@ const productSeed = {
   battery: (n) => {
     const models = ['YD-BAT-001', 'YD-BAT-002', 'YD-BAT-003']
     const model = models[n % models.length]
+    const names = ['换电畅享商品', '电池租用商品']
     return {
       orderNoPrefix: 'BAT',
-      productName: '雅迪电池',
+      productName: names[n % names.length],
       vehicleModel: '',
       vin: '',
       batteryModel: model,

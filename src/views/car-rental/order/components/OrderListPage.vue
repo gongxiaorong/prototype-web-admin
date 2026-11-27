@@ -130,35 +130,19 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'productInfo'">
-            <div>
-              {{ record.productType === 'battery' ? record.batteryModel || record.productName || '-' : record.productName || '-' }}
-            </div>
+            <!-- 统一商品模型：商品名 → 车型 / 电池型号 → 车架号 → 电池编号 -->
+            <div>{{ record.productName || '-' }}</div>
+            <div class="product-sub-text">{{ productModelText(record) || '-' }}</div>
             <template v-if="isAssetBound(record)">
-              <div v-if="record.productType === 'vehicle'">
-                <a v-if="record.vin" class="contact-link" @click="goVehicleDetail(record)">
-                  {{ record.vin }}
-                </a>
-                <span v-else>-</span>
+              <div v-if="record.vin">
+                <a class="contact-link" @click="goVehicleDetail(record)">{{ record.vin }}</a>
               </div>
-              <div v-else-if="record.productType === 'battery'">
-                <a v-if="record.batteryNo" class="contact-link" @click="goBatteryDetail(record)">
+              <div v-if="record.batteryNo">
+                <a class="contact-link" @click="goBatteryDetail(record)">
                   {{ record.batteryNo }}
                 </a>
-                <span v-else>-</span>
-              </div>
-              <div v-else class="product-sub-text">
-                {{ productModelText(record) || '-' }}</div>
-              <div v-if="record.productType === 'package'">
-                <a v-if="record.vin" class="contact-link" @click="goVehicleDetail(record)">
-                  {{ record.vin }}
-                </a>
-                <a v-if="record.batteryNo" class="contact-link" @click="goBatteryDetail(record)">
-                  {{ record.batteryNo }}
-                </a>
-                <span v-if="!record.vin && !record.batteryNo">-</span>
               </div>
             </template>
-            <div v-else class="product-sub-text">-</div>
           </template>
           <template v-else-if="column.key === 'accountInfo'">
             <div>
@@ -349,7 +333,7 @@ const columns = computed(() => {
     { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 170 },
     { title: '用户信息', key: 'accountInfo', width: 170 },
     { title: '商品类型', key: 'productType', width: 100 },
-    { title: '商品信息', key: 'productInfo', width: 220 },
+    { title: '商品信息', key: 'productInfo', width: 240 },
     { title: '租赁方案', key: 'rentType', width: 110 },
     { title: '租期', key: 'leaseRange', width: 230 },
   ]
