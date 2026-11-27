@@ -68,6 +68,16 @@
               </a-select>
             </a-form-item>
           </a-col>
+          <a-col :span="6">
+            <a-form-item label="最后信号时间">
+              <a-range-picker v-model:value="queryParams.lastSignalTime" style="width: 100%" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="最后定位时间">
+              <a-range-picker v-model:value="queryParams.lastLocationTime" style="width: 100%" />
+            </a-form-item>
+          </a-col>
         </a-row>
         <a-row justify="end">
           <a-col>
@@ -325,6 +335,8 @@ const queryParams = reactive({
   onlineStatus: undefined,
   operationStatus: undefined,
   motorStatus: undefined,
+  lastSignalTime: null,
+  lastLocationTime: null,
 })
 
 // 运营状态：0-空闲 1-占用中 2-租用中 3-已买断
@@ -567,6 +579,8 @@ const handleReset = () => {
     onlineStatus: undefined,
     operationStatus: undefined,
     motorStatus: undefined,
+    lastSignalTime: null,
+    lastLocationTime: null,
   })
   modelOptions.value = []
   handleSearch()
