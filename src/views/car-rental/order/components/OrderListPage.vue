@@ -36,7 +36,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="商品构成">
+            <a-form-item label="产品类型">
               <a-select
                 v-model:value="queryParams.productType"
                 mode="multiple"
@@ -191,6 +191,9 @@
           <template v-else-if="column.key === 'leaseRange'">
             {{ getLeaseRange(record) }}
           </template>
+          <template v-else-if="column.key === 'renewRecord'">
+            {{ record.renewSubOrders?.length ? `${record.renewSubOrders.length} 条` : '-' }}
+          </template>
           <template v-else-if="column.key === 'orderStatus'">
             <a-tag :color="getOrderStatusColor(record.orderStatus, record.businessMode)">
               {{ getOrderStatusText(record.orderStatus, record.businessMode) }}
@@ -335,7 +338,7 @@ const columns = computed(() => {
     { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 100 },
     { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 170 },
     { title: '用户信息', key: 'accountInfo', width: 170 },
-    { title: '商品构成', key: 'productType', width: 100 },
+    { title: '产品类型', key: 'productType', width: 100 },
     { title: '产品信息', key: 'productInfo', width: 220 },
     { title: '租赁方案', key: 'rentType', width: 110 },
     { title: '租期', key: 'leaseRange', width: 230 },
@@ -345,6 +348,9 @@ const columns = computed(() => {
       { title: '进度', key: 'rtoProgress', width: 110 },
       { title: '逾期', key: 'rtoOverdue', width: 130 },
     )
+  } else {
+    // 租赁列表保留「续租记录」列（以租代购无续租语义）
+    baseColumns.push({ title: '续租记录', key: 'renewRecord', width: 110 })
   }
   baseColumns.push(
     { title: '订单状态', key: 'orderStatus', width: 100 },
