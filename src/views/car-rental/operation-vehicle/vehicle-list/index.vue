@@ -36,6 +36,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="车牌号">
+              <a-input v-model:value="queryParams.plateNo" placeholder="请输入" allow-clear />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="中控编号">
               <a-input v-model:value="queryParams.controllerNo" placeholder="请输入" allow-clear />
             </a-form-item>
@@ -117,6 +122,9 @@
           <template v-if="column.key === 'controllerNo'">
             {{ record.controllerNo || '-' }}
           </template>
+          <template v-else-if="column.key === 'plateNo'">
+            {{ record.plateNo || '-' }}
+          </template>
           <template v-else-if="column.key === 'onlineStatus'">
             <a-tag :color="onlineStatusColor[record.onlineStatus]">
               {{ record.onlineStatus === 1 ? '在线' : '离线' }}
@@ -191,6 +199,15 @@
             <a-input v-model:value="formData.vin" placeholder="请输入" :maxlength="17" />
           </a-form-item>
         </template>
+        <a-form-item label="车牌号">
+          <a-input
+            v-model:value="formData.plateNo"
+            placeholder="请输入车牌号"
+            :maxlength="64"
+            show-count
+            allow-clear
+          />
+        </a-form-item>
         <a-form-item
           v-if="selectedModelProtocol === 'TCP'"
           label="中控编号"
@@ -295,6 +312,7 @@ const queryParams = reactive({
   shopId: undefined,
   modelId: undefined,
   vin: '',
+  plateNo: '',
   controllerNo: '',
   onlineStatus: undefined,
   operationStatus: undefined,
@@ -346,6 +364,7 @@ const formData = reactive({
   shopName: '',
   modelId: undefined,
   vin: '',
+  plateNo: '',
   controllerNo: '',
 })
 
@@ -373,6 +392,7 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L12345678901234567',
+    plateNo: 'B 1234 XYZ',
     controllerNo: '',
     onlineStatus: 1,
     boundUser: 'user001',
@@ -391,6 +411,7 @@ const dataList = ref([
     modelId: '2',
     modelName: '电动两轮-高配版',
     vin: 'L98765432109876543',
+    plateNo: 'B 5678 ABC',
     controllerNo: 'KZ-2026-0012',
     onlineStatus: 0,
     boundUser: '-',
@@ -409,6 +430,7 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L55556666777788889',
+    plateNo: 'D 9012 DEF',
     controllerNo: '',
     onlineStatus: 1,
     boundUser: 'user002',
@@ -427,6 +449,7 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L11112222333344445',
+    plateNo: 'B 3456 GHI',
     controllerNo: 'KZ-2026-0033',
     onlineStatus: 1,
     boundUser: '-',
@@ -445,6 +468,7 @@ const dataList = ref([
     modelId: '2',
     modelName: '电动两轮-高配版',
     vin: 'L66667777888899990',
+    plateNo: 'B 7890 JKL',
     controllerNo: 'KZ-2026-0045',
     onlineStatus: 0,
     boundUser: 'user004',
@@ -461,6 +485,7 @@ const dataList = ref([
 const columns = [
   { title: '车型', dataIndex: 'modelName', key: 'modelName', width: 160 },
   { title: '车架号', dataIndex: 'vin', key: 'vin', width: 200 },
+  { title: '车牌号', dataIndex: 'plateNo', key: 'plateNo', width: 140 },
   { title: '中控编号', dataIndex: 'controllerNo', key: 'controllerNo', width: 140 },
   { title: '关联用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
   { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
@@ -477,6 +502,7 @@ const defaultForm = () => ({
   shopName: '',
   modelId: undefined,
   vin: '',
+  plateNo: '',
   controllerNo: '',
 })
 
@@ -501,6 +527,7 @@ const handleEdit = (record) => {
     shopName: record.shopName,
     modelId: record.modelId,
     vin: record.vin,
+    plateNo: record.plateNo || '',
     controllerNo: record.controllerNo,
   })
   modalVisible.value = true
@@ -613,6 +640,7 @@ const handleReset = () => {
     shopId: undefined,
     modelId: undefined,
     vin: '',
+    plateNo: '',
     controllerNo: '',
     onlineStatus: undefined,
     operationStatus: undefined,

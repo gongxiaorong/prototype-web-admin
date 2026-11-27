@@ -29,6 +29,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="车牌号">
+              <a-input v-model:value="queryParams.plateNo" placeholder="请输入" allow-clear />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="中控编号">
               <a-input v-model:value="queryParams.controllerNo" placeholder="请输入" allow-clear />
             </a-form-item>
@@ -71,6 +76,9 @@
         <template #bodyCell="{ column, record }">
           <template v-if="column.key === 'controllerNo'">
             {{ record.controllerNo || '-' }}
+          </template>
+          <template v-else-if="column.key === 'plateNo'">
+            {{ record.plateNo || '-' }}
           </template>
           <template v-else-if="column.key === 'bindStatus'">
             <a-tag :color="record.bindStatus === 1 ? 'green' : 'default'">
@@ -128,6 +136,15 @@
             placeholder="请输入"
             :maxlength="17"
            
+          />
+        </a-form-item>
+        <a-form-item label="车牌号">
+          <a-input
+            v-model:value="formData.plateNo"
+            placeholder="请输入车牌号"
+            :maxlength="64"
+            show-count
+            allow-clear
           />
         </a-form-item>
         <a-form-item
@@ -248,6 +265,7 @@ const queryParams = reactive({
   cascaderValue: undefined,
   modelId: undefined,
   vin: '',
+  plateNo: '',
   controllerNo: '',
   bindStatus: undefined,
   bindTime: null,
@@ -271,6 +289,7 @@ const formData = reactive({
   shopId: undefined,
   modelId: undefined,
   vin: '',
+  plateNo: '',
   controllerNo: '',
 })
 
@@ -297,6 +316,7 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L12345678901234567',
+    plateNo: 'B 1234 XYZ',
     controllerNo: '',
     shopId: '1',
     shopName: '雅迪总店',
@@ -309,6 +329,7 @@ const dataList = ref([
     modelId: '2',
     modelName: '电动两轮-高配版',
     vin: 'L98765432109876543',
+    plateNo: 'B 5678 ABC',
     controllerNo: 'KZ-2026-0012',
     shopId: '2',
     shopName: '雅迪代理商A',
@@ -321,6 +342,7 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L55556666777788889',
+    plateNo: 'D 9012 DEF',
     controllerNo: '',
     shopId: '3',
     shopName: '雅迪门店B',
@@ -334,6 +356,7 @@ const columns = [
   { title: '车辆ID', dataIndex: 'id', key: 'id', width: 100 },
   { title: '车型', dataIndex: 'modelName', key: 'modelName', width: 160 },
   { title: '车架号', dataIndex: 'vin', key: 'vin', width: 200 },
+  { title: '车牌号', dataIndex: 'plateNo', key: 'plateNo', width: 140 },
   { title: '中控编号', dataIndex: 'controllerNo', key: 'controllerNo', width: 140 },
   { title: '门店', dataIndex: 'shopName', key: 'shopName', width: 160 },
   { title: '绑定状态', dataIndex: 'bindStatus', key: 'bindStatus', width: 100 },
@@ -347,6 +370,7 @@ const defaultForm = () => ({
   shopId: undefined,
   modelId: undefined,
   vin: '',
+  plateNo: '',
   controllerNo: '',
 })
 
@@ -364,6 +388,7 @@ const handleEdit = (record) => {
     shopId: record.shopId,
     modelId: record.modelId,
     vin: record.vin,
+    plateNo: record.plateNo || '',
     controllerNo: record.controllerNo,
   })
   modalVisible.value = true
@@ -421,6 +446,7 @@ const handleReset = () => {
     cascaderValue: undefined,
     modelId: undefined,
     vin: '',
+    plateNo: '',
     controllerNo: '',
     bindStatus: undefined,
     bindTime: null,

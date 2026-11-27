@@ -225,7 +225,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
-import { Modal, message } from 'ant-design-vue'
+import { Modal } from 'ant-design-vue'
 import { CalendarOutlined, CaretRightOutlined, EnvironmentOutlined } from '@ant-design/icons-vue'
 
 const route = useRoute()
@@ -253,7 +253,7 @@ const mockData = reactive({
   controlVersion: '-',
   meterVersion: '-',
   bluetoothMac: '-',
-  plateNo: '-',
+  plateNo: 'B 1234 XYZ',
   onlineStatus: 1,
   modelName: 'Top车型',
   boundUser: 'user001',
