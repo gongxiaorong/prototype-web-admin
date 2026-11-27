@@ -138,6 +138,11 @@
       <a-form ref="formRef" :model="formData" :rules="rules" layout="vertical">
         <a-row :gutter="16">
           <a-col :span="12">
+            <a-form-item label="所属门店">
+              <a-input :value="displayShopName" disabled />
+            </a-form-item>
+          </a-col>
+          <a-col :span="12">
             <a-form-item label="商品名称" name="packageName">
               <a-input
                 v-model:value="formData.packageName"
@@ -146,7 +151,7 @@
               />
             </a-form-item>
           </a-col>
-          <a-col :span="12">
+          <a-col :span="24">
             <a-form-item label="商品类型" name="goodsType">
               <a-radio-group v-model:value="formData.goodsType" @change="handleGoodsTypeChange">
                 <a-radio value="package">车辆（含电池）</a-radio>
@@ -273,11 +278,6 @@
                 <a-radio value="ENABLE">上架</a-radio>
                 <a-radio value="DISABLE">下架</a-radio>
               </a-radio-group>
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
-            <a-form-item label="所属门店">
-              <a-input :value="displayShopName" disabled />
             </a-form-item>
           </a-col>
         </a-row>
