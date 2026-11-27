@@ -161,14 +161,14 @@ const handleSearch = () => {
 }
 
 const handleDetail = (record) => {
-  router.push({ name: 'car-rental-product-battery-model-detail', query: { id: record.id } })
+  router.push({ name: 'car-rental-basic-data-battery-model-detail', query: { id: record.id } })
 }
 
 onMounted(() => {
   if (route.query.edit === '1' && route.query.id) {
     const target = dataList.value.find((item) => String(item.id) === String(route.query.id))
     if (target) handleEdit(target)
-    router.replace({ name: 'car-rental-product-battery-model-list' })
+    router.replace({ name: 'car-rental-basic-data-battery-model-list' })
   }
 })
 
