@@ -40,9 +40,7 @@
           <template v-if="detailData?.boundUser && detailData?.boundUser !== '-'">
             <a @click="goUserDetail"
               >{{ detailData?.boundUser
-              }}<template v-if="detailData?.userContact"
-                >（{{ detailData?.userContact }}）</template
-              ></a
+              }}<template v-if="userContactText">（{{ userContactText }}）</template></a
             >
             <a class="ml-1" @click="handleUnbind">解绑</a>
           </template>
@@ -257,7 +255,8 @@ const mockData = reactive({
   onlineStatus: 1,
   modelName: 'Top车型',
   boundUser: 'user001',
-  userContact: '+86 13571893628',
+  userPhone: '+86 13571893628',
+  userEmail: 'user001@example.com',
   orderNo: 'YD202608130001',
   operationStatus: 2,
   operationStatusText: '租用中',
@@ -284,6 +283,11 @@ const detailData = computed(() => {
   const id = Number(route.params.id)
   return Number.isNaN(id) || id === 1 ? mockData : {}
 })
+
+// 关联用户的联系方式：手机号 / 邮箱，用「 / 」连接，空值忽略
+const userContactText = computed(() =>
+  [detailData.value?.userPhone, detailData.value?.userEmail].filter(Boolean).join(' / '),
+)
 
 // 运营状态：0-空闲 1-占用中 2-租用中 3-已买断
 const statusColor = {
