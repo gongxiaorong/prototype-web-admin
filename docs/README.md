@@ -73,8 +73,8 @@ docs/
 
 | 文档 | 内容 |
 |------|------|
-| [pricing-axure-annotations.md](axure/pricing-axure-annotations.md) | 定价链路标注：商品列表、定价弹窗、业务模式页签、价格卡片列表、价格卡片、条目表单抽屉、付款日滑块、租金明细表、定价详情抽屉，共 9 个元件，每个按功能说明 / 交互逻辑 / 数据来源 / 校验规则 / 异常状态 / UI 六板块组织 |
-| [pr-01-iteration-1-pricing.md](axure/pr-01-iteration-1-pricing.md) | 迭代一 PR（产品层）：定价改为价格条目、以租代购独立定价、商品成为唯一可售与定价单元、订单去分类、菜单重组；含移除项、不包含范围与验收要点 |
+| [pricing-axure-annotations.md](axure/pricing-axure-annotations.md) | 定价链路标注：车型管理列表、电池型号管理列表、车辆列表、电池列表、商品列表、定价弹窗、业务模式页签、价格卡片列表、价格卡片、条目表单抽屉、付款日滑块、租金明细表、定价详情抽屉，共 13 个元件（按菜单顺序编号），每个按功能说明 / 交互逻辑 / 数据来源 / 校验规则 / 异常状态 / UI 六板块组织 |
+| [pr-01-iteration-1-pricing.md](axure/pr-01-iteration-1-pricing.md) | 迭代一 PR（产品层）：定价改为价格条目、以租代购独立定价、商品成为唯一可售与定价单元、订单去分类、设备管理两页状态与关联用户优化、菜单重组；含移除项、不包含范围与验收要点 |
 
 ### 原型资源（`docs/app/assets/`）
 
