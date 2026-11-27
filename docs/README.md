@@ -23,7 +23,7 @@ docs/
 4. [web/price-entry-model-spec.md](web/price-entry-model-spec.md) — 定价共享模型（定版 v1.14，含 Web 页面规格）
 5. [app/mobile-overview.md](app/mobile-overview.md) — **移动端总纲**（组织口径、状态枚举、资金口径、订单卡片、操作矩阵、词表）
 6. [app/b-app-spec.md](app/b-app-spec.md) / [app/c-app-spec.md](app/c-app-spec.md) — 商户 App / 用户 App 端册
-7. [axure/pricing-axure-annotations.md](axure/pricing-axure-annotations.md) — 定价链路 Axure 元件标注
+7. [axure/pricing-axure-annotations.md](axure/pricing-axure-annotations.md) — 迭代一 Axure 元件标注（运营端 + 管理平台）
 8. [CODE_WIKI.md](CODE_WIKI.md) — 代码结构与模块导览
 
 ## 文档清单
@@ -73,7 +73,7 @@ docs/
 
 | 文档 | 内容 |
 |------|------|
-| [pricing-axure-annotations.md](axure/pricing-axure-annotations.md) | 定价链路标注：车型管理列表、电池型号管理列表、车辆列表、电池列表、商品列表、定价弹窗、业务模式页签、价格卡片列表、价格卡片、条目表单抽屉、付款日滑块、租金明细表、定价详情抽屉，共 13 个元件（按菜单顺序编号），每个按功能说明 / 交互逻辑 / 数据来源 / 校验规则 / 异常状态 / UI 六板块组织 |
+| [pricing-axure-annotations.md](axure/pricing-axure-annotations.md) | 迭代一标注（运营端 + 管理平台）：运营端车型管理、电池型号管理、车辆列表、电池列表、商品列表、定价弹窗、业务模式页签、价格卡片列表、价格卡片、条目表单抽屉、付款日滑块、租金明细表、定价详情抽屉；管理平台车型管理、功能配置弹窗、电池型号管理、车辆列表，共 17 个元件（按菜单顺序编号），每个按功能说明 / 交互逻辑 / 数据来源 / 校验规则 / 异常状态 / UI 六板块组织 |
 | [pr-01-iteration-1-pricing.md](axure/pr-01-iteration-1-pricing.md) | 迭代一 PR（产品层）：定价改为价格条目、以租代购独立定价、商品成为唯一可售与定价单元、订单去分类、设备管理两页状态与关联用户优化、菜单重组；含移除项、不包含范围与验收要点 |
 
 ### 原型资源（`docs/app/assets/`）
