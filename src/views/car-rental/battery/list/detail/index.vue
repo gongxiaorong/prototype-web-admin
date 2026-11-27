@@ -39,7 +39,7 @@
     <a-card title="电池状态" style="margin-top: 16px">
       <template #extra>
         <span class="last-location-time"
-          >最后定位时间：{{ detailData?.lastLocationTime || '-' }}</span
+          >最后信号时间：{{ detailData?.lastSignalTime || '-' }}</span
         >
       </template>
       <a-descriptions :column="5">
@@ -194,7 +194,7 @@ const mockData = reactive({
   chargeStatus: '未知',
   cycleCount: '-',
   temperature: '-',
-  lastLocationTime: '2026-08-04 09:15:30',
+  lastSignalTime: '2026-08-04 09:20:00',
 })
 
 // 运营状态：0-空闲 1-占用中 2-租用中 3-已买断
