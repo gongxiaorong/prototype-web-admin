@@ -77,8 +77,8 @@
     <a-card title="租赁商品">
       <template #extra>
         <a-space>
-          <a-button @click="handleSort">排序</a-button>
           <a-button type="primary" @click="handleAdd"> 新增商品 </a-button>
+          <a-button @click="handleSort">排序</a-button>
         </a-space>
       </template>
       <a-table
@@ -297,97 +297,56 @@
       </template>
     </a-modal>
 
-    <!-- 排序弹窗：商品顺序 + 各商品定价卡片顺序 -->
-    <a-modal
-      v-model:open="sortVisible"
-      title="排序"
-      width="900px"
-      ok-text="保存"
-      @ok="handleSortOk"
-    >
-      <div class="sort-panel">
-        <div class="sort-col">
-          <div class="sort-col__head">
-            <span>商品排序</span>
-            <span class="sort-col__tip">拖拽调整，序号即列表顺序</span>
+    <!-- 排序弹窗：以定价为维度，租赁 / 以租代购各自独立排序 -->
+    <a-modal v-model:open="sortVisible" title="排序" width="640px" @ok="handleSortOk">
+      <a-tabs :active-key="sortMode" class="sort-tabs" @change="handleSortModeChange">
+        <a-tab-pane v-for="mode in BUSINESS_MODES" :key="mode" :tab="BUSINESS_MODE_LABELS[mode]" />
+        <template #tabBarExtraContent>
+          <a-select
+            v-model:value="sortPreset"
+            placeholder="预设排序"
+            allow-clear
+            :options="SORT_PRESET_OPTIONS"
+            @change="handlePresetChange"
+          />
+        </template>
+      </a-tabs>
+      <div v-if="!sortRows.length" class="sort-empty">暂无定价</div>
+      <div v-else class="sort-list">
+        <div
+          v-for="(row, index) in sortRows"
+          :key="row.entryId"
+          class="sort-item"
+          :class="{ 'is-off': !row.enabled, 'is-dragging': sortDragIndex === index }"
+          draggable="true"
+          @dragstart="onSortDragStart(index)"
+          @dragover.prevent
+          @drop="onSortDrop(index)"
+          @dragend="resetSortDrag"
+        >
+          <span class="sort-handle" title="按住拖拽排序" @click.stop>⠿</span>
+          <span class="sort-index">{{ index + 1 }}</span>
+          <img v-if="row.mainImage" class="sort-thumb" :src="row.mainImage" alt="" />
+          <div class="sort-goods">
+            <div class="sort-title">{{ row.goodsName }}</div>
+            <a-tag :color="row.goodsTypeColor" class="sort-type">{{ row.goodsTypeText }}</a-tag>
           </div>
-          <div v-if="!sortGoods.length" class="sort-empty">暂无商品</div>
-          <div v-else class="sort-list">
-            <div
-              v-for="(item, index) in sortGoods"
-              :key="item.id"
-              class="sort-item"
-              :class="{
-                'is-active': item.id === activeSortGoodsId,
-                'is-dragging': sortDragType === 'goods' && sortDragIndex === index,
-              }"
-              draggable="true"
-              @dragstart="onSortDragStart('goods', '', index)"
-              @dragover.prevent
-              @drop="onSortDrop('goods', '', index)"
-              @dragend="resetSortDrag"
-              @click="activeSortGoodsId = item.id"
-            >
-              <span class="sort-handle" title="按住拖拽排序" @click.stop>⠿</span>
-              <span class="sort-index">{{ index + 1 }}</span>
-              <span class="sort-name">{{ item.packageName }}</span>
+          <div class="sort-price">
+            <div v-if="row.customName" class="sort-price-name">{{ row.customName }}</div>
+            <div class="sort-price-rent" :class="{ 'is-secondary': row.customName }">
+              {{ row.rentText }}
+            </div>
+            <div class="sort-price-meta">
+              押金 {{ row.depositText }}
+              <span v-if="sortMode === 'rentToOwn'">· 总期数 {{ row.totalPeriods || '-' }} 期</span>
             </div>
           </div>
-        </div>
-
-        <div class="sort-col">
-          <div class="sort-col__head">
-            <span>定价排序</span>
-            <span class="sort-col__tip">
-              {{ activeSortGoods?.packageName || '请先在左侧选择商品' }}
-            </span>
+          <div class="sort-meta">
+            <a-tag :color="row.enabled ? 'green' : 'default'">
+              {{ row.enabled ? '启用' : '停用' }}
+            </a-tag>
+            <a-tag>{{ row.periodLabel }}</a-tag>
           </div>
-          <a-tabs v-model:active-key="sortPricingMode" size="small" class="sort-tabs">
-            <a-tab-pane
-              v-for="mode in BUSINESS_MODES"
-              :key="mode"
-              :tab="BUSINESS_MODE_LABELS[mode]"
-            >
-              <div v-if="!sortPricingEntries(mode).length" class="sort-empty">暂无定价</div>
-              <div v-else class="sort-list">
-                <div
-                  v-for="(entry, index) in sortPricingEntries(mode)"
-                  :key="entry.id"
-                  class="sort-item sort-item--price"
-                  :class="{
-                    'is-off': !entry.enabled,
-                    'is-dragging':
-                      sortDragType === 'pricing' &&
-                      sortDragMode === mode &&
-                      sortDragIndex === index,
-                  }"
-                  draggable="true"
-                  @dragstart="onSortDragStart('pricing', mode, index)"
-                  @dragover.prevent
-                  @drop="onSortDrop('pricing', mode, index)"
-                  @dragend="resetSortDrag"
-                >
-                  <div class="sort-item__head">
-                    <span class="sort-handle" title="按住拖拽排序" @click.stop>⠿</span>
-                    <span class="sort-index">{{ index + 1 }}</span>
-                    <span class="sort-name">{{ getEntryDisplayName(entry) }}</span>
-                    <a-tag :color="entry.composition === 'fixed' ? 'blue' : 'green'">
-                      {{ ENTRY_COMPOSITION_LABELS[entry.composition] }}
-                    </a-tag>
-                    <a-tag :color="entry.enabled ? 'green' : 'default'">
-                      {{ entry.enabled ? '启用' : '停用' }}
-                    </a-tag>
-                  </div>
-                  <div class="sort-item__meta">
-                    <span>租赁方案 {{ PERIOD_LABELS[entry.basePeriod] }}</span>
-                    <span>每期 {{ entryPeriodText(entry) }}</span>
-                    <span>押金 {{ formatPrice(entry.deposit ?? 0) }}</span>
-                    <span v-if="mode === 'rentToOwn'">总期数 {{ entry.totalPeriods || '-' }} 期</span>
-                  </div>
-                </div>
-              </div>
-            </a-tab-pane>
-          </a-tabs>
         </div>
       </div>
     </a-modal>
@@ -406,13 +365,15 @@ import PriceSchemeEditor from '@/views/car-rental/components/PriceSchemeEditor.v
 import {
   BUSINESS_MODES,
   BUSINESS_MODE_LABELS,
-  ENTRY_COMPOSITION_LABELS,
   PERIOD_LABELS,
   appendVersion,
   normalizePricing,
+  entriesOfGroup,
   getSyncOrderCount,
   getEntryDisplayName,
-  entryPeriodText,
+  getEntryName,
+  getEntryRent,
+  hasEntryName,
   formatPrice,
 } from '@/views/car-rental/utils/pricing'
 
@@ -527,7 +488,6 @@ const columns = [
   { title: '适用车型', dataIndex: 'vehicleId', key: 'vehicleId', width: 160 },
   { title: '适用电池', dataIndex: 'batteryId', key: 'batteryId', width: 140 },
   { title: '状态', dataIndex: 'status', key: 'status', width: 100 },
-  { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
   { title: '操作', key: 'action', width: 240, fixed: 'right' },
@@ -623,7 +583,6 @@ const formData = reactive({
   goodsType: 'package',
   vehicleId: [],
   batteryId: [],
-  sort: 99,
   status: 'ENABLE',
   mainImage: '',
   thumbnailImage: '',
@@ -673,6 +632,8 @@ const fetchData = async () => {
     if (queryParams.shopId) {
       list = list.filter((item) => item.shopId === queryParams.shopId)
     }
+    // 列表按创建时间倒序
+    list.sort((a, b) => String(b.createTime || '').localeCompare(String(a.createTime || '')))
     dataList.value = list
   } finally {
     loading.value = false
@@ -705,8 +666,6 @@ const handleAdd = () => {
     goodsType: 'package',
     vehicleId: [],
     batteryId: [],
-    // 排序由列表「排序」弹窗统一维护，新增时排到末位
-    sort: dataList.value.length + 1,
     status: 'ENABLE',
     mainImage: '',
     thumbnailImage: '',
@@ -853,9 +812,7 @@ const doSavePricing = () => {
     }
   }
   message.success(
-    syncOrders.value
-      ? `定价已保存，已同步 ${syncOrderCount.value} 个订单为新定价`
-      : '定价已保存',
+    syncOrders.value ? `定价已保存，已同步 ${syncOrderCount.value} 个订单为新定价` : '定价已保存',
   )
   pricingModalVisible.value = false
 }
@@ -883,43 +840,108 @@ const handlePricingClose = () => {
   pricingModalVisible.value = false
 }
 
-/* ── 排序弹窗：商品之间、以及每个商品的定价卡片（分业务模式）拖拽排序 ── */
+/* ── 排序弹窗：以定价为维度，按「商品 + 定价」卡片整体拖拽排序 ── */
 const sortVisible = ref(false)
-const sortGoods = ref([])
-const activeSortGoodsId = ref(null)
-const sortPricingMode = ref('lease')
-
-const sortDragType = ref('')
-const sortDragMode = ref('')
+const sortMode = ref('lease')
+const sortPreset = ref(undefined)
+const sortRows = ref([])
 const sortDragIndex = ref(-1)
 
-const activeSortGoods = computed(
-  () => sortGoods.value.find((item) => item.id === activeSortGoodsId.value) || null,
-)
+const SORT_PRESET_OPTIONS = [
+  { label: '租金从低到高', value: 'priceAsc' },
+  { label: '租金从高到低', value: 'priceDesc' },
+  { label: '按租赁方案', value: 'period' },
+  { label: '按商品分组', value: 'goods' },
+]
+// 各业务模式的展示顺序（entryId 有序表），租赁 / 以租代购互不影响
+const pricingOrder = ref({ lease: [], rentToOwn: [] })
 
-const sortPricingEntries = (mode) => activeSortGoods.value?.pricing?.[mode]?.entries || []
+// 展开为指定业务模式的「商品 + 定价」卡片行：已有该模式顺序则按其排列，否则按 商品创建时间倒序 → 卡片 sort 兜底
+const buildSortRows = (mode) => {
+  const order = pricingOrder.value[mode] || []
+  const rows = [...dataList.value]
+    .sort((a, b) => String(b.createTime || '').localeCompare(String(a.createTime || '')))
+    .flatMap((goods) => {
+      const groups = normalizePricing(goods)
+      return entriesOfGroup(groups, mode)
+        .slice()
+        .sort((a, b) => (Number(a.sort) || 0) - (Number(b.sort) || 0))
+        .map((entry) => ({
+          entryId: entry.id,
+          goodsId: goods.id,
+          goodsName: goods.packageName,
+          goodsTypeText: getGoodsTypeText(goods),
+          goodsTypeColor: getGoodsTypeColor(goods),
+          mainImage: goods.mainImage,
+          businessMode: mode,
+          periodLabel: PERIOD_LABELS[entry.basePeriod] || '-',
+          basePeriod: entry.basePeriod,
+          rentAmount: getEntryRent(entry),
+          customName: hasEntryName(entry) ? getEntryDisplayName(entry) : '',
+          rentText: getEntryName(entry),
+          depositText: formatPrice(entry.deposit ?? 0),
+          totalPeriods: entry.totalPeriods,
+          enabled: entry.enabled !== false,
+        }))
+    })
+  if (!order.length) return rows
+  return rows.sort((a, b) => {
+    const ia = order.indexOf(a.entryId)
+    const ib = order.indexOf(b.entryId)
+    return (ia === -1 ? order.length : ia) - (ib === -1 ? order.length : ib)
+  })
+}
 
 const handleSort = () => {
-  sortGoods.value = dataList.value.map((item) => ({
-    id: item.id,
-    packageName: item.packageName,
-    pricing: normalizePricing(item),
-  }))
-  activeSortGoodsId.value = sortGoods.value[0]?.id ?? null
-  sortPricingMode.value = 'lease'
+  sortMode.value = 'lease'
+  sortPreset.value = undefined
+  sortRows.value = buildSortRows(sortMode.value)
   resetSortDrag()
   sortVisible.value = true
 }
 
-const onSortDragStart = (type, mode, index) => {
-  sortDragType.value = type
-  sortDragMode.value = mode
+// 切换业务模式：重新按该模式生成列表，两种模式排序互不影响
+const handleSortModeChange = (mode) => {
+  sortMode.value = mode
+  sortPreset.value = undefined
+  sortRows.value = buildSortRows(mode)
+  resetSortDrag()
+}
+
+// 预设排序：只重排当前列表，仍需点「保存」才写回
+const PERIOD_RANK = { hour: 0, day: 1, week: 2, month: 3 }
+
+const compareRent = (dir) => (a, b) => {
+  const na = a.rentAmount == null
+  const nb = b.rentAmount == null
+  // 未配置租金的卡片固定排在最后
+  if (na || nb) return na === nb ? 0 : na ? 1 : -1
+  return dir === 'asc' ? a.rentAmount - b.rentAmount : b.rentAmount - a.rentAmount
+}
+
+const SORT_PRESETS = {
+  priceAsc: compareRent('asc'),
+  priceDesc: compareRent('desc'),
+  period: (a, b) => (PERIOD_RANK[a.basePeriod] ?? 9) - (PERIOD_RANK[b.basePeriod] ?? 9),
+  goods: (a, b) => a.goodsIndex - b.goodsIndex,
+}
+
+const handlePresetChange = (preset) => {
+  // 清空选择不恢复原顺序，保持当前列表不动
+  if (!preset) return
+  const compare = SORT_PRESETS[preset]
+  if (!compare) return
+  const goodsIndexMap = new Map(dataList.value.map((item, index) => [item.id, index]))
+  sortRows.value = [...sortRows.value]
+    .map((row) => ({ ...row, goodsIndex: goodsIndexMap.get(row.goodsId) ?? 0 }))
+    .sort(compare)
+}
+
+const onSortDragStart = (index) => {
   sortDragIndex.value = index
 }
 
 const resetSortDrag = () => {
-  sortDragType.value = ''
-  sortDragMode.value = ''
   sortDragIndex.value = -1
 }
 
@@ -928,42 +950,49 @@ const moveItem = (list, from, to) => {
   list.splice(to, 0, row)
 }
 
-const onSortDrop = (type, mode, index) => {
+const onSortDrop = (index) => {
   const from = sortDragIndex.value
-  const matched = sortDragType.value === type && sortDragMode.value === mode
   resetSortDrag()
-  if (!matched || from === -1 || from === index) return
-  if (type === 'goods') {
-    moveItem(sortGoods.value, from, index)
-    return
-  }
-  moveItem(sortPricingEntries(mode), from, index)
+  if (from === -1 || from === index) return
+  moveItem(sortRows.value, from, index)
+  // 手动拖拽后与预设顺序不再一致，清空预设选中态
+  sortPreset.value = undefined
 }
 
-// 保存：商品顺序即列表顺序（sort 重排为 1..N），定价卡片顺序写回 entries 的 sort
-const handleSortOk = () => {
-  const pricingById = new Map(sortGoods.value.map((item) => [item.id, item.pricing]))
-  dataList.value = sortGoods.value
-    .map((item, index) => {
-      const record = dataList.value.find((row) => row.id === item.id)
-      if (!record) return null
-      const pricing = pricingById.get(item.id)
-      return {
-        ...record,
-        sort: index + 1,
-        pricing: {
-          lease: {
-            entries: pricing.lease.entries.map((entry, i) => ({ ...entry, sort: i })),
-          },
-          rentToOwn: {
-            entries: pricing.rentToOwn.entries.map((entry, i) => ({ ...entry, sort: i })),
-          },
-        },
-      }
+// 组内按该模式顺序重排并重写 sort，顺序即用户端展示顺序
+const sortGroup = (entries, order = []) =>
+  [...entries]
+    .sort((a, b) => {
+      const ia = order.indexOf(a.id)
+      const ib = order.indexOf(b.id)
+      return (ia === -1 ? order.length : ia) - (ib === -1 ? order.length : ib)
     })
-    .filter(Boolean)
+    .map((entry, i) => ({ ...entry, sort: i }))
+
+// 保存：当前模式顺序写回该模式，并按顺序重排各商品该业务模式的 entries
+const handleSortOk = () => {
+  const mode = sortMode.value
+  pricingOrder.value[mode] = sortRows.value.map((row) => row.entryId)
+  const orderByGoods = new Map()
+  sortRows.value.forEach((row) => {
+    const list = orderByGoods.get(row.goodsId) || []
+    list.push(row.entryId)
+    orderByGoods.set(row.goodsId, list)
+  })
+  dataList.value = dataList.value.map((goods) => {
+    const order = orderByGoods.get(goods.id)
+    if (!order) return goods
+    const groups = normalizePricing(goods)
+    return {
+      ...goods,
+      pricing: {
+        ...groups,
+        [mode]: { entries: sortGroup(entriesOfGroup(groups, mode), order) },
+      },
+    }
+  })
   sortVisible.value = false
-  message.success('排序已保存')
+  message.success(`${BUSINESS_MODE_LABELS[mode]}排序已保存`)
 }
 </script>
 
@@ -993,58 +1022,28 @@ const handleSortOk = () => {
 }
 
 /* 排序弹窗 */
-.sort-panel {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-.sort-col {
-  min-width: 0;
-}
-.sort-col__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: rgba(0, 0, 0, 0.88);
-}
-.sort-col__tip {
-  font-size: 12px;
-  font-weight: 400;
-  color: rgba(0, 0, 0, 0.45);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
 .sort-tabs :deep(.ant-tabs-nav) {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 .sort-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 320px;
+  max-height: 480px;
   overflow-y: auto;
 }
 .sort-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  border: 1px solid #ebedf0;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e8ebf0;
   border-radius: 8px;
   background: #fff;
-  cursor: pointer;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s;
 }
 .sort-item:hover {
   border-color: #91caff;
-}
-.sort-item.is-active {
-  border-color: #1677ff;
-  box-shadow: 0 0 0 1px rgba(22, 119, 255, 0.15);
 }
 .sort-item.is-off {
   background: #fafafa;
@@ -1052,23 +1051,89 @@ const handleSortOk = () => {
 .sort-item.is-dragging {
   opacity: 0.5;
 }
-.sort-item--price {
+.sort-thumb {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #f5f5f5;
+}
+/* 左侧：商品名称 + 商品类型 */
+.sort-goods {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 4px;
 }
-.sort-item__head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.sort-title {
+  max-width: 100%;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.88);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
-.sort-item__meta {
+.sort-type {
+  margin-inline-end: 0;
+  line-height: 18px;
+}
+/* 右侧：定价名称 + 租金 + 押金 */
+.sort-price {
+  flex: 0 0 auto;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  padding-left: 28px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+}
+.sort-price-name {
+  max-width: 200px;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.88);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sort-price-rent {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.88);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sort-price-rent.is-secondary {
   font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
   color: rgba(0, 0, 0, 0.45);
+}
+.sort-price-meta {
+  font-size: 12px;
+  line-height: 18px;
+  color: rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* 最右：状态在上、租赁方案在下，与价格区三行文字整体对齐 */
+.sort-meta {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  align-self: stretch;
+}
+.sort-meta :deep(.ant-tag) {
+  margin-inline-end: 0;
 }
 .sort-handle {
   color: rgba(0, 0, 0, 0.35);
@@ -1080,13 +1145,6 @@ const handleSortOk = () => {
   font-size: 12px;
   color: rgba(0, 0, 0, 0.45);
   font-variant-numeric: tabular-nums;
-}
-.sort-name {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .sort-empty {
   padding: 24px 0;

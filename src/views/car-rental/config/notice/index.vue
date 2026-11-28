@@ -210,7 +210,7 @@ const handleStoreChange = (nextId) => {
   })
 }
 
-// 切换端：有未保存修改时先确认
+// 未保存的修改：有未保存修改时先确认
 const handleTabChange = (key) => {
   if (key === activeKey.value) return
   if (!isDirty(activeKey.value)) {
@@ -218,10 +218,8 @@ const handleTabChange = (key) => {
     return
   }
   Modal.confirm({
-    title: '切换端',
-    content: `当前${AUDIENCE_LABEL[activeKey.value]}有未保存的修改，切换后将丢失，是否继续？`,
-    okText: '继续切换',
-    cancelText: '留在当前端',
+    title: '未保存的修改',
+    content: `有未保存的修改，继续操作将丢失这些修改，是否继续？`,
     onOk: () => {
       activeKey.value = key
     },

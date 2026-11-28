@@ -43,7 +43,6 @@
         <a-col :span="8">适用车型：{{ getVehicleName(detailData?.vehicleId) }}</a-col>
         <a-col :span="8">适用电池：{{ getBatteryName(detailData?.batteryId) }}</a-col>
 
-        <a-col :span="8">排序：{{ detailData?.sort ?? '-' }}</a-col>
         <a-col :span="8">创建时间：{{ detailData?.createTime || '-' }}</a-col>
         <a-col :span="8">更新时间：{{ detailData?.updateTime || '-' }}</a-col>
       </a-row>
@@ -212,16 +211,6 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="排序" name="sort">
-              <a-input-number
-                v-model:value="editForm.sort"
-                style="width: 100%"
-                :min="0"
-                placeholder="请输入排序"
-              />
-            </a-form-item>
-          </a-col>
-          <a-col :span="12">
             <a-form-item label="状态" name="status">
               <a-radio-group v-model:value="editForm.status">
                 <a-radio value="ENABLE">上架</a-radio>
@@ -304,7 +293,7 @@ const previewTitle = ref('')
 const contentVisible = ref(false)
 const contentRecord = ref({})
 
-const packageFields = ['商品名称', '商品类型', '状态', '排序', '适用车型', '适用电池', '商品主图', '商品封面', '商品简介']
+const packageFields = ['商品名称', '商品类型', '状态', '适用车型', '适用电池', '商品主图', '商品封面', '商品简介']
 
 // 商品类型：运营在表单中选择，决定可配置的车型池 / 电池池
 const GOODS_TYPE_MAP = {
@@ -358,7 +347,6 @@ const operationList = ref([
     after: {
       商品名称: '两轮轻骑-标准版',
       状态: '上架',
-      排序: '1',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-001',
       商品主图: '已上传',
@@ -374,7 +362,6 @@ const operationList = ref([
     before: {
       商品名称: '两轮轻骑-标准版',
       状态: '上架',
-      排序: '1',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-001',
       商品主图: '已上传',
@@ -384,7 +371,6 @@ const operationList = ref([
     after: {
       商品名称: '两轮轻骑-升级版',
       状态: '上架',
-      排序: '2',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-001',
       商品主图: '已上传',
@@ -400,7 +386,6 @@ const operationList = ref([
     before: {
       商品名称: '两轮轻骑-升级版',
       状态: '上架',
-      排序: '2',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-001',
       商品简介: '含增值服务',
@@ -408,7 +393,6 @@ const operationList = ref([
     after: {
       商品名称: '两轮轻骑-升级版',
       状态: '下架',
-      排序: '3',
       适用车型: '电动两轮-标准版',
       适用电池: 'YD-BAT-002',
       商品简介: '暂停售卖',
@@ -433,7 +417,6 @@ const handleEdit = () => {
     packageName: record.packageName || '',
     goodsType: record.goodsType || 'package',
     status: record.status || 'ENABLE',
-    sort: record.sort ?? 99,
     remark: record.remark || '',
     // 兼容旧的单值数据，统一转为数组（多选）
     vehicleId: Array.isArray(record.vehicleId)
@@ -468,7 +451,6 @@ const editForm = reactive({
   packageName: '',
   goodsType: 'package',
   status: 'ENABLE',
-  sort: 99,
   remark: '',
   vehicleId: [],
   batteryId: [],
@@ -489,7 +471,6 @@ const editRules = {
     { max: 64, message: '商品名称最多64字符', trigger: 'blur' },
   ],
   remark: [{ max: 255, message: '商品简介最多255字符', trigger: 'blur' }],
-  sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
   status: [{ required: true, message: '请选择状态', trigger: 'change' }],
   goodsType: [{ required: true, message: '请选择商品类型', trigger: 'change' }],
   vehicleId: [
@@ -568,7 +549,6 @@ const handleEditOk = async () => {
     packageName: editForm.packageName,
     goodsType: editForm.goodsType,
     status: editForm.status,
-    sort: editForm.sort,
     remark: editForm.remark,
     vehicleId: [...editForm.vehicleId],
     batteryId: [...editForm.batteryId],

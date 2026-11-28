@@ -23,7 +23,7 @@
 - 选中态只做描边强调，**不加对勾角标**。
 - 每个租赁方案分组下展示该方案全部**启用卡**，按 `sort` 升序；同方案下各卡时长可不同。
 - 无精确卡片即不可租：该方案无启用卡时该分组不渲染；全部无卡不可下单。
-- **商品列表排序按 `pricing.displayOrder` 完全自定义**；空表按默认规则兜底（商品 `sort` → `basePeriod` → 卡片 `sort`）。
+- **商品列表排序按 `pricing.displayOrder` 完全自定义**；空表按默认规则兜底（商品创建时间倒序 → `basePeriod` → 卡片 `sort`）。
 - 商品列表为 **SKU 形态**：一张定价卡一行，展示商品名 + 构成摘要 + 周期与明确价格，**不出现「起」**。
 - 停用卡不展示；`visible=false` 的明细不展示，但计入合计（差额归入「已含其他费用」）。
 - 定价的**自定义名称仅运营侧使用，用户端不展示**；一律按金额 + 时长展示。
@@ -242,7 +242,7 @@ Entry：id, name, basePeriod('hour'|'day'|'week'|'month'), duration, composition
      不设「产品类型」筛选。
    - 一张定价卡一行：主图 + 商品名 + 构成摘要（如「含 2 车型 · 1 电池」）+ 周期（如「1 周 · 7 天」）+ 价格（如 Rp 175.000,00/周）。
      价格后缀只给单位（/小时 /天 /周 /月），不写具体时长。
-   - 同一商品多张启用卡时拆成多行；整体顺序按 displayOrder（空表兜底：商品 sort → basePeriod → 卡片 sort）；
+   - 同一商品多张启用卡时拆成多行；整体顺序按 displayOrder（空表兜底：商品创建时间倒序 → basePeriod → 卡片 sort）；
      不聚合最低价、不出现「起」。
    - 当前模式下无启用卡的商品不进入列表；当前门店不可用的卡不进入列表。
 2) 商品详情：沿用列表页所选业务模式，页面内不提供模式切换。
@@ -354,7 +354,7 @@ Entry：id, name, basePeriod('hour'|'day'|'week'|'month'), duration, composition
 == 一、列表按 displayOrder 排序（C2）==
 1. vehicleList 末尾排序改为：先按 pricing.displayOrder 中 entryId 的下标；
    不在表内的新卡追加末尾；表内失效 id 剔除。
-2. displayOrder 缺失或为空时，回退 商品 sort → basePeriod → 卡片 sort。
+2. displayOrder 缺失或为空时，回退 商品创建时间倒序 → basePeriod → 卡片 sort。
 
 == 二、期数 1–100 且可输入（C4）==
 1. cAddPeriod 上限由 12 改为 100；cSubPeriod 下限仍为 1。

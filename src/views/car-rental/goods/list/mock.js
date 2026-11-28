@@ -12,7 +12,6 @@ export const mockData = [
     thumbnailImage: 'https://placehold.co/170x170/1677ff/fff?text=Package-01',
     vehicleId: [1, 2, 3],
     batteryId: [1, 2],
-    sort: 1,
     status: 'ENABLE',
     rentalPeriod: ['hour', 'day', 'week', 'month'],
     pricing: {
@@ -93,7 +92,6 @@ export const mockData = [
     thumbnailImage: 'https://placehold.co/170x170/52c41a/fff?text=Package-02',
     vehicleId: 2,
     batteryId: null,
-    sort: 2,
     status: 'ENABLE',
     rentalPeriod: ['day', 'week', 'month'],
     pricing: {
@@ -161,3 +159,20 @@ export const mockData = [
 
 // 原型 mock：为每个商品补齐「租赁 / 以租代购」两种业务模式，且每个周期都有固定租金与按项累加两种价格
 mockData.forEach((item) => attachMockDualPricing(item))
+
+// 原型 mock：给部分定价补自定义名称，用于验证「自定义名称 + 租金」两行展示
+const CUSTOM_ENTRY_NAMES = {
+  '1-hour-fixed': '标准时租卡',
+  '1-week-itemized': '周末畅骑卡',
+  '2-day-fixed': '高配日租卡',
+  '1-day-rto-fixed': '标准分期日租',
+  '2-week-rto-itemized': '高配分期周租',
+}
+mockData.forEach((item) => {
+  ;['lease', 'rentToOwn'].forEach((mode) => {
+    item.pricing[mode].entries.forEach((entry) => {
+      const custom = CUSTOM_ENTRY_NAMES[entry.id]
+      if (custom) entry.name = custom
+    })
+  })
+})
