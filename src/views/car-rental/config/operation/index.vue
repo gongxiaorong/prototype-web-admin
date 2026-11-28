@@ -114,22 +114,6 @@
 
             <div class="rule-sub">
               <div class="rule-item">
-                <span>续租适用商品构成</span>
-                <a-checkbox-group
-                  v-model:value="renewConfig.autoRenewOrderTypes"
-                  :disabled="!renewConfig.enabled"
-                  name="autoRenewOrderTypes"
-                >
-                  <a-checkbox
-                    v-for="opt in autoRenewOrderTypeOptions"
-                    :key="opt.value"
-                    :value="opt.value"
-                  >
-                    {{ opt.label }}
-                  </a-checkbox>
-                </a-checkbox-group>
-              </div>
-              <div class="rule-item">
                 <span>允许手动续租</span>
                 <a-switch
                   v-model:checked="renewConfig.allowManual"
@@ -249,14 +233,14 @@
           <div class="section-title">账期扣款配置</div>
           <div class="section-body">
             <div class="rule-item">
-              <span>自动扣款失败后重试</span>
+              <span>连续扣款失败</span>
               <a-input-number
-                v-model:value="statusFlowConfig.rentToOwn.deduct.retryTimes"
+                v-model:value="statusFlowConfig.rentToOwn.deduct.failThreshold"
                 :min="1"
                 :max="10"
                 style="width: 100px"
               />
-              <span>次（仅影响重试，不决定逾期状态）</span>
+              <span>次后，履约状态转为「逾期」</span>
             </div>
           </div>
         </div>
@@ -332,13 +316,6 @@ const renewableStatusOptions = [
   { value: 'BREACH', label: '超期锁单' },
 ]
 
-// 续租适用的商品构成选项（手动 + 自动续租共用；订单不再区分类型，按商品构成控制）
-const autoRenewOrderTypeOptions = [
-  { value: 'vehicle', label: '车辆' },
-  { value: 'battery', label: '电池' },
-  { value: 'package', label: '车辆+电池' },
-]
-
 // 续租/状态流配置来自共享模块（与订单详情页共用，作为单一数据源）
 
 // 切换门店：加载该门店配置（未保存的修改将丢失）
@@ -350,13 +327,6 @@ const handleStoreChange = () => {
 loadStoreConfig(selectedStoreId.value)
 
 const handleSave = () => {
-  // 开启续租时，至少选择一种适用商品构成（手动 + 自动共用）
-  if (renewConfig.enabled && !renewConfig.autoRenewOrderTypes.length) {
-    // 续租相关校验项在「租赁」tab，切换到该 tab 提示
-    activeKey.value = 'lease'
-    message.warning('请至少选择一种续租适用商品构成')
-    return
-  }
   // 开启手动续租时，至少选择一个允许续租的订单状态
   if (renewConfig.enabled && renewConfig.allowManual && !renewConfig.allowStatuses.length) {
     activeKey.value = 'lease'

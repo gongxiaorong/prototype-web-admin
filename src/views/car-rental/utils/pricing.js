@@ -129,7 +129,7 @@ export const getEntryName = (entry) => {
   return `${rent == null ? '-' : formatPrice(rent)}/${entryPriceSuffix(entry)}`
 }
 
-// 自定义名称（可选）：运营用于区分同价不同卡；C 端不展示
+// 自定义名称（可选）：运营用于区分同价不同卡；用户端不展示
 export const hasEntryName = (entry) => !!String(entry?.name || '').trim()
 
 // 卡片/列表标题：有自定义名称则优先，否则用自动名称

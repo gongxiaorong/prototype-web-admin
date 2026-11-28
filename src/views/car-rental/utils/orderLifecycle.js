@@ -166,11 +166,13 @@ export const getRtoPayDayText = (record) => {
   return `到期后${offset - days}天`
 }
 
-// 调整付款日后，仅重算未支付账期的应缴日（已支付 / 已取消账期不变）
+// 调整付款日后，仅重算「未支付、未取消、且应缴日尚未过去」的账期（已支付 / 已取消 / 已到期账期不变）
 export const applyPayDayOffset = (record) => {
   const offset = Number(record?.payDayOffset) || 0
+  const today = dayjs().startOf('day')
   ;(record?.installmentBills || []).forEach((b) => {
     if (b.cancelled || b.payStatus !== '待支付') return
+    if (b.dueDate && dayjs(b.dueDate).startOf('day').isBefore(today)) return
     b.dueDate = dayjs(b.startTime).add(offset, 'day').format('YYYY-MM-DD HH:mm:ss')
   })
 }

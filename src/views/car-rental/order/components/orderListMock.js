@@ -199,13 +199,6 @@ const adjustBills = (record, status) => {
       b.payTime = '-'
     })
   }
-  if (status === 'CANCELLED') {
-    bills.forEach((b) => {
-      b.cancelled = true
-      b.payStatus = '待支付'
-      b.payTime = '-'
-    })
-  }
 }
 
 // 以租代购按订单状态将时间线锚定到当前时间，保证「租期 / 付款日 / 逾期天数 / 状态」自洽
@@ -239,7 +232,7 @@ const anchorRtoTimeline = (record, status) => {
   } else if (status === 'CANCELLED') {
     targetStart = today.subtract(2, 'day')
   } else {
-    // 已买断 / 已终止：最后一个有效账期止于昨天
+    // 已完成 / 已终止：最后一个有效账期止于昨天
     targetStart = today.subtract(1, 'day').subtract(lastNo * step, 'day')
   }
 
@@ -376,8 +369,8 @@ const buildRecord = ({ mode, status, productType, seq, payChannel }) => {
     attachMockInstallmentBills(record, 12)
     adjustBills(record, status)
     anchorRtoTimeline(record, status)
-    // 第 2..N 期由绑定车辆 / 电池触发创建：未绑定（已创建 / 待绑定）时只有首期
-    if (['CREATED', 'READY'].includes(status)) {
+    // 第 2..N 期由绑定车辆 / 电池触发创建：未绑定（已创建 / 待绑定 / 已取消）时只有首期
+    if (['CREATED', 'READY', 'CANCELLED'].includes(status)) {
       record.installmentBills = []
     }
     // 尾款：独立应收项，买断 / 终止时随订单结清

@@ -269,7 +269,7 @@ const toggleEntry = (mode, entry, checked) => {
   message.success(
     checked
       ? '定价已启用'
-      : '定价已停用：不再出现在 C 端与新单选卡，手动续租换卡列表也不再可选',
+      : '定价已停用：不再出现在用户端与新单选卡，手动续租换卡列表也不再可选',
   )
 }
 
@@ -278,7 +278,7 @@ const removeEntry = (mode, entry) => {
   Modal.confirm({
     title: '删除定价',
     content:
-      '删除后不可恢复，该定价将不再出现在 C 端与新单选卡，手动续租换卡列表也不再可选；已生成的订单按下单快照不受影响。',
+      '删除后不可恢复，该定价将不再出现在用户端与新单选卡，手动续租换卡列表也不再可选；已生成的订单按下单快照不受影响。',
     okText: '确定',
     cancelText: '取消',
     onOk: () => {

@@ -25,13 +25,13 @@ export const defaultStoreConfig = {
         autoLockVehicle: true,
         autoLockBattery: true,
       },
-      // 账期自动扣款：失败后的重试次数上限（仅影响重试，不决定逾期状态）
+      // 账期自动扣款（扣款时点由定价方案的「付款日」决定）
       deduct: {
-        retryTimes: 10, // 自动扣款失败后最多重试 N 次
+        failThreshold: 10, // 连续扣款失败 N 次后转「逾期」
       },
     },
   },
-  requireRealName: false, // 是否必须上传用车人信息（开启后 C 端下单必须选择用车人）
+  requireRealName: false, // 是否必须上传用车人信息（开启后用户端下单必须选择用车人）
   renew: {
     enabled: true, // 订单续租总开关
     allowManual: true, // 允许手动续租（用户申请 / 客服代客）
@@ -40,7 +40,6 @@ export const defaultStoreConfig = {
     allowAutoOther: true, // 允许其它方案（天租、周租、月租）自动续租
     autoRenewAdvanceDays: 0, // 自动续租：非时租方案到期前 N 天触发
     autoRenewAdvanceMinutes: 10, // 自动续租：时租方案到期前 N 分钟触发
-    autoRenewOrderTypes: ['vehicle', 'battery', 'package'], // 自动续租适用商品构成
     failThreshold: 10, // 连续扣款失败次数上限
   },
   // 买断配置（以租代购）：期数 N 由方案级「总期数」负责；状态流转与扣款见 statusFlow.rentToOwn
@@ -87,7 +86,6 @@ export const loadStoreConfig = (storeId) => {
     allowAutoOther: c.renew.allowAutoOther,
     autoRenewAdvanceDays: c.renew.autoRenewAdvanceDays,
     autoRenewAdvanceMinutes: c.renew.autoRenewAdvanceMinutes,
-    autoRenewOrderTypes: [...c.renew.autoRenewOrderTypes],
     failThreshold: c.renew.failThreshold,
   })
   Object.assign(installmentConfig, {
@@ -116,14 +114,13 @@ export const saveStoreConfig = (storeId) => {
       allowAutoOther: renewConfig.allowAutoOther,
       autoRenewAdvanceDays: renewConfig.autoRenewAdvanceDays,
       autoRenewAdvanceMinutes: renewConfig.autoRenewAdvanceMinutes,
-      autoRenewOrderTypes: [...renewConfig.autoRenewOrderTypes],
       failThreshold: renewConfig.failThreshold,
     },
     installment: { ...installmentConfig },
   }
 }
 
-// 下单用车人校验（C 端提交订单时调用）
+// 下单用车人校验（用户端提交订单时调用）
 // 开启「必须上传用车人信息」且本次下单未选择用车人时，返回 ok:false 阻止提交
 export const validateOrderRealName = (realNameSelected) => {
   if (realNameConfig.requireRealName && !realNameSelected) {

@@ -119,12 +119,10 @@ const leaseTimeRange = computed(() => getLeaseRange(props.orderDetail))
 // 自动续租开关（订单维度 opt-in，默认关闭；是否可操作由订单配置联动）
 const autoRenewOn = ref(!!props.orderDetail.autoRenew)
 const autoRenewEnabled = computed(() => {
-  const composition = props.orderDetail.productType || 'vehicle'
   const isHourlyOrder = props.orderDetail.rentType === 'hourly'
   return (
     renewConfig.enabled &&
-    (isHourlyOrder ? renewConfig.allowAutoHourly : renewConfig.allowAutoOther) &&
-    renewConfig.autoRenewOrderTypes.includes(composition)
+    (isHourlyOrder ? renewConfig.allowAutoHourly : renewConfig.allowAutoOther)
   )
 })
 const onAutoRenewChange = (checked) => {
