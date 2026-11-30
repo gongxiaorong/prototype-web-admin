@@ -119,8 +119,8 @@
       </template>
     </a-drawer>
 
-    <!-- 定价详情：只读查看单张价格卡 -->
-    <a-drawer v-model:open="detailVisible" title="定价详情" width="560" :footer="null">
+    <!-- 定价详情：查看单张价格卡，支持编辑 / 删除 / 启停 -->
+    <a-drawer v-model:open="detailVisible" title="定价详情" width="560">
       <template v-if="detailEntry">
         <a-descriptions title="基础信息" :column="2" class="detail-block">
           <a-descriptions-item label="定价名称">
@@ -135,13 +135,15 @@
           <a-descriptions-item label="每期时长">
             {{ entryDurationText(detailEntry) }}
           </a-descriptions-item>
-          <a-descriptions-item label="定价方式">
+          <a-descriptions-item label="租金模式">
             {{ ENTRY_COMPOSITION_LABELS[detailEntry.composition] || '-' }}
           </a-descriptions-item>
           <a-descriptions-item label="状态">
-            <a-tag :color="detailEntry.enabled ? 'green' : 'default'">
-              {{ detailEntry.enabled ? '启用' : '停用' }}
-            </a-tag>
+            <a-switch
+              size="small"
+              :checked="detailEntry.enabled"
+              @change="toggleDetailEnabled"
+            />
           </a-descriptions-item>
           <a-descriptions-item v-if="detailBiz === 'rentToOwn'" label="总期数">
             {{ detailEntry.totalPeriods ? `${detailEntry.totalPeriods} 期` : '-' }}
@@ -175,11 +177,19 @@
                 formatPrice(record.amount)
               }}</template>
               <template v-else-if="column.key === 'visible'">
-                {{ record.visible !== false ? '展示' : '不展示' }}
+                {{ record.visible !== false ? '显示' : '隐藏' }}
               </template>
             </template>
           </a-table>
         </template>
+      </template>
+      <template #footer>
+        <div class="detail-footer">
+          <a-space>
+            <a-button danger @click="removeDetailEntry">删除</a-button>
+            <a-button type="primary" @click="editDetailEntry">编辑</a-button>
+          </a-space>
+        </div>
       </template>
     </a-drawer>
   </div>
@@ -266,19 +276,14 @@ const toggleExpand = (entry) => {
 const toggleEntry = (mode, entry, checked) => {
   entry.enabled = checked
   syncOut()
-  message.success(
-    checked
-      ? '定价已启用'
-      : '定价已停用：不再出现在用户端与新单选卡，手动续租换卡列表也不再可选',
-  )
+  message.success(checked ? '定价已启用' : '定价已禁用')
 }
 
 // 定价可任意删除：订单已保存下单时的价格快照，删除只影响后续选卡
-const removeEntry = (mode, entry) => {
+const removeEntry = (mode, entry, afterRemove) => {
   Modal.confirm({
     title: '删除定价',
-    content:
-      '删除后不可恢复，该定价将不再出现在用户端与新单选卡，手动续租换卡列表也不再可选；已生成的订单按下单快照不受影响。',
+    content: '删除后不可恢复，已生成的订单不受影响。',
     okText: '确定',
     cancelText: '取消',
     onOk: () => {
@@ -286,6 +291,7 @@ const removeEntry = (mode, entry) => {
       list.splice(list.indexOf(entry), 1)
       syncOut()
       message.success('定价已删除')
+      afterRemove?.()
     },
   })
 }
@@ -314,10 +320,12 @@ const openEdit = (mode, entry) => {
   formVisible.value = true
 }
 
-/* ── 详情（只读） ── */
+/* ── 详情（只读展示 + 编辑 / 删除 / 启停） ── */
 const detailVisible = ref(false)
 const detailBiz = ref('lease')
 const detailEntry = ref(null)
+// 详情对应的原始条目，用于在详情内直接编辑、删除、启停
+const detailSource = ref(null)
 
 const detailItemColumns = [
   { key: 'name', title: '明细名称' },
@@ -327,8 +335,33 @@ const detailItemColumns = [
 
 const openDetail = (mode, entry) => {
   detailBiz.value = mode
+  detailSource.value = entry
   detailEntry.value = JSON.parse(JSON.stringify(entry))
   detailVisible.value = true
+}
+
+// 详情内切换启用状态：同步原条目并即时提示
+const toggleDetailEnabled = (checked) => {
+  if (!detailSource.value) return
+  toggleEntry(detailBiz.value, detailSource.value, checked)
+  detailEntry.value.enabled = checked
+}
+
+// 详情内编辑：关闭详情后复用编辑抽屉
+const editDetailEntry = () => {
+  if (!detailSource.value) return
+  const mode = detailBiz.value
+  const entry = detailSource.value
+  detailVisible.value = false
+  openEdit(mode, entry)
+}
+
+// 详情内删除：确认删除后关闭详情
+const removeDetailEntry = () => {
+  if (!detailSource.value) return
+  removeEntry(detailBiz.value, detailSource.value, () => {
+    detailVisible.value = false
+  })
 }
 
 const errorsOfDraft = () => {
@@ -559,6 +592,12 @@ defineExpose({
 }
 .detail-block {
   margin-bottom: 24px;
+}
+.detail-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
 }
 .detail-title {
   margin-bottom: 8px;

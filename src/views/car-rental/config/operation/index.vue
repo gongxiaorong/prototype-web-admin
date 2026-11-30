@@ -6,7 +6,7 @@
           <a-col :span="6">
             <a-form-item label="所属门店">
               <a-select
-                v-model:value="selectedStoreId"
+                :value="selectedStoreId"
                 placeholder="请选择门店"
                 style="width: 100%"
                 @change="handleStoreChange"
@@ -24,7 +24,7 @@
       title="订单配置"
       :tab-list="tabList"
       :active-tab-key="activeKey"
-      @tab-change="(key) => (activeKey = key)"
+      @tab-change="handleTabChange"
     >
       <!-- 一、订单状态流转 / 二、续租配置：仅租赁业务 -->
       <a-space v-if="activeKey === 'lease'" direction="vertical" size="middle" style="width: 100%">
@@ -282,7 +282,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { message } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 import { QuestionCircleOutlined } from '@ant-design/icons-vue'
 import {
   renewConfig,
@@ -291,6 +291,7 @@ import {
   installmentConfig,
   loadStoreConfig,
   saveStoreConfig,
+  storeConfigMap,
 } from './renewConfigStore.js'
 
 // 门店选项（仅默认门店）
@@ -318,9 +319,54 @@ const renewableStatusOptions = [
 
 // 续租/状态流配置来自共享模块（与订单详情页共用，作为单一数据源）
 
-// 切换门店：加载该门店配置（未保存的修改将丢失）
-const handleStoreChange = () => {
-  loadStoreConfig(selectedStoreId.value)
+const clone = (obj) => JSON.parse(JSON.stringify(obj))
+
+// 当前页面编辑中的配置快照（用于判断是否存在未保存的修改）
+const buildCurrentConfig = () => ({
+  statusFlow: clone(statusFlowConfig),
+  requireRealName: realNameConfig.requireRealName,
+  renew: clone(renewConfig),
+  installment: clone(installmentConfig),
+})
+
+// 当前门店是否存在未保存修改
+const isDirty = () =>
+  JSON.stringify(buildCurrentConfig()) !== JSON.stringify(storeConfigMap[selectedStoreId.value])
+
+// 切换门店：有未保存修改时先确认，确认后加载该门店配置
+const handleStoreChange = (nextId) => {
+  if (nextId === selectedStoreId.value) return
+  const load = () => {
+    selectedStoreId.value = nextId
+    loadStoreConfig(nextId)
+  }
+  if (!isDirty()) {
+    load()
+    return
+  }
+  Modal.confirm({
+    title: '切换门店',
+    content: '当前有未保存的修改，切换后将丢失，是否继续？',
+    okText: '继续切换',
+    cancelText: '留在当前门店',
+    onOk: load,
+  })
+}
+
+// 切换业务模式 Tab：有未保存修改时先确认
+const handleTabChange = (key) => {
+  if (key === activeKey.value) return
+  if (!isDirty()) {
+    activeKey.value = key
+    return
+  }
+  Modal.confirm({
+    title: '未保存的修改',
+    content: '有未保存的修改，继续操作将丢失这些修改，是否继续？',
+    onOk: () => {
+      activeKey.value = key
+    },
+  })
 }
 
 // 初始化加载默认门店配置

@@ -25,7 +25,7 @@
           <a-switch
             v-model:checked="entry.enabled"
             checked-children="启用"
-            un-checked-children="停用"
+            un-checked-children="禁用"
           />
         </a-form-item>
       </a-col>
@@ -55,37 +55,9 @@
       </a-col>
     </a-row>
 
-    <a-row v-if="isRto" :gutter="16">
-      <a-col :span="12">
-        <a-form-item label="总期数" required>
-          <a-input-number
-            v-model:value="entry.totalPeriods"
-            style="width: 100%"
-            :min="1"
-            :max="10000"
-            :precision="0"
-            placeholder="请输入总期数"
-          />
-        </a-form-item>
-      </a-col>
-      <a-col :span="12">
-        <a-form-item label="尾款">
-          <a-input-number
-            v-model:value="entry.finalPayment"
-            style="width: 100%"
-            :min="0"
-            :precision="2"
-            :addon-before="currency"
-            :controls="false"
-            placeholder="请输入尾款"
-          />
-        </a-form-item>
-      </a-col>
-    </a-row>
-
     <a-row :gutter="16">
       <a-col :span="12">
-        <a-form-item label="定价方式" required>
+        <a-form-item label="租金模式" required>
           <a-radio-group v-model:value="entry.composition" button-style="solid">
             <a-radio-button v-for="mode in ENTRY_COMPOSITIONS" :key="mode" :value="mode">
               {{ ENTRY_COMPOSITION_LABELS[mode] }}
@@ -140,8 +112,9 @@
           <template v-if="column.key === 'drag'">
             <span
               class="drag-handle"
-              @mousedown="dragEnabled = true"
-              @mouseup="dragEnabled = false"
+              draggable="true"
+              @dragstart="onDragStart(index, $event)"
+              @dragend="onDragEnd"
             >
               ⠿
             </span>
@@ -186,6 +159,34 @@
             :addon-before="currency"
             :controls="false"
             placeholder="请输入押金"
+          />
+        </a-form-item>
+      </a-col>
+    </a-row>
+
+    <a-row v-if="isRto" :gutter="16">
+      <a-col :span="12">
+        <a-form-item label="总期数" required>
+          <a-input-number
+            v-model:value="entry.totalPeriods"
+            style="width: 100%"
+            :min="1"
+            :max="10000"
+            :precision="0"
+            placeholder="请输入总期数"
+          />
+        </a-form-item>
+      </a-col>
+      <a-col :span="12">
+        <a-form-item label="尾款">
+          <a-input-number
+            v-model:value="entry.finalPayment"
+            style="width: 100%"
+            :min="0"
+            :precision="2"
+            :addon-before="currency"
+            :controls="false"
+            placeholder="请输入尾款"
           />
         </a-form-item>
       </a-col>
@@ -270,16 +271,20 @@ const itemColumns = [
   { key: 'action', title: '', width: 72, align: 'center' },
 ]
 
-const dragEnabled = ref(false)
 const dragIndex = ref(-1)
+
+const onDragStart = (index, event) => {
+  dragIndex.value = index
+  event.dataTransfer.effectAllowed = 'move'
+  event.dataTransfer.setData('text/plain', String(index))
+}
+
+const onDragEnd = () => {
+  dragIndex.value = -1
+}
 
 const itemRowProps = (index) => ({
   class: { 'editor-row': true },
-  draggable: dragEnabled.value,
-  onDragstart: (event) => {
-    dragIndex.value = index
-    event.dataTransfer.effectAllowed = 'move'
-  },
   onDragover: (event) => event.preventDefault(),
   onDrop: (event) => {
     event.preventDefault()
@@ -288,7 +293,6 @@ const itemRowProps = (index) => ({
     const [row] = items.splice(dragIndex.value, 1)
     items.splice(index, 0, row)
     dragIndex.value = -1
-    dragEnabled.value = false
   },
 })
 

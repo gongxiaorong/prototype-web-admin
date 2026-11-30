@@ -24,11 +24,11 @@
         <a-descriptions-item label="进度">
           {{ rtoProgress.paid }} / {{ rtoProgress.total }} 期
         </a-descriptions-item>
-        <a-descriptions-item label="应收总额">
+        <a-descriptions-item label="应付总额">
           {{ formatAmount(rtoSummary.total) }}
         </a-descriptions-item>
-        <a-descriptions-item label="已收">{{ formatAmount(rtoSummary.paid) }}</a-descriptions-item>
-        <a-descriptions-item label="待收">{{ formatAmount(rtoSummary.due) }}</a-descriptions-item>
+        <a-descriptions-item label="已支付">{{ formatAmount(rtoSummary.paid) }}</a-descriptions-item>
+        <a-descriptions-item label="待支付">{{ formatAmount(rtoSummary.due) }}</a-descriptions-item>
         <a-descriptions-item label="尾款">
           {{ formatAmount(Number(orderDetail.finalPayment) || 0) }}
         </a-descriptions-item>
@@ -42,7 +42,7 @@
           </template>
           <span v-else>-</span>
         </a-descriptions-item>
-        <a-descriptions-item label="逾期未收">
+        <a-descriptions-item label="逾期未付">
           {{ formatAmount(rtoSummary.overdue) }}
         </a-descriptions-item>
       </a-descriptions>

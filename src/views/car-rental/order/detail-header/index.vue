@@ -35,7 +35,7 @@
       }}</a-descriptions-item>
       <a-descriptions-item
         v-if="['COMPLETED', 'BUYOUT'].includes(orderDetail.orderStatus)"
-        :label="isRto ? '买断时间' : '完成时间'"
+        :label="completeTimeLabel"
         >{{ orderDetail.completeTime || '-' }}</a-descriptions-item
       >
     </a-descriptions>
@@ -111,6 +111,11 @@ const isRto = computed(() => isRentToOwnOrder(props.orderDetail))
 const statusText = computed(() => getOrderStatusText(props.orderDetail.orderStatus, props.orderDetail.businessMode))
 const statusColor = computed(() =>
   getOrderStatusColor(props.orderDetail.orderStatus, props.orderDetail.businessMode),
+)
+
+// 结束时间标签：以租代购已终止 → 终止时间；已完成（含以租代购买断）→ 完成时间
+const completeTimeLabel = computed(() =>
+  isRto.value && props.orderDetail.orderStatus === 'COMPLETED' ? '终止时间' : '完成时间',
 )
 
 // 租赁时间 / 租期：主订单起 ~ 最后一个未取消续租单或有效账期止

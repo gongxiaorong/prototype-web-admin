@@ -40,8 +40,8 @@
           >
           <span v-else>-</span>
         </a-col>
-        <a-col :span="8">适用车型：{{ getVehicleName(detailData?.vehicleId) }}</a-col>
-        <a-col :span="8">适用电池：{{ getBatteryName(detailData?.batteryId) }}</a-col>
+        <a-col :span="8">可用车型：{{ getVehicleName(detailData?.vehicleId) }}</a-col>
+        <a-col :span="8">可用电池：{{ getBatteryName(detailData?.batteryId) }}</a-col>
 
         <a-col :span="8">创建时间：{{ detailData?.createTime || '-' }}</a-col>
         <a-col :span="8">更新时间：{{ detailData?.updateTime || '-' }}</a-col>
@@ -293,7 +293,7 @@ const previewTitle = ref('')
 const contentVisible = ref(false)
 const contentRecord = ref({})
 
-const packageFields = ['商品名称', '商品类型', '状态', '适用车型', '适用电池', '商品主图', '商品封面', '商品简介']
+const packageFields = ['商品名称', '商品类型', '状态', '可用车型', '可用电池', '商品主图', '商品封面', '商品简介']
 
 // 商品类型：运营在表单中选择，决定可配置的车型池 / 电池池
 const GOODS_TYPE_MAP = {
@@ -347,8 +347,8 @@ const operationList = ref([
     after: {
       商品名称: '两轮轻骑-标准版',
       状态: '上架',
-      适用车型: '电动两轮-标准版',
-      适用电池: 'YD-BAT-001',
+      可用车型: '电动两轮-标准版',
+      可用电池: 'YD-BAT-001',
       商品主图: '已上传',
       商品封面: '已上传',
       商品简介: '新手推荐商品',
@@ -362,8 +362,8 @@ const operationList = ref([
     before: {
       商品名称: '两轮轻骑-标准版',
       状态: '上架',
-      适用车型: '电动两轮-标准版',
-      适用电池: 'YD-BAT-001',
+      可用车型: '电动两轮-标准版',
+      可用电池: 'YD-BAT-001',
       商品主图: '已上传',
       商品封面: '已上传',
       商品简介: '新手推荐商品',
@@ -371,8 +371,8 @@ const operationList = ref([
     after: {
       商品名称: '两轮轻骑-升级版',
       状态: '上架',
-      适用车型: '电动两轮-标准版',
-      适用电池: 'YD-BAT-001',
+      可用车型: '电动两轮-标准版',
+      可用电池: 'YD-BAT-001',
       商品主图: '已上传',
       商品封面: '已上传',
       商品简介: '含增值服务',
@@ -386,15 +386,15 @@ const operationList = ref([
     before: {
       商品名称: '两轮轻骑-升级版',
       状态: '上架',
-      适用车型: '电动两轮-标准版',
-      适用电池: 'YD-BAT-001',
+      可用车型: '电动两轮-标准版',
+      可用电池: 'YD-BAT-001',
       商品简介: '含增值服务',
     },
     after: {
       商品名称: '两轮轻骑-升级版',
       状态: '下架',
-      适用车型: '电动两轮-标准版',
-      适用电池: 'YD-BAT-002',
+      可用车型: '电动两轮-标准版',
+      可用电池: 'YD-BAT-002',
       商品简介: '暂停售卖',
     },
   },
@@ -480,10 +480,10 @@ const editRules = {
         const needVehicle = editForm.goodsType !== 'battery'
         const needBattery = editForm.goodsType !== 'vehicle'
         if (needVehicle && !editForm.vehicleId.length) {
-          return Promise.reject('请选择适用车型')
+          return Promise.reject('请选择可用车型')
         }
         if (needBattery && !editForm.batteryId.length) {
-          return Promise.reject('请选择适用电池')
+          return Promise.reject('请选择可用电池')
         }
         return Promise.resolve()
       },

@@ -20,7 +20,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="适用车型">
+            <a-form-item label="可用车型">
               <a-select
                 v-model:value="queryParams.vehicleId"
                 mode="multiple"
@@ -35,7 +35,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="适用电池">
+            <a-form-item label="可用电池">
               <a-select
                 v-model:value="queryParams.batteryId"
                 mode="multiple"
@@ -183,7 +183,7 @@
 
         <a-row :gutter="16">
           <a-col :span="12">
-            <a-form-item label="适用车型" name="vehicleId">
+            <a-form-item label="可用车型" name="vehicleId">
               <a-select
                 v-model:value="formData.vehicleId"
                 mode="multiple"
@@ -202,7 +202,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="12">
-            <a-form-item label="适用电池" name="batteryId">
+            <a-form-item label="可用电池" name="batteryId">
               <a-select
                 v-model:value="formData.batteryId"
                 mode="multiple"
@@ -343,7 +343,7 @@
           </div>
           <div class="sort-meta">
             <a-tag :color="row.enabled ? 'green' : 'default'">
-              {{ row.enabled ? '启用' : '停用' }}
+              {{ row.enabled ? '启用' : '禁用' }}
             </a-tag>
             <a-tag>{{ row.periodLabel }}</a-tag>
           </div>
@@ -400,7 +400,7 @@ const shopAgentMap = {
   3: '1',
 }
 
-// 代理商 → 车型选项（车型主数据归属代理商，商品适用车型限本代理商范围）
+// 代理商 → 车型选项（车型主数据归属代理商，商品可用车型限本代理商范围）
 const agentVehicleOptions = {
   1: [
     { id: 1, vehicleName: '电动两轮-标准版' },
@@ -485,8 +485,8 @@ const columns = [
   { title: '商品类型', key: 'goodsType', width: 130 },
   { title: '商品主图', dataIndex: 'mainImage', key: 'mainImage', width: 80 },
   { title: '商品封面', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 80 },
-  { title: '适用车型', dataIndex: 'vehicleId', key: 'vehicleId', width: 160 },
-  { title: '适用电池', dataIndex: 'batteryId', key: 'batteryId', width: 140 },
+  { title: '可用车型', dataIndex: 'vehicleId', key: 'vehicleId', width: 160 },
+  { title: '可用电池', dataIndex: 'batteryId', key: 'batteryId', width: 140 },
   { title: '状态', dataIndex: 'status', key: 'status', width: 100 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
@@ -1016,6 +1016,7 @@ const handleSortOk = () => {
 /* 多选下拉顶部：全选 / 清空 */
 .select-bulk {
   display: flex;
+  justify-content: flex-end;
   gap: 16px;
   padding: 6px 12px;
   border-bottom: 1px solid #f0f0f0;

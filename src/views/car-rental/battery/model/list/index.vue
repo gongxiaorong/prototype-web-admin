@@ -51,50 +51,19 @@
             />
           </template>
           <template v-else-if="column.key === 'action'">
-            <a-space>
-              <a @click="handleDetail(record)">详情</a>
-              <a @click="handleEdit(record)">编辑</a>
-            </a-space>
+            <a @click="handleDetail(record)">详情</a>
           </template>
         </template>
       </a-table>
     </a-card>
-
-    <!-- 编辑弹窗：仅维护基础信息 -->
-    <a-modal
-      v-model:open="modalVisible"
-      title="编辑型号"
-      width="600px"
-      destroy-on-close
-      @ok="handleModalOk"
-      @cancel="modalVisible = false"
-    >
-      <a-form ref="formRef" :model="formData" :rules="rules" layout="vertical">
-        <a-row :gutter="16">
-          <a-col :span="12">
-            <a-form-item label="排序" name="sort">
-              <a-input-number
-                v-model:value="formData.sort"
-                style="width: 100%"
-                :min="0"
-                :precision="0"
-                placeholder="请输入排序"
-              />
-            </a-form-item>
-          </a-col>
-        </a-row>
-      </a-form>
-    </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { message } from 'ant-design-vue'
+import { ref, reactive } from 'vue'
+import { useRouter } from 'vue-router'
 import { batteryModelList } from '../mock.js'
 
-const route = useRoute()
 const router = useRouter()
 
 const columns = [
@@ -103,10 +72,9 @@ const columns = [
   { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 80 },
   { title: '电压（V）', dataIndex: 'voltage', key: 'voltage', width: 120 },
   { title: '容量（Ah）', dataIndex: 'capacity', key: 'capacity', width: 120 },
-  { title: '电池数量', dataIndex: 'batteryCount', key: 'batteryCount', width: 100 },
-  { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
+  { title: '数量', dataIndex: 'batteryCount', key: 'batteryCount', width: 100 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
-  { title: '操作', key: 'action', width: 200, fixed: 'right' },
+  { title: '操作', key: 'action', width: 120, fixed: 'right' },
 ]
 
 const queryParams = reactive({
@@ -134,18 +102,6 @@ const pagination = ref({
   showTotal: (total) => `共 ${total} 条`,
 })
 
-const modalVisible = ref(false)
-const formRef = ref()
-
-const formData = reactive({
-  id: null,
-  sort: null,
-})
-
-const rules = {
-  sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
-}
-
 const fetchData = async () => {
   loading.value = true
   try {
@@ -164,45 +120,11 @@ const handleDetail = (record) => {
   router.push({ name: 'car-rental-basic-data-battery-model-detail', query: { id: record.id } })
 }
 
-onMounted(() => {
-  if (route.query.edit === '1' && route.query.id) {
-    const target = dataList.value.find((item) => String(item.id) === String(route.query.id))
-    if (target) handleEdit(target)
-    router.replace({ name: 'car-rental-basic-data-battery-model-list' })
-  }
-})
-
 const handleReset = () => {
   queryParams.shopId = undefined
   queryParams.modelName = ''
   pagination.value.current = 1
   fetchData()
-}
-
-const handleEdit = (record) => {
-  Object.assign(formData, { ...record })
-  modalVisible.value = true
-}
-
-const doSave = () => {
-  const index = dataList.value.findIndex((item) => item.id === formData.id)
-  if (index !== -1) {
-    dataList.value[index] = {
-      ...dataList.value[index],
-      ...formData,
-    }
-  }
-  message.success('编辑成功')
-  modalVisible.value = false
-}
-
-const handleModalOk = async () => {
-  try {
-    await formRef.value.validate()
-  } catch {
-    return
-  }
-  doSave()
 }
 </script>
 
