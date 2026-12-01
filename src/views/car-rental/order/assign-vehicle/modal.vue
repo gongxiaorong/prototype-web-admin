@@ -51,7 +51,7 @@ const vinOptions = [
 const visible = ref(false)
 const vin = ref('')
 
-// 车型文案与轨迹面板一致：限制了 → 名称「、」拼接；无限制字段时展示订单自身车型；否则「不限制」
+// 车型文案与轨迹面板一致：限制了 → 名称「、」拼接；无限制字段时展示订单自身车型；否则「全部」
 const modelText = computed(() => {
   const limit = props.orderDetail?.[`${props.modelKey}List`]
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []
@@ -59,7 +59,7 @@ const modelText = computed(() => {
   if (props.modelKey === 'vehicleModel' && props.orderDetail?.vehicleModel) {
     return props.orderDetail.vehicleModel
   }
-  return '不限制'
+  return '全部'
 })
 
 const title = computed(() =>

@@ -184,14 +184,14 @@ const batteryGroups = [
 ]
 const isBattery = computed(() => activeKey.value === 'battery')
 const currentGroups = computed(() => (isBattery.value ? batteryGroups : vehicleGroups))
-// 设备面板型号：限制了车型/电池型号 → 名称「、」拼接展示；未限制 → 展示「不限制」
+// 设备面板型号：限制了车型/电池型号 → 名称「、」拼接展示；未限制 → 展示「全部」
 const modelLabel = computed(() => {
   const d = props.orderDetail
   const limit = isBattery.value ? d.batteryModelList : d.carModelList || d.vehicleModelList
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []
   if (list.length) return list.join('、')
   // 车辆 / 电池订单没有「可绑定型号列表」字段，直接展示自身明确型号；
-  // 组合商品订单有该字段但为空表示不限制，才显示「任意车型 / 任意型号」
+  // 组合商品订单有该字段但为空表示不限，才显示「全部」
   const hasLimitField = isBattery.value
     ? d.batteryModelList !== undefined
     : d.carModelList !== undefined || d.vehicleModelList !== undefined
@@ -199,7 +199,7 @@ const modelLabel = computed(() => {
     const fixed = isBattery.value ? d.batteryModel : d.vehicleModel
     if (fixed) return fixed
   }
-  return '不限制'
+  return '全部'
 })
 const assignBtnText = computed(() => (isBattery.value ? '绑定电池' : '绑定车辆'))
 const replaceBtnText = computed(() => (isBattery.value ? '换绑电池' : '换绑车辆'))
