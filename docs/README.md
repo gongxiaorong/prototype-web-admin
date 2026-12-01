@@ -79,7 +79,7 @@ docs/
 | [pricing-axure-annotations.md](axure/pricing-axure-annotations.md) | 迭代一标注（运营端 + 管理平台）：运营端车型管理、电池型号管理、车辆列表、电池列表、商品列表、排序弹窗、定价弹窗、业务模式页签、价格卡片列表、价格卡片（通用 / 租赁 / 以租代购分节）、条目表单抽屉（通用 / 租赁 / 以租代购）、付款日滑块、租金明细表、定价详情抽屉（通用 / 租赁 / 以租代购）、订单管理（租赁订单列表 / 租赁订单详情 / 以租代购订单列表 / 以租代购订单详情 / 充电订单 / 充值订单）；管理平台车型管理、功能配置弹窗、电池型号管理、车辆列表，共 26 个元件（按菜单顺序编号），每个按功能说明 / 交互逻辑 / 数据来源 / 校验规则 / 异常状态 / UI 六板块组织 |
 | [pr-01-iteration-1-pricing.md](axure/pr-01-iteration-1-pricing.md) | 迭代一 PR（产品层）：定价改为价格条目、以租代购独立定价、商品成为唯一可售与定价单元、订单去分类、设备管理两页状态与关联用户优化、菜单重组；含移除项、不包含范围与验收要点 |
 | [merchant-app-goods-pricing-axure-annotations.md](axure/merchant-app-goods-pricing-axure-annotations.md) | 商户端 APP 商品与定价链路标注：型号管理、租赁商品列表 / 卡片 / 筛选 / 上下架确认、商品详情 / 新增 / 编辑 / 排序、定价列表 / 卡片 / 详情 / 删除确认、定价新增编辑（付款日、租金明细）、全局规则 |
-| [app-order-axure-annotations.md](axure/app-order-axure-annotations.md) | 移动端（商户端 + 用户端）APP 订单链路标注：订单列表 / 卡片 / 筛选、订单详情（状态头卡、账期进度、资金汇总、订单资金、用车人、资产、自动续租、自助买断、规则 Tabs、底部操作栏、修改付款日弹层）、账期明细 / 订单明细与账单卡、退款记录、改价记录、用车人详情 / 用户资料、全局规则 |
+| [app-order-axure-annotations.md](axure/app-order-axure-annotations.md) | 移动端（商户端 + 用户端）APP 订单链路标注：订单列表 / 卡片 / 筛选、订单详情（状态头卡、账期进度、订单资金、用车人、资产、自动续租、自助买断、规则 Tabs、底部操作栏、修改付款日弹层）、账期明细 / 订单明细与账单卡、退款记录、改价记录、用车人详情 / 用户资料、全局规则 |
 | [merchant-app-order-message-config-axure-annotations.md](axure/merchant-app-order-message-config-axure-annotations.md) | 商户端 APP 订单配置与消息推送标注：订单配置入口、租赁配置（状态流转 / 续租 / 用车人）、以租代购配置（状态流转 / 账期扣款 / 买断）、消息推送入口、消息推送配置（总开关 / 分组 / 事件 / 渠道）、保存与放弃确认、权限与多语言规则 |
 
 ### 原型资源（`docs/app/assets/`）
