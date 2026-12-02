@@ -29,7 +29,7 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, h } from 'vue'
 import { getCurrencySymbol } from '@/utils/utils'
 
 // 共享「退款记录」弹窗：全部订单详情统一使用
@@ -54,17 +54,42 @@ const refundList = computed(() =>
 // 金额列渲染：纯文本金额
 const renderAmount = ({ text }) =>
   `${getCurrencySymbol()} ${(Number(text) || 0).toFixed(2)}`
+const amountText = (n) => `${getCurrencySymbol()} ${Number(Number(n) || 0).toFixed(2)}`
+// 明细行样式：小字灰色，展示在租金合计下方
+const ITEM_LINE_STYLE = {
+  marginTop: '2px',
+  fontSize: '12px',
+  color: 'rgba(0, 0, 0, 0.45)',
+}
+// 租金列：合计下方按退款明细逐项展示
+const renderRentCell = ({ record }) => {
+  const items = (Array.isArray(record.items) ? record.items : []).filter(
+    (item) => item.part === 'rent',
+  )
+  const total = amountText(record.rentAmount)
+  if (!items.length) return h('div', total)
+  return h('div', [
+    h('div', total),
+    ...items.map((item) =>
+      h(
+        'div',
+        { style: ITEM_LINE_STYLE },
+        `${item.itemName || '租金'}：${amountText(item.amount)}`,
+      ),
+    ),
+  ])
+}
 
 const refundColumns = [
   { title: '申请时间', dataIndex: 'refundTime', key: 'refundTime' },
   {
-    title: '租金（IDR）',
+    title: '租金',
     dataIndex: 'rentAmount',
     key: 'rentAmount',
-    customRender: renderAmount,
+    customRender: renderRentCell,
   },
   {
-    title: '押金（IDR）',
+    title: '押金',
     dataIndex: 'depositAmount',
     key: 'depositAmount',
     customRender: renderAmount,

@@ -29,9 +29,6 @@
         </a-descriptions-item>
         <a-descriptions-item label="已支付">{{ formatAmount(rtoSummary.paid) }}</a-descriptions-item>
         <a-descriptions-item label="待支付">{{ formatAmount(rtoSummary.due) }}</a-descriptions-item>
-        <a-descriptions-item label="尾款">
-          {{ formatAmount(Number(orderDetail.finalPayment) || 0) }}
-        </a-descriptions-item>
         <a-descriptions-item label="付款日">
           <span>{{ payDayText }}</span>
           <a v-if="payDayEditable" class="ml-2" @click="payDayRef?.open()">修改</a>
@@ -167,7 +164,7 @@ const payDayText = computed(() => getRtoPayDayText(props.orderDetail))
 const payDayEditable = computed(
   () => !['CANCELLED', 'COMPLETED', 'BUYOUT'].includes(props.orderDetail?.orderStatus),
 )
-// 收款汇总：应收 = 首期 + 有效账期租金 + 押金 + 尾款（尾款不并入任何一期应缴）；已收按首期/账期支付状态累计
+// 账期进度口径不含押金：应付总额 = 首期 + 有效账期租金 + 有效尾款；已支付 / 待支付同口径（押金在资金汇总单独体现）
 const rtoSummary = computed(() => {
   const d = props.orderDetail
   if (!d) return { total: 0, paid: 0, due: 0, overdue: 0 }
@@ -180,14 +177,14 @@ const rtoSummary = computed(() => {
     hasRtoFinalPayment(d) && bills.length > 0 && d.finalPaymentStatus !== '已取消'
       ? finalPayment
       : 0
-  const total = rentFee + (Number(d.deposit) || 0) + finalActive
+  const total = rentFee + finalActive
   const mainPaid = !!d.payTime && d.payTime !== '-'
   // 已付口径：支付过（含后续退款）均计入，退款金额单独在「资金汇总 · 退款」体现
   const paidStatuses = ['已支付', '部分退款', '退款中', '全部退款']
   const finalPaid =
     finalActive > 0 && paidStatuses.includes(d.finalPaymentStatus) ? finalPayment : 0
   const paid =
-    (mainPaid ? (Number(d.rentFee) || 0) + (Number(d.deposit) || 0) : 0) +
+    (mainPaid ? Number(d.rentFee) || 0 : 0) +
     bills
       .filter((b) => paidStatuses.includes(b.payStatus))
       .reduce((s, b) => s + (Number(b.rentAmount) || 0), 0) +
@@ -509,12 +506,12 @@ const rentPeriodCol = {
   sorter: (a, b) => String(a.rentStart || '').localeCompare(String(b.rentStart || '')),
 }
 const depositCol = {
-  title: '押金 (IDR)',
+  title: '押金',
   key: 'deposit',
   width: 120,
   customRender: renderDepositCell,
 }
-const totalCol = { title: '合计 (IDR)', key: 'total', width: 140, customRender: renderTotalCell }
+const totalCol = { title: '合计', key: 'total', width: 140, customRender: renderTotalCell }
 
 // 枚举筛选：选项按当前明细行动态生成
 const leaseColumns = computed(() => {
@@ -543,7 +540,7 @@ const leaseColumns = computed(() => {
         sortState.value.columnKey === 'rentPeriod' ? sortState.value.order : null,
     },
     { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
-    { title: '租金 (IDR)', key: 'rentFee', width: 180, customRender: renderRentCell },
+    { title: '租金', key: 'rentFee', width: 180, customRender: renderRentCell },
     depositCol,
     totalCol,
     {
@@ -624,21 +621,21 @@ const combinedColumns = [
   {
     title: groupTitle('支付'),
     children: [
-      { title: '租金（IDR）', key: 'payRent', customRender: renderField('payRent') },
-      { title: '押金（IDR）', key: 'payDeposit', customRender: renderField('payDeposit') },
-      { title: '合计（IDR）', key: 'payTotal', customRender: renderField('payTotal') },
+      { title: '租金', key: 'payRent', customRender: renderField('payRent') },
+      { title: '押金', key: 'payDeposit', customRender: renderField('payDeposit') },
+      { title: '合计', key: 'payTotal', customRender: renderField('payTotal') },
     ],
   },
   {
     title: groupTitle('退款'),
     children: [
-      { title: '租金（IDR）', key: 'refundRent', customRender: renderRefundField('refundRent') },
+      { title: '租金', key: 'refundRent', customRender: renderRefundField('refundRent') },
       {
-        title: '押金（IDR）',
+        title: '押金',
         key: 'refundDeposit',
         customRender: renderRefundField('refundDeposit'),
       },
-      { title: '合计（IDR）', key: 'refundTotal', customRender: renderRefundField('refundTotal') },
+      { title: '合计', key: 'refundTotal', customRender: renderRefundField('refundTotal') },
     ],
   },
 ]
@@ -747,7 +744,7 @@ const handleRefundRecord = (row) => {
   refundRecordRef.value?.open(row)
 }
 
-// 改价弹窗（单渠道，仅调整租金/押金金额）
+// 改价弹窗（按租金/押金构成调整金额，不区分支付渠道）
 const priceChangeRef = ref()
 const handleRowPaySplit = (row) => {
   priceChangeRef.value?.open({
@@ -755,7 +752,8 @@ const handleRowPaySplit = (row) => {
     rentFee: row.rentFee,
     // 账期只有期租金，押金传 null 以隐藏押金分区
     deposit: row.isBill ? null : row.deposit,
-    payChannel: row.payChannel,
+    // 主订单 / 续租单带费用构成，可逐项直改；账期只有期租金
+    items: row.isBill ? [] : row.pricingSnapshot?.items || [],
   })
 }
 
@@ -768,7 +766,7 @@ const findMoneyTarget = (orderNo) => {
   return (d.installmentBills || []).find((b) => b.billNo === orderNo) || d
 }
 
-const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit }) => {
+const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit, newItems }) => {
   const target = findMoneyTarget(orderNo)
   // 账期只有期租金字段
   if (target.billNo) {
@@ -776,10 +774,14 @@ const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit }) 
   } else {
     target.rentFee = newRent
     target.deposit = newDeposit
+    // 逐项改价后同步费用构成
+    if (Array.isArray(newItems) && target.pricingSnapshot) {
+      target.pricingSnapshot.items = newItems
+    }
   }
   if (!Array.isArray(target.priceChanges)) target.priceChanges = []
   target.priceChanges.unshift(...changeRecords)
-  emit('paySplitSaved', { orderNo, newRent, newDeposit, changeRecords })
+  emit('paySplitSaved', { orderNo, newRent, newDeposit, newItems, changeRecords })
   message.success('改价已保存')
 }
 
@@ -792,6 +794,8 @@ const handleOpenRefund = (row) => {
     // 退款弹窗标题保持统一
     title: '订单退款',
     mode: 'refund',
+    // 主订单 / 续租单带费用构成，按明细逐项退款；账期只有期租金
+    items: row.isBill ? [] : row.pricingSnapshot?.items || [],
   })
 }
 // 结束订单入口（父页面顶部按钮经 ref 调用）：仅退押金；以租代购同一弹窗标题为「终止分期」

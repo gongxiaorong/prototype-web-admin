@@ -126,7 +126,7 @@
         </a-form>
       </a-modal>
 
-      <!-- 退款弹窗：布局与租金订单退款表单保持一致（分区 + 渠道 label + 可退 extra） -->
+      <!-- 退款弹窗：按订单金额退款，不显示支付渠道 -->
       <a-modal
         v-model:open="refundModal.open"
         title="订单退款"
@@ -135,9 +135,8 @@
         @cancel="refundModal.open = false"
       >
         <a-form :label-col="{ span: 6 }" :wrapper-col="{ span: 16 }">
-          <a-divider orientation="left">订单金额</a-divider>
           <a-form-item
-            :label="refundChannelText"
+            label="退款金额"
             :extra="`可退 ${getCurrencySymbol()} ${refundableAmount}`"
           >
             <a-input-number
@@ -240,7 +239,7 @@ const refundStatusMap = {
 }
 const refundColumns = [
   { title: '申请时间', dataIndex: 'refundTime', key: 'refundTime' },
-  { title: '退款金额（IDR）', dataIndex: 'refundAmount', key: 'refundAmount' },
+  { title: '退款金额', dataIndex: 'refundAmount', key: 'refundAmount' },
   { title: '操作人', dataIndex: 'operator', key: 'operator' },
   { title: '退款来源', dataIndex: 'refundSource', key: 'refundSource' },
   { title: '退款原因', dataIndex: 'reason', key: 'reason' },
@@ -334,10 +333,6 @@ const refundedAmount = computed(() =>
 )
 const refundableAmount = computed(() =>
   Math.max(0, (Number(order.orderAmount) || 0) - refundedAmount.value),
-)
-// 退款渠道（原路退回）：与租金订单退款表单一致，渠道作为金额输入项 label
-const refundChannelText = computed(
-  () => payChannelMap[order.payChannel] || order.payChannel || '-',
 )
 // 退款明细：仅产生退款（部分/全部退款）展示
 const showRefundDetail = computed(() =>

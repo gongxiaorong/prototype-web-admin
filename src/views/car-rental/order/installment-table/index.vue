@@ -212,9 +212,9 @@ const columns = computed(() => {
       width: 170,
       customRender: ({ record }) => record.dueDate || '-',
     },
-    { title: '租金 (IDR)', key: 'rentFee', width: 170, customRender: renderRentCell },
-    { title: '押金 (IDR)', key: 'deposit', width: 120, customRender: renderDepositCell },
-    { title: '合计 (IDR)', key: 'total', width: 140, customRender: renderTotalCell },
+    { title: '租金', key: 'rentFee', width: 170, customRender: renderRentCell },
+    { title: '押金', key: 'deposit', width: 120, customRender: renderDepositCell },
+    { title: '合计', key: 'total', width: 140, customRender: renderTotalCell },
     {
       title: '支付状态',
       key: 'payStatus',
@@ -386,7 +386,8 @@ const handleRowPaySplit = (row) => {
     orderNo: row.orderNo,
     rentFee: row.rentFee,
     deposit: row.isBill || row.isFinal ? null : row.deposit,
-    payChannel: row.payChannel,
+    // 首期 / 续租单带费用构成，可逐项直改；账期与尾款只有金额
+    items: row.isBill || row.isFinal ? [] : row.pricingSnapshot?.items || [],
   })
 }
 
@@ -396,7 +397,7 @@ const findMoneyTarget = (orderNo) => {
   return (d.installmentBills || []).find((b) => b.billNo === orderNo) || d
 }
 
-const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit }) => {
+const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit, newItems }) => {
   const d = props.orderDetail
   // 尾款改价：只调整订单尾款金额，记录挂到订单尾款
   if (orderNo === `${d.orderNo}-FINAL`) {
@@ -412,6 +413,10 @@ const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit }) 
   } else {
     target.rentFee = newRent
     target.deposit = newDeposit
+    // 逐项改价后同步费用构成
+    if (Array.isArray(newItems) && target.pricingSnapshot) {
+      target.pricingSnapshot.items = newItems
+    }
   }
   if (!Array.isArray(target.priceChanges)) target.priceChanges = []
   target.priceChanges.unshift(...changeRecords)
@@ -426,6 +431,8 @@ const handleOpenRefund = (row) => {
   refundChannelRef.value?.open(row, {
     title: '订单退款',
     mode: 'refund',
+    // 首期 / 续租单带费用构成，按明细逐项退款；账期与尾款只有金额
+    items: row.isBill || row.isFinal ? [] : row.pricingSnapshot?.items || [],
   })
 }
 

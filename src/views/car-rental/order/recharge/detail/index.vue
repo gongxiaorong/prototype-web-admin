@@ -207,8 +207,8 @@ const refundRecordVisible = ref(false)
 const refundList = ref([])
 const refundColumns = [
   { title: '申请时间', dataIndex: 'applyTime', key: 'applyTime' },
-  { title: '充值金额（IDR）', dataIndex: 'rechargeAmount', key: 'rechargeAmount' },
-  { title: '赠送金额（IDR）', dataIndex: 'giftAmount', key: 'giftAmount' },
+  { title: '充值金额', dataIndex: 'rechargeAmount', key: 'rechargeAmount' },
+  { title: '赠送金额', dataIndex: 'giftAmount', key: 'giftAmount' },
   { title: '操作人', dataIndex: 'operator', key: 'operator' },
   { title: '退款来源', dataIndex: 'refundSource', key: 'refundSource' },
   { title: '退款原因', dataIndex: 'refundReason', key: 'refundReason' },

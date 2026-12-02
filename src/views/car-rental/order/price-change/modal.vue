@@ -15,23 +15,44 @@
       :label-col="{ span: 6 }"
       :wrapper-col="{ span: 16 }"
     >
-      <!-- 租金分区（单渠道：原支付渠道） -->
-      <a-divider orientation="left">租金</a-divider>
+      <!-- 租金分区：按租金构成调整，不区分支付渠道 -->
       <a-alert
         v-if="rentDiff > 0"
         type="info"
         show-icon
         class="mb-2"
-        :message="`原租金 ${getCurrencySymbol()} ${fmt(rentPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(rentSum)}，当前增加 ${getCurrencySymbol()} ${fmt(rentDiff)}`"
+        :message="`原租金 ${getCurrencySymbol()} ${fmt(rentPart)}，改后租金 ${getCurrencySymbol()} ${fmt(rentSum)}，当前增加 ${getCurrencySymbol()} ${fmt(rentDiff)}`"
       />
       <a-alert
         v-if="rentDiff < 0"
         type="warning"
         show-icon
         class="mb-2"
-        :message="`原租金 ${getCurrencySymbol()} ${fmt(rentPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(rentSum)}，当前减少 ${getCurrencySymbol()} ${fmt(-rentDiff)}`"
+        :message="`原租金 ${getCurrencySymbol()} ${fmt(rentPart)}，改后租金 ${getCurrencySymbol()} ${fmt(rentSum)}，当前减少 ${getCurrencySymbol()} ${fmt(-rentDiff)}`"
       />
-      <a-form-item :label="channelText" name="newRent">
+      <!-- 租金明细：有费用构成时逐项直改，租金合计自动汇总 -->
+      <template v-if="hasItems">
+        <a-form-item
+          v-for="(item, index) in form.items"
+          :key="item.id || index"
+          :label="item.name"
+          :name="['items', index, 'amount']"
+          :rules="[{ required: true, message: `请输入${item.name}金额` }]"
+        >
+          <a-input-number
+            v-model:value="item.amount"
+            :min="0"
+            :precision="2"
+            :addon-before="getCurrencySymbol()"
+            :controls="false"
+            style="width: 100%"
+          />
+          <div class="origin-hint">
+            原 {{ getCurrencySymbol() }} {{ fmt(originalItems[index]?.amount) }}
+          </div>
+        </a-form-item>
+      </template>
+      <a-form-item v-else label="租金" name="newRent">
         <a-input-number
           v-model:value="form.newRent"
           :min="0"
@@ -40,25 +61,25 @@
           :controls="false"
           style="width: 100%"
         />
+        <div class="origin-hint">原 {{ getCurrencySymbol() }} {{ fmt(rentPart) }}</div>
       </a-form-item>
-      <!-- 押金分区（单渠道：原支付渠道）；账期无押金时整段隐藏 -->
+      <!-- 押金分区：按押金构成调整；账期无押金时整段隐藏 -->
       <template v-if="hasDeposit">
-        <a-divider orientation="left">押金</a-divider>
         <a-alert
           v-if="depositDiff > 0"
           type="info"
           show-icon
           class="mb-2"
-          :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(depositSum)}，当前增加 ${getCurrencySymbol()} ${fmt(depositDiff)}`"
+          :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，改后押金 ${getCurrencySymbol()} ${fmt(depositSum)}，当前增加 ${getCurrencySymbol()} ${fmt(depositDiff)}`"
         />
         <a-alert
           v-if="depositDiff < 0"
           type="warning"
           show-icon
           class="mb-2"
-          :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，各渠道合计 ${getCurrencySymbol()} ${fmt(depositSum)}，当前减少 ${getCurrencySymbol()} ${fmt(-depositDiff)}`"
+          :message="`原押金 ${getCurrencySymbol()} ${fmt(depositPart)}，改后押金 ${getCurrencySymbol()} ${fmt(depositSum)}，当前减少 ${getCurrencySymbol()} ${fmt(-depositDiff)}`"
         />
-        <a-form-item :label="channelText" name="newDeposit">
+        <a-form-item label="押金" name="newDeposit">
           <a-input-number
             v-model:value="form.newDeposit"
             :min="0"
@@ -67,6 +88,7 @@
             :controls="false"
             style="width: 100%"
           />
+          <div class="origin-hint">原 {{ getCurrencySymbol() }} {{ fmt(depositPart) }}</div>
         </a-form-item>
       </template>
       <a-form-item label="备注" name="reason">
@@ -93,40 +115,37 @@ const visible = ref(false)
 const submitting = ref(false)
 const current = ref(null)
 const formRef = ref()
+// 改价前的租金明细，用于输入框下方提示「原 XX」
+const originalItems = ref([])
 
 const form = reactive({
   newRent: 0,
   newDeposit: 0,
   reason: '',
+  items: [],
 })
 
 const fmt = (n) => (Number(n) || 0).toFixed(2)
 const round2 = (n) => Number((Number(n) || 0).toFixed(2))
-
-const payChannelMap = {
-  WECHAT: '微信支付',
-  ALIPAY: '支付宝',
-  '2C2P': '2C2P',
-  OFFLINE: '线下支付',
-  WALLET: '钱包',
-}
-// 分区行 label：单渠道（原支付渠道）
-const channelText = computed(
-  () => payChannelMap[current.value?.payChannel] || current.value?.payChannel || '-',
-)
 
 // 当前订单金额（决定是否展示对应分区提示）
 const rentPart = computed(() => (current.value ? round2(current.value.rentFee) : 0))
 const depositPart = computed(() => (current.value ? round2(current.value.deposit) : 0))
 // 是否有押金分区（账期 deposit 传 null）
 const hasDeposit = computed(() => current.value?.deposit != null)
-// 账期无押金时只校验租金
+// 是否有租金明细（定价快照的费用构成，有则逐项直改）
+const hasItems = computed(() => form.items.length > 0)
+// 有租金明细时不再校验手填租金；无押金时只校验租金
 const rules = computed(() => ({
-  newRent: [{ required: true, message: '请输入新租金' }],
-  ...(hasDeposit.value ? { newDeposit: [{ required: true, message: '请输入新押金' }] } : {}),
+  ...(hasItems.value ? {} : { newRent: [{ required: true, message: '请输入租金' }] }),
+  ...(hasDeposit.value ? { newDeposit: [{ required: true, message: '请输入押金' }] } : {}),
 }))
-// 各渠道合计 = 调整后的金额（单渠道即输入值）
-const rentSum = computed(() => round2(Number(form.newRent) || 0))
+// 改后金额：有明细时按明细汇总，否则取手填租金；押金保持单一金额
+const rentSum = computed(() =>
+  hasItems.value
+    ? round2(form.items.reduce((sum, item) => sum + (Number(item.amount) || 0), 0))
+    : round2(Number(form.newRent) || 0),
+)
 const depositSum = computed(() => round2(Number(form.newDeposit) || 0))
 // 相对原金额的增减（>0 增加，<0 减少）
 const rentDiff = computed(() => round2(rentSum.value - rentPart.value))
@@ -142,10 +161,13 @@ const now = () => {
 
 const open = (record) => {
   current.value = record
+  const items = record.items || []
+  originalItems.value = items.map((item) => ({ ...item }))
   Object.assign(form, {
     newRent: record.rentFee,
     newDeposit: record.deposit ?? 0,
     reason: '',
+    items: items.map((item) => ({ ...item, amount: Number(item.amount) || 0 })),
   })
   visible.value = true
 }
@@ -171,6 +193,14 @@ const applyChange = async () => {
   try {
     const oldRent = current.value?.rentFee || 0
     const oldDeposit = current.value?.deposit || 0
+    const newRent = rentSum.value
+    const newItems = hasItems.value
+      ? form.items.map((item) => ({ ...item, amount: round2(item.amount) }))
+      : null
+    // 改价前的费用构成，用于改价记录展示逐项对比
+    const oldItems = hasItems.value
+      ? originalItems.value.map((item) => ({ ...item, amount: round2(item.amount) }))
+      : null
     const ts = now()
     const baseNo = `GJ${Date.now()}`
     // 每次改价仅生成一条「整单改价」记录
@@ -179,11 +209,13 @@ const applyChange = async () => {
         changeNo: baseNo,
         changeType: 'ORDER',
         oldAmount: oldRent,
-        newAmount: form.newRent,
-        diffAmount: form.newRent - oldRent,
+        newAmount: newRent,
+        diffAmount: newRent - oldRent,
         oldDeposit: oldDeposit,
         newDeposit: form.newDeposit,
         diffDeposit: form.newDeposit - oldDeposit,
+        oldItems,
+        newItems,
         reason: form.reason,
         operator: 'op_admin',
         status: 'EFFECTIVE',
@@ -195,8 +227,9 @@ const applyChange = async () => {
     emit('success', {
       orderNo: current.value?.orderNo,
       changeRecords,
-      newRent: form.newRent,
+      newRent,
       newDeposit: form.newDeposit,
+      newItems,
     })
   } finally {
     submitting.value = false
@@ -209,5 +242,11 @@ defineExpose({ open })
 <style scoped>
 .mb-2 {
   margin-bottom: 8px;
+}
+.origin-hint {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(0, 0, 0, 0.45);
 }
 </style>

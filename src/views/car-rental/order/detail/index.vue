@@ -68,28 +68,33 @@ const mockOrders = orderListMock
 const PERIOD_KEY_MAP = { hourly: 'hour', daily: 'day', weekly: 'week', monthly: 'month' }
 const PERIOD_LABEL_MAP = { hourly: '时租', daily: '日租', weekly: '周租', monthly: '月租' }
 // 定价快照：历史订单按统一价处理，这里补齐明细便于费用明细展示租金构成
-const buildPricingSnapshot = (no, rentType, rent, deposit) => {
+// unified = true 时模拟「固定租金」，无费用明细；否则模拟「按项累加」并生成明细
+const buildPricingSnapshot = (no, rentType, rent, deposit, unified = false) => {
   const safeRent = Number(rent) || 0
   const base = Math.round(safeRent * 0.8)
   return {
     periodKey: PERIOD_KEY_MAP[rentType] || 'day',
     periodLabel: PERIOD_LABEL_MAP[rentType] || '日租',
-    mode: 'detail',
+    mode: unified ? 'unified' : 'detail',
     rent: safeRent,
     deposit: Number(deposit) || 0,
-    items: [
-      { id: `${no}-base`, name: '基础租金', amount: base },
-      { id: `${no}-service`, name: '增值服务费', amount: safeRent - base },
-    ],
+    items: unified
+      ? []
+      : [
+          { id: `${no}-base`, name: '基础租金', amount: base },
+          { id: `${no}-service`, name: '增值服务费', amount: safeRent - base },
+        ],
   }
 }
 mockOrders.forEach((o, i) => {
+  // 每隔一单模拟固定租金订单，用于验证「无明细时按整笔租金改价」
+  const unified = i % 2 === 0
   if (!o.pricingSnapshot) {
-    o.pricingSnapshot = buildPricingSnapshot(o.orderNo, o.rentType, o.rentFee, o.deposit)
+    o.pricingSnapshot = buildPricingSnapshot(o.orderNo, o.rentType, o.rentFee, o.deposit, unified)
   }
   ;(o.renewSubOrders || []).forEach((r) => {
     if (!r.pricingSnapshot && r.renewRentFee) {
-      r.pricingSnapshot = buildPricingSnapshot(r.subOrderNo, r.rentType, r.renewRentFee, 0)
+      r.pricingSnapshot = buildPricingSnapshot(r.subOrderNo, r.rentType, r.renewRentFee, 0, unified)
     }
   })
   if (!o.realNameInfo) {
@@ -120,7 +125,7 @@ const feePanelRef = ref()
 const handleOpenEndModal = () => {
   feePanelRef.value?.openEndModal()
 }
-const onPaySplitSaved = ({ orderNo, newRent, newDeposit, changeRecords }) => {
+const onPaySplitSaved = ({ orderNo, newRent, newDeposit, newItems, changeRecords }) => {
   const d = orderDetail.value
   const mock = mockOrders.find((o) => o.orderNo === d.orderNo)
   if (!mock) return
@@ -137,6 +142,10 @@ const onPaySplitSaved = ({ orderNo, newRent, newDeposit, changeRecords }) => {
   if (!mt) return
   mt.rentFee = newRent
   mt.deposit = newDeposit
+  // 逐项改价后同步费用构成
+  if (Array.isArray(newItems) && mt.pricingSnapshot) {
+    mt.pricingSnapshot.items = newItems
+  }
   if (!Array.isArray(mt.priceChanges)) mt.priceChanges = []
   mt.priceChanges.unshift(...changeRecords)
 }

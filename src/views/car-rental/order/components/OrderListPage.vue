@@ -378,9 +378,9 @@ const columns = computed(() => {
   }
   baseColumns.push(
     { title: '订单状态', key: 'orderStatus', width: 100 },
-    { title: '租金 (IDR)', key: 'rentFee', width: 140 },
-    { title: '押金 (IDR)', key: 'deposit', width: 140 },
-    { title: '合计 (IDR)', key: 'total', width: 150 },
+    { title: '租金', key: 'rentFee', width: 140 },
+    { title: '押金', key: 'deposit', width: 140 },
+    { title: '合计', key: 'total', width: 150 },
     { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
     { title: '操作', key: 'action', fixed: 'right', width: 100 },
   )

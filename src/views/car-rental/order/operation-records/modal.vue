@@ -22,10 +22,10 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, h } from 'vue'
 import { getCurrencySymbol } from '@/utils/utils'
 
-// 改价记录弹窗：展示该订单行（主订单 / 续租单）的单渠道改价历史（priceChanges）
+// 改价记录弹窗：展示该订单行（主订单 / 续租单）的改价历史（租金 / 押金口径）
 const visible = ref(false)
 const current = ref(null)
 
@@ -33,37 +33,35 @@ const fmt = (n) => Number(Number(n) || 0).toFixed(2)
 // 金额单元格：纯文本
 const amountText = (n) => (n != null ? `${getCurrencySymbol()} ${fmt(n)}` : '-')
 
-// 分组表头：改价前（租金/押金） | 改价后（租金/押金）
+// 明细行样式：小字灰色，缩进展示在租金合计下方
+const ITEM_LINE_STYLE = {
+  marginTop: '2px',
+  paddingLeft: '12px',
+  fontSize: '12px',
+  color: 'rgba(0, 0, 0, 0.45)',
+}
+// 改价前 / 改价后快照：租金合计 + 费用明细逐项 + 押金
+const renderSnapshot = (rent, deposit, items) =>
+  h('div', [
+    h('div', `租金：${amountText(rent)}`),
+    ...(Array.isArray(items)
+      ? items.map((item) =>
+          h('div', { style: ITEM_LINE_STYLE }, `${item.name}：${amountText(item.amount)}`),
+        )
+      : []),
+    h('div', { style: { marginTop: '2px' } }, `押金：${amountText(deposit)}`),
+  ])
+
 const columns = [
   {
     title: '改价前',
-    children: [
-      {
-        title: '租金（IDR）',
-        key: 'beforeRent',
-        customRender: ({ record }) => amountText(record.oldAmount),
-      },
-      {
-        title: '押金（IDR）',
-        key: 'beforeDeposit',
-        customRender: ({ record }) => amountText(record.oldDeposit),
-      },
-    ],
+    key: 'before',
+    customRender: ({ record }) => renderSnapshot(record.oldAmount, record.oldDeposit, record.oldItems),
   },
   {
     title: '改价后',
-    children: [
-      {
-        title: '租金（IDR）',
-        key: 'afterRent',
-        customRender: ({ record }) => amountText(record.newAmount),
-      },
-      {
-        title: '押金（IDR）',
-        key: 'afterDeposit',
-        customRender: ({ record }) => amountText(record.newDeposit),
-      },
-    ],
+    key: 'after',
+    customRender: ({ record }) => renderSnapshot(record.newAmount, record.newDeposit, record.newItems),
   },
   { title: '操作账号', key: 'operator', width: 120 },
   { title: '操作时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
