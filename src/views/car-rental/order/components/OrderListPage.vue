@@ -19,11 +19,7 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="订单编号">
-              <a-input
-                v-model:value="queryParams.orderNo"
-                allow-clear
-                placeholder="请输入"
-              />
+              <a-input v-model:value="queryParams.orderNo" allow-clear placeholder="请输入" />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -86,7 +82,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="租赁方案">
+            <a-form-item :label="isRto ? '租赁方案' : '租赁方案'">
               <a-select
                 v-model:value="queryParams.rentTypes"
                 mode="multiple"
@@ -208,19 +204,32 @@
           <template v-else-if="column.key === 'rentFee'">
             <div class="amount-text">已支付 {{ formatAmount(getLifecyclePaidRent(record)) }}</div>
             <div class="amount-text amount-sub-text">
-              待支付 {{ formatAmount(sumBalance(getLifecycleRentFee(record), getLifecyclePaidRent(record))) }}
+              待支付
+              {{
+                formatAmount(sumBalance(getLifecycleRentFee(record), getLifecyclePaidRent(record)))
+              }}
             </div>
           </template>
           <template v-else-if="column.key === 'deposit'">
-            <div class="amount-text">已支付 {{ formatAmount(getLifecyclePaidDeposit(record)) }}</div>
+            <div class="amount-text">
+              已支付 {{ formatAmount(getLifecyclePaidDeposit(record)) }}
+            </div>
             <div class="amount-text amount-sub-text">
-              待支付 {{ formatAmount(sumBalance(getLifecycleDeposit(record), getLifecyclePaidDeposit(record))) }}
+              待支付
+              {{
+                formatAmount(
+                  sumBalance(getLifecycleDeposit(record), getLifecyclePaidDeposit(record)),
+                )
+              }}
             </div>
           </template>
           <template v-else-if="column.key === 'total'">
             <div class="amount-text">已支付 {{ formatAmount(getLifecyclePaidTotal(record)) }}</div>
             <div class="amount-text amount-sub-text">
-              待支付 {{ formatAmount(sumBalance(getLifecycleTotal(record), getLifecyclePaidTotal(record))) }}
+              待支付
+              {{
+                formatAmount(sumBalance(getLifecycleTotal(record), getLifecyclePaidTotal(record)))
+              }}
             </div>
           </template>
           <template v-else-if="column.key === 'action'">
@@ -364,7 +373,7 @@ const columns = computed(() => {
     { title: '用户信息', key: 'accountInfo', width: 170 },
     { title: '商品类型', key: 'productType', width: 100 },
     { title: '商品信息', key: 'productInfo', width: 240 },
-    { title: '租赁方案', key: 'rentType', width: 110 },
+    { title: isRto.value ? '租赁方案' : '租赁方案', key: 'rentType', width: 110 },
     { title: '租期', key: 'leaseRange', width: 230 },
   ]
   if (!isLease.value) {
@@ -395,8 +404,7 @@ const renewPendingCount = (record) =>
   (record.renewSubOrders || []).filter((r) => (r.subPayStatus || '') === '待支付').length
 
 // 是否已绑定具体资产：已创建 / 待绑定 / 已取消 尚未绑定车辆、电池
-const isAssetBound = (record) =>
-  !['CREATED', 'READY', 'CANCELLED'].includes(record.orderStatus)
+const isAssetBound = (record) => !['CREATED', 'READY', 'CANCELLED'].includes(record.orderStatus)
 
 // 产品信息副标题：车辆展示车型，电池展示电池型号，组合商品展示车型 / 电池型号
 const productModelText = (record) => {
@@ -419,7 +427,9 @@ const getRtoOverdueText = (record) => {
 
 const keywordMatch = (value, keyword) => {
   if (!keyword) return true
-  return String(value || '').toLowerCase().includes(keyword.trim().toLowerCase())
+  return String(value || '')
+    .toLowerCase()
+    .includes(keyword.trim().toLowerCase())
 }
 
 const matchFilters = (record) => {
@@ -448,10 +458,7 @@ const matchFilters = (record) => {
   if (queryParams.productNames.length && !queryParams.productNames.includes(record.productName)) {
     return false
   }
-  if (
-    queryParams.orderStatuses.length &&
-    !queryParams.orderStatuses.includes(record.orderStatus)
-  ) {
+  if (queryParams.orderStatuses.length && !queryParams.orderStatuses.includes(record.orderStatus)) {
     return false
   }
   if (queryParams.rentTypes.length && !queryParams.rentTypes.includes(record.rentType)) {
@@ -472,10 +479,7 @@ const fetchData = async () => {
     const list = orderListMock
       .filter((record) => (record.businessMode || 'lease') === props.mode)
       .filter(matchFilters)
-      .sort(
-        (a, b) =>
-          (statusOrder[a.orderStatus] ?? 99) - (statusOrder[b.orderStatus] ?? 99),
-      )
+      .sort((a, b) => (statusOrder[a.orderStatus] ?? 99) - (statusOrder[b.orderStatus] ?? 99))
     dataList.value = list
     pagination.value.total = list.length
   } finally {

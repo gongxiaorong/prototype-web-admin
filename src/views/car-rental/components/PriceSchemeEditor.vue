@@ -36,52 +36,30 @@
 
             <div class="card__rows">
               <div class="card__row">
-                <span>租赁方案</span>
+                <span>{{ mode === 'rentToOwn' ? '租赁方案' : '租赁方案' }}</span>
                 <span>{{ PERIOD_LABELS[entry.basePeriod] || '-' }}</span>
               </div>
-              <div v-if="mode === 'rentToOwn'" class="card__row">
-                <span>总期数</span>
-                <span>{{ entry.totalPeriods ? `${entry.totalPeriods} 期` : '-' }}</span>
-              </div>
-              <div v-if="mode === 'rentToOwn'" class="card__row">
-                <span>尾款</span>
-                <span>{{ formatPrice(entry.finalPayment ?? 0) }}</span>
-              </div>
-              <div
-                class="card__row"
-                :class="{ 'is-clickable': entry.composition === 'itemized' }"
-                @click.stop="entry.composition === 'itemized' && toggleExpand(entry)"
-              >
-                <span>租金</span>
-                <span class="card__rent">
-                  {{ getEntryName(entry) }}
-                  <DownOutlined
-                    v-if="entry.composition === 'itemized'"
-                    class="card__chevron"
-                    :class="{ 'is-open': expandedEntryIds.includes(entry.id) }"
-                  />
-                </span>
-              </div>
-              <div
-                v-if="entry.composition === 'itemized' && expandedEntryIds.includes(entry.id)"
-                class="card__detail"
-              >
-                <div v-for="item in visibleItemsOf(entry)" :key="item.id" class="items-pop__row">
-                  <span class="items-pop__name">{{ item.name }}</span>
-                  <span class="items-pop__amt">{{ formatPrice(item.amount) }}</span>
+              <template v-if="mode === 'rentToOwn'">
+                <div class="card__row">
+                  <span>总价</span>
+                  <span>{{ formatPrice(entry.totalPrice) }}</span>
                 </div>
-                <div v-if="hiddenSumOf(entry) > 0" class="items-pop__row">
-                  <span class="items-pop__name">已含其他费用</span>
-                  <span class="items-pop__amt">{{ formatPrice(hiddenSumOf(entry)) }}</span>
+                <div class="card__row">
+                  <span>首付</span>
+                  <span>{{ formatPrice(getEntryDownPayment(entry)) }}</span>
                 </div>
-              </div>
+                <div class="card__row">
+                  <span>期数</span>
+                  <span>{{ entry.totalPeriods ? `${entry.totalPeriods} 期` : '-' }}</span>
+                </div>
+              </template>
               <div class="card__row">
+                <span>租金</span>
+                <span class="card__rent">{{ getEntryName(entry) }}</span>
+              </div>
+              <div v-if="mode !== 'rentToOwn'" class="card__row">
                 <span>押金</span>
                 <span>{{ formatPrice(entry.deposit ?? 0) }}</span>
-              </div>
-              <div v-if="mode === 'rentToOwn'" class="card__row">
-                <span>付款日</span>
-                <span>{{ payDayText(entry.payDayOffset, entry.duration) }}</span>
               </div>
             </div>
 
@@ -113,11 +91,24 @@
         <div class="drawer-footer">
           <a-space>
             <a-button @click="formVisible = false">取消</a-button>
+            <a-button v-if="draftBiz === 'rentToOwn'" @click="openPreview">预览</a-button>
             <a-button type="primary" @click="submitDraft">确定</a-button>
           </a-space>
         </div>
       </template>
     </a-drawer>
+
+    <!-- 分期预览：与订单「调整计划」共用组件 -->
+    <installment-preview-modal
+      v-model:open="previewVisible"
+      :total-price="Number(previewEntry?.totalPrice) || 0"
+      :periods="Number(previewEntry?.totalPeriods) || 0"
+      :rent="getEntryRent(previewEntry) || 0"
+      :down-payment="getEntryDownPayment(previewEntry)"
+      :final-payment="Number(previewEntry?.finalPayment) || 0"
+      :duration="Number(previewEntry?.duration) || 1"
+      :pay-day-offset="Number(previewEntry?.payDayOffset) || 0"
+    />
 
     <!-- 定价详情：查看单张价格卡，支持编辑 / 删除 / 启停 -->
     <a-drawer v-model:open="detailVisible" title="定价详情" width="560">
@@ -129,39 +120,84 @@
           <a-descriptions-item label="业务模式">
             {{ BUSINESS_MODE_LABELS[detailBiz] || '-' }}
           </a-descriptions-item>
-          <a-descriptions-item label="租赁方案">
+          <a-descriptions-item label="状态">
+            <a-switch size="small" :checked="detailEntry.enabled" @change="toggleDetailEnabled" />
+          </a-descriptions-item>
+          <a-descriptions-item :label="detailBiz === 'rentToOwn' ? '租赁方案' : '租赁方案'">
             {{ PERIOD_LABELS[detailEntry.basePeriod] || '-' }}
           </a-descriptions-item>
           <a-descriptions-item label="每期时长">
             {{ entryDurationText(detailEntry) }}
           </a-descriptions-item>
+        </a-descriptions>
+
+        <a-descriptions
+          v-if="detailBiz === 'rentToOwn'"
+          title="价格信息"
+          :column="2"
+          class="detail-block"
+        >
+          <a-descriptions-item label="总价">
+            {{ formatPrice(detailEntry.totalPrice) }}
+          </a-descriptions-item>
+          <a-descriptions-item label="期数">
+            {{ detailEntry.totalPeriods ? `${detailEntry.totalPeriods} 期` : '-' }}
+          </a-descriptions-item>
+          <a-descriptions-item label="首付模式">
+            {{ ENTRY_COMPOSITION_LABELS[detailEntry.downPaymentComposition] || '-' }}
+          </a-descriptions-item>
+          <a-descriptions-item label="首付">
+            {{ formatPrice(getEntryDownPayment(detailEntry)) }}
+          </a-descriptions-item>
           <a-descriptions-item label="租金模式">
             {{ ENTRY_COMPOSITION_LABELS[detailEntry.composition] || '-' }}
           </a-descriptions-item>
-          <a-descriptions-item label="状态">
-            <a-switch
-              size="small"
-              :checked="detailEntry.enabled"
-              @change="toggleDetailEnabled"
-            />
-          </a-descriptions-item>
-          <a-descriptions-item v-if="detailBiz === 'rentToOwn'" label="总期数">
-            {{ detailEntry.totalPeriods ? `${detailEntry.totalPeriods} 期` : '-' }}
-          </a-descriptions-item>
-          <a-descriptions-item v-if="detailBiz === 'rentToOwn'" label="尾款">
+          <a-descriptions-item label="租金">{{ getEntryName(detailEntry) }}</a-descriptions-item>
+          <a-descriptions-item label="尾款">
             {{ formatPrice(detailEntry.finalPayment ?? 0) }}
           </a-descriptions-item>
-          <a-descriptions-item v-if="detailBiz === 'rentToOwn'" label="付款日">
+          <a-descriptions-item label="押金">
+            {{ formatPrice(detailEntry.deposit ?? 0) }}
+          </a-descriptions-item>
+          <a-descriptions-item label="付款日">
             {{ payDayText(detailEntry.payDayOffset, detailEntry.duration) }}
           </a-descriptions-item>
         </a-descriptions>
 
-        <a-descriptions title="价格" :column="2" class="detail-block">
+        <a-descriptions
+          v-if="detailBiz !== 'rentToOwn'"
+          title="价格信息"
+          :column="2"
+          class="detail-block"
+        >
+          <a-descriptions-item label="租金模式">
+            {{ ENTRY_COMPOSITION_LABELS[detailEntry.composition] || '-' }}
+          </a-descriptions-item>
           <a-descriptions-item label="租金">{{ getEntryName(detailEntry) }}</a-descriptions-item>
           <a-descriptions-item label="押金">
             {{ formatPrice(detailEntry.deposit ?? 0) }}
           </a-descriptions-item>
         </a-descriptions>
+
+        <template v-if="detailEntry.downPaymentComposition === 'itemized'">
+          <div class="detail-title">首付明细</div>
+          <a-table
+            :columns="detailItemColumns"
+            :data-source="detailEntry.downPaymentItems"
+            :pagination="false"
+            size="small"
+          >
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.key === 'name'">{{ record.name || '-' }}</template>
+              <template v-else-if="column.key === 'amount'">{{
+                formatPrice(record.amount)
+              }}</template>
+              <template v-else-if="column.key === 'visible'">
+                {{ record.visible !== false ? '显示' : '隐藏' }}
+              </template>
+            </template>
+          </a-table>
+        </template>
 
         <template v-if="detailEntry.composition === 'itemized'">
           <div class="detail-title">租金明细</div>
@@ -186,6 +222,9 @@
       <template #footer>
         <div class="detail-footer">
           <a-space>
+            <a-button v-if="detailBiz === 'rentToOwn'" @click="openPreviewEntry(detailEntry)">
+              预览
+            </a-button>
             <a-button danger @click="removeDetailEntry">删除</a-button>
             <a-button type="primary" @click="editDetailEntry">编辑</a-button>
           </a-space>
@@ -198,8 +237,8 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
 import { message, Modal } from 'ant-design-vue'
-import { DownOutlined } from '@ant-design/icons-vue'
 import PriceEntryForm from './PriceEntryForm.vue'
+import InstallmentPreviewModal from './InstallmentPreviewModal.vue'
 import {
   BUSINESS_MODES,
   BUSINESS_MODE_LABELS,
@@ -209,8 +248,9 @@ import {
   entryDurationText,
   formatPrice,
   getEntryDisplayName,
+  getEntryDownPayment,
   getEntryName,
-  isItemVisible,
+  getEntryRent,
   normalizeEntryGroups,
   payDayText,
   validateEntries,
@@ -257,20 +297,6 @@ const syncOut = () => {
 
 const entriesOf = (mode) => groups[mode] || []
 const enabledCount = (mode) => entriesOf(mode).filter((entry) => entry.enabled).length
-
-// 卡片明细：行内 accordion。租金行整行可点（仅按项累加），点击在租金与押金之间展开明细，
-// 展开区限高 160px 内部滚动，隐藏项合并为「已含其他费用」
-const visibleItemsOf = (entry) => (entry.items || []).filter(isItemVisible)
-const hiddenSumOf = (entry) =>
-  (entry.items || [])
-    .filter((item) => item.visible === false)
-    .reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
-const expandedEntryIds = ref([])
-const toggleExpand = (entry) => {
-  const index = expandedEntryIds.value.indexOf(entry.id)
-  if (index === -1) expandedEntryIds.value.push(entry.id)
-  else expandedEntryIds.value.splice(index, 1)
-}
 
 /* ── 启停 / 删除 ── */
 const toggleEntry = (mode, entry, checked) => {
@@ -378,11 +404,20 @@ const errorsOfDraft = () => {
   return validateEntries(groupsForMode).filter((item) => item.entryId === draft.value.id)
 }
 
+// 首次校验失败后，随表单编辑实时刷新行内错误
+watch(
+  draft,
+  () => {
+    if (!draft.value || !draftErrors.value.length) return
+    draftErrors.value = errorsOfDraft()
+  },
+  { deep: true },
+)
+
 const submitDraft = () => {
   const errors = errorsOfDraft()
   if (errors.length) {
     draftErrors.value = errors
-    message.error(errors[0].message)
     return
   }
   draftErrors.value = []
@@ -398,6 +433,26 @@ const submitDraft = () => {
   }
   formVisible.value = false
   syncOut()
+}
+
+/* ── 分期预览：首付单列、不计入期次，后续为第 1..N 期与尾款 ── */
+const previewVisible = ref(false)
+const previewEntry = ref(null)
+
+const openPreviewEntry = (entry) => {
+  if (!entry) return
+  previewEntry.value = JSON.parse(JSON.stringify(entry))
+  previewVisible.value = true
+}
+
+// 表单内预览：先校验当前填写内容，避免展示异常数据
+const openPreview = () => {
+  const errs = errorsOfDraft()
+  if (errs.length) {
+    draftErrors.value = errs
+    return
+  }
+  openPreviewEntry(draft.value)
 }
 
 /* ── 校验 / 状态 ── */
@@ -521,48 +576,6 @@ defineExpose({
   max-width: 100%;
   overflow: hidden;
 }
-.card__row.is-clickable {
-  cursor: pointer;
-}
-.card__chevron {
-  font-size: 10px;
-  color: rgba(0, 0, 0, 0.45);
-  transition: transform 0.15s ease;
-}
-.card__chevron.is-open {
-  transform: rotate(180deg);
-}
-.card__detail {
-  margin: 2px 0 4px;
-  padding: 8px 10px;
-  background: #fafafa;
-  border-radius: 6px;
-  max-height: 160px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.items-pop__row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.items-pop__name {
-  color: rgba(0, 0, 0, 0.65);
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.items-pop__amt {
-  color: rgba(0, 0, 0, 0.85);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
 .card__foot {
   margin-top: auto;
   padding-top: 10px;
@@ -593,6 +606,9 @@ defineExpose({
 .detail-block {
   margin-bottom: 24px;
 }
+.preview-summary {
+  margin-bottom: 12px;
+}
 .detail-footer {
   display: flex;
   align-items: center;
@@ -600,9 +616,12 @@ defineExpose({
   gap: 12px;
 }
 .detail-title {
-  margin-bottom: 8px;
+  margin: 16px 0 8px;
   font-weight: 600;
   color: rgba(0, 0, 0, 0.88);
+}
+.detail-title:first-of-type {
+  margin-top: 0;
 }
 .mb-3 {
   margin-bottom: 12px;

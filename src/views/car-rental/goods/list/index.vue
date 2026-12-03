@@ -338,7 +338,7 @@
             </div>
             <div class="sort-price-meta">
               押金 {{ row.depositText }}
-              <span v-if="sortMode === 'rentToOwn'">· 总期数 {{ row.totalPeriods || '-' }} 期</span>
+              <span v-if="sortMode === 'rentToOwn'">· 期数 {{ row.totalPeriods || '-' }} 期</span>
             </div>
           </div>
           <div class="sort-meta">

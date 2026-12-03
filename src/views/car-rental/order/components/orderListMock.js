@@ -387,6 +387,12 @@ const buildRecord = ({ mode, status, productType, seq, payChannel }) => {
       record.finalPaymentStatus = '已取消'
       record.finalPaymentPayTime = '-'
     }
+    // 原型演示：为指定订单模拟一笔首付（仅已创建订单有）
+    if (orderNo === 'YDR202660011') {
+      record.downPayment = 200000
+      record.downPaymentComposition = 'fixed'
+      record.downPaymentItems = []
+    }
   }
   return record
 }
