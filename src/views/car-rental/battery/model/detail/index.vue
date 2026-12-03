@@ -1,9 +1,6 @@
 <template>
   <div class="page-detail p-5">
     <a-card title="型号信息">
-      <template #extra>
-        <a-button type="primary" @click="handleEdit">编辑</a-button>
-      </template>
       <a-row :gutter="[24, 12]">
         <a-col :span="8">型号名称：{{ detailData?.modelName || '-' }}</a-col>
         <a-col :span="8">电池介绍：{{ detailData?.remark || '-' }}</a-col>
@@ -22,7 +19,6 @@
         <a-col :span="8">电压：{{ detailData?.voltage ?? '-' }}V</a-col>
         <a-col :span="8">容量：{{ detailData?.capacity ?? '-' }}Ah</a-col>
         <a-col :span="8">电池数量：{{ detailData?.batteryCount ?? '-' }}块</a-col>
-        <a-col :span="8">排序：{{ detailData?.sort ?? '-' }}</a-col>
         <a-col :span="8">创建时间：{{ detailData?.createTime || '-' }}</a-col>
         <a-col :span="8">更新时间：{{ detailData?.updateTime || '-' }}</a-col>
       </a-row>
@@ -68,38 +64,12 @@
         :after="contentRecord?.after"
       />
     </a-modal>
-    <a-modal
-      v-model:open="editVisible"
-      title="编辑型号"
-      width="600px"
-      destroy-on-close
-      @ok="handleEditOk"
-      @cancel="editVisible = false"
-    >
-      <a-form ref="editFormRef" :model="editForm" :rules="editRules" layout="vertical">
-        <a-row :gutter="16">
-          <a-col :span="12">
-            <a-form-item label="排序" name="sort">
-              <a-input-number
-                v-model:value="editForm.sort"
-                style="width: 100%"
-                :min="0"
-                :precision="0"
-                placeholder="请输入排序"
-              />
-            </a-form-item>
-          </a-col>
-        </a-row>
-      </a-form>
-    </a-modal>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
-import dayjs from '@/utils/dayjs'
+import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { message } from 'ant-design-vue'
 import { batteryModelList, operationList, batteryFields } from '../mock.js'
 import BasicChangeComparison from '@/views/car-rental/components/BasicChangeComparison.vue'
 
@@ -130,33 +100,6 @@ const handlePreview = (src, title = '图片') => {
 const handleViewContent = (record) => {
   contentRecord.value = record
   contentVisible.value = true
-}
-
-// 编辑弹窗：仅维护基础信息（与列表编辑弹窗字段保持一致）
-const editVisible = ref(false)
-const editFormRef = ref()
-const editForm = reactive({ sort: null })
-const editRules = {
-  sort: [{ required: true, message: '请输入排序', trigger: 'blur' }],
-}
-
-const handleEdit = () => {
-  editForm.sort = detailData.value?.sort ?? null
-  editVisible.value = true
-}
-
-const handleEditOk = async () => {
-  try {
-    await editFormRef.value.validate()
-  } catch {
-    return
-  }
-  Object.assign(detailData.value, {
-    sort: editForm.sort,
-    updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-  })
-  message.success('编辑成功')
-  editVisible.value = false
 }
 
 // 操作记录（基础数据变更留痕）

@@ -4,15 +4,6 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="所属代理商">
-              <a-select v-model:value="queryParams.agentId" placeholder="请选择" allow-clear>
-                <a-select-option v-for="item in agentOptions" :key="item.value" :value="item.value">
-                  {{ item.label }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="车型名称">
               <a-input v-model:value="queryParams.modelName" placeholder="请输入" />
             </a-form-item>
@@ -101,7 +92,7 @@
       </a-table>
     </a-card>
 
-    <!-- 新增/编辑弹窗：表单与管理平台车型表单一致，末尾追加运营侧归属字段 -->
+    <!-- 新增/编辑弹窗：表单与管理平台车型表单一致 -->
     <a-modal
       v-model:open="modalVisible"
       :title="formData.id ? '编辑车型' : '新增车型'"
@@ -116,13 +107,6 @@
         :label-col="{ span: 6 }"
         :wrapper-col="{ span: 16 }"
       >
-        <a-form-item label="所属品牌" name="brandId">
-          <a-select v-model:value="formData.brandId" placeholder="请选择" allow-clear>
-            <a-select-option v-for="item in brandOptions" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </a-select-option>
-          </a-select>
-        </a-form-item>
         <a-form-item label="车型名称" name="modelName">
           <a-input
             v-model:value="formData.modelName"
@@ -189,22 +173,6 @@
             :rows="3"
             :maxlength="255"
             show-count
-          />
-        </a-form-item>
-        <a-form-item label="所属代理商" name="agentId">
-          <a-select v-model:value="formData.agentId" placeholder="请选择" allow-clear>
-            <a-select-option v-for="item in agentOptions" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item label="排序" name="sort">
-          <a-input-number
-            v-model:value="formData.sort"
-            style="width: 100%"
-            :min="0"
-            :precision="0"
-            placeholder="请输入排序"
           />
         </a-form-item>
       </a-form>
@@ -330,29 +298,13 @@ import { vehicleTemplates } from '../../mock/model-templates'
 const router = useRouter()
 const route = useRoute()
 
-// 代理商 / 品牌选项（实际应从接口获取）
-const agentOptions = [
-  { label: '雅迪代理商A', value: '1' },
-  { label: '爱玛总代理', value: '2' },
-  { label: '台铃代理', value: '3' },
-]
-
-const brandOptions = [
-  { label: '雅迪', value: '1' },
-  { label: '爱玛', value: '2' },
-  { label: '台铃', value: '3' },
-]
-
 const queryParams = reactive({
-  agentId: undefined,
   modelName: '',
   protocolType: undefined,
   enabled: undefined,
 })
 
 const columns = [
-  { title: '所属代理商', dataIndex: 'agentName', key: 'agentName', width: 140 },
-  { title: '所属品牌', dataIndex: 'brandName', key: 'brandName', width: 100 },
   { title: '车型名称', dataIndex: 'modelName', key: 'modelName', width: 120 },
   { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 90 },
   { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 90 },
@@ -360,7 +312,6 @@ const columns = [
   { title: '启动方式', dataIndex: 'startModeText', key: 'startMode', width: 120 },
   { title: '车型介绍', dataIndex: 'modelIntro', key: 'modelIntro', ellipsis: true },
   { title: '数量', dataIndex: 'vehicleCount', key: 'vehicleCount', width: 100 },
-  { title: '排序', dataIndex: 'sort', key: 'sort', width: 100 },
   { title: '状态', key: 'status', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
@@ -389,7 +340,6 @@ const fetchData = () => {
 }
 
 const handleReset = () => {
-  queryParams.agentId = undefined
   queryParams.modelName = ''
   queryParams.protocolType = undefined
   queryParams.enabled = undefined
@@ -422,15 +372,12 @@ const thumbnailFileList = ref([])
 
 const emptyForm = () => ({
   id: null,
-  brandId: undefined,
-  agentId: undefined,
   modelName: '',
   modelImage: '',
   thumbnailImage: '',
   modelIntro: '',
   protocolType: undefined,
   startMode: undefined,
-  sort: 99,
 })
 
 const formData = reactive(emptyForm())
@@ -450,8 +397,6 @@ const validateModelUnique = (_rule, value) => {
 }
 
 const rules = {
-  brandId: [{ required: true, message: '请选择所属品牌', trigger: 'change' }],
-  agentId: [{ required: true, message: '请选择所属代理商', trigger: 'change' }],
   modelName: [
     { required: true, message: '请输入车型名称', trigger: 'blur' },
     { max: 64, message: '车型名称最多64位', trigger: 'blur' },
@@ -545,7 +490,6 @@ const openTemplatePicker = () => {
 }
 
 const applyTemplate = (tpl) => {
-  formData.brandId = tpl.brandId
   formData.modelName = tpl.modelName
   formData.modelImage = tpl.modelImage
   formData.thumbnailImage = tpl.thumbnailImage
@@ -588,12 +532,8 @@ const handleEdit = (record) => {
 
 const doSave = () => {
   const startModeMap = { oneKey: '一键启动', knobUnlock: '解旋钮锁' }
-  const brandName = brandOptions.find((item) => item.value === formData.brandId)?.label || ''
-  const agentName = agentOptions.find((item) => item.value === formData.agentId)?.label || ''
   const submitData = {
     ...formData,
-    brandName,
-    agentName,
     startModeText: formData.startMode ? startModeMap[formData.startMode] : '-',
   }
   if (formData.id) {

@@ -4,15 +4,6 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="所属代理商">
-              <a-select v-model:value="queryParams.agentId" placeholder="请选择" allow-clear>
-                <a-select-option v-for="item in agentOptions" :key="item.value" :value="item.value">
-                  {{ item.label }}
-                </a-select-option>
-              </a-select>
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
             <a-form-item label="型号名称">
               <a-input v-model:value="queryParams.modelName" placeholder="请输入" />
             </a-form-item>
@@ -101,13 +92,6 @@
         :label-col="{ span: 6 }"
         :wrapper-col="{ span: 16 }"
       >
-        <a-form-item label="所属品牌" name="brandId">
-          <a-select v-model:value="formData.brandId" placeholder="请选择" allow-clear>
-            <a-select-option v-for="item in brandOptions" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </a-select-option>
-          </a-select>
-        </a-form-item>
         <a-form-item label="型号名称" name="modelName">
           <a-input
             v-model:value="formData.modelName"
@@ -177,22 +161,6 @@
             :rows="3"
             :maxlength="255"
             show-count
-          />
-        </a-form-item>
-        <a-form-item label="所属代理商" name="agentId">
-          <a-select v-model:value="formData.agentId" placeholder="请选择" allow-clear>
-            <a-select-option v-for="item in agentOptions" :key="item.value" :value="item.value">
-              {{ item.label }}
-            </a-select-option>
-          </a-select>
-        </a-form-item>
-        <a-form-item label="排序" name="sort">
-          <a-input-number
-            v-model:value="formData.sort"
-            style="width: 100%"
-            :min="0"
-            :precision="0"
-            placeholder="请输入排序"
           />
         </a-form-item>
       </a-form>
@@ -270,22 +238,7 @@ import { batteryTemplates } from '../../../mock/model-templates'
 const route = useRoute()
 const router = useRouter()
 
-// 代理商 / 品牌选项（实际应从接口获取）
-const agentOptions = [
-  { label: '雅迪代理商A', value: '1' },
-  { label: '爱玛总代理', value: '2' },
-  { label: '台铃代理', value: '3' },
-]
-
-const brandOptions = [
-  { label: '雅迪', value: '1' },
-  { label: '爱玛', value: '2' },
-  { label: '台铃', value: '3' },
-]
-
 const columns = [
-  { title: '所属代理商', dataIndex: 'agentName', key: 'agentName', width: 140 },
-  { title: '所属品牌', dataIndex: 'brandName', key: 'brandName', width: 100 },
   { title: '型号名称', dataIndex: 'modelName', key: 'modelName', width: 120 },
   { title: '电池主图', dataIndex: 'mainImage', key: 'mainImage', width: 90 },
   { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 90 },
@@ -293,7 +246,6 @@ const columns = [
   { title: '容量（Ah）', dataIndex: 'capacity', key: 'capacity', width: 120 },
   { title: '型号介绍', dataIndex: 'remark', key: 'remark', ellipsis: true },
   { title: '数量', dataIndex: 'batteryCount', key: 'batteryCount', width: 100 },
-  { title: '排序', dataIndex: 'sort', key: 'sort', width: 80 },
   { title: '状态', key: 'status', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
@@ -301,7 +253,6 @@ const columns = [
 ]
 
 const queryParams = reactive({
-  agentId: undefined,
   modelName: '',
   enabled: undefined,
 })
@@ -327,15 +278,12 @@ const thumbnailFileList = ref([])
 
 const emptyForm = () => ({
   id: null,
-  brandId: undefined,
-  agentId: undefined,
   modelName: '',
   voltage: undefined,
   capacity: undefined,
   mainImage: '',
   thumbnailImage: '',
   remark: '',
-  sort: 99,
 })
 
 const formData = reactive(emptyForm())
@@ -350,8 +298,6 @@ const validateModelUnique = (_rule, value) => {
 }
 
 const rules = {
-  brandId: [{ required: true, message: '请选择所属品牌', trigger: 'change' }],
-  agentId: [{ required: true, message: '请选择所属代理商', trigger: 'change' }],
   modelName: [
     { required: true, message: '请输入型号名称', trigger: 'blur' },
     { max: 64, message: '型号名称最多64位', trigger: 'blur' },
@@ -423,7 +369,6 @@ onMounted(() => {
 })
 
 const handleReset = () => {
-  queryParams.agentId = undefined
   queryParams.modelName = ''
   queryParams.enabled = undefined
   pagination.value.current = 1
@@ -519,7 +464,6 @@ const openTemplatePicker = () => {
 }
 
 const applyTemplate = (tpl) => {
-  formData.brandId = tpl.brandId
   formData.modelName = tpl.modelName
   formData.mainImage = tpl.mainImage
   formData.thumbnailImage = tpl.thumbnailImage
@@ -563,16 +507,12 @@ const handleEdit = (record) => {
 }
 
 const doSave = () => {
-  const brandName = brandOptions.find((item) => item.value === formData.brandId)?.label || ''
-  const agentName = agentOptions.find((item) => item.value === formData.agentId)?.label || ''
   if (formData.id) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
     if (index !== -1) {
       dataList.value[index] = {
         ...dataList.value[index],
         ...formData,
-        brandName,
-        agentName,
         updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       }
     }
@@ -580,8 +520,6 @@ const doSave = () => {
   } else {
     dataList.value.push({
       ...formData,
-      brandName,
-      agentName,
       id: Date.now(),
       batteryCount: 0,
       enabled: true,
