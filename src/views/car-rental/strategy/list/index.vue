@@ -405,7 +405,7 @@ const columns = [
   { title: '日租倍率', key: 'dailyRate', width: 100 },
   { title: '周租折扣', key: 'weeklyDiscount', width: 100 },
   { title: '月租折扣', key: 'monthlyDiscount', width: 100 },
-  { title: '押金（IDR）', dataIndex: 'depositAmount', key: 'depositAmount', width: 120 },
+  { title: '押金', dataIndex: 'depositAmount', key: 'depositAmount', width: 120 },
   { title: '押金退还天数', dataIndex: 'depositRefundDay', width: 120 },
   { title: '操作', key: 'action', width: 150, fixed: 'right' },
 ]

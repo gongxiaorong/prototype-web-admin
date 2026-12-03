@@ -23,20 +23,12 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="账号">
-              <a-input v-model:value="queryParams.account" :maxlength="64" placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="手机号">
-              <a-input v-model:value="queryParams.phone" :maxlength="15" placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-        </a-row>
-        <a-row :gutter="16">
-          <a-col :span="6">
-            <a-form-item label="邮箱">
-              <a-input v-model:value="queryParams.email" :maxlength="64" placeholder="请输入" />
+            <a-form-item label="用户信息">
+              <a-input
+                v-model:value="queryParams.userKeyword"
+                :maxlength="64"
+                placeholder="请输入账号 / 手机号 / 邮箱"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -57,6 +49,8 @@
               </a-select>
             </a-form-item>
           </a-col>
+        </a-row>
+        <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="支付渠道">
               <a-select
@@ -85,8 +79,6 @@
               </a-select>
             </a-form-item>
           </a-col>
-        </a-row>
-        <a-row :gutter="16">
           <a-col :span="6">
             <a-form-item label="创建时间">
               <a-range-picker
@@ -219,11 +211,11 @@ const columns = [
   { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 180 },
   { title: '用户信息', key: 'accountInfo', width: 220 },
   { title: '设备编号', dataIndex: 'deviceNo', key: 'deviceNo', width: 160 },
-  { title: '单价（IDR）', dataIndex: 'unitPrice', key: 'unitPrice', width: 140 },
+  { title: '单价', dataIndex: 'unitPrice', key: 'unitPrice', width: 140 },
   { title: '订单状态', dataIndex: 'orderStatus', key: 'orderStatus', width: 100 },
   { title: '选择充电时长', dataIndex: 'selectedDuration', key: 'selectedDuration', width: 140 },
   { title: '实际充电时长', dataIndex: 'actualDuration', key: 'actualDuration', width: 140 },
-  { title: '订单金额（IDR）', dataIndex: 'orderAmount', key: 'orderAmount', width: 140 },
+  { title: '订单金额', dataIndex: 'orderAmount', key: 'orderAmount', width: 140 },
   { title: '支付渠道', dataIndex: 'payChannel', key: 'payChannel', width: 120 },
   { title: '支付状态', dataIndex: 'payStatus', key: 'payStatus', width: 100 },
   { title: '支付时间', dataIndex: 'payTime', key: 'payTime', width: 180 },
@@ -234,9 +226,7 @@ const columns = [
 const queryParams = reactive({
   storeId: null,
   orderNo: '',
-  account: '',
-  phone: '',
-  email: '',
+  userKeyword: '',
   orderStatus: null,
   payChannel: null,
   payStatus: null,
@@ -278,9 +268,15 @@ const fetchData = () => {
     let list = chargingOrderMock.slice()
     if (queryParams.storeId) list = list.filter((i) => i.storeId === queryParams.storeId)
     if (queryParams.orderNo) list = list.filter((i) => i.orderNo.includes(queryParams.orderNo))
-    if (queryParams.account) list = list.filter((i) => i.account.includes(queryParams.account))
-    if (queryParams.phone) list = list.filter((i) => i.phone.includes(queryParams.phone))
-    if (queryParams.email) list = list.filter((i) => i.email.includes(queryParams.email))
+    // 用户信息：账号 / 手机号 / 邮箱任一命中即可
+    if (queryParams.userKeyword) {
+      const kw = queryParams.userKeyword.trim().toLowerCase()
+      list = list.filter((i) =>
+        [i.account, i.phone, i.email].some((v) =>
+          String(v || '').toLowerCase().includes(kw),
+        ),
+      )
+    }
     if (queryParams.orderStatus)
       list = list.filter((i) => i.orderStatus === queryParams.orderStatus)
     if (queryParams.payChannel) list = list.filter((i) => i.payChannel === queryParams.payChannel)
@@ -306,9 +302,7 @@ const handleReset = () => {
   Object.assign(queryParams, {
     storeId: null,
     orderNo: '',
-    account: '',
-    phone: '',
-    email: '',
+    userKeyword: '',
     orderStatus: null,
     payChannel: null,
     payStatus: null,

@@ -73,6 +73,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="最后信号时间">
+              <a-range-picker v-model:value="queryParams.lastSignalTime" style="width: 100%" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="最后定位时间">
               <a-range-picker v-model:value="queryParams.lastLocationTime" style="width: 100%" />
             </a-form-item>
@@ -123,12 +128,24 @@
               record.onlineStatus === 1 ? '在线' : '离线'
             }}</a-tag>
           </template>
+          <template v-else-if="column.key === 'lastSignalTime'">
+            {{ record.lastSignalTime || '-' }}
+          </template>
           <template v-else-if="column.key === 'boundUser'">
             <template v-if="record.boundUser && record.boundUser !== '-'">
-              <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
-              <a v-if="record.userContact" class="contact-link" @click="goUserDetail(record)">
-                {{ record.userContact }}
-              </a>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
+              </div>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">
+                  {{ record.userPhone || '-' }}
+                </a>
+              </div>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">
+                  {{ record.userEmail || '-' }}
+                </a>
+              </div>
             </template>
             <template v-else>-</template>
           </template>
@@ -228,6 +245,7 @@ const columns = [
   { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'statusText', key: 'status', width: 100 },
   { title: '放电状态', dataIndex: 'dischargeStatus', key: 'dischargeStatus', width: 100 },
+  { title: '最后信号时间', dataIndex: 'lastSignalTime', key: 'lastSignalTime', width: 180 },
   { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '操作', key: 'action', width: 180, fixed: 'right' },
@@ -256,6 +274,7 @@ const queryParams = reactive({
   onlineStatus: undefined,
   status: undefined,
   dischargeStatus: undefined,
+  lastSignalTime: null,
   lastLocationTime: null,
 })
 
@@ -281,13 +300,15 @@ const dataList = ref([
     modelId: '1',
     modelName: 'YD-BAT-001',
     boundUser: 'user001',
-    userContact: '+86 13571893628',
+    userPhone: '+86 13571893628',
+    userEmail: 'user001@example.com',
     onlineStatus: 1,
     status: 2,
     statusText: '租用中',
     dischargeStatus: 'allow',
     sort: 1,
     createTime: '2026-05-20 10:30:00',
+    lastSignalTime: '2026-08-04 09:20:00',
     lastLocationTime: '2026-08-04 09:15:30',
   },
   {
@@ -303,6 +324,7 @@ const dataList = ref([
     dischargeStatus: 'forbid',
     sort: 2,
     createTime: '2026-05-21 14:05:12',
+    lastSignalTime: '2026-08-03 18:50:00',
     lastLocationTime: '2026-08-03 18:42:11',
   },
   {
@@ -312,13 +334,15 @@ const dataList = ref([
     modelId: '2',
     modelName: 'YD-BAT-002',
     boundUser: 'user003',
-    userContact: '+86 13900001111',
+    userPhone: '+86 13900001111',
+    userEmail: 'user003@example.com',
     onlineStatus: 1,
     status: 1,
     statusText: '占用中',
     dischargeStatus: 'allow',
     sort: 3,
     createTime: '2026-05-22 09:12:48',
+    lastSignalTime: '2026-08-04 08:00:00',
     lastLocationTime: '2026-08-04 07:50:05',
   },
   {
@@ -328,13 +352,15 @@ const dataList = ref([
     modelId: '2',
     modelName: 'YD-BAT-002',
     boundUser: 'user004',
-    userContact: '+86 13700002222',
+    userPhone: '+86 13700002222',
+    userEmail: 'user004@example.com',
     onlineStatus: 0,
     status: 3,
     statusText: '已买断',
     dischargeStatus: 'forbid',
     sort: 4,
     createTime: '2026-03-12 11:00:00',
+    lastSignalTime: '2026-07-20 16:35:00',
     lastLocationTime: '2026-07-20 16:30:12',
   },
 ])
@@ -401,6 +427,7 @@ const handleReset = () => {
   queryParams.onlineStatus = undefined
   queryParams.status = undefined
   queryParams.dischargeStatus = undefined
+  queryParams.lastSignalTime = null
   queryParams.lastLocationTime = null
   pagination.value.current = 1
   fetchData()
@@ -530,6 +557,7 @@ const handleShopModalCancel = () => {
 <style scoped>
 .contact-link {
   display: block;
+  color: #1677ff;
   font-size: 12px;
   line-height: 20px;
 }

@@ -36,6 +36,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="车牌号">
+              <a-input v-model:value="queryParams.plateNo" placeholder="请输入" allow-clear />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="中控编号">
               <a-input v-model:value="queryParams.controllerNo" placeholder="请输入" allow-clear />
             </a-form-item>
@@ -75,6 +80,11 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
+            <a-form-item label="最后信号时间">
+              <a-range-picker v-model:value="queryParams.lastSignalTime" style="width: 100%" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="最后定位时间">
               <a-range-picker v-model:value="queryParams.lastLocationTime" style="width: 100%" />
             </a-form-item>
@@ -105,6 +115,8 @@
             </template>
           </a-dropdown>
           <a-button type="primary"> 匹配编辑 </a-button>
+          <a-button type="primary" @click="handleExport">车辆导出</a-button>
+          <a-button type="primary" @click="handleDownloadReport">下载车辆报表</a-button>
         </a-space>
       </template>
       <a-table
@@ -117,6 +129,12 @@
           <template v-if="column.key === 'controllerNo'">
             {{ record.controllerNo || '-' }}
           </template>
+          <template v-else-if="column.key === 'plateNo'">
+            {{ record.plateNo || '-' }}
+          </template>
+          <template v-else-if="column.key === 'lastSignalTime'">
+            {{ record.lastSignalTime || '-' }}
+          </template>
           <template v-else-if="column.key === 'onlineStatus'">
             <a-tag :color="onlineStatusColor[record.onlineStatus]">
               {{ record.onlineStatus === 1 ? '在线' : '离线' }}
@@ -124,10 +142,19 @@
           </template>
           <template v-else-if="column.key === 'boundUser'">
             <template v-if="record.boundUser && record.boundUser !== '-'">
-              <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
-              <a v-if="record.userContact" class="contact-link" @click="goUserDetail(record)">
-                {{ record.userContact }}
-              </a>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">{{ record.boundUser }}</a>
+              </div>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">
+                  {{ record.userPhone || '-' }}
+                </a>
+              </div>
+              <div>
+                <a class="contact-link" @click="goUserDetail(record)">
+                  {{ record.userEmail || '-' }}
+                </a>
+              </div>
             </template>
             <template v-else>-</template>
           </template>
@@ -191,6 +218,15 @@
             <a-input v-model:value="formData.vin" placeholder="请输入" :maxlength="17" />
           </a-form-item>
         </template>
+        <a-form-item label="车牌号">
+          <a-input
+            v-model:value="formData.plateNo"
+            placeholder="请输入车牌号"
+            :maxlength="64"
+            show-count
+            allow-clear
+          />
+        </a-form-item>
         <a-form-item
           v-if="selectedModelProtocol === 'TCP'"
           label="中控编号"
@@ -295,10 +331,12 @@ const queryParams = reactive({
   shopId: undefined,
   modelId: undefined,
   vin: '',
+  plateNo: '',
   controllerNo: '',
   onlineStatus: undefined,
   operationStatus: undefined,
   motorStatus: undefined,
+  lastSignalTime: null,
   lastLocationTime: null,
 })
 
@@ -346,6 +384,7 @@ const formData = reactive({
   shopName: '',
   modelId: undefined,
   vin: '',
+  plateNo: '',
   controllerNo: '',
 })
 
@@ -373,14 +412,17 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L12345678901234567',
+    plateNo: 'B 1234 XYZ',
     controllerNo: '',
     onlineStatus: 1,
     boundUser: 'user001',
-    userContact: '+86 13571893628',
+    userPhone: '+86 13571893628',
+    userEmail: 'user001@example.com',
     operationStatus: 2,
     operationStatusText: '租用中',
     motorStatus: 0,
     motorStatusText: '未锁',
+    lastSignalTime: '2026-08-04 09:20:00',
     lastLocationTime: '2026-08-04 09:15:30',
     createTime: '2026-08-01 10:30:00',
   },
@@ -391,14 +433,17 @@ const dataList = ref([
     modelId: '2',
     modelName: '电动两轮-高配版',
     vin: 'L98765432109876543',
+    plateNo: 'B 5678 ABC',
     controllerNo: 'KZ-2026-0012',
     onlineStatus: 0,
     boundUser: '-',
-    userContact: '',
+    userPhone: '',
+    userEmail: '',
     operationStatus: 2,
     operationStatusText: '租用中',
     motorStatus: 1,
     motorStatusText: '已锁',
+    lastSignalTime: '2026-08-03 18:50:00',
     lastLocationTime: '2026-08-03 18:42:11',
     createTime: '2026-08-02 14:20:00',
   },
@@ -409,14 +454,17 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L55556666777788889',
+    plateNo: 'D 9012 DEF',
     controllerNo: '',
     onlineStatus: 1,
     boundUser: 'user002',
-    userContact: '359878734@qq.com',
+    userPhone: '+86 13800001111',
+    userEmail: '359878734@qq.com',
     operationStatus: 1,
     operationStatusText: '占用中',
     motorStatus: 0,
     motorStatusText: '未锁',
+    lastSignalTime: '2026-08-04 08:00:00',
     lastLocationTime: '2026-08-04 07:50:05',
     createTime: '2026-08-03 09:10:00',
   },
@@ -427,14 +475,17 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L11112222333344445',
+    plateNo: 'B 3456 GHI',
     controllerNo: 'KZ-2026-0033',
     onlineStatus: 1,
     boundUser: '-',
-    userContact: '',
+    userPhone: '',
+    userEmail: '',
     operationStatus: 0,
     operationStatusText: '空闲',
     motorStatus: 0,
     motorStatusText: '未锁',
+    lastSignalTime: '2026-08-04 10:05:00',
     lastLocationTime: '2026-08-04 10:02:18',
     createTime: '2026-08-04 08:00:00',
   },
@@ -445,14 +496,17 @@ const dataList = ref([
     modelId: '2',
     modelName: '电动两轮-高配版',
     vin: 'L66667777888899990',
+    plateNo: 'B 7890 JKL',
     controllerNo: 'KZ-2026-0045',
     onlineStatus: 0,
     boundUser: 'user004',
-    userContact: '+86 13700002222',
+    userPhone: '+86 13700002222',
+    userEmail: 'user004@example.com',
     operationStatus: 3,
     operationStatusText: '已买断',
     motorStatus: 0,
     motorStatusText: '未锁',
+    lastSignalTime: '2026-07-20 16:35:00',
     lastLocationTime: '2026-07-20 16:30:12',
     createTime: '2026-03-12 11:00:00',
   },
@@ -461,11 +515,13 @@ const dataList = ref([
 const columns = [
   { title: '车型', dataIndex: 'modelName', key: 'modelName', width: 160 },
   { title: '车架号', dataIndex: 'vin', key: 'vin', width: 200 },
+  { title: '车牌号', dataIndex: 'plateNo', key: 'plateNo', width: 140 },
   { title: '中控编号', dataIndex: 'controllerNo', key: 'controllerNo', width: 140 },
   { title: '关联用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
   { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'operationStatusText', key: 'operationStatus', width: 100 },
   { title: '电机状态', dataIndex: 'motorStatusText', key: 'motorStatus', width: 100 },
+  { title: '最后信号时间', dataIndex: 'lastSignalTime', key: 'lastSignalTime', width: 180 },
   { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '操作', key: 'action', width: 180, fixed: 'right' },
@@ -477,6 +533,7 @@ const defaultForm = () => ({
   shopName: '',
   modelId: undefined,
   vin: '',
+  plateNo: '',
   controllerNo: '',
 })
 
@@ -501,6 +558,7 @@ const handleEdit = (record) => {
     shopName: record.shopName,
     modelId: record.modelId,
     vin: record.vin,
+    plateNo: record.plateNo || '',
     controllerNo: record.controllerNo,
   })
   modalVisible.value = true
@@ -519,6 +577,15 @@ const handleAddMenuClick = ({ key }) => {
   } else if (key === 'template') {
     message.info('下载导入模板功能开发中')
   }
+}
+
+// 车辆导出 / 下载车辆报表（原型占位）
+const handleExport = () => {
+  message.info('车辆导出功能开发中')
+}
+
+const handleDownloadReport = () => {
+  message.info('下载车辆报表功能开发中')
 }
 
 const handleModalOk = async () => {
@@ -613,10 +680,12 @@ const handleReset = () => {
     shopId: undefined,
     modelId: undefined,
     vin: '',
+    plateNo: '',
     controllerNo: '',
     onlineStatus: undefined,
     operationStatus: undefined,
     motorStatus: undefined,
+    lastSignalTime: null,
     lastLocationTime: null,
   })
   searchModelOptions.value = []
@@ -629,6 +698,7 @@ fetchData()
 <style scoped>
 .contact-link {
   display: block;
+  color: #1677ff;
   font-size: 12px;
   line-height: 20px;
 }

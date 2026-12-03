@@ -50,14 +50,14 @@ const batteryNoOptions = [
 const visible = ref(false)
 const batteryNo = ref('')
 
-// 型号文案与轨迹面板一致：限制了 → 名称「、」拼接；无限制字段时直接展示自身型号；否则「不限制」
+// 型号文案与轨迹面板一致：限制了 → 名称「、」拼接；无限制字段时直接展示自身型号；否则「全部」
 const modelText = computed(() => {
   const d = props.orderDetail
   const limit = d?.batteryModelList
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []
   if (list.length) return list.join('、')
   if (d?.batteryModelList === undefined && d?.batteryModel) return d.batteryModel
-  return '不限制'
+  return '全部'
 })
 
 const title = computed(() =>

@@ -18,7 +18,7 @@
         </a-col>
         <a-col :span="8">电压：{{ detailData?.voltage ?? '-' }}V</a-col>
         <a-col :span="8">容量：{{ detailData?.capacity ?? '-' }}Ah</a-col>
-        <a-col :span="8">电池数量：{{ detailData?.batteryCount ?? '-' }}块</a-col>
+        <a-col :span="8">数量：{{ detailData?.batteryCount ?? '-' }}块</a-col>
         <a-col :span="8">创建时间：{{ detailData?.createTime || '-' }}</a-col>
         <a-col :span="8">更新时间：{{ detailData?.updateTime || '-' }}</a-col>
       </a-row>

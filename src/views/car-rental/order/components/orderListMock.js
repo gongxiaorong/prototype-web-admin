@@ -55,12 +55,12 @@ const accounts = [
 // 产品基础信息：金额、型号、设备编号
 const productSeed = {
   vehicle: (n) => {
-    const models = ['V3', 'V5', 'V2']
-    const model = models[n % models.length]
+    const models = ['YD-E-Bike Lite', 'YD-E-Bike Pro', 'YD-E-Bike Max']
+    const names = ['标准骑行商品', '轻享骑行商品', '长租骑行商品']
     return {
       orderNoPrefix: 'YD',
-      productName: `雅迪 ${model}`,
-      vehicleModel: model,
+      productName: names[n % names.length],
+      vehicleModel: models[n % models.length],
       vin: `LVFAC2AG5J30${String(10000 + n)}`,
       batteryModel: '',
       batteryNo: '',
@@ -72,9 +72,10 @@ const productSeed = {
   battery: (n) => {
     const models = ['YD-BAT-001', 'YD-BAT-002', 'YD-BAT-003']
     const model = models[n % models.length]
+    const names = ['换电畅享商品', '电池租用商品']
     return {
       orderNoPrefix: 'BAT',
-      productName: '雅迪电池',
+      productName: names[n % names.length],
       vehicleModel: '',
       vin: '',
       batteryModel: model,
@@ -118,6 +119,8 @@ const buildRenewals = (record, status, n) => {
     {
       subOrderNo: `${record.orderNo}-R1`,
       renewType: 'MANUAL',
+      rentType: record.rentType,
+      rentCount: record.rentCount,
       newRentStart: base.format(fmt),
       newRentEnd: base.add(3, 'day').format(fmt),
       renewRentFee: record.rentFee,
@@ -127,11 +130,14 @@ const buildRenewals = (record, status, n) => {
     {
       subOrderNo: `${record.orderNo}-R2`,
       renewType: 'AUTO',
+      rentType: record.rentType,
+      rentCount: record.rentCount,
       newRentStart: base.add(3, 'day').format(fmt),
       newRentEnd: base.add(6, 'day').format(fmt),
       renewRentFee: record.rentFee,
       subPayStatus: n % 2 === 0 ? '待支付' : '已支付',
-      payChannel: record.payChannel,
+      // 自动续租由系统按期扣款，支付渠道默认钱包
+      payChannel: 'WALLET',
     },
   ]
 }
@@ -140,8 +146,8 @@ const buildRenewals = (record, status, n) => {
 const adjustBills = (record, status) => {
   const bills = record.installmentBills || []
   bills.forEach((bill) => {
-    // 账期支付渠道沿用订单渠道（覆盖 2C2P / 线下 / 钱包）
-    bill.payChannel = record.payChannel
+    // 账期按期从钱包扣款：支付渠道默认钱包，不跟随订单渠道
+    bill.payChannel = 'WALLET'
     bill.payStatus = '待支付'
     bill.overdueStatus = '正常'
     bill.overdueDays = 0
@@ -172,26 +178,24 @@ const adjustBills = (record, status) => {
     }
   }
   if (status === 'BUYOUT') {
+    // 买断 = 一次性付清剩余款项：剩余账期全部转为已支付（不作废、不逾期）
     payFirst(3)
-    bills.filter((b) => b.periodNo > 4).forEach((b) => {
-      b.cancelled = true
+    bills.forEach((b) => {
+      b.cancelled = false
+      b.payStatus = '已支付'
+      b.overdueStatus = '正常'
+      b.overdueDays = 0
+      b.payTime = b.dueDate
     })
-    // 买断金额 = 被作废的剩余期数 × 期租金 + 尾款
-    record.buyoutAmount =
-      bills.filter((b) => b.cancelled).length * (Number(record.periodRent) || 0) +
-      (Number(record.finalPayment) || 0)
   }
   if (status === 'COMPLETED') {
-    // 以租代购的「已终止」：剩余账期作废
+    // 以租代购的「已终止」：剩余未付账期作废，支付状态置为已取消
     payFirst(2)
     bills.filter((b) => b.periodNo > 3).forEach((b) => {
       b.cancelled = true
-    })
-  }
-  if (status === 'CANCELLED') {
-    bills.forEach((b) => {
-      b.cancelled = true
-      b.payStatus = '待支付'
+      b.payStatus = '已取消'
+      b.overdueStatus = '正常'
+      b.overdueDays = 0
       b.payTime = '-'
     })
   }
@@ -228,7 +232,7 @@ const anchorRtoTimeline = (record, status) => {
   } else if (status === 'CANCELLED') {
     targetStart = today.subtract(2, 'day')
   } else {
-    // 已买断 / 已终止：最后一个有效账期止于昨天
+    // 已完成 / 已终止：最后一个有效账期止于昨天
     targetStart = today.subtract(1, 'day').subtract(lastNo * step, 'day')
   }
 
@@ -365,8 +369,8 @@ const buildRecord = ({ mode, status, productType, seq, payChannel }) => {
     attachMockInstallmentBills(record, 12)
     adjustBills(record, status)
     anchorRtoTimeline(record, status)
-    // 第 2..N 期由绑定车辆 / 电池触发创建：未绑定（已创建 / 待绑定）时只有首期
-    if (['CREATED', 'READY'].includes(status)) {
+    // 第 2..N 期由绑定车辆 / 电池触发创建：未绑定（已创建 / 待绑定 / 已取消）时只有首期
+    if (['CREATED', 'READY', 'CANCELLED'].includes(status)) {
       record.installmentBills = []
     }
     // 尾款：独立应收项，买断 / 终止时随订单结清
@@ -379,9 +383,15 @@ const buildRecord = ({ mode, status, productType, seq, payChannel }) => {
       record.finalPaymentStatus = '已支付'
       record.finalPaymentPayTime = record.completeTime
     } else if (status === 'COMPLETED') {
-      // 终止分期：未付尾款作废
-      record.finalPaymentStatus = '已作废'
+      // 终止分期：未付尾款作废，状态置为已取消
+      record.finalPaymentStatus = '已取消'
       record.finalPaymentPayTime = '-'
+    }
+    // 原型演示：为指定订单模拟一笔首付（仅已创建订单有）
+    if (orderNo === 'YDR202660011') {
+      record.downPayment = 200000
+      record.downPaymentComposition = 'fixed'
+      record.downPaymentItems = []
     }
   }
   return record

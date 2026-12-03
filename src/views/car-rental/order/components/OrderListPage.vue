@@ -19,45 +19,42 @@
           </a-col>
           <a-col :span="6">
             <a-form-item label="订单编号">
+              <a-input v-model:value="queryParams.orderNo" allow-clear placeholder="请输入" />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="用户信息">
               <a-input
-                v-model:value="queryParams.orderNo"
+                v-model:value="queryParams.userKeyword"
                 allow-clear
-                placeholder="请输入"
+                placeholder="请输入账号 / 手机号 / 邮箱"
               />
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="账号">
-              <a-input v-model:value="queryParams.account" allow-clear placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="手机号">
-              <a-input v-model:value="queryParams.phone" allow-clear placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="邮箱">
-              <a-input v-model:value="queryParams.email" allow-clear placeholder="请输入" />
-            </a-form-item>
-          </a-col>
-          <a-col :span="6">
-            <a-form-item label="商品构成">
+            <a-form-item label="商品类型">
               <a-select
-                v-model:value="queryParams.productType"
+                v-model:value="queryParams.productTypes"
                 mode="multiple"
                 allow-clear
                 placeholder="请选择"
                 style="width: 100%"
-              >
-                <a-select-option
-                  v-for="item in productTypeOptions"
-                  :key="item.value"
-                  :value="item.value"
-                >
-                  {{ item.label }}
-                </a-select-option>
-              </a-select>
+                :options="productTypeOptions"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
+            <a-form-item label="商品信息">
+              <a-select
+                v-model:value="queryParams.productNames"
+                mode="multiple"
+                allow-clear
+                show-search
+                option-filter-prop="label"
+                placeholder="请输入搜索"
+                style="width: 100%"
+                :options="productOptions"
+              />
             </a-form-item>
           </a-col>
           <a-col :span="6">
@@ -85,7 +82,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="租赁方案">
+            <a-form-item :label="isRto ? '租赁方案' : '租赁方案'">
               <a-select
                 v-model:value="queryParams.rentTypes"
                 mode="multiple"
@@ -141,35 +138,19 @@
             </a-tag>
           </template>
           <template v-else-if="column.key === 'productInfo'">
-            <div>
-              {{ record.productType === 'battery' ? record.batteryModel || record.productName || '-' : record.productName || '-' }}
-            </div>
+            <!-- 统一商品模型：商品名 → 车型 / 电池型号 → 车架号 → 电池编号；后三行仅已绑定资产时展示 -->
+            <div>{{ record.productName || '-' }}</div>
             <template v-if="isAssetBound(record)">
-              <div v-if="record.productType === 'vehicle'">
-                <a v-if="record.vin" class="contact-link" @click="goVehicleDetail(record)">
-                  {{ record.vin }}
-                </a>
-                <span v-else>-</span>
+              <div class="product-sub-text">{{ productModelText(record) || '-' }}</div>
+              <div v-if="record.vin">
+                <a class="contact-link" @click="goVehicleDetail(record)">{{ record.vin }}</a>
               </div>
-              <div v-else-if="record.productType === 'battery'">
-                <a v-if="record.batteryNo" class="contact-link" @click="goBatteryDetail(record)">
+              <div v-if="record.batteryNo">
+                <a class="contact-link" @click="goBatteryDetail(record)">
                   {{ record.batteryNo }}
                 </a>
-                <span v-else>-</span>
-              </div>
-              <div v-else class="product-sub-text">
-                {{ productModelText(record) || '-' }}</div>
-              <div v-if="record.productType === 'package'">
-                <a v-if="record.vin" class="contact-link" @click="goVehicleDetail(record)">
-                  {{ record.vin }}
-                </a>
-                <a v-if="record.batteryNo" class="contact-link" @click="goBatteryDetail(record)">
-                  {{ record.batteryNo }}
-                </a>
-                <span v-if="!record.vin && !record.batteryNo">-</span>
               </div>
             </template>
-            <div v-else class="product-sub-text">-</div>
           </template>
           <template v-else-if="column.key === 'accountInfo'">
             <div>
@@ -197,6 +178,15 @@
           <template v-else-if="column.key === 'leaseRange'">
             {{ getLeaseRange(record) }}
           </template>
+          <template v-else-if="column.key === 'renewRecord'">
+            <template v-if="record.renewSubOrders?.length">
+              <div>{{ record.renewSubOrders.length }} 条</div>
+              <div v-if="renewPendingCount(record)" class="renew-pending">
+                待支付 {{ renewPendingCount(record) }} 条
+              </div>
+            </template>
+            <span v-else>-</span>
+          </template>
           <template v-else-if="column.key === 'orderStatus'">
             <a-tag :color="getOrderStatusColor(record.orderStatus, record.businessMode)">
               {{ getOrderStatusText(record.orderStatus, record.businessMode) }}
@@ -214,19 +204,32 @@
           <template v-else-if="column.key === 'rentFee'">
             <div class="amount-text">已支付 {{ formatAmount(getLifecyclePaidRent(record)) }}</div>
             <div class="amount-text amount-sub-text">
-              待支付 {{ formatAmount(sumBalance(getLifecycleRentFee(record), getLifecyclePaidRent(record))) }}
+              待支付
+              {{
+                formatAmount(sumBalance(getLifecycleRentFee(record), getLifecyclePaidRent(record)))
+              }}
             </div>
           </template>
           <template v-else-if="column.key === 'deposit'">
-            <div class="amount-text">已支付 {{ formatAmount(getLifecyclePaidDeposit(record)) }}</div>
+            <div class="amount-text">
+              已支付 {{ formatAmount(getLifecyclePaidDeposit(record)) }}
+            </div>
             <div class="amount-text amount-sub-text">
-              待支付 {{ formatAmount(sumBalance(getLifecycleDeposit(record), getLifecyclePaidDeposit(record))) }}
+              待支付
+              {{
+                formatAmount(
+                  sumBalance(getLifecycleDeposit(record), getLifecyclePaidDeposit(record)),
+                )
+              }}
             </div>
           </template>
           <template v-else-if="column.key === 'total'">
             <div class="amount-text">已支付 {{ formatAmount(getLifecyclePaidTotal(record)) }}</div>
             <div class="amount-text amount-sub-text">
-              待支付 {{ formatAmount(sumBalance(getLifecycleTotal(record), getLifecyclePaidTotal(record))) }}
+              待支付
+              {{
+                formatAmount(sumBalance(getLifecycleTotal(record), getLifecyclePaidTotal(record)))
+              }}
             </div>
           </template>
           <template v-else-if="column.key === 'action'">
@@ -242,7 +245,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import dayjs from '@/utils/dayjs'
 import {
@@ -289,11 +292,27 @@ const listTitle = computed(() => props.title || '订单列表')
 
 const shopOptions = ['旗舰店', '体验店', '直营店']
 
-const productTypeOptions = [
-  { label: '车辆', value: 'vehicle' },
-  { label: '电池', value: 'battery' },
-  { label: '车辆+电池', value: 'package' },
-]
+// 商品类型选项：与租赁商品页枚举一致
+const productTypeOptions = computed(() =>
+  Object.entries(productTypeTextMap).map(([value, label]) => ({ value, label })),
+)
+
+// 商品信息选项：取当前业务模式订单中出现的商品，按已选商品类型过滤；label 带类型，支持本地搜索
+const productOptions = computed(() => {
+  const typeFilter = queryParams.productTypes
+  const map = new Map()
+  orderListMock
+    .filter((record) => (record.businessMode || 'lease') === props.mode)
+    .filter((record) => !typeFilter.length || typeFilter.includes(record.productType))
+    .forEach((record) => {
+      if (!record.productName || map.has(record.productName)) return
+      map.set(record.productName, {
+        value: record.productName,
+        label: `${record.productName}（${productTypeTextMap[record.productType] || '-'}）`,
+      })
+    })
+  return [...map.values()]
+})
 
 // 租赁方案选项：以租代购不支持时租，筛选项同步剔除
 const rentTypeOptions = computed(() =>
@@ -312,17 +331,26 @@ const statusOrder = computed(() => getOrderStatusOrderMap(props.mode))
 const createDefaultQueryParams = () => ({
   shopName: undefined,
   orderNo: '',
-  account: '',
-  phone: '',
-  email: '',
+  userKeyword: '',
   assetNo: '',
-  productType: [],
+  productTypes: [],
+  productNames: [],
   orderStatuses: [],
   rentTypes: [],
   rentTimeRange: null,
 })
 
 const queryParams = reactive(createDefaultQueryParams())
+
+// 商品类型变化后，移除已不在候选内的商品选择，避免两个条件互相冲突
+watch(
+  () => queryParams.productTypes,
+  () => {
+    const valid = new Set(productOptions.value.map((item) => item.value))
+    queryParams.productNames = queryParams.productNames.filter((name) => valid.has(name))
+  },
+  { deep: true },
+)
 
 const pagination = ref({
   current: 1,
@@ -343,9 +371,9 @@ const columns = computed(() => {
     { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 100 },
     { title: '订单编号', dataIndex: 'orderNo', key: 'orderNo', width: 170 },
     { title: '用户信息', key: 'accountInfo', width: 170 },
-    { title: '商品构成', key: 'productType', width: 100 },
-    { title: '产品信息', key: 'productInfo', width: 220 },
-    { title: '租赁方案', key: 'rentType', width: 110 },
+    { title: '商品类型', key: 'productType', width: 100 },
+    { title: '商品信息', key: 'productInfo', width: 240 },
+    { title: isRto.value ? '租赁方案' : '租赁方案', key: 'rentType', width: 110 },
     { title: '租期', key: 'leaseRange', width: 230 },
   ]
   if (!isLease.value) {
@@ -353,12 +381,15 @@ const columns = computed(() => {
       { title: '进度', key: 'rtoProgress', width: 110 },
       { title: '逾期', key: 'rtoOverdue', width: 130 },
     )
+  } else {
+    // 租赁列表保留「续租记录」列（以租代购无续租语义）
+    baseColumns.push({ title: '续租记录', key: 'renewRecord', width: 120 })
   }
   baseColumns.push(
     { title: '订单状态', key: 'orderStatus', width: 100 },
-    { title: '租金 (IDR)', key: 'rentFee', width: 140 },
-    { title: '押金 (IDR)', key: 'deposit', width: 140 },
-    { title: '合计 (IDR)', key: 'total', width: 150 },
+    { title: '租金', key: 'rentFee', width: 140 },
+    { title: '押金', key: 'deposit', width: 140 },
+    { title: '合计', key: 'total', width: 150 },
     { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
     { title: '操作', key: 'action', fixed: 'right', width: 100 },
   )
@@ -368,9 +399,12 @@ const columns = computed(() => {
 // 待支付金额 = 应收 - 已支付（不小于 0）
 const sumBalance = (amount, paid) => Math.max(Number(amount || 0) - Number(paid || 0), 0)
 
+// 续租记录：续租单总数与其中待支付条数（已取消不计）
+const renewPendingCount = (record) =>
+  (record.renewSubOrders || []).filter((r) => (r.subPayStatus || '') === '待支付').length
+
 // 是否已绑定具体资产：已创建 / 待绑定 / 已取消 尚未绑定车辆、电池
-const isAssetBound = (record) =>
-  !['CREATED', 'READY', 'CANCELLED'].includes(record.orderStatus)
+const isAssetBound = (record) => !['CREATED', 'READY', 'CANCELLED'].includes(record.orderStatus)
 
 // 产品信息副标题：车辆展示车型，电池展示电池型号，组合商品展示车型 / 电池型号
 const productModelText = (record) => {
@@ -393,15 +427,23 @@ const getRtoOverdueText = (record) => {
 
 const keywordMatch = (value, keyword) => {
   if (!keyword) return true
-  return String(value || '').toLowerCase().includes(keyword.trim().toLowerCase())
+  return String(value || '')
+    .toLowerCase()
+    .includes(keyword.trim().toLowerCase())
 }
 
 const matchFilters = (record) => {
   if (queryParams.shopName && record.shopName !== queryParams.shopName) return false
   if (!keywordMatch(record.orderNo, queryParams.orderNo)) return false
-  if (!keywordMatch(record.account, queryParams.account)) return false
-  if (!keywordMatch(record.phone, queryParams.phone)) return false
-  if (!keywordMatch(record.email, queryParams.email)) return false
+  // 用户信息：账号 / 手机号 / 邮箱任一命中即可
+  if (
+    queryParams.userKeyword &&
+    !keywordMatch(record.account, queryParams.userKeyword) &&
+    !keywordMatch(record.phone, queryParams.userKeyword) &&
+    !keywordMatch(record.email, queryParams.userKeyword)
+  ) {
+    return false
+  }
   // 设备编号：车架号与电池编号统一模糊匹配
   if (
     queryParams.assetNo &&
@@ -410,13 +452,13 @@ const matchFilters = (record) => {
   ) {
     return false
   }
-  if (queryParams.productType.length && !queryParams.productType.includes(record.productType)) {
+  if (queryParams.productTypes.length && !queryParams.productTypes.includes(record.productType)) {
     return false
   }
-  if (
-    queryParams.orderStatuses.length &&
-    !queryParams.orderStatuses.includes(record.orderStatus)
-  ) {
+  if (queryParams.productNames.length && !queryParams.productNames.includes(record.productName)) {
+    return false
+  }
+  if (queryParams.orderStatuses.length && !queryParams.orderStatuses.includes(record.orderStatus)) {
     return false
   }
   if (queryParams.rentTypes.length && !queryParams.rentTypes.includes(record.rentType)) {
@@ -437,10 +479,7 @@ const fetchData = async () => {
     const list = orderListMock
       .filter((record) => (record.businessMode || 'lease') === props.mode)
       .filter(matchFilters)
-      .sort(
-        (a, b) =>
-          (statusOrder[a.orderStatus] ?? 99) - (statusOrder[b.orderStatus] ?? 99),
-      )
+      .sort((a, b) => (statusOrder[a.orderStatus] ?? 99) - (statusOrder[b.orderStatus] ?? 99))
     dataList.value = list
     pagination.value.total = list.length
   } finally {
@@ -510,5 +549,11 @@ fetchData()
 
 .amount-sub-text {
   color: rgba(0, 0, 0, 0.45);
+}
+
+.renew-pending {
+  color: #ff4d4f;
+  font-size: 12px;
+  line-height: 20px;
 }
 </style>

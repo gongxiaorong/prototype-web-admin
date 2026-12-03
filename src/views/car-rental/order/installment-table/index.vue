@@ -28,7 +28,7 @@
           <span v-else>-</span>
         </template>
         <template v-else-if="column.key === 'action'">
-          <a-space v-if="!record.cancelled">
+          <a-space v-if="!record.cancelled && !record.isDown">
             <!-- 确认支付：钱包 / 线下支付的账期支持人工确认收款 -->
             <a
               v-if="
@@ -46,7 +46,11 @@
               @click="handleOpenRefund(record)"
               >退款</a
             >
-            <a v-if="!record.isBill" @click="openFundDetail(record)">改价记录</a>
+            <a
+              v-if="!record.isBill && record.priceChanges?.length"
+              @click="openFundDetail(record)"
+              >改价记录</a
+            >
             <a
               v-if="['部分退款', '退款中', '全部退款'].includes(record.payStatusText)"
               @click="handleRefundRecord(record)"
@@ -168,7 +172,7 @@ const renderTotalCell = ({ record }) =>
 
 // ===== 表头枚举筛选 + 账期排序（受控 sortOrder） =====
 const channelText = (record) =>
-  ['待支付', '已作废'].includes(record.payStatusText) ? '-' : record.payChannelText || '-'
+  ['待支付', '已取消'].includes(record.payStatusText) ? '-' : record.payChannelText || '-'
 
 // 支付状态完整枚举（与后端字典一致）
 const PAY_STATUS_OPTIONS = ['待支付', '支付中', '已支付', '退款中', '部分退款', '全部退款', '已取消']
@@ -189,8 +193,19 @@ const columns = computed(() => {
       title: '期次',
       key: 'orderType',
       width: 110,
-      customRender: ({ record }) =>
-        record.isFinal ? '尾款' : `第${record.periodNo}/${record.periodCount}期`,
+      customRender: ({ record }) => {
+        if (record.isDown) return '首付'
+        return record.isFinal ? '尾款' : `第${record.periodNo}/${record.periodCount}期`
+      },
+      // 排序底层按创建时间；首付/首期固定最前、尾款固定最后，中间账期按创建时间 + 期次
+      sorter: (a, b) => {
+        const rank = (r) => (r.isDown ? 0 : r.isMain ? 1 : r.isFinal ? 3 : 2)
+        if (rank(a) !== rank(b)) return rank(a) - rank(b)
+        const byCreate = String(a.createTime || '').localeCompare(String(b.createTime || ''))
+        if (byCreate !== 0) return byCreate
+        return (Number(a.periodNo) || 0) - (Number(b.periodNo) || 0)
+      },
+      sortOrder: sortState.value.columnKey === 'orderType' ? sortState.value.order : null,
     },
     {
       title: '账期',
@@ -198,9 +213,6 @@ const columns = computed(() => {
       width: 240,
       customRender: ({ record }) =>
         record.isFinal ? '-' : `${record.rentStart || '-'} ~ ${record.rentEnd || '-'}`,
-      sorter: (a, b) => String(a.rentStart || '').localeCompare(String(b.rentStart || '')),
-      sortOrder:
-        sortState.value.columnKey === 'rentPeriod' ? sortState.value.order : null,
     },
     {
       title: '付款日',
@@ -208,9 +220,9 @@ const columns = computed(() => {
       width: 170,
       customRender: ({ record }) => record.dueDate || '-',
     },
-    { title: '租金 (IDR)', key: 'rentFee', width: 170, customRender: renderRentCell },
-    { title: '押金 (IDR)', key: 'deposit', width: 120, customRender: renderDepositCell },
-    { title: '合计 (IDR)', key: 'total', width: 140, customRender: renderTotalCell },
+    { title: '租金', key: 'rentFee', width: 170, customRender: renderRentCell },
+    { title: '押金', key: 'deposit', width: 120, customRender: renderDepositCell },
+    { title: '合计', key: 'total', width: 140, customRender: renderTotalCell },
     {
       title: '支付状态',
       key: 'payStatus',
@@ -229,7 +241,7 @@ const columns = computed(() => {
       title: '支付渠道',
       key: 'payChannel',
       width: 120,
-      // 未支付 / 已作废的账期没有实际支付渠道
+      // 未支付 / 已取消的账期没有实际支付渠道
       customRender: ({ record }) => channelText(record),
       filters: enumFilters(PAY_CHANNEL_OPTIONS),
       onFilter: (value, record) => channelText(record) === value,
@@ -247,18 +259,20 @@ const statusColor = (status) =>
       ? 'gold'
       : status === '全部退款'
         ? 'red'
-        : status === '已作废'
+        : status === '已取消'
           ? 'default'
           : 'orange'
 
-// 首期（主订单）+ 第 2..N 期账期（买断后作废的账期保留展示）+ 尾款行
+// 首期（主订单）+ 第 2..N 期账期（终止分期后作废的账期保留展示）+ 尾款行
 const rows = computed(() => {
   const d = props.orderDetail
   if (!d) return []
-  // 首期应付时间 = 期初 + 付款日偏移
-  const mainDueDate = d.rentStart
-    ? dayjs(d.rentStart).add(Number(d.payDayOffset) || 0, 'day').format('YYYY-MM-DD HH:mm:ss')
-    : '-'
+  // 首期应付时间 = 期初 + 付款日偏移；已支付的首期冻结在支付时点，不随付款日调整
+  const mainPaid = !!d.payTime && d.payTime !== '-'
+  const mainDueDate =
+    mainPaid || !d.rentStart
+      ? d.payTime || '-'
+      : dayjs(d.rentStart).add(Number(d.payDayOffset) || 0, 'day').format('YYYY-MM-DD HH:mm:ss')
   const main = {
     rowKey: d.orderNo,
     isMain: true,
@@ -289,16 +303,20 @@ const rows = computed(() => {
     priceChanges: d.priceChanges || [],
     paySplitAudits: d.paySplitAudits || [],
   }
-  const bills = (d.installmentBills || []).map((b) => ({
+  const bills = [...(d.installmentBills || [])]
+    // 账期行按创建时间升序排列（历史行在前，重排生成的新账期在后）
+    .sort((a, b) => String(a.createTime || '').localeCompare(String(b.createTime || '')))
+    .map((b) => ({
     rowKey: b.billNo,
     orderKindText: '账期',
     isBill: true,
     periodNo: b.periodNo,
     periodCount: b.periodCount,
     orderNo: b.billNo,
-    rentFee: b.cancelled ? 0 : b.rentAmount,
+    rentFee: b.rentAmount,
     deposit: 0,
-    pricingSnapshot: b.cancelled ? null : d.pricingSnapshot,
+    pricingSnapshot: b.cancelled ? null : b.pricingSnapshot || d.pricingSnapshot,
+    createTime: b.createTime || d.createTime || '',
     rentType: d.rentType,
     rentCount: d.rentCount,
     rentStart: b.startTime,
@@ -308,10 +326,9 @@ const rows = computed(() => {
     overdueDays: b.overdueDays || 0,
     payChannel: b.payChannel,
     payChannelText: getPayChannelText(b.payChannel),
-    payStatusText: b.cancelled ? '已作废' : b.payStatus,
+    payStatusText: b.cancelled ? '已取消' : b.payStatus,
     payStatusColor: b.cancelled ? 'default' : statusColor(b.payStatus),
     payTime: b.payTime || '-',
-    createTime: d.createTime || '-',
     canOperate: !b.cancelled && b.payStatus === '待支付',
     cancelled: b.cancelled,
     paymentSplit: null,
@@ -319,6 +336,45 @@ const rows = computed(() => {
     priceChanges: [],
     paySplitAudits: [],
   }))
+  // 首付：仅整单重构后存在，单独一行排在首期之前；随首期一并收取，无独立操作
+  const downPayment = Number(d.downPayment) || 0
+  const downRow =
+    downPayment > 0
+      ? (() => {
+          const step =
+            d.rentStart && d.rentEnd
+              ? Math.max(1, dayjs(d.rentEnd).diff(dayjs(d.rentStart), 'day'))
+              : 1
+          const start = dayjs(d.rentStart || undefined).subtract(step, 'day')
+          const paid = d.payStatus === 'PAID'
+          return {
+            rowKey: `${d.orderNo}-DOWN`,
+            isDown: true,
+            orderKindText: '首付',
+            orderNo: `${d.orderNo}-DOWN`,
+            rentFee: downPayment,
+            deposit: 0,
+            rentStart: start.format('YYYY-MM-DD HH:mm:ss'),
+            rentEnd: d.rentStart || '-',
+            dueDate: start
+              .add(Number(d.payDayOffset) || 0, 'day')
+              .format('YYYY-MM-DD HH:mm:ss'),
+            overdueStatus: '正常',
+            overdueDays: 0,
+            payChannel: paid ? d.payChannel : '',
+            payChannelText: paid ? getPayChannelText(d.payChannel) : '-',
+            payStatusText: paid ? '已支付' : '待支付',
+            payStatusColor: paid ? 'green' : 'orange',
+            payTime: paid ? d.payTime || '-' : '-',
+            createTime: d.createTime || '',
+            canOperate: false,
+            cancelled: false,
+            refundRecords: [],
+            priceChanges: [],
+            paySplitAudits: [],
+          }
+        })()
+      : null
   // 尾款：定价方案配置 > 0 才生成，绑定后随账期出账；应缴日 = 最后一期付款日
   const finalStatus = d.finalPaymentStatus || '待支付'
   const finalOverdueDays = getFinalPaymentOverdueDays(d)
@@ -347,12 +403,19 @@ const rows = computed(() => {
           payStatusColor: statusColor(finalStatus),
           payTime: d.finalPaymentPayTime || '-',
           canOperate: finalStatus === '待支付',
-          cancelled: finalStatus === '已作废',
+          cancelled: finalStatus === '已取消',
           refundRecords: d.finalPaymentRefundRecords || (d.finalPaymentRefundRecords = []),
           priceChanges: d.finalPaymentPriceChanges || (d.finalPaymentPriceChanges = []),
         }
       : null
-  return [main, ...bills, ...(finalRow ? [finalRow] : [])]
+  // 已创建且已配置首付（未绑定）：第 1 期尚未创建，账期表只展示首付行
+  const skipFirst = d.orderStatus === 'CREATED' && downPayment > 0
+  return [
+    ...(downRow ? [downRow] : []),
+    ...(skipFirst ? [] : [main]),
+    ...bills,
+    ...(finalRow ? [finalRow] : []),
+  ]
 })
 
 const nowStr = () => {
@@ -380,7 +443,8 @@ const handleRowPaySplit = (row) => {
     orderNo: row.orderNo,
     rentFee: row.rentFee,
     deposit: row.isBill || row.isFinal ? null : row.deposit,
-    payChannel: row.payChannel,
+    // 首期 / 续租单带费用构成，可逐项直改；账期与尾款只有金额
+    items: row.isBill || row.isFinal ? [] : row.pricingSnapshot?.items || [],
   })
 }
 
@@ -390,7 +454,7 @@ const findMoneyTarget = (orderNo) => {
   return (d.installmentBills || []).find((b) => b.billNo === orderNo) || d
 }
 
-const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit }) => {
+const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit, newItems }) => {
   const d = props.orderDetail
   // 尾款改价：只调整订单尾款金额，记录挂到订单尾款
   if (orderNo === `${d.orderNo}-FINAL`) {
@@ -406,6 +470,10 @@ const handlePaySplitSuccess = ({ orderNo, changeRecords, newRent, newDeposit }) 
   } else {
     target.rentFee = newRent
     target.deposit = newDeposit
+    // 逐项改价后同步费用构成
+    if (Array.isArray(newItems) && target.pricingSnapshot) {
+      target.pricingSnapshot.items = newItems
+    }
   }
   if (!Array.isArray(target.priceChanges)) target.priceChanges = []
   target.priceChanges.unshift(...changeRecords)
@@ -420,6 +488,8 @@ const handleOpenRefund = (row) => {
   refundChannelRef.value?.open(row, {
     title: '订单退款',
     mode: 'refund',
+    // 首期 / 续租单带费用构成，按明细逐项退款；账期与尾款只有金额
+    items: row.isBill || row.isFinal ? [] : row.pricingSnapshot?.items || [],
   })
 }
 

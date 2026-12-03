@@ -3,7 +3,8 @@
  *
  * 订单列表的 租赁时间 / 租金 / 合计 覆盖「主订单 + 未取消续租单 + 未作废账期」，
  * 与订单详情费用明细（fee-detail）的聚合口径保持一致；押金仅主订单持有。
- * 已取消的续租单、买断后作废的账期保留展示但不计费、不计入租赁时间。
+ * 已取消的续租单、终止分期后作废的账期保留展示但不计费、不计入租赁时间；
+ * 买断为一次性付清剩余款项，剩余账期全部转为已支付（不作废）。
  */
 import dayjs from '@/utils/dayjs'
 
@@ -14,7 +15,7 @@ export const getActiveRenewals = (record) =>
 // 是否以租代购订单
 export const isRentToOwnOrder = (record) => record?.businessMode === 'rentToOwn'
 
-// 有效账期（买断后剩余账期作废，不再计费）
+// 有效账期（终止分期后剩余账期作废，不再计费）
 export const getInstallmentBills = (record) =>
   (record?.installmentBills || []).filter((b) => !b.cancelled)
 
@@ -60,7 +61,7 @@ export const hasRtoFinalPayment = (record) => (Number(record?.finalPayment) || 0
 export const getLifecycleTotal = (record) => {
   const billed = (record?.installmentBills || []).length > 0
   const finalPayment =
-    billed && record?.finalPaymentStatus !== '已作废' && hasRtoFinalPayment(record)
+    billed && record?.finalPaymentStatus !== '已取消' && hasRtoFinalPayment(record)
       ? Number(record?.finalPayment) || 0
       : 0
   return getLifecycleRentFee(record) + getLifecycleDeposit(record) + finalPayment
@@ -86,7 +87,7 @@ export const getLifecyclePaidRent = (record) => {
 
 // 已支付尾款（尾款独立应收项，不计入租金列）
 export const getLifecyclePaidFinal = (record) =>
-  record?.finalPaymentStatus === '已作废' || !hasRtoFinalPayment(record)
+  record?.finalPaymentStatus === '已取消' || !hasRtoFinalPayment(record)
     ? 0
     : PAID_STATUSES.includes(record?.finalPaymentStatus)
       ? Number(record?.finalPayment) || 0
@@ -165,11 +166,13 @@ export const getRtoPayDayText = (record) => {
   return `到期后${offset - days}天`
 }
 
-// 调整付款日后，仅重算未支付账期的应缴日（已支付 / 已作废账期不变）
+// 调整付款日后，仅重算「未支付、未取消、且应缴日尚未过去」的账期（已支付 / 已取消 / 已到期账期不变）
 export const applyPayDayOffset = (record) => {
   const offset = Number(record?.payDayOffset) || 0
+  const today = dayjs().startOf('day')
   ;(record?.installmentBills || []).forEach((b) => {
     if (b.cancelled || b.payStatus !== '待支付') return
+    if (b.dueDate && dayjs(b.dueDate).startOf('day').isBefore(today)) return
     b.dueDate = dayjs(b.startTime).add(offset, 'day').format('YYYY-MM-DD HH:mm:ss')
   })
 }
