@@ -4,6 +4,15 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
+            <a-form-item label="所属门店">
+              <a-select v-model:value="queryParams.shopId" placeholder="请选择" allow-clear>
+                <a-select-option v-for="item in shopOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="车型名称">
               <a-input v-model:value="queryParams.modelName" placeholder="请输入" />
             </a-form-item>
@@ -83,7 +92,11 @@
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleConfig(record)">功能配置</a>
               <a @click="handleToggleStatus(record)">{{ record.enabled ? '禁用' : '启用' }}</a>
-              <a-popconfirm title="确认删除该车型？" @confirm="handleDelete(record)">
+              <a-popconfirm
+                v-if="!(Number(record.vehicleCount) > 0)"
+                title="确认删除该车型？"
+                @confirm="handleDelete(record)"
+              >
                 <a class="danger-text">删除</a>
               </a-popconfirm>
             </a-space>
@@ -298,7 +311,15 @@ import { vehicleTemplates } from '../../mock/model-templates'
 const router = useRouter()
 const route = useRoute()
 
+// 门店选项（实际应从接口获取）
+const shopOptions = [
+  { label: '雅迪总店', value: '1' },
+  { label: '雅迪代理商A', value: '2' },
+  { label: '雅迪门店B', value: '3' },
+]
+
 const queryParams = reactive({
+  shopId: undefined,
   modelName: '',
   protocolType: undefined,
   enabled: undefined,
@@ -340,18 +361,15 @@ const fetchData = () => {
 }
 
 const handleReset = () => {
+  queryParams.shopId = undefined
   queryParams.modelName = ''
   queryParams.protocolType = undefined
   queryParams.enabled = undefined
   fetchData()
 }
 
-// 删除：车型下仍有车辆时不允许删除
+// 删除：仅车型数量为 0 时展示入口
 const handleDelete = (record) => {
-  if (Number(record.vehicleCount) > 0) {
-    message.warning('该车型下仍有车辆，无法删除')
-    return
-  }
   dataList.value = dataList.value.filter((item) => item.id !== record.id)
   pagination.value.total = dataList.value.length
   message.success('删除成功')

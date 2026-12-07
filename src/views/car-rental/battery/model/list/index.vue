@@ -4,6 +4,15 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
+            <a-form-item label="所属门店">
+              <a-select v-model:value="queryParams.shopId" placeholder="请选择" allow-clear>
+                <a-select-option v-for="item in shopOptions" :key="item.value" :value="item.value">
+                  {{ item.label }}
+                </a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
+          <a-col :span="6">
             <a-form-item label="型号名称">
               <a-input v-model:value="queryParams.modelName" placeholder="请输入" />
             </a-form-item>
@@ -67,7 +76,11 @@
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleToggleStatus(record)">{{ record.enabled ? '禁用' : '启用' }}</a>
-              <a-popconfirm title="确认删除该型号？" @confirm="handleDelete(record)">
+              <a-popconfirm
+                v-if="!(Number(record.batteryCount) > 0)"
+                title="确认删除该型号？"
+                @confirm="handleDelete(record)"
+              >
                 <a class="danger-text">删除</a>
               </a-popconfirm>
             </a-space>
@@ -252,7 +265,15 @@ const columns = [
   { title: '操作', key: 'action', width: 260, fixed: 'right' },
 ]
 
+// 门店选项（实际应从接口获取）
+const shopOptions = [
+  { label: '雅迪总店', value: '1' },
+  { label: '雅迪代理商A', value: '2' },
+  { label: '雅迪门店B', value: '3' },
+]
+
 const queryParams = reactive({
+  shopId: undefined,
   modelName: '',
   enabled: undefined,
 })
@@ -349,12 +370,8 @@ const handleToggleStatus = (record) => {
   })
 }
 
-// 删除：型号下仍有电池时不允许删除
+// 删除：仅型号数量为 0 时展示入口
 const handleDelete = (record) => {
-  if (Number(record.batteryCount) > 0) {
-    message.warning('该型号下仍有电池，无法删除')
-    return
-  }
   dataList.value = dataList.value.filter((item) => item.id !== record.id)
   pagination.value.total = dataList.value.length
   message.success('删除成功')
@@ -369,6 +386,7 @@ onMounted(() => {
 })
 
 const handleReset = () => {
+  queryParams.shopId = undefined
   queryParams.modelName = ''
   queryParams.enabled = undefined
   pagination.value.current = 1
