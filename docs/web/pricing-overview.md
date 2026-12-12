@@ -14,6 +14,8 @@
 ```
 L0  本文（总览）
     ├── 术语、定价详情定义、端差异对照、版本矩阵
+    ├── prd-03a-pricing.md               定价流程说明（配置 / 展示 / 选卡）
+    └── prd-03b-rto-order.md             以租代购订单流程说明（账期 / 逾期 / 重排 / 终态）
     │
 L1  共享模型层
     └── price-entry-model-spec.md        数据模型 / 校验 / 计价 / 续租 / 生命周期 / 迁移
@@ -32,10 +34,13 @@ L2  端页面层
 
 | 你的目标 | 读什么 |
 |---|---|
+| 快速了解定价主流程 | [prd-03a-pricing.md](prd-03a-pricing.md) |
+| 快速了解以租代购订单主流程 | [prd-03b-rto-order.md](prd-03b-rto-order.md) |
 | 理解定价是什么、字段怎么定义 | 本文 §2 → [price-entry-model-spec.md](price-entry-model-spec.md) §2–§4 |
-| 改 Web 定价弹窗 | [price-entry-model-spec.md](price-entry-model-spec.md) §8 |
-| 改商户 App 定价页 | [b-app-spec.md](../app/b-app-spec.md) §4 |
+| 改 Web 定价弹窗 | [price-entry-model-spec.md](price-entry-model-spec.md) §8 + [pricing-axure-annotations.md](../axure/pricing-axure-annotations.md) §6–§8 |
+| 改商户 App 定价页 | [b-app-spec.md](../app/b-app-spec.md) §4 + [merchant-app-goods-pricing-axure-annotations.md](../axure/merchant-app-goods-pricing-axure-annotations.md) §9–§11 |
 | 改消费者 App 选卡/下单 | [c-app-spec.md](../app/c-app-spec.md) §3–§5 |
+| 改以租代购订单 / 账期 / 重排 | [order-flow.md](order-flow.md) §4 + [pricing-axure-annotations.md](../axure/pricing-axure-annotations.md) §9.3–§9.7 |
 | 交付给 App 执行 Agent | 对应端文档的「实施提示词」章节 |
 | 旧 4 周期数据如何迁移 | [price-entry-model-spec.md](price-entry-model-spec.md) §9 |
 

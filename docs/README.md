@@ -20,7 +20,9 @@ docs/
    - [web/prd-02-model-template-library.md](web/prd-02-model-template-library.md) — REQ-02 车型模板库
    - [web/prd-03-rto-and-pricing.md](web/prd-03-rto-and-pricing.md) — REQ-03 以租代购与定价
 3. [web/pricing-overview.md](web/pricing-overview.md) — **定价与下单链路总览**（文档地图、术语、定价详情定义、端差异）
-4. [web/price-entry-model-spec.md](web/price-entry-model-spec.md) — 定价共享模型（定版 v1.14，含 Web 页面规格）
+   - [web/prd-03a-pricing.md](web/prd-03a-pricing.md) — **定价流程说明**：定价挂商品、双模式价格卡、配置与选卡主流程；细节以 PR 标注为准
+   - [web/prd-03b-rto-order.md](web/prd-03b-rto-order.md) — **以租代购订单流程说明**：下单、账期、逾期锁单、重排、买断与终止主流程；细节以 PR 标注为准
+4. [web/price-entry-model-spec.md](web/price-entry-model-spec.md) — 定价共享模型（定版 v1.21，含 Web 页面规格）
 5. [app/mobile-overview.md](app/mobile-overview.md) — **移动端总纲**（组织口径、状态枚举、资金口径、订单卡片、操作矩阵、词表）
 6. [app/b-app-spec.md](app/b-app-spec.md) / [app/c-app-spec.md](app/c-app-spec.md) — 商户 App / 用户 App 端册
 7. [axure/pricing-axure-annotations.md](axure/pricing-axure-annotations.md) — 迭代一 Axure 元件标注（运营端 + 管理平台）
