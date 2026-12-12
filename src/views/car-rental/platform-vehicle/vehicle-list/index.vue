@@ -4,7 +4,7 @@
       <a-form>
         <a-row :gutter="16">
           <a-col :span="6">
-            <a-form-item label="品牌/代理商/门店">
+            <a-form-item label="品牌/运营商/门店">
               <a-cascader
                 v-model:value="queryParams.cascaderValue"
                 :options="cascaderOptions"
@@ -103,7 +103,7 @@
               </a-menu>
             </template>
           </a-dropdown>
-          <a-button type="primary"> 匹配编辑 </a-button>
+          <a-button type="primary"> 批量编辑 </a-button>
           <a-button type="primary" @click="handleExport">车辆导出</a-button>
           <a-button type="primary" @click="handleDownloadReport">下载车辆报表</a-button>
         </a-space>
@@ -172,10 +172,11 @@
         :wrapper-col="{ span: 16 }"
       >
         <a-form-item label="门店" name="shopId">
+          <span v-if="formData.id">{{ shopNameText }}</span>
           <a-select
+            v-else
             v-model:value="formData.shopId"
             placeholder="请选择"
-            :disabled="!!formData.id"
             @change="handleShopChange"
           >
             <a-select-option v-for="item in shopOptions" :key="item.value" :value="item.value">
@@ -200,7 +201,8 @@
             v-model:value="formData.vin"
             placeholder="请输入"
             :maxlength="17"
-           
+            show-count
+            allow-clear
           />
         </a-form-item>
         <a-form-item label="车牌号">
@@ -240,14 +242,14 @@ const modelProtocolMap = {
   2: 'TCP',
 }
 
-// 品牌/代理商/门店 级联选项
+// 品牌/运营商/门店 级联选项
 const cascaderOptions = [
   {
     label: '雅迪',
     value: '1',
     children: [
       {
-        label: '雅迪华北代理',
+        label: '雅迪华北运营商',
         value: '101',
         children: [
           { label: '雅迪北京店', value: '1001' },
@@ -255,7 +257,7 @@ const cascaderOptions = [
         ],
       },
       {
-        label: '雅迪华东代理',
+        label: '雅迪华东运营商',
         value: '102',
         children: [{ label: '雅迪上海店', value: '1003' }],
       },
@@ -266,7 +268,7 @@ const cascaderOptions = [
     value: '2',
     children: [
       {
-        label: '爱玛总代理',
+        label: '爱玛总运营商',
         value: '201',
         children: [{ label: '爱玛旗舰店', value: '2001' }],
       },
@@ -274,7 +276,7 @@ const cascaderOptions = [
   },
 ]
 
-// 代理商 → 车型选项（车型主数据归属代理商）
+// 运营商 → 车型选项（车型主数据归属运营商）
 const agentModelOptions = {
   101: [
     { label: '电动两轮-标准版', value: '1' },
@@ -288,11 +290,8 @@ const modelOptions = ref([])
 
 const handleCascaderChange = (value) => {
   queryParams.modelId = undefined
-  if (value && value.length >= 2) {
-    modelOptions.value = agentModelOptions[value[1]] || []
-  } else {
-    modelOptions.value = []
-  }
+  // 选到「运营商」或「门店」都按所属运营商取车型；仅选品牌时不展示车型
+  modelOptions.value = value && value.length >= 2 ? agentModelOptions[value[1]] || [] : []
 }
 
 // 表单：门店选项
@@ -302,14 +301,19 @@ const shopOptions = [
   { label: '雅迪门店B', value: '3' },
 ]
 
-// 门店 → 所属代理商（实际应从接口获取）
+// 门店 → 所属运营商（实际应从接口获取）
 const shopAgentMap = {
   1: '101',
   2: '101',
   3: '101',
 }
 
-// 表单：当前门店所属代理商下的可选车型
+// 编辑时门店以纯文本展示
+const shopNameText = computed(
+  () => shopOptions.find((item) => item.value === formData.shopId)?.label || '-',
+)
+
+// 表单：当前门店所属运营商下的可选车型
 const formModelOptions = computed(() => {
   if (!formData.shopId) return []
   return agentModelOptions[shopAgentMap[formData.shopId]] || []

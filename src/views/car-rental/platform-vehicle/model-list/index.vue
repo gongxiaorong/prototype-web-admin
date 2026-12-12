@@ -25,6 +25,14 @@
               </a-select>
             </a-form-item>
           </a-col>
+          <a-col :span="6">
+            <a-form-item label="状态">
+              <a-select v-model:value="queryParams.enabled" placeholder="请选择" allow-clear>
+                <a-select-option :value="true">启用</a-select-option>
+                <a-select-option :value="false">禁用</a-select-option>
+              </a-select>
+            </a-form-item>
+          </a-col>
         </a-row>
         <a-row justify="end">
           <a-col>
@@ -62,10 +70,17 @@
               style="object-fit: cover; border-radius: 4px"
             />
           </template>
+          <template v-else-if="column.key === 'status'">
+            <a-tag :color="record.enabled ? 'green' : 'default'">
+              {{ record.enabled ? '启用' : '禁用' }}
+            </a-tag>
+          </template>
           <template v-else-if="column.key === 'action'">
             <a-space>
               <a @click="handleEdit(record)">编辑</a>
               <a @click="handleConfig(record)">功能配置</a>
+              <a @click="handleToggleStatus(record)">{{ record.enabled ? '禁用' : '启用' }}</a>
+              <a class="danger-link" @click="handleDelete(record)">删除</a>
             </a-space>
           </template>
         </template>
@@ -87,12 +102,19 @@
         :label-col="{ span: 6 }"
         :wrapper-col="{ span: 16 }"
       >
+        <a-form-item label="所属品牌" name="brandId">
+          <a-select v-model:value="formData.brandId" placeholder="请选择" allow-clear>
+            <a-select-option v-for="item in brandOptions" :key="item.value" :value="item.value">
+              {{ item.label }}
+            </a-select-option>
+          </a-select>
+        </a-form-item>
         <a-form-item label="车型名称" name="modelName">
           <a-input
             v-model:value="formData.modelName"
             placeholder="请输入车型名称"
             :maxlength="64"
-           
+            show-count
           />
         </a-form-item>
         <a-form-item label="车型主图" name="modelImage">
@@ -152,7 +174,7 @@
             placeholder="请输入车型介绍"
             :rows="3"
             :maxlength="255"
-           
+            show-count
           />
         </a-form-item>
       </a-form>
@@ -210,75 +232,53 @@
 
 <script setup>
 import { ref, reactive, watch, computed } from 'vue'
-import { message } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
+import dayjs from '@/utils/dayjs'
+import { vehicleTemplates } from '../../mock/model-templates'
 
 // 品牌选项（实际应从接口获取）
 const brandOptions = [
-  { label: '雅迪', value: '1' },
-  { label: '爱玛', value: '2' },
-  { label: '台铃', value: '3' },
+  { label: '品牌A', value: '1' },
+  { label: '品牌B', value: '2' },
+  { label: '品牌C', value: '3' },
 ]
 
 const queryParams = reactive({
   brandId: undefined,
   modelName: '',
   protocolType: undefined,
+  enabled: undefined,
 })
 
 const columns = [
   { title: '所属品牌', dataIndex: 'brandName', key: 'brandName', width: 120 },
-  { title: '车型名称', dataIndex: 'modelName', key: 'modelName', width: 180 },
-  { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 100 },
-  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 140 },
+  { title: '车型名称', dataIndex: 'modelName', key: 'modelName', width: 120 },
+  { title: '车型主图', dataIndex: 'modelImage', key: 'modelImage', width: 90 },
+  { title: '缩略图', dataIndex: 'thumbnailImage', key: 'thumbnailImage', width: 90 },
   { title: '中控类型', dataIndex: 'protocolType', key: 'protocolType', width: 120 },
   { title: '启动方式', dataIndex: 'startModeText', key: 'startMode', width: 120 },
   { title: '车型介绍', dataIndex: 'modelIntro', key: 'modelIntro', ellipsis: true },
+  { title: '状态', key: 'status', width: 80 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
   { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
-  { title: '操作', key: 'action', width: 200, fixed: 'right' },
+  { title: '操作', key: 'action', width: 260, fixed: 'right' },
 ]
 
 const loading = ref(false)
-const dataList = ref([
-  {
-    id: 1,
-    brandName: '雅迪',
-    modelName: '电动两轮-标准版',
-    modelImage: 'https://placehold.co/454x454/1677ff/fff?text=Model-001',
-    thumbnailImage: 'https://placehold.co/170x170/1677ff/thumb-001',
-    protocolType: 'HTTP',
-    startMode: 'oneKey',
-    startModeText: '一键启动',
-    modelIntro: '标准版电动两轮车，适合城市日常通勤',
-    createTime: '2026-07-15 10:30:00',
-    updateTime: '2026-07-28 09:15:00',
-  },
-  {
-    id: 2,
-    brandName: '雅迪',
-    modelName: '电动两轮-高配版',
-    modelImage: 'https://placehold.co/454x454/52c41a/fff?text=Model-002',
-    thumbnailImage: 'https://placehold.co/170x170/52c41a/thumb-002',
-    protocolType: 'TCP',
-    startMode: '',
-    startModeText: '-',
-    modelIntro: '高配版电动两轮车，续航更长，动力更强',
-    createTime: '2026-07-20 14:20:00',
-    updateTime: '2026-07-30 16:40:00',
-  },
-])
+// 模板库数据（与运营端模板选择弹窗共享）
+const dataList = ref(vehicleTemplates)
 
-const pagination = ref({
+const pagination = computed(() => ({
   current: 1,
   pageSize: 10,
-  total: 2,
+  total: dataList.value.length,
   position: ['bottomCenter'],
   showQuickJumper: true,
   showSizeChanger: true,
   pageSizeOptions: ['10', '20', '50', '100'],
   showTotal: (total) => `共 ${total} 条`,
-})
+}))
 
 const fetchData = () => {
   loading.value = true
@@ -291,7 +291,35 @@ const handleReset = () => {
   queryParams.brandId = undefined
   queryParams.modelName = ''
   queryParams.protocolType = undefined
+  queryParams.enabled = undefined
   fetchData()
+}
+
+const handleToggleStatus = (record) => {
+  const actionText = record.enabled ? '禁用' : '启用'
+  Modal.confirm({
+    title: `${actionText}车型`,
+    content: `确定要${actionText}该车型吗？`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      record.enabled = !record.enabled
+      message.success(`车型已${actionText}`)
+    },
+  })
+}
+
+const handleDelete = (record) => {
+  Modal.confirm({
+    title: '删除车型',
+    content: '确定要删除该车型吗？',
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      dataList.value = dataList.value.filter((item) => item.id !== record.id)
+      message.success('删除成功')
+    },
+  })
 }
 
 const modalVisible = ref(false)
@@ -301,6 +329,7 @@ const thumbnailFileList = ref([])
 
 const formData = reactive({
   id: null,
+  brandId: undefined,
   modelName: '',
   modelImage: '',
   thumbnailImage: '',
@@ -309,10 +338,27 @@ const formData = reactive({
   startMode: undefined,
 })
 
+// 模板唯一键：品牌 + 车型名称 + 中控类型，冲突时表单内联提示
+const validateModelUnique = (_rule, value) => {
+  if (!value || !formData.brandId) return Promise.resolve()
+  const conflict = dataList.value.find(
+    (item) =>
+      item.id !== formData.id &&
+      item.brandId === formData.brandId &&
+      item.modelName === value &&
+      (item.protocolType || '') === (formData.protocolType || ''),
+  )
+  return conflict
+    ? Promise.reject('该品牌下已存在同名且同中控类型的车型')
+    : Promise.resolve()
+}
+
 const rules = {
+  brandId: [{ required: true, message: '请选择所属品牌', trigger: 'change' }],
   modelName: [
     { required: true, message: '请输入车型名称', trigger: 'blur' },
     { max: 64, message: '车型名称最多64位', trigger: 'blur' },
+    { validator: validateModelUnique, trigger: ['blur', 'change'] },
   ],
   modelImage: [{ required: true, message: '请上传车型主图', trigger: 'change' }],
   protocolType: [{ required: true, message: '请选择中控类型', trigger: 'change' }],
@@ -369,6 +415,7 @@ const handleAdd = () => {
   thumbnailFileList.value = []
   Object.assign(formData, {
     id: null,
+    brandId: undefined,
     modelName: '',
     modelImage: '',
     thumbnailImage: '',
@@ -397,9 +444,12 @@ const handleModalOk = async () => {
     return
   }
   const startModeMap = { oneKey: '一键启动', knobUnlock: '解旋钮锁' }
+  const brandName = brandOptions.find((item) => item.value === formData.brandId)?.label || ''
   const submitData = {
     ...formData,
+    brandName,
     startModeText: formData.startMode ? startModeMap[formData.startMode] : '-',
+    updateTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
   }
   if (formData.id) {
     const index = dataList.value.findIndex((item) => item.id === formData.id)
@@ -408,7 +458,7 @@ const handleModalOk = async () => {
     }
     message.success('编辑成功')
   } else {
-    dataList.value.push({ ...submitData, id: Date.now() })
+    dataList.value.push({ ...submitData, enabled: true, id: Date.now() })
     message.success('新增成功')
   }
   modalVisible.value = false
@@ -494,6 +544,12 @@ const handleConfigCancel = () => {
 </script>
 
 <style scoped>
+:deep(.ant-table-thead > tr > th) {
+  white-space: nowrap;
+}
+:deep(.ant-table-tbody > tr > td:last-child) {
+  white-space: nowrap;
+}
 .upload-tip {
   margin-top: 8px;
   font-size: 12px;
@@ -502,6 +558,9 @@ const handleConfigCancel = () => {
 }
 .upload-tip p {
   margin: 0;
+}
+.danger-link {
+  color: #ff4d4f;
 }
 .group-name {
   font-weight: 600;

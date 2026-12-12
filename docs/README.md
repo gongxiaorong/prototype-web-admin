@@ -46,7 +46,7 @@ docs/
 |------|------|------|
 | [prd-rental-org-pricing.md](web/prd-rental-org-pricing.md) | **本期需求总册（v2.0）**：需求背景、目标、术语表、需求拆分总览（REQ-01 / 02 / 03）、跨子需求共性规则（归属 / 金额格式 / 非功能 / 移动端口径）、上线与风险、附录 | 生效（需求入口） |
 | [prd-01-agent-owns-master-data.md](web/prd-01-agent-owns-master-data.md) | **REQ-01 门店配置权限剥离，运营商统一管控（v1.0）**：归属与唯一键、运营端去门店 / 去品牌、运营配置改运营商维度、充值订单、用户、设备资产保留门店、验收 | 生效，Web 已实现 |
-| [prd-02-model-template-library.md](web/prd-02-model-template-library.md) | **REQ-02 车型模板库（v1.0）**：预填机制与字段边界、平台端模板维护（列表 / 弹窗 / 功能配置）、运营端从模板库选择、运营端型号列表与删除校验、验收 | 生效，Web 已实现 |
+| [prd-02-model-template-library.md](web/prd-02-model-template-library.md) | **REQ-02 车型模板库（v1.2）**：预填机制与字段边界、平台端模板维护（列表 / 弹窗 / 功能配置）、运营端从模板库选择、运营端型号列表与删除入口显隐、验收 | 生效，Web 已实现 |
 | [prd-03-rto-and-pricing.md](web/prd-03-rto-and-pricing.md) | **REQ-03 以租代购与定价（v1.0）**：价格条目模型、RTO 定价与订单口径、校验（无唯一性）、门店范围 `shopIds`、Web 页面规格、生命周期、续租取价、`displayOrder`、迁移、验收 | 生效，Web 已实现 |
 | [pricing-overview.md](web/pricing-overview.md) | **定价与下单链路总览（v1.3）**：文档地图、统一术语（含「商品」）、定价详情三端定义、端差异对照、版本矩阵、维护约定 | 生效（定价链路入口；门店范围见 prd-03 §4.4） |
 | [price-entry-model-spec.md](web/price-entry-model-spec.md) | **定价共享模型（定版 v1.16）**：价格条目列表（含可选自定义名称）、校验（无唯一性、押金非必填）、计价、`displayOrder` 陈列排序、续租取价（手动可换卡 / 自动锁原卡）、生命周期、迁移 + Web 定价页规格 | 已定版，Web 已实施（门店范围见 prd-03 §4.4） |
