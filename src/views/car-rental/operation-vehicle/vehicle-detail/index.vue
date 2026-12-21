@@ -17,21 +17,6 @@
         <a-descriptions-item label="车牌号">{{ detailData?.plateNo || '-' }}</a-descriptions-item>
         <a-descriptions-item label="颜色">{{ detailData?.color || '-' }}</a-descriptions-item>
         <a-descriptions-item label="电机编号">{{ detailData?.motorNo || '-' }}</a-descriptions-item>
-        <a-descriptions-item label="中控类型">{{
-          detailData?.controllerType || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="中控版本">{{
-          detailData?.controllerVersion || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="控制器版本">{{
-          detailData?.controlVersion || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="仪表版本">{{
-          detailData?.meterVersion || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="蓝牙Mac地址">{{
-          detailData?.bluetoothMac || '-'
-        }}</a-descriptions-item>
         <a-descriptions-item label="运营状态">
           <a-tag :color="statusColor[detailData?.operationStatus]">{{
             detailData?.operationStatusText || '-'
@@ -69,69 +54,14 @@
             {{ detailData?.onlineStatus === 1 ? '在线' : '离线' }}
           </a-tag>
         </a-descriptions-item>
-        <a-descriptions-item label="休眠状态">{{
-          detailData?.sleepStatus || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="蓝牙状态">{{
-          detailData?.bluetoothStatus || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="通电状态">{{
-          detailData?.powerStatus || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="电池状态">
-          {{ detailData?.batteryStatus || '-' }}
-          <a-tag v-if="detailData?.batteryStatus === '未知'" color="orange" class="ml-gap"
-            >关锁</a-tag
-          >
-        </a-descriptions-item>
         <a-descriptions-item label="电池电量"
           >主 {{ detailData?.batteryMainLevel || '0%' }} 副
           {{ detailData?.batterySubLevel || '0%' }}</a-descriptions-item
         >
-        <a-descriptions-item label="电机状态">
+        <a-descriptions-item label="电机锁状态">
           <a-tag :color="motorStatusColor[motorStatus]">{{ motorStatusText }}</a-tag>
-          <template v-if="motorStatus === 0">
-            <a @click="handleLockMotor">锁定</a>
-          </template>
-          <template v-else>
-            <a @click="handleUnlockMotor">解锁</a>
-          </template>
-        </a-descriptions-item>
-        <a-descriptions-item label="卫星数量">{{
-          detailData?.satelliteCount ?? '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="GSM信号">{{
-          detailData?.gsmSignal || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="骑行状态">{{
-          detailData?.ridingStatus || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="运动状态">{{
-          detailData?.motionStatus || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="车载状态">
-          {{ detailData?.onboardStatus || '-' }}
-          <a-tag v-if="detailData?.onboardStatus === '未知'" color="orange" class="ml-gap"
-            >关锁</a-tag
-          >
-        </a-descriptions-item>
-        <a-descriptions-item label="座垫锁状态">
-          {{ detailData?.seatLockStatus || '-' }}
-          <a-tag v-if="detailData?.seatLockStatus === '未知'" color="orange" class="ml-gap"
-            >关锁</a-tag
-          >
-        </a-descriptions-item>
-        <a-descriptions-item label="轮毂锁状态">
-          {{ detailData?.wheelLockStatus || '-' }}
-          <a-tag v-if="detailData?.wheelLockStatus === '未知'" color="orange" class="ml-gap"
-            >关锁</a-tag
-          >
-        </a-descriptions-item>
-        <a-descriptions-item label="转把状态">
-          {{ detailData?.throttleStatus || '-' }}
-          <a-tag v-if="detailData?.throttleStatus === '未知'" color="orange" class="ml-gap"
-            >关锁</a-tag
-          >
+          <a class="motor-action" @click="handleLockMotor">锁定</a>
+          <a class="motor-action" @click="handleUnlockMotor">解锁</a>
         </a-descriptions-item>
       </a-descriptions>
     </a-card>
@@ -217,6 +147,37 @@
     >
       <a-table :columns="logColumns" :data-source="logData" :pagination="false" size="small" />
     </a-modal>
+
+    <!-- 临时解锁弹窗：租用中的车辆解锁需指定时长 -->
+    <a-modal
+      v-model:open="unlockVisible"
+      title="临时解锁"
+      width="480px"
+      ok-text="确定"
+      cancel-text="取消"
+      @ok="handleUnlockOk"
+      @cancel="unlockVisible = false"
+    >
+      <a-form ref="unlockFormRef" :model="unlockForm" :rules="unlockRules" layout="inline">
+        <a-form-item label="解锁时长" name="duration">
+          <a-input-group compact>
+            <a-input-number
+              v-model:value="unlockForm.duration"
+              :min="1"
+              :precision="0"
+              :controls="false"
+              style="width: 120px"
+              placeholder="请输入"
+            />
+            <a-select v-model:value="unlockForm.unit" style="width: 90px">
+              <a-select-option v-for="opt in unlockUnitOptions" :key="opt.value" :value="opt.value">
+                {{ opt.label }}
+              </a-select-option>
+            </a-select>
+          </a-input-group>
+        </a-form-item>
+      </a-form>
+    </a-modal>
   </div>
 </template>
 
@@ -224,7 +185,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
-import { Modal } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 import { CalendarOutlined, CaretRightOutlined, EnvironmentOutlined } from '@ant-design/icons-vue'
 
 const route = useRoute()
@@ -396,7 +357,28 @@ const handleLockMotor = () => {
   })
 }
 
+// 运营状态：仅租用中(2)的车辆解锁为临时解锁，需指定解锁时长
+const isTempUnlock = computed(() => detailData.value?.operationStatus === 2)
+
+const unlockVisible = ref(false)
+const unlockForm = reactive({ duration: 30, unit: 'minute' })
+const unlockFormRef = ref()
+const unlockUnitOptions = [
+  { value: 'minute', label: '分钟' },
+  { value: 'hour', label: '小时' },
+  { value: 'day', label: '天' },
+]
+const unlockRules = {
+  duration: [{ required: true, message: '请输入解锁时长', trigger: 'blur', type: 'number' }],
+}
+
 const handleUnlockMotor = () => {
+  if (isTempUnlock.value) {
+    unlockForm.duration = 30
+    unlockForm.unit = 'minute'
+    unlockVisible.value = true
+    return
+  }
   Modal.confirm({
     title: '解锁电机',
     content: '电机解锁后车辆将恢复骑行',
@@ -405,6 +387,26 @@ const handleUnlockMotor = () => {
       motorStatusText.value = '未锁'
     },
   })
+}
+
+const handleUnlockOk = () => {
+  unlockFormRef.value
+    ?.validate()
+    .then(() => {
+      const unitLabel = unlockUnitOptions.find((opt) => opt.value === unlockForm.unit)?.label || ''
+      const durationText = `${unlockForm.duration} ${unitLabel}`
+      unlockVisible.value = false
+      Modal.confirm({
+        title: '解锁电机',
+        content: '电机解锁后车辆将恢复骑行',
+        onOk: () => {
+          motorStatus.value = 0
+          motorStatusText.value = '未锁'
+          message.success(`已临时解锁 ${durationText}`)
+        },
+      })
+    })
+    .catch(() => {})
 }
 
 const logColumns = [
@@ -447,8 +449,8 @@ const logData = [
   margin-left: 4px;
 }
 
-.ml-gap {
-  margin-left: 10px;
+.motor-action {
+  margin-left: 8px;
 }
 
 .map-placeholder {

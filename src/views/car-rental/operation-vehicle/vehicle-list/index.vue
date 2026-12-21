@@ -68,7 +68,7 @@
             </a-form-item>
           </a-col>
           <a-col :span="6">
-            <a-form-item label="电机状态">
+            <a-form-item label="电机锁状态">
               <a-select
                 v-model:value="queryParams.motorStatus"
                 placeholder="请选择"
@@ -567,7 +567,7 @@ const columns = [
   { title: '关联用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
   { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'operationStatusText', key: 'operationStatus', width: 100 },
-  { title: '电机状态', dataIndex: 'motorStatusText', key: 'motorStatus', width: 100 },
+  { title: '电机锁状态', dataIndex: 'motorStatusText', key: 'motorStatus', width: 100 },
   { title: '最后信号时间', dataIndex: 'lastSignalTime', key: 'lastSignalTime', width: 180 },
   { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
