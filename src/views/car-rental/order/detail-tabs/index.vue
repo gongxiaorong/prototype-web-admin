@@ -189,7 +189,7 @@ const modelLabel = computed(() => {
   const d = props.orderDetail
   const limit = isBattery.value ? d.batteryModelList : d.carModelList || d.vehicleModelList
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []
-  if (list.length) return list.join('、')
+  if (list.length) return list.length > 2 ? `共 ${list.length} 款` : list.join('、')
   // 车辆 / 电池订单没有「可绑定型号列表」字段，直接展示自身明确型号；
   // 组合商品订单有该字段但为空表示不限，才显示「全部」
   const hasLimitField = isBattery.value

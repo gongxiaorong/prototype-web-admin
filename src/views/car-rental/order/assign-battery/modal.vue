@@ -55,7 +55,7 @@ const modelText = computed(() => {
   const d = props.orderDetail
   const limit = d?.batteryModelList
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []
-  if (list.length) return list.join('、')
+  if (list.length) return list.length > 2 ? `共 ${list.length} 款` : list.join('、')
   if (d?.batteryModelList === undefined && d?.batteryModel) return d.batteryModel
   return '全部'
 })

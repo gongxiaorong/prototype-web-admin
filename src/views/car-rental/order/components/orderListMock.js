@@ -61,6 +61,8 @@ const productSeed = {
       orderNoPrefix: 'YD',
       productName: names[n % names.length],
       vehicleModel: models[n % models.length],
+      // 模拟商品适用多车型：待绑定(seq=21) 2 款
+      carModelList: n === 21 ? [models[0], models[1]] : undefined,
       vin: `LVFAC2AG5J30${String(10000 + n)}`,
       batteryModel: '',
       batteryNo: '',
@@ -92,6 +94,10 @@ const productSeed = {
       orderNoPrefix: 'PKG',
       productName: name,
       vehicleModel: ['YD-E-Bike Lite', 'YD-E-Bike Pro'][n % 2],
+      // 模拟商品适用多车型 / 多电池型号：待绑定(seq=23) 车型 3 款、电池 2 款
+      carModelList:
+        n === 23 ? ['YD-E-Bike Lite', 'YD-E-Bike Pro', 'YD-E-Bike Max'] : undefined,
+      batteryModelList: n === 23 ? ['YD-BAT-001', 'YD-BAT-002'] : undefined,
       vin: `LVFAC2AG5J30${String(20000 + n)}`,
       batteryModel: ['YD-BAT-001', 'YD-BAT-002'][n % 2],
       batteryNo: `BAT-90${String(100 + n)}`,
@@ -279,8 +285,10 @@ const buildRecord = ({ mode, status, productType, seq, payChannel }) => {
     productType,
     productName: seed.productName,
     vehicleModel: seed.vehicleModel,
+    carModelList: seed.carModelList,
     vin: seed.vin,
     batteryModel: seed.batteryModel,
+    batteryModelList: seed.batteryModelList,
     batteryNo: seed.batteryNo,
     packageName: seed.packageName,
     account: accounts[seq % accounts.length],
