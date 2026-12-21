@@ -153,8 +153,15 @@
             <a-space>
               <a @click="handleDetail(record)">详情</a>
               <a @click="handleEdit(record)">编辑</a>
-              <!-- 更换门店：仅空闲状态（status=0）可操作 -->
+              <!-- 更换门店、删除：仅空闲状态（status=0）可操作 -->
               <a v-if="record.status === 0" @click="handleChangeShop(record)">更换门店</a>
+              <a
+                v-if="record.status === 0"
+                :style="{ color: '#f5222d' }"
+                @click="handleDelete(record)"
+              >
+                删除
+              </a>
             </a-space>
           </template>
         </template>
@@ -230,15 +237,17 @@
         </a-form-item>
       </a-form>
     </a-modal>
+
   </div>
 </template>
 
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { message } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 
 const columns = [
+  { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 140 },
   { title: '电池型号', dataIndex: 'modelName', key: 'modelName', width: 160 },
   { title: '电池编号', dataIndex: 'batteryNo', key: 'batteryNo', width: 180 },
   { title: '关联用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
@@ -248,7 +257,8 @@ const columns = [
   { title: '最后信号时间', dataIndex: 'lastSignalTime', key: 'lastSignalTime', width: 180 },
   { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
-  { title: '操作', key: 'action', width: 180, fixed: 'right' },
+  { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
+  { title: '操作', key: 'action', width: 220, fixed: 'right' },
 ]
 
 // 运营状态：0-空闲 1-占用中 2-租用中 3-已买断（与车辆一致）
@@ -297,6 +307,7 @@ const dataList = ref([
     id: 1,
     batteryNo: 'BAT-2024-0001',
     shopId: '1',
+    shopName: '雅迪中心店',
     modelId: '1',
     modelName: 'YD-BAT-001',
     boundUser: 'user001',
@@ -308,6 +319,7 @@ const dataList = ref([
     dischargeStatus: 'allow',
     sort: 1,
     createTime: '2026-05-20 10:30:00',
+    updateTime: '2026-08-02 16:10:00',
     lastSignalTime: '2026-08-04 09:20:00',
     lastLocationTime: '2026-08-04 09:15:30',
   },
@@ -315,6 +327,7 @@ const dataList = ref([
     id: 2,
     batteryNo: 'BAT-2024-0002',
     shopId: '2',
+    shopName: '雅迪城东店',
     modelId: '1',
     modelName: 'YD-BAT-001',
     boundUser: '-',
@@ -324,6 +337,7 @@ const dataList = ref([
     dischargeStatus: 'forbid',
     sort: 2,
     createTime: '2026-05-21 14:05:12',
+    updateTime: '2026-08-03 18:50:00',
     lastSignalTime: '2026-08-03 18:50:00',
     lastLocationTime: '2026-08-03 18:42:11',
   },
@@ -331,6 +345,7 @@ const dataList = ref([
     id: 3,
     batteryNo: 'BAT-2024-0003',
     shopId: '3',
+    shopName: '雅迪城西店',
     modelId: '2',
     modelName: 'YD-BAT-002',
     boundUser: 'user003',
@@ -342,6 +357,7 @@ const dataList = ref([
     dischargeStatus: 'allow',
     sort: 3,
     createTime: '2026-05-22 09:12:48',
+    updateTime: '2026-08-04 08:00:00',
     lastSignalTime: '2026-08-04 08:00:00',
     lastLocationTime: '2026-08-04 07:50:05',
   },
@@ -349,6 +365,7 @@ const dataList = ref([
     id: 4,
     batteryNo: 'BAT-2024-0004',
     shopId: '2',
+    shopName: '雅迪城东店',
     modelId: '2',
     modelName: 'YD-BAT-002',
     boundUser: 'user004',
@@ -360,6 +377,7 @@ const dataList = ref([
     dischargeStatus: 'forbid',
     sort: 4,
     createTime: '2026-03-12 11:00:00',
+    updateTime: '2026-07-20 16:35:00',
     lastSignalTime: '2026-07-20 16:35:00',
     lastLocationTime: '2026-07-20 16:30:12',
   },
@@ -470,6 +488,19 @@ const handleAddMenuClick = ({ key }) => {
 const handleEdit = (record) => {
   Object.assign(formData, { ...record })
   modalVisible.value = true
+}
+
+const handleDelete = (record) => {
+  Modal.confirm({
+    title: '删除电池',
+    content: '确定要删除该电池吗？',
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      dataList.value = dataList.value.filter((item) => item.id !== record.id)
+      message.success('删除成功')
+    },
+  })
 }
 
 const handleModalOk = async () => {

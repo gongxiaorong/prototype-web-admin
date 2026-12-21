@@ -118,6 +118,9 @@
           <template v-if="column.key === 'controllerNo'">
             {{ record.controllerNo || '-' }}
           </template>
+          <template v-else-if="column.key === 'color'">
+            {{ record.color || '-' }}
+          </template>
           <template v-else-if="column.key === 'plateNo'">
             {{ record.plateNo || '-' }}
           </template>
@@ -151,7 +154,17 @@
             {{ record.lastLocationTime || '-' }}
           </template>
           <template v-else-if="column.key === 'action'">
-            <a @click="handleEdit(record)">编辑</a>
+            <a-space>
+              <a @click="handleEdit(record)">编辑</a>
+              <!-- 删除：仅空闲状态（operationStatus=0）可操作 -->
+              <a
+                v-if="record.operationStatus === 0"
+                :style="{ color: '#f5222d' }"
+                @click="handleDelete(record)"
+              >
+                删除
+              </a>
+            </a-space>
           </template>
         </template>
       </a-table>
@@ -205,15 +218,6 @@
             allow-clear
           />
         </a-form-item>
-        <a-form-item label="车牌号">
-          <a-input
-            v-model:value="formData.plateNo"
-            placeholder="请输入车牌号"
-            :maxlength="64"
-            show-count
-            allow-clear
-          />
-        </a-form-item>
         <a-form-item
           v-if="selectedModelProtocol === 'TCP'"
           label="中控编号"
@@ -224,17 +228,44 @@
             v-model:value="formData.controllerNo"
             placeholder="请输入"
             :maxlength="15"
-           
+          />
+        </a-form-item>
+        <a-form-item label="车牌号">
+          <a-input
+            v-model:value="formData.plateNo"
+            placeholder="请输入车牌号"
+            :maxlength="64"
+            show-count
+            allow-clear
+          />
+        </a-form-item>
+        <a-form-item label="颜色">
+          <a-input
+            v-model:value="formData.color"
+            placeholder="请输入颜色"
+            :maxlength="64"
+            show-count
+            allow-clear
+          />
+        </a-form-item>
+        <a-form-item label="电机编号">
+          <a-input
+            v-model:value="formData.motorNo"
+            placeholder="请输入电机编号"
+            :maxlength="64"
+            show-count
+            allow-clear
           />
         </a-form-item>
       </a-form>
     </a-modal>
+
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
-import { message } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 
 // 车型中控类型映射（实际应从接口获取）
 const modelProtocolMap = {
@@ -376,6 +407,8 @@ const formData = reactive({
   modelId: undefined,
   vin: '',
   plateNo: '',
+  color: '',
+  motorNo: '',
   controllerNo: '',
 })
 
@@ -403,6 +436,8 @@ const dataList = ref([
     modelName: '电动两轮-标准版',
     vin: 'L12345678901234567',
     plateNo: 'B 1234 XYZ',
+    color: '珍珠白',
+    motorNo: 'DJ-2026-0001',
     controllerNo: '',
     shopId: '1',
     shopName: '雅迪总店',
@@ -417,6 +452,7 @@ const dataList = ref([
     lastSignalTime: '2026-08-04 09:20:00',
     lastLocationTime: '2026-08-04 09:15:30',
     createTime: '2026-08-01 10:30:00',
+    updateTime: '2026-08-10 16:20:00',
   },
   {
     id: 2,
@@ -424,6 +460,8 @@ const dataList = ref([
     modelName: '电动两轮-高配版',
     vin: 'L98765432109876543',
     plateNo: 'B 5678 ABC',
+    color: '曜石黑',
+    motorNo: 'DJ-2026-0002',
     controllerNo: 'KZ-2026-0012',
     shopId: '2',
     shopName: '雅迪代理商A',
@@ -438,6 +476,7 @@ const dataList = ref([
     lastSignalTime: '2026-08-03 18:50:00',
     lastLocationTime: '2026-08-03 18:42:11',
     createTime: '2026-08-02 14:20:00',
+    updateTime: '2026-08-12 09:45:00',
   },
   {
     id: 3,
@@ -445,6 +484,8 @@ const dataList = ref([
     modelName: '电动两轮-标准版',
     vin: 'L55556666777788889',
     plateNo: 'D 9012 DEF',
+    color: '星空灰',
+    motorNo: 'DJ-2026-0003',
     controllerNo: '',
     shopId: '3',
     shopName: '雅迪门店B',
@@ -459,15 +500,17 @@ const dataList = ref([
     lastSignalTime: '2026-08-04 08:00:00',
     lastLocationTime: '2026-08-04 07:50:05',
     createTime: '2026-08-03 09:10:00',
+    updateTime: '2026-08-15 11:30:00',
   },
 ])
 
 const columns = [
+  { title: '所属门店', dataIndex: 'shopName', key: 'shopName', width: 160 },
   { title: '车型', dataIndex: 'modelName', key: 'modelName', width: 160 },
   { title: '车架号', dataIndex: 'vin', key: 'vin', width: 200 },
-  { title: '车牌号', dataIndex: 'plateNo', key: 'plateNo', width: 140 },
   { title: '中控编号', dataIndex: 'controllerNo', key: 'controllerNo', width: 140 },
-  { title: '门店', dataIndex: 'shopName', key: 'shopName', width: 160 },
+  { title: '车牌号', dataIndex: 'plateNo', key: 'plateNo', width: 140 },
+  { title: '颜色', dataIndex: 'color', key: 'color', width: 100 },
   { title: '关联用户', dataIndex: 'boundUser', key: 'boundUser', width: 140 },
   { title: '在线状态', dataIndex: 'onlineStatus', key: 'onlineStatus', width: 100 },
   { title: '运营状态', dataIndex: 'operationStatusText', key: 'operationStatus', width: 100 },
@@ -475,7 +518,8 @@ const columns = [
   { title: '最后信号时间', dataIndex: 'lastSignalTime', key: 'lastSignalTime', width: 180 },
   { title: '最后定位时间', dataIndex: 'lastLocationTime', key: 'lastLocationTime', width: 180 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 180 },
-  { title: '操作', key: 'action', width: 100, fixed: 'right' },
+  { title: '更新时间', dataIndex: 'updateTime', key: 'updateTime', width: 180 },
+  { title: '操作', key: 'action', width: 160, fixed: 'right' },
 ]
 
 const defaultForm = () => ({
@@ -484,6 +528,8 @@ const defaultForm = () => ({
   modelId: undefined,
   vin: '',
   plateNo: '',
+  color: '',
+  motorNo: '',
   controllerNo: '',
 })
 
@@ -502,9 +548,24 @@ const handleEdit = (record) => {
     modelId: record.modelId,
     vin: record.vin,
     plateNo: record.plateNo || '',
+    color: record.color || '',
+    motorNo: record.motorNo || '',
     controllerNo: record.controllerNo,
   })
   modalVisible.value = true
+}
+
+const handleDelete = (record) => {
+  Modal.confirm({
+    title: '删除车辆',
+    content: '确定要删除该车辆吗？',
+    okText: '确定',
+    cancelText: '取消',
+    onOk() {
+      dataList.value = dataList.value.filter((item) => item.id !== record.id)
+      message.success('删除成功')
+    },
+  })
 }
 
 const handleAdd = () => {

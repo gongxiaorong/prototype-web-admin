@@ -330,7 +330,7 @@
   <!-- 分期预览：与定价表单共用组件 -->
   <installment-preview-modal
     v-model:open="previewVisible"
-    :total-price="Number(plan.totalPrice) || 0"
+    :total-price="(Number(plan.totalPrice) || 0) + (rebuild ? 0 : Number(plan.finalPayment) || 0)"
     :periods="Number(plan.periods) || 0"
     :rent="previewRent"
     :down-payment="downTotal"

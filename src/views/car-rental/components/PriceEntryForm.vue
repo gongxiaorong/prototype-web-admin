@@ -486,6 +486,7 @@ watch(
     props.entry.price,
     itemSum.value,
     props.entry.totalPeriods,
+    props.entry.finalPayment,
   ],
   () => {
     if (!isRto.value) return
@@ -502,7 +503,9 @@ watch(
       rent = Number(props.entry.price)
     }
     if (!Number.isFinite(rent) || rent < 0) return
-    const next = Number((downTotal.value + rent * periods).toFixed(2))
+    // 总价包含尾款：首付 + 每期租金 × 期数 + 尾款
+    const final = Number(props.entry.finalPayment) || 0
+    const next = Number((downTotal.value + rent * periods + final).toFixed(2))
     if (props.entry.totalPrice !== next) props.entry.totalPrice = next
   },
   { immediate: true },

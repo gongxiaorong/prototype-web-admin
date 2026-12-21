@@ -11,13 +11,14 @@
       <a-descriptions :column="5">
         <a-descriptions-item label="车型">{{ detailData?.modelName || '-' }}</a-descriptions-item>
         <a-descriptions-item label="车架号">{{ detailData?.vin || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="中控编号">{{
+          detailData?.controllerNo || '-'
+        }}</a-descriptions-item>
         <a-descriptions-item label="车牌号">{{ detailData?.plateNo || '-' }}</a-descriptions-item>
+        <a-descriptions-item label="颜色">{{ detailData?.color || '-' }}</a-descriptions-item>
         <a-descriptions-item label="电机编号">{{ detailData?.motorNo || '-' }}</a-descriptions-item>
         <a-descriptions-item label="中控类型">{{
           detailData?.controllerType || '-'
-        }}</a-descriptions-item>
-        <a-descriptions-item label="中控编号">{{
-          detailData?.controllerNo || '-'
         }}</a-descriptions-item>
         <a-descriptions-item label="中控版本">{{
           detailData?.controllerVersion || '-'
@@ -244,7 +245,7 @@ const goOrderDetail = () => {
 const mockData = reactive({
   id: 1,
   vin: '12345678900987654321...',
-  motorNo: '-',
+  motorNo: 'DJ-2025-0001',
   controllerType: 'Yadea TCP',
   controllerNo: '1234567890...',
   controllerVersion: '-',
@@ -252,6 +253,7 @@ const mockData = reactive({
   meterVersion: '-',
   bluetoothMac: '-',
   plateNo: 'B 1234 XYZ',
+  color: '珍珠白',
   onlineStatus: 1,
   modelName: 'Top车型',
   boundUser: 'user001',

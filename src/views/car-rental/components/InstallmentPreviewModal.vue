@@ -16,7 +16,6 @@
       <a-descriptions-item v-if="Number(finalPayment) > 0" label="尾款">
         {{ formatAmount(finalPayment) }}
       </a-descriptions-item>
-      <a-descriptions-item label="合计">{{ formatAmount(previewTotal) }}</a-descriptions-item>
     </a-descriptions>
     <a-table
       :columns="previewColumns"
@@ -38,8 +37,9 @@ import dayjs from '@/utils/dayjs'
 import { formatAmount } from '@/utils/utils'
 
 // 分期预览：定价表单与订单调整计划共用
-// 汇总顺序：总价 → 首付 → 期数 → 每期租金 → 尾款 → 合计
-// 首付单列、不计入期次，占一个账期；首付 / 尾款为 0 时不生成对应行
+// 汇总顺序：总价 → 首付 → 期数 → 每期租金 → 尾款
+// 总价即合计，且已包含尾款；首付单列、不计入期次，占一个账期
+// 首付 / 尾款为 0 时不生成对应行
 const props = defineProps({
   open: { type: Boolean, default: false },
   totalPrice: { type: Number, default: 0 },
@@ -55,12 +55,6 @@ const props = defineProps({
 const emit = defineEmits(['update:open'])
 
 const round2 = (n) => Number((Number(n) || 0).toFixed(2))
-
-const previewTotal = computed(() => {
-  const total = Number(props.totalPrice) || 0
-  const final = Number(props.finalPayment) || 0
-  return round2(total + (props.includeDeposit ? Number(props.deposit) || 0 : 0) + final)
-})
 
 const previewColumns = [
   { key: 'period', dataIndex: 'period', title: '期次', width: 88 },
@@ -78,9 +72,12 @@ const previewRows = computed(() => {
   const total = Number(props.totalPrice) || 0
   const down = Math.max(0, Number(props.downPayment) || 0)
   const rent = Math.max(0, Number(props.rent) || 0)
+  const final = Number(props.finalPayment) || 0
+  const deposit = props.includeDeposit ? Number(props.deposit) || 0 : 0
   const hasDown = down > 0
-  // 分摊：每期取 rent，最后一期吸收差额
-  const principal = Math.max(0, total - down)
+  // 总价已包含尾款和押金，分摊本金需扣除后再按账期均摊
+  // 每期取 rent，最后一期吸收差额
+  const principal = Math.max(0, total - down - final - deposit)
   const lastAmount = round2(principal - rent * Math.max(0, periods - 1))
   const amountOf = (k) => (k === periods ? lastAmount : rent)
 
@@ -109,7 +106,6 @@ const previewRows = computed(() => {
     rows.push({ key: 'ellipsis', period: '…', range: `共 ${periods} 期`, due: '—', amount: null })
   }
   if (periods >= 2) rows.push(periodRow(periods))
-  const final = Number(props.finalPayment) || 0
   if (final > 0) {
     rows.push({
       key: 'final',

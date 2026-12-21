@@ -299,7 +299,7 @@ export const validateEntries = (groups) => {
         }
         const days = Number(entry.duration) || 1
         if (Number(entry.payDayOffset) > days * 2) push('payDayOffset', '付款日不能超出下一期期末')
-        // 总价只读（= 首付 + 每期租金 × 期数），不再校验必填；首付按项累加时取明细合计
+        // 总价只读（= 首付 + 每期租金 × 期数 + 尾款），不再校验必填；首付按项累加时取明细合计
         const totalPrice =
           entry.totalPrice == null || entry.totalPrice === '' ? null : Number(entry.totalPrice)
         const downPayment = getEntryDownPayment(entry)
