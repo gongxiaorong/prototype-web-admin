@@ -22,11 +22,7 @@
     />
 
     <!-- 绑定车辆弹窗：公共组件（商品含车辆时使用） -->
-    <assign-vehicle-modal
-      ref="assignVehicleRef"
-      :order-detail="orderDetail"
-      :model-key="hasCarModel ? 'carModel' : 'vehicleModel'"
-    />
+    <assign-vehicle-modal ref="assignVehicleRef" :order-detail="orderDetail" />
 
     <!-- 绑定电池弹窗：公共组件（商品含电池时使用） -->
     <assign-battery-modal ref="assignBatteryRef" :order-detail="orderDetail" />

@@ -31,10 +31,8 @@ import { computed, ref } from 'vue'
 import { message } from 'ant-design-vue'
 
 // 共享「绑定/换绑车辆」弹窗：商品含车辆的订单统一使用
-// modelKey 用于读取订单上的车型展示字段
 const props = defineProps({
   orderDetail: { type: Object, required: true },
-  modelKey: { type: String, default: 'vehicleModel' },
 })
 
 // 可选车辆（原型 mock）：车架号 + 所属车型，用于按订单适用车型快照过滤
@@ -49,15 +47,22 @@ const vehiclePool = [
   { vin: 'LVFAC2AG5J3000505', model: 'YD-E-Bike Pro' },
 ]
 
-// 订单适用车型：快照为空数组 = 不限；无快照字段（旧订单）回退订单自身车型
+// 订单适用车型：与详情轨迹面板口径一致，优先 carModelList，兼容 vehicleModelList
+const modelLimit = computed(() => {
+  const d = props.orderDetail
+  if (d?.carModelList !== undefined) return d.carModelList
+  if (d?.vehicleModelList !== undefined) return d.vehicleModelList
+  return undefined
+})
+const ownModel = computed(() => props.orderDetail?.carModel || props.orderDetail?.vehicleModel)
+
+// 快照为空数组 = 不限；无快照字段（旧订单）回退订单自身车型
 const allowedModels = computed(() => {
-  const limit = props.orderDetail?.[`${props.modelKey}List`]
+  const limit = modelLimit.value
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []
   if (list.length) return list
-  const hasLimitField = props.orderDetail?.[`${props.modelKey}List`] !== undefined
-  if (hasLimitField) return []
-  const own = props.orderDetail?.[props.modelKey]
-  return own ? [own] : []
+  if (limit !== undefined) return []
+  return ownModel.value ? [ownModel.value] : []
 })
 
 const vinOptions = computed(() => {
@@ -76,14 +81,11 @@ const vin = ref('')
 
 // 车型文案与轨迹面板一致：限制了 → 1-2 项「、」拼接 / >2 项「共 N 款」；无限制字段时展示订单自身车型；否则「全部」
 const modelText = computed(() => {
-  const limit = props.orderDetail?.[`${props.modelKey}List`]
+  const limit = modelLimit.value
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []
   if (list.length) return list.length > 2 ? `共 ${list.length} 款` : list.join('、')
-  if (list.length === 0 && limit !== undefined) return '全部'
-  if (props.modelKey === 'vehicleModel' && props.orderDetail?.vehicleModel) {
-    return props.orderDetail.vehicleModel
-  }
-  return '全部'
+  if (limit !== undefined) return '全部'
+  return ownModel.value || '全部'
 })
 
 const title = computed(() =>
@@ -91,17 +93,24 @@ const title = computed(() =>
 )
 
 const open = () => {
-  // 详情 mock 的占位值 '-' 视为未绑定，避免被 select 当作选中项展示
+  // 待绑定不预选；换绑时仅在原车架号属于可选范围时回填
   const raw = props.orderDetail?.vin
-  vin.value = raw && raw !== '-' ? raw : ''
+  const isReady = props.orderDetail?.orderStatus === 'READY'
+  const exists = vinOptions.value.some((item) => item.value === raw)
+  vin.value = !isReady && raw && raw !== '-' && exists ? raw : ''
   visible.value = true
 }
 defineExpose({ open })
 
 const handleConfirm = () => {
+  if (!vin.value) {
+    message.warning('请选择车架号')
+    return
+  }
   const d = props.orderDetail
+  const isBind = d?.orderStatus === 'READY'
   if (d) d.vin = vin.value
   visible.value = false
-  message.success('已绑定车辆')
+  message.success(isBind ? '已绑定车辆' : '已换绑车辆')
 }
 </script>

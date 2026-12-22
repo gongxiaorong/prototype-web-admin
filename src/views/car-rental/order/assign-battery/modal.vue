@@ -35,17 +35,39 @@ const props = defineProps({
   orderDetail: { type: Object, required: true },
 })
 
-const batteryNoOptions = [
-  'BAT-80001',
-  'BAT-80002',
-  'BAT-80003',
-  'BAT-80004',
-  'BAT-80005',
-  'BAT-80006',
-  'BAT-80007',
-  'BAT-80008',
-  'BAT-80009',
-].map((v) => ({ value: v, label: v }))
+// 可选电池（原型 mock）：电池编号 + 型号，用于按订单适用型号快照过滤
+const batteryPool = [
+  { no: 'BAT-80001', model: 'YD-BAT-001' },
+  { no: 'BAT-80002', model: 'YD-BAT-001' },
+  { no: 'BAT-80003', model: 'YD-BAT-001' },
+  { no: 'BAT-80004', model: 'YD-BAT-002' },
+  { no: 'BAT-80005', model: 'YD-BAT-002' },
+  { no: 'BAT-80006', model: 'YD-BAT-002' },
+  { no: 'BAT-80007', model: 'YD-BAT-003' },
+  { no: 'BAT-80008', model: 'YD-BAT-003' },
+  { no: 'BAT-80009', model: 'YD-BAT-003' },
+]
+
+// 订单适用电池型号：快照为空数组 = 不限；无快照字段（旧订单）回退订单自身型号
+const allowedModels = computed(() => {
+  const d = props.orderDetail
+  const limit = d?.batteryModelList
+  const list = Array.isArray(limit) ? limit : limit ? [limit] : []
+  if (list.length) return list
+  if (limit !== undefined) return []
+  return d?.batteryModel ? [d.batteryModel] : []
+})
+
+const batteryNoOptions = computed(() => {
+  const allowed = allowedModels.value
+  const pool = allowed.length
+    ? batteryPool.filter((item) => allowed.includes(item.model))
+    : batteryPool
+  return pool.map((item) => ({
+    value: item.no,
+    label: `${item.no}（${item.model}）`,
+  }))
+})
 
 const visible = ref(false)
 const batteryNo = ref('')
@@ -56,7 +78,7 @@ const modelText = computed(() => {
   const limit = d?.batteryModelList
   const list = Array.isArray(limit) ? limit : limit ? [limit] : []
   if (list.length) return list.length > 2 ? `共 ${list.length} 款` : list.join('、')
-  if (d?.batteryModelList === undefined && d?.batteryModel) return d.batteryModel
+  if (limit === undefined && d?.batteryModel) return d.batteryModel
   return '全部'
 })
 
@@ -65,15 +87,24 @@ const title = computed(() =>
 )
 
 const open = () => {
-  batteryNo.value = props.orderDetail?.batteryNo || ''
+  // 待绑定不预选；换绑时仅在原电池编号属于可选范围时回填
+  const raw = props.orderDetail?.batteryNo
+  const isReady = props.orderDetail?.orderStatus === 'READY'
+  const exists = batteryNoOptions.value.some((item) => item.value === raw)
+  batteryNo.value = !isReady && raw && raw !== '-' && exists ? raw : ''
   visible.value = true
 }
 defineExpose({ open })
 
 const handleConfirm = () => {
+  if (!batteryNo.value) {
+    message.warning('请选择电池编号')
+    return
+  }
   const d = props.orderDetail
+  const isBind = d?.orderStatus === 'READY'
   if (d) d.batteryNo = batteryNo.value
   visible.value = false
-  message.success('已绑定电池')
+  message.success(isBind ? '已绑定电池' : '已换绑电池')
 }
 </script>
