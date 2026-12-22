@@ -8,9 +8,32 @@
             <a-descriptions-item label="所属门店">{{
               userInfo.storeName || '-'
             }}</a-descriptions-item>
-            <a-descriptions-item label="账号">{{ userInfo.account || '-' }}</a-descriptions-item>
-            <a-descriptions-item label="手机号">{{ userInfo.phone || '-' }}</a-descriptions-item>
-            <a-descriptions-item label="邮箱">{{ userInfo.email || '-' }}</a-descriptions-item>
+            <a-descriptions-item label="账号">
+              <span>{{ userInfo.account || '-' }}</span>
+              <a-space :size="8" style="margin-left: 8px">
+                <a @click="handleResetPassword">重置密码</a>
+              </a-space>
+            </a-descriptions-item>
+            <a-descriptions-item label="手机号">
+              <span>{{ userInfo.phone ? `${userInfo.areaCode} ${userInfo.phone}` : '-' }}</span>
+              <a-space :size="8" style="margin-left: 8px">
+                <template v-if="userInfo.phone">
+                  <a @click="openContactModal('phone', 'edit')">修改</a>
+                  <a style="color: #ff4d4f" @click="handleUnbindContact('phone')">解绑</a>
+                </template>
+                <a v-else @click="openContactModal('phone', 'bind')">绑定</a>
+              </a-space>
+            </a-descriptions-item>
+            <a-descriptions-item label="邮箱">
+              <span>{{ userInfo.email || '-' }}</span>
+              <a-space :size="8" style="margin-left: 8px">
+                <template v-if="userInfo.email">
+                  <a @click="openContactModal('email', 'edit')">修改</a>
+                  <a style="color: #ff4d4f" @click="handleUnbindContact('email')">解绑</a>
+                </template>
+                <a v-else @click="openContactModal('email', 'bind')">绑定</a>
+              </a-space>
+            </a-descriptions-item>
             <a-descriptions-item label="状态">
               <a-tag :color="userInfo.status === 'NORMAL' ? 'green' : 'red'">
                 {{ userInfo.status === 'NORMAL' ? '正常' : '注销' }}
@@ -165,6 +188,63 @@
         </a-form-item>
       </a-form>
     </a-modal>
+
+    <!-- 绑定 / 修改手机号、邮箱弹窗 -->
+    <a-modal
+      :open="contactVisible"
+      :title="contactTitle"
+      width="600px"
+      @ok="handleContactOk"
+      @cancel="contactVisible = false"
+    >
+      <a-form
+        ref="contactFormRef"
+        :model="contactForm"
+        :rules="contactRules"
+        :label-col="{ span: 6 }"
+        :wrapper-col="{ span: 16 }"
+      >
+        <a-form-item :label="contactType === 'phone' ? '手机号' : '邮箱'" name="value">
+          <a-input-group v-if="contactType === 'phone'" compact>
+            <a-select v-model:value="contactForm.areaCode" style="width: 96px">
+              <a-select-option v-for="code in countryCodeOptions" :key="code" :value="code">
+                {{ code }}
+              </a-select-option>
+            </a-select>
+            <a-input
+              v-model:value="contactForm.value"
+              style="width: calc(100% - 96px)"
+              :maxlength="20"
+              placeholder="请输入手机号"
+            />
+          </a-input-group>
+          <a-input
+            v-else
+            v-model:value="contactForm.value"
+            :maxlength="64"
+            placeholder="请输入邮箱"
+          />
+        </a-form-item>
+      </a-form>
+    </a-modal>
+
+    <!-- 重置密码成功：回显新密码 -->
+    <a-modal
+      :open="newPwdVisible"
+      title="重置密码成功"
+      width="480px"
+      ok-text="知道了"
+      :cancel-button-props="{ style: { display: 'none' } }"
+      @ok="newPwdVisible = false"
+      @cancel="newPwdVisible = false"
+    >
+      <div class="new-pwd-row">
+        <span>新密码：</span>
+        <span class="new-pwd-value">{{ newPassword }}</span>
+      </div>
+    </a-modal>
+
+
   </div>
 </template>
 
@@ -177,15 +257,6 @@ import WalletAdjust from '../wallet/adjust/modal.vue'
 
 const route = useRoute()
 const router = useRouter()
-
-// 跳转订单详情：订单不再按车辆 / 电池 / 商品分路由，统一一个详情页（?orderNo= 定位）
-const goOrderDetail = (record) => {
-  if (!record || !record.orderNo) {
-    Modal.warning({ title: '提示', content: '缺少订单编号，无法跳转' })
-    return
-  }
-  router.push({ name: 'car-rental-order-detail', query: { orderNo: record.orderNo } })
-}
 
 // 跳转车辆详情
 const goVehicleDetail = (record) => {
@@ -202,6 +273,7 @@ const userInfo = reactive({
   userId: '55',
   account: route.query.account || 'V012306151225219297',
   phone: '81390946647',
+  areaCode: '+62',
   email: 'tzh08261@163.com',
   status: 'NORMAL',
   registerTime: '2026-06-15 12:29:21',
@@ -369,6 +441,101 @@ const handleBatteryTableChange = (pag) => {
   fetchBatteries()
 }
 
+// === 登录密码 / 手机号 / 邮箱 ===
+const contactVisible = ref(false)
+const contactType = ref('phone')
+const contactMode = ref('bind')
+const contactFormRef = ref()
+const contactForm = reactive({
+  areaCode: '+62',
+  value: '',
+})
+const countryCodeOptions = ['+62', '+86', '+60', '+65', '+63', '+852']
+
+const contactLabel = computed(() => (contactType.value === 'phone' ? '手机号' : '邮箱'))
+const contactTitle = computed(
+  () => `${contactMode.value === 'bind' ? '绑定' : '修改'}${contactLabel.value}`,
+)
+
+const contactRules = {
+  value: [
+    {
+      required: true,
+      trigger: 'blur',
+      validator: (rule, value) => {
+        const val = (value || '').trim()
+        if (!val) return Promise.reject(`请输入${contactLabel.value}`)
+        if (contactType.value === 'phone' && !/^\d{8,20}$/.test(val)) {
+          return Promise.reject('请输入正确的手机号')
+        }
+        if (
+          contactType.value === 'email' &&
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)
+        ) {
+          return Promise.reject('请输入正确的邮箱')
+        }
+        return Promise.resolve()
+      },
+    },
+  ],
+}
+
+const newPwdVisible = ref(false)
+const newPassword = ref('')
+const handleResetPassword = () => {
+  Modal.confirm({
+    title: '重置密码',
+    content: '确认重置该用户的登录密码？重置后原密码将失效，用户需使用新密码登录',
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      // TODO: api.resetUserPassword(userInfo.userId) 返回新密码
+      newPassword.value = Math.random().toString(36).slice(-8)
+      newPwdVisible.value = true
+    },
+  })
+}
+
+const openContactModal = (type, mode) => {
+  contactType.value = type
+  contactMode.value = mode
+  contactForm.areaCode = userInfo.areaCode || '+62'
+  contactForm.value = mode === 'edit' ? userInfo[type] || '' : ''
+  contactVisible.value = true
+  contactFormRef.value?.clearValidate()
+}
+
+const handleContactOk = () => {
+  contactFormRef.value
+    ?.validate()
+    .then(() => {
+      const type = contactType.value
+      // TODO: api.updateUserContact({ userId: userInfo.userId, type, value: contactForm.value.trim() })
+      if (type === 'phone') userInfo.areaCode = contactForm.areaCode
+      userInfo[type] = contactForm.value.trim()
+      contactVisible.value = false
+      message.success(
+        `已${contactMode.value === 'bind' ? '绑定' : '修改'}${contactLabel.value}`,
+      )
+    })
+    .catch(() => {})
+}
+
+const handleUnbindContact = (type) => {
+  const label = type === 'phone' ? '手机号' : '邮箱'
+  Modal.confirm({
+    title: `解绑${label}`,
+    content: `确认解绑该用户的${label}？解绑后用户将无法使用${label}登录或接收通知`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      // TODO: api.unbindUserContact({ userId: userInfo.userId, type })
+      userInfo[type] = ''
+      message.success(`已解绑${label}`)
+    },
+  })
+}
+
 // === 绑定 / 解绑（车辆 / 电池） ===
 const bindVisible = ref(false)
 const bindTarget = ref(null)
@@ -441,3 +608,15 @@ onMounted(() => {
   fetchBatteries()
 })
 </script>
+
+<style scoped>
+.new-pwd-row {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.85);
+}
+.new-pwd-value {
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+</style>
