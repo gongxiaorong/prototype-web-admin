@@ -952,7 +952,7 @@ const handleRefundSubmit = ({ mode, refundNo, rentAmount, depositAmount, items, 
 const handleCancelRenew = (record) => {
   Modal.confirm({
     title: '取消续租',
-    content: '确定取消本次续租？取消后不可恢复',
+    content: '取消本次续租？取消后不可恢复。',
     okText: '确定',
     cancelText: '取消',
     onOk() {
@@ -960,7 +960,7 @@ const handleCancelRenew = (record) => {
         (s) => s.subOrderNo === record.orderNo,
       )
       if (sub) sub.cancelRenew = true
-      message.success('续租已取消')
+      message.success('已取消续租')
     },
   })
 }

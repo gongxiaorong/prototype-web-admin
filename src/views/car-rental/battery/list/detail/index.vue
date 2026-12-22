@@ -149,7 +149,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import dayjs from 'dayjs'
-import { Modal } from 'ant-design-vue'
+import { message, Modal } from 'ant-design-vue'
 import { CalendarOutlined, CaretRightOutlined, EnvironmentOutlined } from '@ant-design/icons-vue'
 
 const route = useRoute()
@@ -276,6 +276,7 @@ const handleBindOk = () => {
       // 绑定操作（实际应调用接口）
       console.log('绑定', { ...bindForm, batteryId: detailData.value?.id })
       bindVisible.value = false
+      message.success('绑定成功')
     })
     .catch(() => {})
 }
@@ -295,6 +296,7 @@ const handleUnbind = () => {
     onOk: () => {
       // 解绑操作（实际应调用接口）
       console.log('解绑', detailData.value)
+      message.success('解绑成功')
     },
   })
 }

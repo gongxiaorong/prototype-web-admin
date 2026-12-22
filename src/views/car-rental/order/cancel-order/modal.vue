@@ -88,7 +88,7 @@ const statusColor = computed(() => {
 const handleCancel = () => {
   Modal.confirm({
     title: '取消订单',
-    content: '确定取消该订单？取消后不可恢复',
+    content: '取消此订单？取消后不可恢复。',
     okText: '确定',
     cancelText: '取消',
     onOk() {

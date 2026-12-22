@@ -515,7 +515,9 @@ const handleContactOk = () => {
       userInfo[type] = contactForm.value.trim()
       contactVisible.value = false
       message.success(
-        `已${contactMode.value === 'bind' ? '绑定' : '修改'}${contactLabel.value}`,
+        contactMode.value === 'bind'
+          ? `${contactLabel.value}绑定成功`
+          : `已修改${contactLabel.value}`,
       )
     })
     .catch(() => {})
@@ -576,8 +578,7 @@ const handleBindOk = () => {
         ...bindForm,
       })
       bindVisible.value = false
-      const deviceName = bindTarget.value.type === 'vehicle' ? '车辆' : '电池'
-      message.success(`已绑定${deviceName}`)
+      message.success('绑定成功')
     })
     .catch(() => {})
 }
@@ -594,7 +595,7 @@ const handleUnbind = (type, record) => {
     onOk: () => {
       // TODO: api.unbindDevice({ type, id: record?.id })
       console.log('解绑', { type, id: record?.id })
-      message.success(`已解绑${deviceName}`)
+      message.success(`${deviceName}已解绑`)
     },
   })
 }

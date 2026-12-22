@@ -43,8 +43,8 @@
       </a-descriptions>
     </a-card>
 
-    <!-- 车辆状态 -->
-    <a-card title="车辆状态" style="margin-top: 16px">
+    <!-- 实时状态 -->
+    <a-card title="实时状态" style="margin-top: 16px">
       <template #extra>
         <span class="last-report-time">最后信号时间：{{ detailData?.lastReportTime || '-' }}</span>
       </template>
@@ -167,7 +167,7 @@
               :precision="0"
               :controls="false"
               style="width: 120px"
-              placeholder="请输入"
+              placeholder="请输入时长"
             />
             <a-select v-model:value="unlockForm.unit" style="width: 90px">
               <a-select-option v-for="opt in unlockUnitOptions" :key="opt.value" :value="opt.value">
@@ -316,6 +316,7 @@ const handleBindOk = () => {
       // 绑定操作（实际应调用接口）
       console.log('绑定', { ...bindForm, vehicleId: detailData.value?.id })
       bindVisible.value = false
+      message.success('绑定成功')
     })
     .catch(() => {})
 }
@@ -335,6 +336,7 @@ const handleUnbind = () => {
     onOk: () => {
       // 解绑操作（实际应调用接口）
       console.log('解绑', detailData.value)
+      message.success('解绑成功')
     },
   })
 }
@@ -348,11 +350,12 @@ const handleViewLog = () => {
 // 电机锁定/解锁
 const handleLockMotor = () => {
   Modal.confirm({
-    title: '锁电机',
-    content: '电机锁定后车辆将无法骑行',
+    title: '确认锁车',
+    content: '锁车后，后轮电机将锁止，车辆无法骑行。',
     onOk: () => {
       motorStatus.value = 1
       motorStatusText.value = '已锁'
+      message.success('锁车成功')
     },
   })
 }
@@ -380,11 +383,12 @@ const handleUnlockMotor = () => {
     return
   }
   Modal.confirm({
-    title: '解锁电机',
-    content: '电机解锁后车辆将恢复骑行',
+    title: '确认解锁',
+    content: '解锁后，后轮电机将解除锁止，车辆可恢复骑行。',
     onOk: () => {
       motorStatus.value = 0
       motorStatusText.value = '未锁'
+      message.success('解锁成功')
     },
   })
 }
@@ -397,8 +401,8 @@ const handleUnlockOk = () => {
       const durationText = `${unlockForm.duration} ${unitLabel}`
       unlockVisible.value = false
       Modal.confirm({
-        title: '解锁电机',
-        content: '电机解锁后车辆将恢复骑行',
+        title: '确认解锁',
+        content: '解锁后，后轮电机将解除锁止，车辆可恢复骑行。',
         onOk: () => {
           motorStatus.value = 0
           motorStatusText.value = '未锁'
