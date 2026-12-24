@@ -348,18 +348,38 @@ export const permissionSystemMap = {
 
 // ============ 租车系统相关映射 ============
 
-// 保险类型映射
-export const insuranceTypeMap = {
-  basic: '基础保障型',
-  comprehensive: '全面保障型',
-  premium: '尊享保障型',
+// 车辆保险：受理状态映射（1 待归并 / 2 已归并 / 3 已作废）
+export const insuranceAcceptStatusMap = {
+  1: '待归并',
+  2: '已归并',
+  3: '已作废',
 }
 
-// 保险类型颜色映射
-export const insuranceTypeColorMap = {
-  basic: 'green',
-  comprehensive: 'blue',
-  premium: 'gold',
+// 车辆保险：受理状态颜色映射
+export const insuranceAcceptStatusColorMap = {
+  1: 'blue',
+  2: 'green',
+  3: 'default',
+}
+
+// 车辆保险：保单状态映射（1 待整理 … 6 已终止）
+export const insurancePolicyStatusMap = {
+  1: '待整理',
+  2: '待发送',
+  3: '已发送待承保',
+  4: '已承保',
+  5: '已拒保',
+  6: '已终止',
+}
+
+// 车辆保险：保单状态颜色映射
+export const insurancePolicyStatusColorMap = {
+  1: 'default',
+  2: 'blue',
+  3: 'cyan',
+  4: 'green',
+  5: 'red',
+  6: 'default',
 }
 
 // 租车类型映射
@@ -565,14 +585,24 @@ export const getPackageStatusColor = (status) => {
 
 // ============ 租车系统相关函数 ============
 
-// 获取保险类型文本
-export const getInsuranceTypeText = (type) => {
-  return insuranceTypeMap[type] || type
+// 获取车辆保险受理状态文本
+export const getInsuranceAcceptStatusText = (status) => {
+  return insuranceAcceptStatusMap[status] || '-'
 }
 
-// 获取保险类型颜色
-export const getInsuranceTypeColor = (type) => {
-  return insuranceTypeColorMap[type] || 'default'
+// 获取车辆保险受理状态颜色
+export const getInsuranceAcceptStatusColor = (status) => {
+  return insuranceAcceptStatusColorMap[status] || 'default'
+}
+
+// 获取车辆保险保单状态文本
+export const getInsurancePolicyStatusText = (status) => {
+  return insurancePolicyStatusMap[status] || '-'
+}
+
+// 获取车辆保险保单状态颜色
+export const getInsurancePolicyStatusColor = (status) => {
+  return insurancePolicyStatusColorMap[status] || 'default'
 }
 
 // 获取租车类型文本

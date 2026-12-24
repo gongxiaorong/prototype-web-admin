@@ -9,8 +9,8 @@
 | 日期 | 2026-11-26 |
 | 状态 | Web 端已实现；移动端待跟进 |
 | 优先级 | P0 |
-| 关联决策 | [ADR 0009](../adr/0009-price-entry-model.md) 价格条目模型、[ADR 0010](../adr/0010-product-template-library.md) 型号模板库、[ADR 0011](../adr/0011-goods-as-pricing-host.md) 商品承载定价、[ADR 0012](../adr/0012-shop-as-site-agent-owns-goods.md) 门店降级为站点 |
-| 术语主源 | [CONTEXT.md](../../CONTEXT.md) |
+| 关联决策 | [ADR 0009](../../adr/0009-price-entry-model.md) 价格条目模型、[ADR 0010](../../adr/0010-product-template-library.md) 型号模板库、[ADR 0011](../../adr/0011-goods-as-pricing-host.md) 商品承载定价、[ADR 0012](../../adr/0012-shop-as-site-agent-owns-goods.md) 门店降级为站点 |
+| 术语主源 | [CONTEXT.md](../../../CONTEXT.md) |
 
 ## 修订记录
 
@@ -247,14 +247,14 @@
 
 | 文档 | 关系 |
 | --- | --- |
-| [CONTEXT.md](../../CONTEXT.md) | 术语、RTO 模型、资金口径主源；冲突时以此为准 |
+| [CONTEXT.md](../../../CONTEXT.md) | 术语、RTO 模型、资金口径主源；冲突时以此为准 |
 | [prd-01-agent-owns-master-data.md](prd-01-agent-owns-master-data.md) | 子需求一：组织与归属（REQ-01） |
 | [prd-02-model-template-library.md](prd-02-model-template-library.md) | 子需求二：车型模板库（REQ-02） |
 | [prd-03-rto-and-pricing.md](prd-03-rto-and-pricing.md) | 子需求三：以租代购与定价（REQ-03） |
-| [adr/0009](../adr/0009-price-entry-model.md) | 价格条目模型决策 |
-| [adr/0010](../adr/0010-product-template-library.md) | 型号模板库决策（含备选方案取舍） |
-| [adr/0011](../adr/0011-goods-as-pricing-host.md) | 商品成为唯一定价承载实体 |
-| [adr/0012](../adr/0012-shop-as-site-agent-owns-goods.md) | 门店降级为站点（含 2026-11-25 / 11-26 修订） |
+| [adr/0009](../../adr/0009-price-entry-model.md) | 价格条目模型决策 |
+| [adr/0010](../../adr/0010-product-template-library.md) | 型号模板库决策（含备选方案取舍） |
+| [adr/0011](../../adr/0011-goods-as-pricing-host.md) | 商品成为唯一定价承载实体 |
+| [adr/0012](../../adr/0012-shop-as-site-agent-owns-goods.md) | 门店降级为站点（含 2026-11-25 / 11-26 修订） |
 | [price-entry-model-spec.md](price-entry-model-spec.md) | 价格条目共享模型（字段与校验真源） |
 | [pricing-overview.md](pricing-overview.md) | 定价链路总览与三端差异对照 |
 | [mobile-overview.md](../app/mobile-overview.md) | 移动端总纲（状态枚举、资金口径、订单卡片、词表） |

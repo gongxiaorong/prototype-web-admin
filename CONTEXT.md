@@ -1,6 +1,6 @@
 # CONTEXT.md — 租车业务领域术语（car-rental / billing）
 
-> 本文件只记录领域词汇与共识，不含实现细节。实现决策见 `docs/car-rental/adr/`。
+> 本文件只记录领域词汇与共识，不含实现细节。实现决策见 `docs/adr/`。
 
 ## 支付方式 PaymentMethod
 订单可用的收付款渠道，当前固定三种：

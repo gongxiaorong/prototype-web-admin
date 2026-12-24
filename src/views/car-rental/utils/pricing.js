@@ -1,6 +1,6 @@
 import dayjs from '@/utils/dayjs'
 
-// 定价（价格条目）工具：见 docs/car-rental/price-entry-model-spec.md 与 ADR 0009
+// 定价（价格条目）工具：见 docs/1.6.0/web/price-entry-model-spec.md 与 ADR 0009
 // 新结构：
 //   record.pricing = { lease: { entries: [Entry] }, rentToOwn: { entries: [Entry] } }
 //   Entry = { id, basePeriod, duration, composition, price, items[], deposit, enabled,

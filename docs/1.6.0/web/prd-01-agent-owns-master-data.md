@@ -10,7 +10,7 @@
 | 交付迭代 | 迭代三 `iteration/3-pricing-org`（累积：定价 + 模板库 + 本子需求） |
 | 优先级 | P0 |
 | 依赖 | 无（其余子需求的前置） |
-| 关联决策 | [ADR 0012](../adr/0012-shop-as-site-agent-owns-goods.md) 门店降级为站点、[ADR 0011](../adr/0011-goods-as-pricing-host.md) 商品承载定价 |
+| 关联决策 | [ADR 0012](../../adr/0012-shop-as-site-agent-owns-goods.md) 门店降级为站点、[ADR 0011](../../adr/0011-goods-as-pricing-host.md) 商品承载定价 |
 
 ## 修订记录
 

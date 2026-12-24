@@ -13,7 +13,7 @@
 > 原则：只记录本次新增 / 修改 / 移除的元件与行为；未列出的卡片样式、详情结构、字段展示均沿用现状。
 > 分块约束：同一信息只写一次 —— 功能说明写目的与变更；交互逻辑写操作流程与联动；数据来源写数据实体与来源；校验规则写必填 / 长度 / 范围 / 唯一性；异常状态写空态 / 拦截 / 原型限制；UI 写尺寸 / 布局 / 样式。
 > 独立说明：本文件独立于 [merchant-app-goods-pricing-axure-annotations.md](merchant-app-goods-pricing-axure-annotations.md)（商品 / 定价需求）。
-> 参考：[merchant-app-goods-pricing-axure-annotations.md](merchant-app-goods-pricing-axure-annotations.md)（同一标注格式）、[b-app-model-template-spec.md](../app/b-app-model-template-spec.md)、Web 标注 [template-library-axure-annotations.md](template-library-axure-annotations.md)。
+> 参考：[merchant-app-goods-pricing-axure-annotations.md](merchant-app-goods-pricing-axure-annotations.md)（同一标注格式）、[b-app-model-template-spec.md](../app/b-app-model-template-spec.md)、Web 标注 [1.6.0 标注](../pr-axure-annotations.md) §2.1–§2.2。
 > 编号：`A1` = 车型管理列表，`A2` = 新增 / 编辑车型，`A3` = 车型模板选择页，`A4` = 电池型号管理列表，`A5` = 新增 / 编辑电池型号，`A6` = 电池模板选择页。
 > 元件板块：功能说明 / 交互逻辑 / 数据来源 / 校验规则 / 异常状态 / UI。
 

@@ -51,4 +51,4 @@
 
 运营在 Web 商品列表或商品详情点「定价」，切换租赁 / 以租代购页签，新增或编辑卡片；保存后可看详情、预览分期、启停或删除。商品列表里的「排序」决定同一商品下的展示顺序，商户 App 的「商品排序」决定用户端跨商品的陈列顺序。商户 App 提供同样的增删改查，字段与校验和 Web 保持一致。
 
-细节以 [定价页面标注](../axure/pricing-axure-annotations.md) 和 [商户 App 定价标注](../axure/merchant-app-goods-pricing-axure-annotations.md) 为准。
+细节以 [1.6.0 标注 · 定价弹窗](../pr-axure-annotations.md) §2.4 和 [商户 App 定价标注](../axure/merchant-app-goods-pricing-axure-annotations.md) 为准。

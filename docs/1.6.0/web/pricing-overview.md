@@ -1,7 +1,7 @@
 # 定价与下单链路 · 文档总览
 
 > 状态：**生效 v1.3（2026-11-23）**
-> 定位：定价相关文档的**唯一入口**。所有定价 / 选卡 / 下单的规范都从这里进入，冲突时以 [CONTEXT.md](../../CONTEXT.md) 为准。
+> 定位：定价相关文档的**唯一入口**。所有定价 / 选卡 / 下单的规范都从这里进入，冲突时以 [CONTEXT.md](../../../CONTEXT.md) 为准。
 > 适用：平台端（Web）、商户 App（商户端）、消费者 App（用户端）。
 > 门店范围（价格条目 `shopIds`）口径见 [prd-03-rto-and-pricing.md](prd-03-rto-and-pricing.md) §4.4，本文与其不一致处以后者为准。
 
@@ -37,10 +37,10 @@ L2  端页面层
 | 快速了解定价主流程 | [prd-03a-pricing.md](prd-03a-pricing.md) |
 | 快速了解以租代购订单主流程 | [prd-03b-rto-order.md](prd-03b-rto-order.md) |
 | 理解定价是什么、字段怎么定义 | 本文 §2 → [price-entry-model-spec.md](price-entry-model-spec.md) §2–§4 |
-| 改 Web 定价弹窗 | [price-entry-model-spec.md](price-entry-model-spec.md) §8 + [pricing-axure-annotations.md](../axure/pricing-axure-annotations.md) §6–§8 |
+| 改 Web 定价弹窗 | [price-entry-model-spec.md](price-entry-model-spec.md) §8 + [1.6.0 标注](../pr-axure-annotations.md) §2.4 |
 | 改商户 App 定价页 | [b-app-spec.md](../app/b-app-spec.md) §4 + [merchant-app-goods-pricing-axure-annotations.md](../axure/merchant-app-goods-pricing-axure-annotations.md) §9–§11 |
 | 改消费者 App 选卡/下单 | [c-app-spec.md](../app/c-app-spec.md) §3–§5 |
-| 改以租代购订单 / 账期 / 重排 | [order-flow.md](order-flow.md) §4 + [pricing-axure-annotations.md](../axure/pricing-axure-annotations.md) §9.3–§9.7 |
+| 改以租代购订单 / 账期 / 重排 | [order-flow.md](order-flow.md) §4 + [1.6.0 标注](../pr-axure-annotations.md) §2.14–§2.15 |
 | 交付给 App 执行 Agent | 对应端文档的「实施提示词」章节 |
 | 旧 4 周期数据如何迁移 | [price-entry-model-spec.md](price-entry-model-spec.md) §9 |
 
@@ -48,7 +48,7 @@ L2  端页面层
 
 ## 2. 统一术语
 
-术语权威定义在 [CONTEXT.md](../../CONTEXT.md)。下表只做速查，**不得在各端文档里另立同义词**。
+术语权威定义在 [CONTEXT.md](../../../CONTEXT.md)。下表只做速查，**不得在各端文档里另立同义词**。
 
 | 术语 | 含义 | 禁止写法 |
 |---|---|---|
@@ -125,8 +125,8 @@ L2  端页面层
 | [b-app-spec.md](../app/b-app-spec.md) | v1.1 | 定价已落地 |
 | [c-app-spec.md](../app/c-app-spec.md) | v1.1 | 定版，待实施 |
 | [mobile-overview.md](../app/mobile-overview.md) | v1.0 | 生效 |
-| [adr/0009-price-entry-model.md](../adr/0009-price-entry-model.md) | — | 已定案（已落地） |
-| [adr/0011-goods-as-pricing-host.md](../adr/0011-goods-as-pricing-host.md) | — | 已定案（待实施） |
+| [adr/0009-price-entry-model.md](../../adr/0009-price-entry-model.md) | — | 已定案（已落地） |
+| [adr/0011-goods-as-pricing-host.md](../../adr/0011-goods-as-pricing-host.md) | — | 已定案（待实施） |
 
 ---
 
@@ -155,7 +155,7 @@ L2  端页面层
 ## 7. 维护约定
 
 - **模型变更**：先改 [price-entry-model-spec.md](price-entry-model-spec.md)，再同步三端页面章节与本文 §4 对照表。
-- **术语变更**：先改 [CONTEXT.md](../../CONTEXT.md) §2，再按本文 §2 的禁止写法全仓替换。
+- **术语变更**：先改 [CONTEXT.md](../../../CONTEXT.md) §2，再按本文 §2 的禁止写法全仓替换。
 - **新增端**：在 §1 文档地图与 §4 对照表各加一行，并按 §6 要素表覆盖全部要素。
 - **冲突处理**：数据与资金口径 → `CONTEXT.md`；页面实现 → 各端文档；两者冲突时以 `CONTEXT.md` 为准并回改端文档。
 - **本仓库边界**：只改 Web 代码；App 代码不在本仓库修改，只产出规范与提示词。

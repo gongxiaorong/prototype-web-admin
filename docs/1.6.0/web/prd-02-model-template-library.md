@@ -10,7 +10,7 @@
 | 交付迭代 | 迭代二 `iteration/2-pricing-template`（累积：定价 + 本子需求） |
 | 优先级 | P0 |
 | 依赖 | [REQ-01](prd-01-agent-owns-master-data.md)（归属与唯一键作用域） |
-| 关联决策 | [ADR 0010](../adr/0010-product-template-library.md) 型号模板库 |
+| 关联决策 | [ADR 0010](../../adr/0010-product-template-library.md) 型号模板库 |
 
 ## 修订记录
 

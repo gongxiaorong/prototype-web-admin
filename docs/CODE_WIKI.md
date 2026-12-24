@@ -1,6 +1,6 @@
 # 项目 Code Wiki 文档
 
-> 本文件描述当前仓库的实际代码结构与模块组织，随代码演进维护。业务术语与领域共识见仓库根 `CONTEXT.md`，定价链路见 `docs/web/pricing-overview.md`，页面规范见 `AGENTS.md`。
+> 本文件描述当前仓库的实际代码结构与模块组织，随代码演进维护。业务术语与领域共识见仓库根 `CONTEXT.md`，定价链路见 `docs/1.6.0/web/pricing-overview.md`，页面规范见 `AGENTS.md`。
 
 ## 1. 项目概述
 
@@ -64,14 +64,15 @@ graph TD
 ## 2. 目录结构
 
 ```
-├── docs/                       # 文档
+├── docs/                       # 文档（索引见 docs/README.md）
+│   ├── README.md               # 文档索引
 │   ├── CODE_WIKI.md            # 本文档（全局结构）
-│   └── car-rental/             # 租车业务域
-│       ├── adr/                # 租车域 ADR 决策记录
-│       ├── pricing-overview.md # 定价与下单链路总览（入口）
-│       ├── mobile-overview.md  # 移动端总纲（状态 / 资金 / 订单卡片 / 操作矩阵）
-│       ├── b-app-spec.md       # 商户 App 端册
-│       └── c-app-spec.md       # 用户 App 端册
+│   ├── 1.6.0/                  # 当前版本（运营平台 / 管理平台）
+│   │   ├── pr-axure-annotations.md # 版本 Axure 标注
+│   │   ├── web/                # Web 端需求、定价链路、订单流程与单功能 PRD
+│   │   ├── app/                # 移动端总纲、商户 App / 用户 App 端册与 mockup
+│   │   └── axure/              # Axure 标注（车辆保险 + 移动端）
+│   └── adr/                    # 架构决策记录（跨版本）
 ├── public/                     # 静态资源
 ├── src/
 │   ├── assets/                 # 全局样式
@@ -151,6 +152,7 @@ graph TD
   - 数据统计（`statistics/`）：营收统计、车辆里程
   - 型号管理（`operation-vehicle/model-list`、`battery/model/list`）：车型管理、电池型号管理；支持「从模板库选择」预填
   - 设备管理（`operation-vehicle/vehicle-list`、`battery/list`、`charging/list`）：车辆、电池、充电桩列表
+  - 保险管理（`insurance/vehicle/list` + `insurance/vehicle/detail`，mock 与弹窗在 `insurance/`）：车辆保险列表、详情、新增投保与更新（批改）
   - 用户管理（`user/list` + `user/detail` 钱包弹窗）
   - 商品管理（`goods/`）：商品列表 + 商品详情（定价入口 `components/PriceSchemeEditor`）
   - 订单管理（`order/`）：租赁订单、以租代购、充电订单、充值订单，各含列表 + 详情（复用 `order/detail-tabs`、`order/fee-detail` 等公共组件）
@@ -159,7 +161,7 @@ graph TD
   - 系统管理 / 日志管理：`platform-placeholder` 占位
   - **营销活动**（`marketing/`）：菜单与路由整组注释，属后续版本
 
-> 说明：`views/car-rental/{installment,strategy,insurance}` 目录为早期遗留骨架，对应路由已被注释；`views/car-rental-old/` 为更早版本，均未挂路由。
+> 说明：`views/car-rental/{installment,strategy}` 目录为早期遗留骨架，对应路由已被注释；`views/car-rental-old/` 为更早版本，均未挂路由。保险模块已按 `insurance/vehicle/` 重建并挂载路由，旧 `insurance/list` 已删除。
 > 定价模型与三端差异见 `pricing-overview.md` / `price-entry-model-spec.md`；需求口径见 `prd-rental-org-pricing.md` 及三个子册。
 
 ### 3.5 APP 发布管理 (app-center)

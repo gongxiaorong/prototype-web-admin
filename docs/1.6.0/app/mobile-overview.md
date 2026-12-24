@@ -3,7 +3,7 @@
 - 版本：v1.0（2026-11-25）
 - 定位：移动端**唯一入口**。两端共用的业务模型、状态枚举、资金口径、订单卡片规范、操作矩阵、词表全部在此定义，商户端 / 用户端 两册只写各自的页面与交互，不重复本册内容。
 - 端册：[b-app-spec.md](b-app-spec.md)（商户 App）、[c-app-spec.md](c-app-spec.md)（用户 App）
-- 上游：[CONTEXT.md](../../CONTEXT.md)（术语与资金口径主源）、[pricing-overview.md](../web/pricing-overview.md)（定价链路）、[prd-rental-org-pricing.md](../web/prd-rental-org-pricing.md)（本期需求总册）及子册 [prd-01](../web/prd-01-agent-owns-master-data.md) / [prd-02](../web/prd-02-model-template-library.md) / [prd-03](../web/prd-03-rto-and-pricing.md)
+- 上游：[CONTEXT.md](../../../CONTEXT.md)（术语与资金口径主源）、[pricing-overview.md](../web/pricing-overview.md)（定价链路）、[prd-rental-org-pricing.md](../web/prd-rental-org-pricing.md)（本期需求总册）及子册 [prd-01](../web/prd-01-agent-owns-master-data.md) / [prd-02](../web/prd-02-model-template-library.md) / [prd-03](../web/prd-03-rto-and-pricing.md)
 - 冲突处理：业务与资金口径以 `CONTEXT.md` 为准；状态枚举与颜色以 `src/utils/utils.js` 为准；页面实现以各端册为准。
 
 ***

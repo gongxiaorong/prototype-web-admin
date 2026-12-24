@@ -43,6 +43,7 @@ const rentalIcons = {
   goods: createVNode(ShoppingOutlined),
   order: createVNode(ProfileOutlined),
   store: createVNode(ShopOutlined),
+  insurance: createVNode(SafetyCertificateOutlined),
   config: createVNode(ControlOutlined),
   marketing: createVNode(NotificationOutlined),
   system: createVNode(SettingOutlined),
@@ -1164,6 +1165,27 @@ const router = createRouter({
               ],
             },
             {
+              path: '/car-rental/insurance',
+              name: 'car-rental-insurance',
+              meta: { title: '保险管理', icon: rentalIcons.insurance },
+              component: BlankLayout,
+              redirect: () => ({ name: 'car-rental-insurance-vehicle' }),
+              children: [
+                {
+                  path: '/car-rental/insurance/vehicle',
+                  name: 'car-rental-insurance-vehicle',
+                  meta: { title: '车辆保险' },
+                  component: () => import('@/views/car-rental/insurance/vehicle/list/index.vue'),
+                },
+                {
+                  path: '/car-rental/insurance/vehicle/detail',
+                  name: 'car-rental-insurance-vehicle-detail',
+                  meta: { title: '车辆保险详情', hideInMenu: true },
+                  component: () => import('@/views/car-rental/insurance/vehicle/detail/index.vue'),
+                },
+              ],
+            },
+            {
               path: '/car-rental/user',
               name: 'car-rental-user',
               meta: { title: '用户管理', icon: rentalIcons.user },
@@ -1370,12 +1392,6 @@ const router = createRouter({
             //       name: 'car-rental-strategy-list',
             //       meta: { title: '车型定价策略' },
             //       component: () => import('@/views/car-rental/strategy/list/index.vue'),
-            //     },
-            //     {
-            //       path: '/car-rental/insurance/list',
-            //       name: 'car-rental-insurance-list',
-            //       meta: { title: '保险定价策略' },
-            //       component: () => import('@/views/car-rental/insurance/list/index.vue'),
             //     },
             //   ],
             // },

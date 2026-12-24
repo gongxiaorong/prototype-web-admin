@@ -56,4 +56,4 @@
 
 已创建或待绑定阶段取消进入「已取消」。三种终态都不再允许修改付款日、重新分期等写操作。
 
-细节以 [订单页面标注](../axure/app-order-axure-annotations.md) 和 [Web 订单标注](../axure/pricing-axure-annotations.md) 为准。
+细节以 [订单页面标注](../axure/app-order-axure-annotations.md) 和 [1.6.0 标注 · 订单管理](../pr-axure-annotations.md) §2.13–§2.16 为准。

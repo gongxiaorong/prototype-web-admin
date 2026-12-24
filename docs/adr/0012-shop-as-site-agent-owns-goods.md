@@ -85,4 +85,4 @@
 
 - 原按例外处理：客服配置的「可用门店」表达生效范围，不是运营商选择器。
 - **2026-11-26 撤销**：客服电话不再区分门店，弹窗与列表均移除「可用门店」，与其余运营配置页保持一致。门店范围只保留在价格条目上。
-- 现行口径见 [prd-01-agent-owns-master-data.md](../web/prd-01-agent-owns-master-data.md) §4.3。
+- 现行口径见 [prd-01-agent-owns-master-data.md](../1.6.0/web/prd-01-agent-owns-master-data.md) §4.3。

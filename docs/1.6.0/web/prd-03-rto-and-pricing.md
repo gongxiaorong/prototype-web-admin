@@ -10,7 +10,7 @@
 | 交付迭代 | 迭代一 `iteration/1-pricing`（含菜单调整） |
 | 优先级 | P0 |
 | 依赖 | [REQ-01](prd-01-agent-owns-master-data.md) 归属、[REQ-02](prd-02-model-template-library.md) 型号退化为基础数据 |
-| 关联决策 | [ADR 0009](../adr/0009-price-entry-model.md) 价格条目模型、[ADR 0011](../adr/0011-goods-as-pricing-host.md) 商品承载定价 |
+| 关联决策 | [ADR 0009](../../adr/0009-price-entry-model.md) 价格条目模型、[ADR 0011](../../adr/0011-goods-as-pricing-host.md) 商品承载定价 |
 
 ## 修订记录
 

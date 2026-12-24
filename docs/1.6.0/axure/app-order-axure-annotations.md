@@ -2,7 +2,7 @@
 
 > 版本：v3.62（2026-12-03）
 > 范围：C 端 / B 端 APP 的「订单列表」「订单详情」「账期明细 / 订单明细」「退款记录」「改价记录（B）」「用车人 / 用户资料（B）」「修改付款日弹层（B）」。
-> 参考：[merchant-app-goods-pricing-axure-annotations.md](merchant-app-goods-pricing-axure-annotations.md)（同一标注格式）；口径以 `docs/app/mobile-overview.md`、`docs/app/b-app-spec.md`、`docs/app/c-app-spec.md` 为准。
+> 参考：[merchant-app-goods-pricing-axure-annotations.md](merchant-app-goods-pricing-axure-annotations.md)（同一标注格式）；口径以 `docs/1.6.0/app/mobile-overview.md`、`docs/1.6.0/app/b-app-spec.md`、`docs/1.6.0/app/c-app-spec.md` 为准。
 > 结构：按端口分 **C. 用户端**、**B. 商户端** 两大篇；每篇再分「租赁 / 以租代购」两章。标注自包含，可按端 + 模式直接粘贴到 Axure 元件说明；两端通用规则见附录 A。
 > 编号：`C1` = 用户端 · 租赁，`C2` = 用户端 · 以租代购，`B1` = 商户端 · 租赁，`B2` = 商户端 · 以租代购；元件编号为 `章.元件.序号`（如 C1.3.2）。
 > 元件板块：功能说明 / 交互逻辑 / 数据来源 / 校验规则 / 异常状态 / UI。
