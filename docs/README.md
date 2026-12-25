@@ -14,6 +14,7 @@ docs/
 │   ├── app/                  移动端（商户 App / 用户 App）规范 + 原型图与 mockup
 │   └── axure/                Axure 标注（车辆保险 + 移动端）
 ├── adr/                      架构决策记录（跨版本保留）
+├── vehicle-insurance-update-flow.md  车辆保险与车辆档案双向更新流程
 └── 钧保电动车投保接口文档（企业版）V1.1.docx  第三方接口文档
 ```
 
@@ -108,6 +109,7 @@ docs/
 
 | 文档 | 内容 | 状态 |
 |------|------|------|
+| [vehicle-insurance-update-flow.md](vehicle-insurance-update-flow.md) | 车辆编辑与车辆保险「发起更新」的双向同步规则与流程图 | 生效 |
 | [钧保电动车投保接口文档（企业版）V1.1.docx](钧保电动车投保接口文档（企业版）V1.1.docx) | 钧保电动车投保 / 批改 / 查询接口文档（外部输入） | 参考 |
 
 ### 架构决策（`docs/adr/`）

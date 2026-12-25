@@ -305,6 +305,7 @@
 import { ref, reactive, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { message, Modal } from 'ant-design-vue'
+import { syncVehicleFromInsurance, syncVehicleToInsurance } from '../../insurance/mock'
 
 // 车型中控类型映射（实际应从接口获取）
 const modelProtocolMap = {
@@ -443,7 +444,7 @@ const dataList = ref([
     modelName: '电动两轮-标准版',
     vin: 'L12345678901234567',
     plateNo: 'B 1234 XYZ',
-    color: '珍珠白',
+    color: '极光绿',
     motorNo: 'DJ-2026-0001',
     controllerNo: '',
     onlineStatus: 1,
@@ -490,8 +491,8 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L55556666777788889',
-    plateNo: 'D 9012 DEF',
-    color: '星空灰',
+    plateNo: 'D 9012 XYZ',
+    color: '曜石黑',
     motorNo: 'DJ-2026-0003',
     controllerNo: '',
     onlineStatus: 1,
@@ -516,7 +517,7 @@ const dataList = ref([
     vin: 'L11112222333344445',
     plateNo: 'B 3456 GHI',
     color: '珍珠白',
-    motorNo: 'DJ-2026-0004',
+    motorNo: 'DJ-2026-0004B',
     controllerNo: 'KZ-2026-0033',
     onlineStatus: 1,
     boundUser: '-',
@@ -538,8 +539,8 @@ const dataList = ref([
     modelId: '2',
     modelName: '电动两轮-高配版',
     vin: 'L66667777888899990',
-    plateNo: 'B 7890 JKL',
-    color: '曜石黑',
+    plateNo: 'B 7899 XYZ',
+    color: '极光绿',
     motorNo: 'DJ-2026-0005',
     controllerNo: 'KZ-2026-0045',
     onlineStatus: 0,
@@ -668,6 +669,12 @@ const handleModalOk = async () => {
     if (index !== -1) {
       dataList.value[index] = { ...dataList.value[index], ...submitData }
     }
+    syncVehicleToInsurance({
+      vin: formData.vin,
+      plateNo: formData.plateNo,
+      color: formData.color,
+      motorNo: formData.motorNo,
+    })
     message.success('编辑成功')
   } else {
     dataList.value.push({ ...submitData, id: Date.now() })
@@ -729,6 +736,7 @@ const handleShopModalCancel = () => {
 const fetchData = async () => {
   loading.value = true
   try {
+    dataList.value.forEach((item) => syncVehicleFromInsurance(item))
     pagination.value.total = dataList.value.length
   } finally {
     loading.value = false

@@ -35,7 +35,7 @@ export const insuranceVehicles = [
     modelName: '电动两轮-标准版',
     vin: 'L12345678901234567',
     plateNo: 'B 1234 XYZ',
-    color: '珍珠白',
+    color: '极光绿',
     motorNo: 'DJ-2026-0001',
     orderNo: 'YD202660001',
     personName: 'Dewi Lestari',
@@ -58,8 +58,8 @@ export const insuranceVehicles = [
     shopName: '雅迪门店B',
     modelName: '电动两轮-标准版',
     vin: 'L55556666777788889',
-    plateNo: 'D 9012 DEF',
-    color: '星空灰',
+    plateNo: 'D 9012 XYZ',
+    color: '曜石黑',
     motorNo: 'DJ-2026-0003',
     orderNo: 'YD202660003',
     personName: 'Agus Pratama',
@@ -72,7 +72,7 @@ export const insuranceVehicles = [
     vin: 'L11112222333344445',
     plateNo: 'B 3456 GHI',
     color: '珍珠白',
-    motorNo: 'DJ-2026-0004',
+    motorNo: 'DJ-2026-0004B',
     orderNo: 'YD202660004',
     personName: 'Rahma Oktaviani',
   },
@@ -95,7 +95,7 @@ export const insuranceVehicles = [
     modelName: '电动两轮-标准版',
     vin: 'L22223333444455556',
     plateNo: 'B 2468 MNO',
-    color: '星空灰',
+    color: '珍珠白',
     motorNo: 'DJ-2026-0006',
     orderNo: 'YD202660006',
     personName: 'Fajar Nugroho',
@@ -523,6 +523,23 @@ const isValidPurchaseYear = (year) => {
   return Number.isInteger(year) && year >= 1900 && year <= currentYear + 1
 }
 
+const nowDateTime = () => dayjs().format('YYYY-MM-DD HH:mm:ss')
+
+const createEmptyEndorsement = () => ({
+  endorse_no: `EN${nowStamp()}${pad3()}`,
+  old_person_name: null,
+  new_person_name: null,
+  old_license_no: null,
+  new_license_no: null,
+  old_color: null,
+  new_color: null,
+  old_engine_no: null,
+  engine_no: null,
+  old_purchase_year: null,
+  new_purchase_year: null,
+  endorse_time: dayjs().format('YYYY-MM-DD'),
+})
+
 // 发起投保（模拟 4.1 接口）
 export const createInsuranceApplication = (payload) => {
   const vehicle = getVehicleByChassisNo(payload.chassis_no)
@@ -585,20 +602,7 @@ export const createEndorsement = (chassisNo, payload) => {
     return { code: '1006', message: '业务参数校验失败' }
   }
 
-  const endorsement = {
-    endorse_no: `EN${nowStamp()}${pad3()}`,
-    old_person_name: null,
-    new_person_name: null,
-    old_license_no: null,
-    new_license_no: null,
-    old_color: null,
-    new_color: null,
-    old_engine_no: null,
-    engine_no: null,
-    old_purchase_year: null,
-    new_purchase_year: null,
-    endorse_time: dayjs().format('YYYY-MM-DD'),
-  }
+  const endorsement = createEmptyEndorsement()
 
   if (payload.person_name !== undefined && payload.person_name !== record.person_name) {
     endorsement.old_person_name = record.person_name
@@ -643,5 +647,55 @@ export const createEndorsement = (chassisNo, payload) => {
   }
 
   record.endorsements.push(endorsement)
+  record.update_time = nowDateTime()
   return { code: '0000', message: '成功', data: endorsement }
+}
+
+// 车辆编辑后同步投保侧（车牌号 / 颜色 / 电机编号），已有投保记录时生成更新记录
+export const syncVehicleToInsurance = (vehicle) => {
+  if (!vehicle?.vin) return { updated: false }
+  const vehicleMock = getVehicleByChassisNo(vehicle.vin)
+  if (vehicleMock) {
+    if (vehicle.plateNo !== undefined) vehicleMock.plateNo = vehicle.plateNo
+    if (vehicle.color !== undefined) vehicleMock.color = vehicle.color
+    if (vehicle.motorNo !== undefined) vehicleMock.motorNo = vehicle.motorNo
+  }
+  const record = getInsuranceRecordByChassisNo(vehicle.vin)
+  if (!record) return { updated: false }
+
+  const endorsement = createEmptyEndorsement()
+  let changed = false
+  if (vehicle.plateNo !== undefined && vehicle.plateNo !== record.license_no) {
+    endorsement.old_license_no = record.license_no
+    endorsement.new_license_no = vehicle.plateNo
+    record.license_no = vehicle.plateNo
+    changed = true
+  }
+  if (vehicle.color !== undefined && vehicle.color !== record.color) {
+    endorsement.old_color = record.color
+    endorsement.new_color = vehicle.color
+    record.color = vehicle.color
+    changed = true
+  }
+  if (vehicle.motorNo !== undefined && vehicle.motorNo !== record.engine_no) {
+    endorsement.old_engine_no = record.engine_no
+    endorsement.engine_no = vehicle.motorNo
+    record.engine_no = vehicle.motorNo
+    changed = true
+  }
+  if (!changed) return { updated: false }
+  record.endorsements.push(endorsement)
+  record.update_time = nowDateTime()
+  return { updated: true, data: endorsement }
+}
+
+// 投保更新后同步回车辆档案（车牌号 / 颜色 / 电机编号）
+export const syncVehicleFromInsurance = (vehicle) => {
+  if (!vehicle?.vin) return vehicle
+  const source = getVehicleByChassisNo(vehicle.vin)
+  if (!source) return vehicle
+  vehicle.plateNo = source.plateNo
+  vehicle.color = source.color
+  vehicle.motorNo = source.motorNo
+  return vehicle
 }

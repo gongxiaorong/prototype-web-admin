@@ -265,6 +265,7 @@
 
 <script setup>
 import { ref, reactive, computed, watch } from 'vue'
+import { syncVehicleFromInsurance, syncVehicleToInsurance } from '../../insurance/mock'
 import { message, Modal } from 'ant-design-vue'
 
 // 车型中控类型映射（实际应从接口获取）
@@ -436,7 +437,7 @@ const dataList = ref([
     modelName: '电动两轮-标准版',
     vin: 'L12345678901234567',
     plateNo: 'B 1234 XYZ',
-    color: '珍珠白',
+    color: '极光绿',
     motorNo: 'DJ-2026-0001',
     controllerNo: '',
     shopId: '1',
@@ -483,8 +484,8 @@ const dataList = ref([
     modelId: '1',
     modelName: '电动两轮-标准版',
     vin: 'L55556666777788889',
-    plateNo: 'D 9012 DEF',
-    color: '星空灰',
+    plateNo: 'D 9012 XYZ',
+    color: '曜石黑',
     motorNo: 'DJ-2026-0003',
     controllerNo: '',
     shopId: '3',
@@ -607,6 +608,12 @@ const handleModalOk = async () => {
     if (index !== -1) {
       dataList.value[index] = { ...dataList.value[index], ...submitData }
     }
+    syncVehicleToInsurance({
+      vin: formData.vin,
+      plateNo: formData.plateNo,
+      color: formData.color,
+      motorNo: formData.motorNo,
+    })
     message.success('编辑成功')
   } else {
     dataList.value.push({ ...submitData, id: Date.now() })
@@ -623,6 +630,7 @@ const handleModalCancel = () => {
 const fetchData = async () => {
   loading.value = true
   try {
+    dataList.value.forEach((item) => syncVehicleFromInsurance(item))
     pagination.value.total = dataList.value.length
   } finally {
     loading.value = false
